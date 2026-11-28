@@ -250,7 +250,7 @@ export async function renderThumbnailCanvas(
     ctx.restore();
 
     // 2-Line Giant Meme Headline (Line 1 White + Line 2 Yellow)
-    const line1 = (draft.headline1 || '졸라맨 한국어 3초 컷').trim();
+    const line1 = (draft.headline1 || 'J-man 한국어 3초 컷').trim();
     const line2 = (draft.headline2 || '진짜 발음 맞혀봐!').trim();
     const maxHeadlineW = W - 88;
 
@@ -284,7 +284,7 @@ export async function renderThumbnailCanvas(
     ctx.restore();
 
     // Bottom punchy strip inside safe upper zone (above YouTube bottom bar)
-    const footerText = (draft.footerSub || '졸라한글맨 · 1초 만에 이해하기!').trim();
+    const footerText = (draft.footerSub || 'J-man한글 · 1초 만에 이해하기!').trim();
     ctx.save();
     drawRoundedRect(ctx, 110, 1572, W - 220, 88, 22);
     ctx.fillStyle = '#E11D48';
@@ -349,7 +349,7 @@ export async function renderThumbnailCanvas(
     ctx.restore();
 
     // Bottom 2-Line Giant Meme Headline (Left-aligned crisp editorial punch)
-    const line1 = (draft.headline1 || '졸라맨 한국어 3초 컷').trim();
+    const line1 = (draft.headline1 || 'J-man 한국어 3초 컷').trim();
     const line2 = (draft.headline2 || '진짜 발음 맞혀봐!').trim();
     const maxW = W - 110;
 

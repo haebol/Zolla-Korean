@@ -2,20 +2,24 @@ import React from 'react';
 
 export type Phonology2Key =
   | '국물'
+  | '닫는다'
   | '입니다'
+  | '강릉'
   | '연락'
   | '설날'
   | '같이'
   | '굳이'
   | '좋아'
-  | '많아';
+  | '넣어';
 
 export type Phonology2RuleGroup = 'nasal' | 'liquid' | 'palatal' | 'drop';
 
 export function getPhonology2Group(key: Phonology2Key): Phonology2RuleGroup {
   switch (key) {
     case '국물':
+    case '닫는다':
     case '입니다':
+    case '강릉':
       return 'nasal';
     case '연락':
     case '설날':
@@ -24,7 +28,7 @@ export function getPhonology2Group(key: Phonology2Key): Phonology2RuleGroup {
     case '굳이':
       return 'palatal';
     case '좋아':
-    case '많아':
+    case '넣어':
       return 'drop';
   }
 }

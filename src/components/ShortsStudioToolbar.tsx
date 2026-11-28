@@ -120,9 +120,9 @@ export const ShortsStudioToolbar: React.FC = () => {
     snapshotDataUrl: null,
     stageBgHex: '#F0F9FF',
     badgeText: '99% MISPRONOUNCE! · 3초 컷',
-    headline1: '졸라맨 한국어',
+    headline1: 'J-man 한국어',
     headline2: '진짜 정답은?!',
-    footerSub: '졸라한글맨 · 1초 만에 이해하기!',
+    footerSub: 'J-man한글 · 1초 만에 이해하기!',
   });
   const [thumbBusy, setThumbBusy] = useState(false);
   const [thumbError, setThumbError] = useState<string | null>(null);
@@ -1083,7 +1083,7 @@ export const ShortsStudioToolbar: React.FC = () => {
                   value={thumbDraft.footerSub}
                   onChange={(e) => setThumbDraft((p) => ({ ...p, footerSub: e.target.value }))}
                   className="px-1.5 sm:px-2 py-0.5 sm:py-1 rounded-none border border-slate-300 bg-white font-bold text-slate-950 focus:border-slate-900 focus:outline-none"
-                  placeholder="예: 졸라한글맨 · 1초 만에 이해하기!"
+                  placeholder="예: J-man한글 · 1초 만에 이해하기!"
                 />
               </label>
 

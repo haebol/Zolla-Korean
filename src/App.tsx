@@ -3,8 +3,12 @@ import { JollamanArcadeHub } from './components/JollamanArcadeHub';
 import { ShortsStudioProvider, useShortsStudio } from './context/ShortsStudioContext';
 import { ChantStudioProvider } from './context/ChantStudioContext';
 import { AdminCatalogProvider, useAdminCatalog } from './context/AdminCatalogContext';
-import { playCutePop } from './utils/audio';
+import { notifyUserBgmActivity, playCutePop } from './utils/audio';
 import { RedShoesJollamanLogoSvg } from './components/RedShoesJollamanLogoSvg';
+import { I18nProvider, useI18n } from './context/I18nContext';
+import { LanguageDropdown } from './components/LanguageDropdown';
+import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
+import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
 import {
   AppMode,
   isCategoryPublic,
@@ -50,6 +54,7 @@ const AppContent: React.FC = () => {
 
   const { setStudioOpen, setShortsAspect, setCleanRecordMode, setRangeMode } = useShortsStudio();
   const { orderedSeries } = useAdminCatalog();
+  const { lang, t } = useI18n();
 
   // Keep ShortsStudioContext synced cleanly: studio mode active only inside Shorts/Chant studios (not 3-col preview)
   useEffect(() => {
@@ -89,7 +94,14 @@ const AppContent: React.FC = () => {
   }, [appMode, adminLocked]);
 
   useEffect(() => {
+    const onUserActivity = () => {
+      notifyUserBgmActivity();
+    };
+    window.addEventListener('pointerdown', onUserActivity, { passive: true });
+    window.addEventListener('keydown', onUserActivity, { passive: true });
     return () => {
+      window.removeEventListener('pointerdown', onUserActivity);
+      window.removeEventListener('keydown', onUserActivity);
       if (singleClickTimerRef.current !== null) {
         window.clearTimeout(singleClickTimerRef.current);
       }
@@ -142,7 +154,7 @@ const AppContent: React.FC = () => {
     setAppMode('theater');
   };
 
-  // Single click returns to Consonant screen (자음 화면); double-click/double-tap opens Admin mode
+  // Single click on title reloads the page; double-click/double-tap opens Admin mode
   const handleBrandClick = () => {
     const now = Date.now();
     if (now - lastBrandTapRef.current < 320) {
@@ -162,11 +174,7 @@ const AppContent: React.FC = () => {
     singleClickTimerRef.current = window.setTimeout(() => {
       singleClickTimerRef.current = null;
       lastBrandTapRef.current = 0;
-      playCutePop();
-      setRangeMode('all');
-      setAppMode('theater');
-      setActiveCategory('jamo');
-      setActiveSeries('consonants');
+      window.location.reload();
     }, 240);
   };
 
@@ -215,7 +223,7 @@ const AppContent: React.FC = () => {
         <div className="min-h-screen w-full bg-slate-100 text-slate-900 flex flex-col font-body">
           <header className="bg-white border-b-2 border-slate-900 px-4 sm:px-6 h-16 flex items-center justify-between">
             <span className="font-game text-xl sm:text-2xl tracking-tight text-slate-900">
-              졸라한글맨 관리자
+              J-man한글 관리자
             </span>
             <button
               type="button"
@@ -289,108 +297,118 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#0F172A] flex flex-col font-body">
-      {/* Row 1 Twin Global Header: Height 64px (h-16), sticky top-0, 1px border-slate-200 bottom line */}
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
+      {/* Row 1 Twin Global Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200 print:hidden">
-        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <button
-            type="button"
-            onClick={handleBrandClick}
-            onDoubleClick={handleBrandDoubleClick}
-            className="flex items-center gap-1.5 sm:gap-2 shrink-0 select-none cursor-pointer touch-manipulation bg-transparent border-0 p-0 text-left focus:outline-none"
-          >
-            <span className="font-game text-xl sm:text-2xl tracking-tight text-slate-900 whitespace-nowrap leading-none font-normal">
-              졸라한글맨
-            </span>
-            <RedShoesJollamanLogoSvg className="h-8 sm:h-9 w-auto shrink-0" />
-          </button>
+        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-4">
+          <div className="inline-flex items-center gap-1 sm:gap-2 shrink-0">
+            <HaebolFamilyMenu
+              currentSiteId="jk"
+              lang={lang}
+              menuLabel={t.nav.familyMenuLabel}
+              homeLabel={t.nav.homeLabel}
+            />
+            <button
+              type="button"
+              onClick={handleBrandClick}
+              onDoubleClick={handleBrandDoubleClick}
+              className="font-game text-[17px] sm:text-2xl tracking-tight text-slate-900 whitespace-nowrap font-normal select-none cursor-pointer touch-manipulation bg-transparent border-0 p-0 text-left focus:outline-none"
+            >
+              J-man한글
+            </button>
+            <a
+              href={`https://haebol.com?lang=${encodeURIComponent(lang)}`}
+              aria-label="haebol.com"
+              title="haebol.com"
+              className="inline-flex items-center shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+            >
+              <RedShoesJollamanLogoSvg className="h-7 sm:h-9 w-auto object-contain shrink-0" />
+            </a>
+          </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <nav className="flex items-center gap-1 sm:gap-2" aria-label="모드 전환">
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <nav className="flex items-center gap-0.5 sm:gap-2" aria-label={t.nav.modeSwitchLabel}>
               <button
                 onClick={() => handleSelectAppMode('theater')}
-                className={`px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer border-b-2 transition-colors ${
+                className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
                   appMode === 'theater'
-                    ? 'border-[#DC2626] text-[#DC2626]'
-                    : 'border-transparent text-[#475569] hover:text-[#0F172A]'
+                    ? 'text-[#DC2626] border-[#DC2626]'
+                    : 'text-slate-600 border-transparent hover:text-slate-900'
                 }`}
               >
-                졸라맨극장
+                <span className="sm:hidden">{t.nav.theaterMobile}</span>
+                <span className="hidden sm:inline">{t.nav.theater}</span>
               </button>
               <button
                 type="button"
                 disabled
                 aria-disabled="true"
-                className="px-2 sm:px-3 py-1.5 text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 border-b-2 border-transparent text-slate-300 cursor-not-allowed"
+                className="px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 text-slate-300 border-transparent cursor-not-allowed"
               >
-                챈트송
+                <span className="sm:hidden">{t.nav.chantMobile}</span>
+                <span className="hidden sm:inline">{t.nav.chant}</span>
               </button>
             </nav>
 
-            <span className="w-px h-4 bg-[#E2E8F0] mx-0.5 shrink-0" aria-hidden="true" />
+            <span className="h-4 w-px bg-slate-200 mx-0 sm:mx-0.5 shrink-0" aria-hidden="true" />
 
             <button
               type="button"
               disabled
               aria-disabled="true"
-              aria-label="인쇄"
-              className="py-1.5 sm:py-2 px-2.5 sm:px-3.5 text-xs font-bold text-slate-300 bg-slate-100 border-2 border-slate-200 rounded-none whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-not-allowed"
+              aria-label={t.nav.print}
+              className="px-1.5 sm:px-3.5 py-1.5 text-xs font-bold border-2 inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
             >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="w-3.5 h-3.5 shrink-0"
-                aria-hidden="true"
-              >
-                <polyline points="6 9 6 2 18 2 18 9" />
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                <rect x="6" y="14" width="12" height="8" />
-              </svg>
-              <span>인쇄</span>
+              <span>{t.nav.print}</span>
             </button>
+
+            <LanguageDropdown />
           </div>
         </div>
       </header>
 
-      {/* Main Content Area: max-w-[1200px] mx-auto px-3 sm:px-6 pt-4 */}
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-4 flex flex-col justify-start">
-        <JollamanArcadeHub
-          appMode={appMode}
-          category={activeCategory}
-          activeSeries={activeSeries}
-          onSelectSeries={setActiveSeries}
-          onSelectCategory={handleSelectCategory}
-          teacherSubTab={teacherSubTab}
-          onSelectTeacherSubTab={setTeacherSubTab}
-          onExitAdmin={handleExitToLearner}
-          onLockTeacher={handleLockTeacher}
-          audioEnabled={true}
-        />
+      {/* Main Content Area */}
+      <main className="pb-12 bg-white flex-1">
+        <div className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-4 flex flex-col justify-start">
+          <JollamanArcadeHub
+            appMode={appMode}
+            category={activeCategory}
+            activeSeries={activeSeries}
+            onSelectSeries={setActiveSeries}
+            onSelectCategory={handleSelectCategory}
+            teacherSubTab={teacherSubTab}
+            onSelectTeacherSubTab={setTeacherSubTab}
+            onExitAdmin={handleExitToLearner}
+            onLockTeacher={handleLockTeacher}
+            audioEnabled={true}
+          />
+        </div>
       </main>
 
-      {/* Clean Minimal Footer */}
-      <footer className="bg-[#FFFFFF] border-t border-[#E2E8F0] py-2.5 px-3 sm:px-6 text-[11px] text-[#475569] print:hidden">
-        <div className="max-w-[1200px] mx-auto flex items-center justify-center text-center">
-          <span>졸라한글맨 haebol.com | 한글 나라 고생 배틀</span>
-        </div>
-      </footer>
+      {/* Unified 5-Site Circular Footer */}
+      <HaebolFamilyFooter
+        currentSiteId="jk"
+        lang={lang}
+        tagline={t.footer.tagline}
+        mobileContent={t.footer.tagline}
+        homeLabel={t.nav.homeLabel}
+        onDoubleClick={handleBrandDoubleClick}
+      />
     </div>
   );
 };
 
 export default function App() {
   return (
-    <AdminCatalogProvider>
-      <ShortsStudioProvider>
-        <ChantStudioProvider>
-          <AppContent />
-        </ChantStudioProvider>
-      </ShortsStudioProvider>
-    </AdminCatalogProvider>
+    <I18nProvider>
+      <AdminCatalogProvider>
+        <ShortsStudioProvider>
+          <ChantStudioProvider>
+            <AppContent />
+          </ChantStudioProvider>
+        </ShortsStudioProvider>
+      </AdminCatalogProvider>
+    </I18nProvider>
   );
 }
 

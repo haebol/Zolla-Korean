@@ -19,7 +19,7 @@ import { isKoreanSpeechActive, onKoreanSpeechComplete } from '../utils/audio';
 export type SimPhaseLike = 'walking' | 'approaching' | 'action' | 'aftermath' | 'reveal';
 
 export interface UseShortsControllerOptions<T> {
-  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 17;
   seriesTitle: string;
   items: T[];
   selectedItem: T;

@@ -70,20 +70,20 @@ const PARTICLE3_EPISODES: Particle3Episode[] = [
     title: '의 / 에 (소유 · Possessive)',
     tabLabel: '의',
     badgeLabel: "Possessive · 의 ('s)",
-    promptBefore: '졸라맨',
+    promptBefore: 'J-man',
     promptAfter: '모자예요.',
     leftOption: '의',
     rightOption: '에',
     correctSide: 'left',
-    completedSentence: '졸라맨의 모자예요.',
-    englishCue: "It's Jollaman's hat.",
-    englishMeaning: "It's Jollaman's hat.",
-    wrongSentenceTag: '졸라맨에 모자?!',
+    completedSentence: 'J-man의 모자예요.',
+    englishCue: "It's J-man's hat.",
+    englishMeaning: "It's J-man's hat.",
+    wrongSentenceTag: 'J-man에 모자?!',
     wrongHookTag: 'WRONG!',
-    wrongHeadline: '졸라맨에 모자?! ❌',
+    wrongHeadline: 'J-man에 모자?! ❌',
     wrongCaption: "에 = Place / Time! Need 의 ('s)",
     wrongTtsReason: '에는 장소예요!',
-    rightHookTag: "Jollaman's hat!",
+    rightHookTag: "J-man's hat!",
     accentColor: '#2563EB',
     ruleKind: 'meaning',
     xrayTitleEn: "POSSESSIVE ('s) vs PLACE",
@@ -96,13 +96,13 @@ const PARTICLE3_EPISODES: Particle3Episode[] = [
     xrayEnglishTtsSegments: [
       { text: 'Use', lang: 'en-US', rate: 0.96 },
       { text: '의', lang: 'ko-KR', rate: 0.88 },
-      { text: 'for possession, like Jollaman’s hat. Not', lang: 'en-US', rate: 0.96 },
+      { text: 'for possession, like J-man’s hat. Not', lang: 'en-US', rate: 0.96 },
       { text: '에', lang: 'ko-KR', rate: 0.9 },
     ],
     summaryLeftHeader: '의 ⭕',
     summaryLeftSub: "Possessive ('s / of)",
     summaryLeftPills: ['의'],
-    summaryLeftEx: '예: 졸라맨의 모자',
+    summaryLeftEx: '예: J-man의 모자',
     summaryRightHeader: '에 ❌',
     summaryRightSub: 'Place / Time (at / to)',
     summaryRightPills: ['에'],
@@ -110,15 +110,15 @@ const PARTICLE3_EPISODES: Particle3Episode[] = [
     ruleSummaryFooter: "Rule Summary: 의 = 's (Possession) / 에 = Place or Time",
     ruleSummaryTts: '소유를 말할 땐 의! 장소는 에! 참 쉽죠?',
     breakdown: {
-      prefixChars: ['졸', '라'],
+      prefixChars: ['J', '-'],
       targetWord: '맨',
-      topPart: '매',
+      topPart: '맨',
       batchimChar: 'ㄴ',
       badgeLabel: "Possessive · 의 ('s)",
       correctParticle: '의',
       wrongParticle: '에',
       wordAfter: '모자예요.',
-      mergedWord: '졸라맨의',
+      mergedWord: 'J-man의',
       combineStyle: 'standard',
     },
   },
@@ -1097,7 +1097,7 @@ export const JollamanParticle3Simulation: React.FC<JollamanParticle3SimulationPr
     getCameraViewBox,
   } = useParticleTheaterEngine<Particle3Episode>({
     seriesNum: 16,
-    seriesTitle: '16. 졸라심화조사맨 (조사 3)',
+    seriesTitle: '16. J-심화조사맨 (조사 3)',
     episodes: PARTICLE3_EPISODES,
     audioEnabled,
     bgmTrack: 'carol',
@@ -1197,8 +1197,8 @@ export const JollamanParticle3Simulation: React.FC<JollamanParticle3SimulationPr
 
   return (
     <ParticleTheaterShell
-      title="16. 졸라심화조사맨 (조사 3)"
-      ariaLabel={`졸라심화조사맨 ${episode.title} 5컷 극장 무대`}
+      title="16. J-심화조사맨 (조사 3)"
+      ariaLabel={`J-심화조사맨 ${episode.title} 5컷 극장 무대`}
       stageBgClass={stageBgClass}
       cameraViewBox={getCameraViewBox(500)}
       episodes={PARTICLE3_EPISODES}

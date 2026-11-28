@@ -98,9 +98,9 @@ export const BatchimPromptBannerSvg: React.FC<{
             <>
               <text
                 x="0"
-                y="-5"
+                y={topPart.length >= 3 ? -7 : -5}
                 textAnchor="middle"
-                fontSize="38"
+                fontSize={topPart.length >= 3 ? 28 : 38}
                 fontWeight="900"
                 fill="#0F172A"
               >
@@ -522,7 +522,7 @@ export const TheaterCut2WrongMonsterSvg: React.FC<{
         </g>
       )}
 
-      {/* Huge High-Contrast Cut Banner: "크앙!! 졸라맨는?! ❌ (WRONG!)" */}
+      {/* Huge High-Contrast Cut Banner: "크앙!! J-man는?! ❌ (WRONG!)" */}
       <g transform="translate(500, 148)">
         <rect
           x="-290"
@@ -785,7 +785,7 @@ export const TheaterCut3XrayLessonSvg: React.FC<{
 };
 
 /**
- * 4컷: 정답 선택 시 - 환호 (후광 + 폭죽 + 정답 카드 높이 든 졸라맨 + 완성 문장)
+ * 4컷: 정답 선택 시 - 환호 (후광 + 폭죽 + 정답 카드 높이 든 J-man + 완성 문장)
  */
 export const TheaterCut4VictorySvg: React.FC<{
   episode: ParticleEpisode;
@@ -882,7 +882,7 @@ export const TheaterCut4VictorySvg: React.FC<{
         </g>
       </g>
 
-      {/* Big Joyful Cut Bubble: "이거야!! (YES!!) / 졸라맨은 남자예요." */}
+      {/* Big Joyful Cut Bubble: "이거야!! (YES!!) / J-man은 남자예요." */}
       <g transform="translate(500, 145)">
         <rect
           x="-290"
@@ -927,7 +927,7 @@ export const TheaterCut5RuleSummarySvg: React.FC<{
     'eun-neun': {
       batchim: '은',
       noBatchim: '는',
-      exLeft: '졸라맨 + 은',
+      exLeft: 'J-man + 은',
       exRight: '나 + 는',
     },
     'i-ga': {

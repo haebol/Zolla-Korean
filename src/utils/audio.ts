@@ -836,6 +836,7 @@ let cachedKoreanVoice: SpeechSynthesisVoice | null = null;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let speechInFlight = false;
 let speechSafetyTimer: number | null = null;
+let speechPauseTimer: number | null = null;
 let koreanSpeechEnabled = true;
 let activeVoicePreset: KoreanVoicePreset = 'device';
 let lastTtsError: string | null = null;
@@ -901,6 +902,10 @@ function notifySpeechComplete(): void {
     window.clearTimeout(speechSafetyTimer);
     speechSafetyTimer = null;
   }
+  if (speechPauseTimer !== null) {
+    window.clearTimeout(speechPauseTimer);
+    speechPauseTimer = null;
+  }
   speechInFlight = false;
   const listeners = Array.from(speechCompleteListeners);
   speechCompleteListeners.clear();
@@ -956,6 +961,10 @@ export function onKoreanSpeechComplete(cb: () => void): () => void {
 
 export function cancelKoreanSpeech(): void {
   speechGenId += 1;
+  if (speechPauseTimer !== null) {
+    window.clearTimeout(speechPauseTimer);
+    speechPauseTimer = null;
+  }
   resetAiPlaybackState();
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
@@ -1097,10 +1106,19 @@ async function fetchOrLoadAiSpeechBuffer(text: string, voice: 'Kore' | 'Zephyr' 
  * Prefetches a single AI speech clip right as an active consonant starts approaching,
  * avoiding any speculative batch quota burn for unplayed items.
  */
+export function normalizeKoreanTtsText(text: string): string {
+  return text.replace(/j-man/gi, '제이맨');
+}
+
+function stripPauseDelimitersForAi(text: string): string {
+  return text.replace(/\|\|+/g, '... ').replace(/\|/g, ', ').trim();
+}
+
 export function prefetchSingleAiSpeech(text: string): void {
-  if (!koreanSpeechEnabled || activeVoicePreset === 'device' || !text.trim()) return;
+  const spoken = stripPauseDelimitersForAi(normalizeKoreanTtsText(text));
+  if (!koreanSpeechEnabled || activeVoicePreset === 'device' || !spoken.trim()) return;
   const voice = activeVoicePreset;
-  void fetchOrLoadAiSpeechBuffer(text, voice).catch(() => {
+  void fetchOrLoadAiSpeechBuffer(spoken, voice).catch(() => {
     // Error is handled cleanly on actual playback if needed
   });
 }
@@ -1199,6 +1217,165 @@ export function findBestKoreanVoice(): SpeechSynthesisVoice | null {
   return koreanVoices[0];
 }
 
+const TENSE_CHOSEONG_INDICES = new Set([1, 4, 8, 10, 13]); // ㄲ, ㄸ, ㅃ, ㅆ, ㅉ
+
+function hasTenseChoseong(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      const cho = Math.floor((code - 0xac00) / 588);
+      if (TENSE_CHOSEONG_INDICES.has(cho)) return true;
+    }
+  }
+  return false;
+}
+
+interface ParsedSpeechChunk {
+  text: string;
+  pauseAfterMs: number;
+  isFinal: boolean;
+}
+
+function parsePauseDelimitedSpeech(rawText: string): ParsedSpeechChunk[] | null {
+  if (!rawText.includes('|')) return null;
+  const parts = rawText.split(/(\|\|+|\|)/g);
+  const chunks: ParsedSpeechChunk[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const token = parts[i];
+    if (!token || /^\|+$/.test(token)) continue;
+    const text = token.trim();
+    if (!text) continue;
+    const nextSep = parts[i + 1];
+    const pauseAfterMs =
+      nextSep && nextSep.length >= 2 ? 640 : nextSep === '|' ? 400 : 0;
+    chunks.push({ text, pauseAfterMs, isFinal: false });
+  }
+  if (chunks.length <= 1) return null;
+  chunks[chunks.length - 1].isFinal = true;
+  chunks[chunks.length - 1].pauseAfterMs = 0;
+  return chunks;
+}
+
+function speakSequenceWithDeviceTts(
+  chunks: ParsedSpeechChunk[],
+  baseRate: number,
+  basePitch: number,
+  genId: number,
+  onEnd?: () => void,
+  interrupt: boolean = true
+): void {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    notifySpeechComplete();
+    onEnd?.();
+    return;
+  }
+
+  try {
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    if (interrupt && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+      window.speechSynthesis.cancel();
+    }
+    if (speechSafetyTimer !== null) {
+      window.clearTimeout(speechSafetyTimer);
+      speechSafetyTimer = null;
+    }
+    if (speechPauseTimer !== null) {
+      window.clearTimeout(speechPauseTimer);
+      speechPauseTimer = null;
+    }
+
+    const earlierHasTense = chunks.slice(0, -1).some((c) => hasTenseChoseong(c.text));
+    const finalHasTense = hasTenseChoseong(chunks[chunks.length - 1].text);
+    const isTensificationContrast = !earlierHasTense && finalHasTense;
+
+    const bestVoice = findBestKoreanVoice();
+    if (bestVoice) cachedKoreanVoice = bestVoice;
+
+    speechInFlight = true;
+
+    const runChunk = (idx: number) => {
+      if (genId !== speechGenId || !koreanSpeechEnabled) {
+        return;
+      }
+      if (idx >= chunks.length) {
+        activeUtterance = null;
+        notifySpeechComplete();
+        onEnd?.();
+        return;
+      }
+
+      const chunk = chunks[idx];
+      const utterance = new SpeechSynthesisUtterance(normalizeKoreanTtsText(chunk.text));
+      utterance.lang = 'ko-KR';
+
+      if (isTensificationContrast) {
+        if (chunk.isFinal) {
+          // Crisp, slightly slower & higher-contrast delivery for tense output (e.g., 갈뜽!, 학꾜!, 신꼬!)
+          utterance.rate = Math.min(baseRate, 0.77);
+          utterance.pitch = Math.min(1.2, basePitch * 1.09);
+        } else {
+          // Relaxed, steady lax syllable reading (e.g., 갈 ... 등)
+          utterance.rate = Math.min(baseRate, 0.85);
+          utterance.pitch = Math.max(0.85, basePitch * 0.96);
+        }
+      } else {
+        utterance.rate = Math.min(baseRate, chunk.isFinal ? 0.86 : 0.88);
+        utterance.pitch = basePitch;
+      }
+
+      if (bestVoice) {
+        utterance.voice = bestVoice;
+      } else if (cachedKoreanVoice) {
+        utterance.voice = cachedKoreanVoice;
+      }
+
+      activeUtterance = utterance;
+      let advanced = false;
+
+      const advance = () => {
+        if (advanced) return;
+        advanced = true;
+        if (speechSafetyTimer !== null) {
+          window.clearTimeout(speechSafetyTimer);
+          speechSafetyTimer = null;
+        }
+        if (genId !== speechGenId || !koreanSpeechEnabled) {
+          return;
+        }
+        if (chunk.pauseAfterMs > 0 && idx + 1 < chunks.length) {
+          const waitMs =
+            isTensificationContrast && chunks[idx + 1]?.isFinal
+              ? Math.max(chunk.pauseAfterMs, 680)
+              : chunk.pauseAfterMs;
+          speechPauseTimer = window.setTimeout(() => {
+            speechPauseTimer = null;
+            runChunk(idx + 1);
+          }, waitMs);
+        } else {
+          runChunk(idx + 1);
+        }
+      };
+
+      utterance.onend = advance;
+      utterance.onerror = advance;
+
+      const maxWaitMs = Math.max(1700, Math.round((chunk.text.length * 260) / Math.max(0.5, utterance.rate)) + 1000);
+      speechSafetyTimer = window.setTimeout(() => {
+        if (activeUtterance === utterance) {
+          advance();
+        }
+      }, maxWaitMs);
+
+      window.speechSynthesis.speak(utterance);
+    };
+
+    runChunk(0);
+  } catch {
+    notifySpeechComplete();
+    onEnd?.();
+  }
+}
+
 function speakWithDeviceTts(
   text: string,
   rate: number,
@@ -1214,7 +1391,7 @@ function speakWithDeviceTts(
 
   try {
     if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    if (interrupt) {
+    if (interrupt && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       window.speechSynthesis.cancel();
     }
     if (speechSafetyTimer !== null) {
@@ -1222,7 +1399,8 @@ function speakWithDeviceTts(
       speechSafetyTimer = null;
     }
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    const spokenText = normalizeKoreanTtsText(text);
+    const utterance = new SpeechSynthesisUtterance(spokenText);
     utterance.lang = 'ko-KR';
     utterance.rate = rate;
     utterance.pitch = pitch;
@@ -1331,7 +1509,8 @@ export function speakMixedSegments(
       }
 
       const seg = validSegments[idx];
-      const utterance = new SpeechSynthesisUtterance(seg.text);
+      const segText = seg.lang === 'ko-KR' ? normalizeKoreanTtsText(seg.text) : seg.text;
+      const utterance = new SpeechSynthesisUtterance(segText);
       utterance.lang = seg.lang;
       utterance.rate = seg.rate ?? (seg.lang === 'en-US' ? 0.96 : 0.92);
       utterance.pitch = seg.pitch ?? 1.04;
@@ -1406,16 +1585,27 @@ export function speakKorean(
 
   if (interrupt) {
     speechGenId += 1;
+    if (speechPauseTimer !== null) {
+      window.clearTimeout(speechPauseTimer);
+      speechPauseTimer = null;
+    }
     resetAiPlaybackState();
   }
   const myGenId = speechGenId;
 
+  const spokenText = normalizeKoreanTtsText(text);
+  const parsedChunks = parsePauseDelimitedSpeech(spokenText);
   const useAiVoice = Boolean(options?.allowAiVoice) && activeVoicePreset !== 'device';
   if (!useAiVoice) {
-    speakWithDeviceTts(text, rate, pitch, onEnd, interrupt);
+    if (parsedChunks) {
+      speakSequenceWithDeviceTts(parsedChunks, rate, pitch, myGenId, onEnd, interrupt);
+    } else {
+      speakWithDeviceTts(spokenText, rate, pitch, onEnd, interrupt);
+    }
     return;
   }
 
+  const aiSpokenText = stripPauseDelimitersForAi(spokenText);
   const chosenVoice = activeVoicePreset as 'Kore' | 'Zephyr' | 'Puck';
   speechInFlight = true;
 
@@ -1430,7 +1620,7 @@ export function speakKorean(
     }
   }, 8500);
 
-  void fetchOrLoadAiSpeechBuffer(text, chosenVoice)
+  void fetchOrLoadAiSpeechBuffer(aiSpokenText, chosenVoice)
     .then((buffer) => {
       if (myGenId !== speechGenId || !koreanSpeechEnabled) {
         return;
@@ -1443,7 +1633,11 @@ export function speakKorean(
       }
       const message = err instanceof Error ? err.message : 'AI 음성 생성 중 오류가 발생했습니다.';
       emitTtsError(message);
-      speakWithDeviceTts(text, rate, pitch, onEnd, interrupt);
+      if (parsedChunks) {
+        speakSequenceWithDeviceTts(parsedChunks, rate, pitch, myGenId, onEnd, interrupt);
+      } else {
+        speakWithDeviceTts(spokenText, rate, pitch, onEnd, interrupt);
+      }
     });
 }
 
@@ -2396,8 +2590,13 @@ const BGM_VOLUME_GAINS: Record<BgmVolumeLevel, { normal: number; ducked: number 
   3: { normal: 0.54, ducked: 0.19 },
 };
 
+const BGM_IDLE_MAX_STEPS = 128; // 2 full 64-step loops before auto-stopping on idle
+
 let bgmTimerId: number | null = null;
 let bgmActiveTrack: BgmTrackId | null = null;
+let bgmDesiredTrack: BgmTrackId | null = null;
+let bgmIdleStopped = false;
+let bgmStepsSinceInteraction = 0;
 let bgmNextTime = 0;
 let bgmStep = 0;
 let bgmMasterGain: GainNode | null = null;
@@ -2406,6 +2605,13 @@ let bgmDucked = false;
 let bgmPaused = false;
 let bgmVolumeLevel: BgmVolumeLevel = 2;
 let bgmNoiseBuffer: AudioBuffer | null = null;
+
+function clearBgmTimer(): void {
+  if (bgmTimerId !== null) {
+    window.clearInterval(bgmTimerId);
+    bgmTimerId = null;
+  }
+}
 
 function getTargetBgmGain(): number {
   if (bgmPaused) return 0;
@@ -2943,19 +3149,23 @@ function scheduleCarolStep(ctx: AudioContext, dest: GainNode, step: number, time
 }
 
 /**
- * Starts looping copyright-free Web Audio BGM for all 5 tracks ('retro2d', 'memeShorts', 'chillLounge', 'latin', 'carol')
+ * Starts looping copyright-free Web Audio BGM for all 5 tracks ('retro2d', 'memeShorts', 'chillLounge', 'latin', 'carol').
+ * Automatically pauses after 2 full loops (128 steps) with no user interaction, and resumes on next user activity.
  */
 export function startBgm(track: BgmTrackId): void {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
+    bgmDesiredTrack = track;
+    bgmIdleStopped = false;
     if (bgmActiveTrack === track && bgmTimerId !== null) {
       return;
     }
-    stopBgm();
+    clearBgmTimer();
     const dest = ensureBgmGain(ctx);
     bgmActiveTrack = track;
     bgmStep = 0;
+    bgmStepsSinceInteraction = 0;
     bgmNextTime = ctx.currentTime + 0.05;
 
     const bpm =
@@ -2971,11 +3181,17 @@ export function startBgm(track: BgmTrackId): void {
     const scheduleAhead = () => {
       const currentCtx = getAudioContext();
       if (!currentCtx || bgmActiveTrack !== track) return;
-      if (currentCtx.state === 'suspended') return;
+      if (currentCtx.state === 'suspended' || bgmPaused) return;
       if (bgmNextTime < currentCtx.currentTime - 0.25) {
         bgmNextTime = currentCtx.currentTime + 0.04;
       }
       while (bgmNextTime < currentCtx.currentTime + 0.16) {
+        if (bgmStepsSinceInteraction >= BGM_IDLE_MAX_STEPS) {
+          clearBgmTimer();
+          bgmActiveTrack = null;
+          bgmIdleStopped = true;
+          return;
+        }
         if (track === 'retro2d') {
           scheduleRetroStep(currentCtx, dest, bgmStep, bgmNextTime, stepDur);
         } else if (track === 'memeShorts') {
@@ -2989,6 +3205,7 @@ export function startBgm(track: BgmTrackId): void {
         }
         bgmNextTime += stepDur;
         bgmStep = (bgmStep + 1) % 64;
+        bgmStepsSinceInteraction += 1;
       }
     };
 
@@ -3000,14 +3217,31 @@ export function startBgm(track: BgmTrackId): void {
 }
 
 /**
+ * Resets the idle 2-loop BGM counter on user interaction and resumes BGM if it had auto-stopped due to idle.
+ */
+export function notifyUserBgmActivity(): void {
+  bgmStepsSinceInteraction = 0;
+  try {
+    const ctx = getAudioContext();
+    if (bgmIdleStopped && bgmDesiredTrack && !bgmPaused && ctx) {
+      const trackToResume = bgmDesiredTrack;
+      bgmIdleStopped = false;
+      startBgm(trackToResume);
+    }
+  } catch {
+    // Silent fallback
+  }
+}
+
+/**
  * Stops active Web Audio BGM cleanly
  */
 export function stopBgm(): void {
-  if (bgmTimerId !== null) {
-    window.clearInterval(bgmTimerId);
-    bgmTimerId = null;
-  }
+  clearBgmTimer();
   bgmActiveTrack = null;
+  bgmDesiredTrack = null;
+  bgmIdleStopped = false;
+  bgmStepsSinceInteraction = 0;
 }
 
 /**

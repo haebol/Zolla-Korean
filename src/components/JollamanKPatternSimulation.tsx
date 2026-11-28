@@ -163,10 +163,10 @@ const KPatternStageInner: React.FC<{
     seriesNum: 15,
     seriesTitle:
       part === 'pattern'
-        ? '15-1. 졸라K패턴맨 (6종)'
+        ? '15-1. J-K패턴맨 (6종)'
         : part === 'countday'
-        ? '15-2. 졸라숫자·요일맨 (6종)'
-        : '15. 졸라K패턴·숫자·요일맨 (12종)',
+        ? '15-2. J-숫자·요일맨 (6종)'
+        : '15. J-K패턴·숫자·요일맨 (12종)',
     items,
     audioEnabled,
     bgmTrack: 'chillLounge',
@@ -396,14 +396,14 @@ const KPatternStageInner: React.FC<{
       icon="🚀"
       title={
         part === 'pattern'
-          ? '15-1. 졸라K패턴맨 (6종)'
+          ? '15-1. J-K패턴맨 (6종)'
           : part === 'countday'
-          ? '15-2. 졸라숫자·요일맨 (6종)'
-          : '15. 졸라K패턴·숫자·요일맨 (7탄 12종)'
+          ? '15-2. J-숫자·요일맨 (6종)'
+          : '15. J-K패턴·숫자·요일맨 (7탄 12종)'
       }
       accentButtonClass="bg-indigo-600 hover:bg-indigo-700"
       stageBgClass="bg-indigo-950"
-      ariaLabel="졸라K패턴 숫자 요일 시뮬레이션 무대"
+      ariaLabel="J-K패턴 숫자 요일 시뮬레이션 무대"
       cameraViewBox={shorts.computeViewBox(jollaX, jollaY)}
       phase={phase}
       walkTime={anim.walkTime}
@@ -430,7 +430,7 @@ const KPatternStageInner: React.FC<{
       pillWidth={items.length > 8 ? 80 : 96}
       pillHeight={items.length > 8 ? 35 : 42}
       getTokenText={(i) => i.skyLabel}
-      walkingHint="위에서 K-패턴이나 숫자·요일을 고르면 졸라맨의 개그가 시작돼요!"
+      walkingHint="위에서 K-패턴이나 숫자·요일을 고르면 J-man의 개그가 시작돼요!"
       activeCaption={`${selectedItem.resultDisplay} · ${selectedItem.gagLine}`}
       revealAriaLabel={`${selectedItem.resultDisplay} 정답`}
       revealGlyph={selectedItem.revealGlyph}

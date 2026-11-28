@@ -6,26 +6,24 @@ export type IrregularKey =
   | '듣다'
   | '짓다'
   | '부르다'
-  | '아프다'
   | '파랗다'
-  | '만들다'
-  | '하다';
+  | '푸르다'
+  | '푸다';
 
 export type IrregularRuleGroup = 'winter' | 'sound' | 'craft' | 'magic';
 
 export function getIrregularGroup(key: IrregularKey): IrregularRuleGroup {
   switch (key) {
     case '춥다':
+    case '푸다':
       return 'winter';
     case '듣다':
     case '부르다':
       return 'sound';
     case '짓다':
-    case '아프다':
-    case '만들다':
+    case '푸르다':
       return 'craft';
     case '파랗다':
-    case '하다':
       return 'magic';
   }
 }

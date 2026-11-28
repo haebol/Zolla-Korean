@@ -48,6 +48,7 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
 
 const SERIES4_MEANINGS: Record<CompoundVowelKey, string> = {
   'ㅐ': 'Frog',
@@ -80,7 +81,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '애',
     triggerWord: '개구리',
     calloutText: '혼자 산책 중 → 연못 풍덩!!',
-    gagSummary: '혼자 걷던 졸라맨이 나타난 개구리의 긴 혀에 감겨 연못 한가운데로 풍덩 내동댕이쳐진다!!',
+    gagSummary: '혼자 걷던 J-man이 나타난 개구리의 긴 혀에 감겨 연못 한가운데로 풍덩 내동댕이쳐진다!!',
     color: '#16A34A',
     skyX: 75,
     skyY: 64,
@@ -90,7 +91,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '얘',
     triggerWord: '얘기',
     calloutText: '집에서 여친 등장 → 얘기 기관총!!',
-    gagSummary: '집에서 나온 여친이 "얘기" 글자를 기관총처럼 쏘아대자 졸라맨이 귀를 틀어막고 뒤로 밀려나 어지러워한다!!',
+    gagSummary: '집에서 나온 여친이 "얘기" 글자를 기관총처럼 쏘아대자 J-man이 귀를 틀어막고 뒤로 밀려나 어지러워한다!!',
     color: '#EC4899',
     skyX: 160,
     skyY: 84,
@@ -100,7 +101,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '에',
     triggerWord: '게',
     calloutText: '혼자 쉬다 꽃게 습격! 여친 구출!!',
-    gagSummary: '해변 벤치에 혼자 쉬던 졸라맨이 꽃게에게 물려가자 여친이 나타나 튜브 스윙 한 방으로 꽃게를 날려버리고 구해준다!!',
+    gagSummary: '해변 벤치에 혼자 쉬던 J-man이 꽃게에게 물려가자 여친이 나타나 튜브 스윙 한 방으로 꽃게를 날려버리고 구해준다!!',
     color: '#EF4444',
     skyX: 245,
     skyY: 62,
@@ -110,7 +111,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '예',
     triggerWord: '계란',
     calloutText: '계란 폭격 쓰러짐 → 여친이 닭 퇴치!!',
-    gagSummary: '언덕 아래 있던 졸라맨이 계란 10개 공격에 쓰러지자 언덕 위에 있던 여친이 놀란 표정을 짓더니 닭을 쫓아낸다!!',
+    gagSummary: '언덕 아래 있던 J-man이 계란 10개 공격에 쓰러지자 언덕 위에 있던 여친이 놀란 표정을 짓더니 닭을 쫓아낸다!!',
     color: '#F59E0B',
     skyX: 330,
     skyY: 84,
@@ -120,7 +121,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '와',
     triggerWord: '사과',
     calloutText: '양끝 만남 → 빨간 사과 선물 💖',
-    gagSummary: '왼쪽 끝에서 온 졸라맨이 사과나무에서 빨간 사과를 따서 오른쪽 끝에서 온 여친에게 선물하자 여친이 행복해한다!!',
+    gagSummary: '왼쪽 끝에서 온 J-man이 사과나무에서 빨간 사과를 따서 오른쪽 끝에서 온 여친에게 선물하자 여친이 행복해한다!!',
     color: '#DC2626',
     skyX: 415,
     skyY: 64,
@@ -130,7 +131,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '왜',
     triggerWord: '왜',
     calloutText: '여친 눈물 따귀!! 왜?!',
-    gagSummary: '여친이 나타나 서럽게 울더니 갑자기 졸라맨 따귀를 짝 때리고 가버려 머리 위에 물음표와 "왜?!"가 뜬다!!',
+    gagSummary: '여친이 나타나 서럽게 울더니 갑자기 J-man 따귀를 짝 때리고 가버려 머리 위에 물음표와 "왜?!"가 뜬다!!',
     color: '#DB2777',
     skyX: 500,
     skyY: 84,
@@ -140,7 +141,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '외',
     triggerWord: '회오리',
     calloutText: '따귀 직후 거대 회오리 → 머리 푹!!',
-    gagSummary: '따귀 맞고 멍해 있던 졸라맨을 거대한 회오리가 빨아들여 빙글빙글 돌린 뒤 하늘에서 떨어뜨려 땅에 머리부터 꽂힌다!!',
+    gagSummary: '따귀 맞고 멍해 있던 J-man을 거대한 회오리가 빨아들여 빙글빙글 돌린 뒤 하늘에서 떨어뜨려 땅에 머리부터 꽂힌다!!',
     color: '#0EA5E9',
     skyX: 585,
     skyY: 62,
@@ -149,8 +150,8 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     char: 'ㅝ',
     sound: '워',
     triggerWord: '원숭이',
-    calloutText: '바나나 3방 괴롭힘 → 슈퍼 졸라맨 구출!!',
-    gagSummary: '나무 위 원숭이가 여친에게 바나나 3개를 던져 괴롭히자 슈퍼맨 망토를 맨 졸라맨이 하늘에서 날아와 원숭이를 날려버리고 여친과 포옹한다!!',
+    calloutText: '바나나 3방 괴롭힘 → 슈퍼 J-man 구출!!',
+    gagSummary: '나무 위 원숭이가 여친에게 바나나 3개를 던져 괴롭히자 슈퍼맨 망토를 맨 J-man이 하늘에서 날아와 원숭이를 날려버리고 여친과 포옹한다!!',
     color: '#0284C7',
     skyX: 670,
     skyY: 84,
@@ -160,7 +161,7 @@ export const COMPOUND_VOWELS: CompoundVowelItem[] = [
     sound: '웨',
     triggerWord: '웨딩',
     calloutText: '꽃·레이스 웨딩식장 → 무릎 꿇고 반지 선물 💍',
-    gagSummary: '꽃과 레이스로 꾸며진 웨딩 식장에서 행복한 둘, 졸라맨이 무릎 꿇은 옆모습으로 반짝이는 반지를 선물하며 결혼한다!!',
+    gagSummary: '꽃과 레이스로 꾸며진 웨딩 식장에서 행복한 둘, J-man이 무릎 꿇은 옆모습으로 반짝이는 반지를 선물하며 결혼한다!!',
     color: '#E11D48',
     skyX: 755,
     skyY: 64,
@@ -220,7 +221,7 @@ export const JollamanCompoundVowelSimulation: React.FC<JollamanCompoundVowelSimu
     handleItemClick: handleVowelClick,
   } = useJollamanStageEngine<CompoundVowelItem, CompoundVowelKey>({
     seriesNum: 4,
-    seriesTitle: '4. 졸라복합모음맨 (ㅐ ~ ㅢ)',
+    seriesTitle: '4. J-복합모음맨 (ㅐ ~ ㅢ)',
     items: COMPOUND_VOWELS,
     audioEnabled,
     bgmTrack: 'latin',
@@ -640,13 +641,16 @@ export const JollamanCompoundVowelSimulation: React.FC<JollamanCompoundVowelSimu
     }
   }
 
+  const { t } = useI18n();
+  const seriesUi = t.series[4];
+
   return (
     <JollamanStageShell
       icon="✨"
-      title="4. 졸라복합모음맨 (ㅐ ~ ㅢ)"
+      title={seriesUi.title}
       accentButtonClass="bg-emerald-600 hover:bg-emerald-700"
       stageBgClass="bg-sky-100"
-      ariaLabel="졸라맨 4 복합 모음 2D 시뮬레이션 무대"
+      ariaLabel={seriesUi.stageAria}
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
@@ -658,7 +662,7 @@ export const JollamanCompoundVowelSimulation: React.FC<JollamanCompoundVowelSimu
         onToggle: () => setBgmEnabled((prev) => !prev),
         activeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100',
         activeLabel: '🎵 힐링 BGM',
-        title: '오래 듣기 편한 힐링 로파이 배경음악 켜기/끄기',
+        title: seriesUi.bgmTitle,
       }}
       items={COMPOUND_VOWELS}
       selectedItem={selectedVowel}
@@ -671,7 +675,7 @@ export const JollamanCompoundVowelSimulation: React.FC<JollamanCompoundVowelSimu
       onSelectItem={handleVowelClick}
       onResetToWalking={resetToWalking}
       captionBarWidth={540}
-      walkingHint="하늘의 복합 모음 (ㅐ ~ ㅢ)을 눌러보세요!"
+      walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedVowel.char} · ${selectedVowel.sound} · ${selectedVowel.triggerWord} (${selectedVowel.calloutText})`}
       revealAriaLabel={`${selectedVowel.char} ${selectedVowel.sound}, ${selectedVowel.triggerWord} 학습 화면`}
       revealGlyph={selectedVowel.char}

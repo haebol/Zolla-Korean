@@ -29,6 +29,7 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
 
 const SERIES3_MEANINGS: Record<Episode3CharKey, string> = {
   'ㄲ': 'Crow',
@@ -55,7 +56,7 @@ export const JOLLAMAN3_ITEMS: Episode3Item[] = [
     char: 'ㄲ',
     sound: '쌍기역',
     triggerWord: '까마귀',
-    gagSummary: '해질녘 숲길에서 대왕 까마귀 떼가 날아와 졸라맨의 머리를 콕콕 쪼아 뿔혹이 솟아오른다!! 까악!!',
+    gagSummary: '해질녘 숲길에서 대왕 까마귀 떼가 날아와 J-man의 머리를 콕콕 쪼아 뿔혹이 솟아오른다!! 까악!!',
     sceneTheme: 'sunset',
     sceneLabel: '해질녘 숲길',
     color: '#DC2626',
@@ -66,7 +67,7 @@ export const JOLLAMAN3_ITEMS: Episode3Item[] = [
     char: 'ㄸ',
     sound: '쌍디귿',
     triggerWord: '똥',
-    gagSummary: '해질녘 숲길에 강아지가 똥을 남기고 총총 걸어 나가고, 모르고 걷던 졸라맨이 그대로 밟아버린다!! 똥!!',
+    gagSummary: '해질녘 숲길에 강아지가 똥을 남기고 총총 걸어 나가고, 모르고 걷던 J-man이 그대로 밟아버린다!! 똥!!',
     sceneTheme: 'sunset',
     sceneLabel: '해질녘 숲길',
     color: '#92400E',
@@ -77,7 +78,7 @@ export const JOLLAMAN3_ITEMS: Episode3Item[] = [
     char: 'ㅃ',
     sound: '쌍비읍',
     triggerWord: '뽀뽀',
-    gagSummary: '리본과 치마를 입은 여성 졸라맨이 나와 뺨을 짝 때리더니 모자 쓴 다른 졸라맨에게 뽀뽀해 무릎 꿇고 쓰러진다!!',
+    gagSummary: '리본과 치마를 입은 여성 J-man이 나와 뺨을 짝 때리더니 모자 쓴 다른 J-man에게 뽀뽀해 무릎 꿇고 쓰러진다!!',
     sceneTheme: 'sunset',
     sceneLabel: '노을 공원길',
     color: '#EC4899',
@@ -88,7 +89,7 @@ export const JOLLAMAN3_ITEMS: Episode3Item[] = [
     char: 'ㅆ',
     sound: '쌍시옷',
     triggerWord: '쓰레기차',
-    gagSummary: '무릎 꿇고 쓰러진 졸라맨 앞에 쓰레기차가 오더니 졸라맨을 싣고 그대로 달려간다!! 부릉~',
+    gagSummary: '무릎 꿇고 쓰러진 J-man 앞에 쓰레기차가 오더니 J-man을 싣고 그대로 달려간다!! 부릉~',
     sceneTheme: 'sunset',
     sceneLabel: '노을 공원길',
     color: '#16A34A',
@@ -99,7 +100,7 @@ export const JOLLAMAN3_ITEMS: Episode3Item[] = [
     char: 'ㅉ',
     sound: '쌍지읒',
     triggerWord: '짝꿍',
-    gagSummary: '사라진 방향에서 다시 나타난 쓰레기차가 졸라맨을 내려주고, 울고 있는 졸라맨에게 짝꿍이 다가와 어깨동무를 해준다!!',
+    gagSummary: '사라진 방향에서 다시 나타난 쓰레기차가 J-man을 내려주고, 울고 있는 J-man에게 짝꿍이 다가와 어깨동무를 해준다!!',
     sceneTheme: 'sunset',
     sceneLabel: '따뜻한 노을길',
     color: '#0D9488',
@@ -149,7 +150,7 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
     handleItemClick,
   } = useJollamanStageEngine<Episode3Item, Episode3CharKey>({
     seriesNum: 3,
-    seriesTitle: '3. 졸라쌍자음맨 (ㄲ ~ ㅉ)',
+    seriesTitle: '3. J-쌍자음맨 (ㄲ ~ ㅉ)',
     items: JOLLAMAN3_ITEMS,
     audioEnabled,
     bgmTrack: 'memeShorts',
@@ -343,16 +344,18 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
     }
   }
 
+  const { t } = useI18n();
+  const seriesUi = t.series[3];
   const revealSubtitle = tRevealSubtitle(3, selectedItem.char, selectedItem.gagSummary);
   const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
 
   return (
     <JollamanStageShell
       icon="🔥"
-      title="3. 졸라쌍자음맨 (ㄲ ~ ㅉ)"
+      title={seriesUi.title}
       accentButtonClass="bg-amber-600 hover:bg-amber-700"
       stageBgClass="bg-sky-100"
-      ariaLabel="졸라맨 3 쌍자음 2D 시뮬레이션 무대"
+      ariaLabel={seriesUi.stageAria}
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
@@ -364,7 +367,7 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
         onToggle: () => setBgmEnabled((prev) => !prev),
         activeClass: 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100',
         activeLabel: '🎵 밈 BGM',
-        title: '유튜브 밈 하이퍼 코믹 배경음악 켜기/끄기',
+        title: seriesUi.bgmTitle,
       }}
       items={JOLLAMAN3_ITEMS}
       selectedItem={selectedItem}
@@ -377,7 +380,7 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
       captionBarWidth={540}
-      walkingHint="하늘의 쌍자음 (ㄲ ~ ㅉ)을 눌러보세요!"
+      walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedItem.char} · ${selectedItem.sound} · ${selectedItem.triggerWord}`}
       revealAriaLabel={`${selectedItem.char} ${selectedItem.sound}, ${selectedItem.triggerWord} 학습 화면`}
       revealGlyph={selectedItem.char}

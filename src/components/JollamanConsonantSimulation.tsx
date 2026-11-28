@@ -29,6 +29,7 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
 
 export interface ConsonantWord {
   word: string;
@@ -74,7 +75,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
     soundCue: 'n',
     ttsSoundCue: '느',
     triggerWord: '나무',
-    gagSummary: '가로수 나무가 쓰러져 졸라맨이 납작!',
+    gagSummary: '가로수 나무가 쓰러져 J-man이 납작!',
     sceneTheme: 'sunset',
     color: '#F97316',
     skyX: 136,
@@ -108,7 +109,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
     soundCue: 'r / l',
     ttsSoundCue: '르',
     triggerWord: '로켓',
-    gagSummary: '로켓이 미사일처럼 날아와 졸라맨을 하늘로 날려버린다!!',
+    gagSummary: '로켓이 미사일처럼 날아와 J-man을 하늘로 날려버린다!!',
     sceneTheme: 'space',
     color: '#22C55E',
     skyX: 268,
@@ -159,7 +160,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
     soundCue: 's / t',
     ttsSoundCue: '스',
     triggerWord: '사자',
-    gagSummary: '사자가 입을 크게 벌려 어흥! 포효하자 졸라맨이 오들오들!',
+    gagSummary: '사자가 입을 크게 벌려 어흥! 포효하자 J-man이 오들오들!',
     sceneTheme: 'savannah',
     color: '#0EA5E9',
     skyX: 466,
@@ -210,7 +211,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
     soundCue: 'ch / t',
     ttsSoundCue: '츠',
     triggerWord: '춤',
-    gagSummary: '사방이 어두워지고 미러볼이 내려오며 비트가 터져 졸라맨이 격렬하게 브레이크 댄스를 춘다!!',
+    gagSummary: '사방이 어두워지고 미러볼이 내려오며 비트가 터져 J-man이 격렬하게 브레이크 댄스를 춘다!!',
     sceneTheme: 'disco',
     color: '#8B5CF6',
     skyX: 666,
@@ -328,7 +329,7 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
     handleItemClick: handleConsonantClick,
   } = useJollamanStageEngine<ConsonantItem, string>({
     seriesNum: 1,
-    seriesTitle: '1. 졸라자음맨 (ㄱ ~ ㅎ)',
+    seriesTitle: '1. J-자음맨 (ㄱ ~ ㅎ)',
     items: KOREAN_CONSONANTS,
     audioEnabled,
     bgmTrack: 'chillLounge',
@@ -752,6 +753,8 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
     (phase === 'aftermath' || phase === 'reveal') &&
     (activeChar === 'ㄱ' || activeChar === 'ㅍ');
 
+  const { t } = useI18n();
+  const seriesUi = t.series[1];
   const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
   const localizedMeaning = tWordMeaning(
     1,
@@ -762,10 +765,10 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
   return (
     <JollamanStageShell
       icon="🏃"
-      title="1. 졸라자음맨 (ㄱ ~ ㅎ)"
+      title={seriesUi.title}
       accentButtonClass="bg-rose-600 hover:bg-rose-700"
       stageBgClass="bg-sky-100"
-      ariaLabel="졸라맨 한글 자음 2D 시뮬레이션 무대"
+      ariaLabel={seriesUi.stageAria}
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
@@ -777,7 +780,7 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
         onToggle: () => setBgmEnabled((v) => !v),
         activeClass: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
         activeLabel: '🎵 힐링 BGM 켜짐',
-        title: '따뜻한 로파이 힐링 배경음악 켜기/끄기',
+        title: seriesUi.bgmTitle,
       }}
       items={KOREAN_CONSONANTS}
       selectedItem={selectedConsonant}
@@ -790,7 +793,7 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
       onSelectItem={handleConsonantClick}
       onResetToWalking={resetToWalking}
       captionBarWidth={540}
-      walkingHint="하늘의 자음 (ㄱ ~ ㅎ)을 눌러보세요!"
+      walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedConsonant.char} · ${selectedConsonant.name} [${selectedConsonant.soundCue}] · ${selectedConsonant.triggerWord} (${localizedMeaning})`}
       revealAriaLabel={`${selectedConsonant.char} ${selectedConsonant.name}, ${selectedConsonant.triggerWord} 학습 화면`}
       revealGlyph={selectedConsonant.char}

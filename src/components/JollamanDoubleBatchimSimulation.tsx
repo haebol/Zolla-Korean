@@ -143,7 +143,7 @@ export interface DoubleBatchimItem {
 }
 
 /**
- * PART 1 (앞소리 8종 — 졸라맨 & 친구 둘의 겹받침 놀이공원 대모험!):
+ * PART 1 (앞소리 8종 — J-man & 친구 둘의 겹받침 놀이공원 대모험!):
  * ㄳ→ㄱ, ㄵ→ㄴ, ㄶ→ㄴ, ㄼ→ㄹ(원칙 짧다!), ㄽ→ㄹ, ㄾ→ㄹ, ㅀ→ㄹ(연음), ㅄ→ㅂ
  */
 export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
@@ -154,7 +154,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '몫 [목]',
     pronunciation: '목',
     sampleSyllable: '몫',
-    gagSummary: '피자집 테이블에 차려진 6조각 피자! 눈 깜짝할 새 5조각이 순삭되고 졸라맨이 겨우 남은 마지막 한 조각을 사수한다. "내 몫!!"',
+    gagSummary: '피자집 테이블에 차려진 6조각 피자! 눈 깜짝할 새 5조각이 순삭되고 J-man이 겨우 남은 마지막 한 조각을 사수한다. "내 몫!!"',
     color: '#EA580C',
     skyX: 88,
     skyY: 60,
@@ -166,7 +166,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '앉다 [안따]',
     pronunciation: '안따',
     sampleSyllable: '앉',
-    gagSummary: '수영장 플라잉체어에 앉아 쉬던 졸라맨! 갑자기 의자 스프링이 띠용 발사되어 수영장에 풍덩 빠지고 ㄴ만 남는다!',
+    gagSummary: '수영장 플라잉체어에 앉아 쉬던 J-man! 갑자기 의자 스프링이 띠용 발사되어 수영장에 풍덩 빠지고 ㄴ만 남는다!',
     color: '#0EA5E9',
     skyX: 206,
     skyY: 84,
@@ -178,7 +178,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '많네 [만네]',
     pronunciation: '만네',
     sampleSyllable: '많',
-    gagSummary: '실내 볼풀장에 풍덩 뛰어든 졸라맨! 알록달록 공이 너무 많아 폭 파묻히고, 공 사이로 두 눈과 ㄴ만 빼꼼 나온다!',
+    gagSummary: '실내 볼풀장에 풍덩 뛰어든 J-man! 알록달록 공이 너무 많아 폭 파묻히고, 공 사이로 두 눈과 ㄴ만 빼꼼 나온다!',
     color: '#2563EB',
     skyX: 324,
     skyY: 60,
@@ -190,7 +190,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '짧다 [짤따]',
     pronunciation: '짤따',
     sampleSyllable: '짧',
-    gagSummary: '놀이공원 초단축 30cm 롤러코스터! 출발하자마자 0.1초 만에 도착해버린 졸라맨이 어리둥절한 표정으로 ㄹ을 가리킨다!',
+    gagSummary: '놀이공원 초단축 30cm 롤러코스터! 출발하자마자 0.1초 만에 도착해버린 J-man이 어리둥절한 표정으로 ㄹ을 가리킨다!',
     color: '#EC4899',
     skyX: 442,
     skyY: 84,
@@ -214,7 +214,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '핥다 [할따]',
     pronunciation: '할따',
     sampleSyllable: '핥',
-    gagSummary: '커다란 3단 아이스크림을 먹으려던 졸라맨! 핥으려는 순간 지나가던 귀여운 강아지가 낼름 먼저 핥아먹어버리고 ㄹ만 남는다!',
+    gagSummary: '커다란 3단 아이스크림을 먹으려던 J-man! 핥으려는 순간 지나가던 귀여운 강아지가 낼름 먼저 핥아먹어버리고 ㄹ만 남는다!',
     color: '#D97706',
     skyX: 678,
     skyY: 84,
@@ -226,7 +226,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '싫어 [시러]',
     pronunciation: '시러',
     sampleSyllable: '싫',
-    gagSummary: '어두워진 놀이공원의 귀신·좀비 퍼레이드! 귀신에게 붙잡힌 졸라맨이 "싫어!!" 외치고 ㄹ만 남고 [시러]로 연음!',
+    gagSummary: '어두워진 놀이공원의 귀신·좀비 퍼레이드! 귀신에게 붙잡힌 J-man이 "싫어!!" 외치고 ㄹ만 남고 [시러]로 연음!',
     color: '#16A34A',
     skyX: 796,
     skyY: 60,
@@ -406,8 +406,8 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   const activeItems = part === 'back' ? DOUBLE_BATCHIM_BACK_ITEMS : DOUBLE_BATCHIM_FRONT_ITEMS;
   const partTitle =
     part === 'back'
-      ? '7-2. 졸라겹자음맨 2'
-      : '7-1. 졸라겹자음맨 1';
+      ? '7-2. J-겹자음맨 2'
+      : '7-1. J-겹자음맨 1';
 
   const {
     phase,

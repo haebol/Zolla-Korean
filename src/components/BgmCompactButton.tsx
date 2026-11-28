@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BgmVolumeLevel, playCutePop } from '../utils/audio';
+import { useI18n } from '../context/I18nContext';
 
 interface BgmCompactButtonProps {
   enabled: boolean;
@@ -22,6 +23,7 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
 }) => {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!open) return;
@@ -39,8 +41,8 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
       {open && (
         <div
           role="group"
-          aria-label="BGM 음량 3단 조절"
-          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-40 flex items-stretch border border-[#0F172A] bg-[#FFFFFF] shadow-md divide-x divide-[#0F172A]"
+          aria-label={t.stage.bgmVolumeGroupAria}
+          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 z-40 flex items-stretch border border-slate-900 bg-white shadow-md divide-x divide-slate-900"
         >
           {([1, 2, 3] as BgmVolumeLevel[]).map((lvl) => (
             <button
@@ -55,12 +57,12 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
                 onSelectVolume(lvl);
                 setOpen(false);
               }}
-              className={`font-mono-num w-6 h-6 sm:w-7 sm:h-7 text-[11px] sm:text-xs font-bold leading-none transition-colors cursor-pointer ${
+              className={`font-mono-num w-7 h-7 text-xs font-bold leading-none transition-colors cursor-pointer ${
                 enabled && volumeLevel === lvl
-                  ? 'bg-[#DC2626] text-white'
-                  : 'bg-[#FFFFFF] text-[#0F172A] hover:bg-[#F8FAFC]'
+                  ? 'bg-rose-50 text-[#DC2626]'
+                  : 'bg-white text-slate-700 hover:bg-slate-50'
               }`}
-              title={`BGM 음량 ${lvl}단계`}
+              title={t.stage.bgmVolumeLevelTitle(lvl)}
             >
               {lvl}
             </button>
@@ -72,10 +74,10 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
               if (enabled) onToggleEnabled();
               setOpen(false);
             }}
-            className="px-1.5 sm:px-2 h-6 sm:h-7 text-[11px] font-bold bg-[#FFFFFF] text-slate-600 hover:bg-slate-100 hover:text-[#0F172A] whitespace-nowrap cursor-pointer"
-            title="BGM 끄기"
+            className="px-2 h-7 text-xs font-bold bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap cursor-pointer"
+            title={t.stage.bgmOffTitle}
           >
-            끄기
+            {t.stage.bgmOffLabel}
           </button>
         </div>
       )}
@@ -92,13 +94,13 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
             setOpen((v) => !v);
           }
         }}
-        title={enabled ? 'BGM 음량(1·2·3) / 끄기' : 'BGM 켜기'}
-        aria-label={enabled ? 'BGM 음량 및 끄기 열기' : 'BGM 켜기'}
+        title={enabled ? t.stage.bgmOpenVolumeTitle : t.stage.bgmOnTitle}
+        aria-label={enabled ? t.stage.bgmOpenVolumeAria : t.stage.bgmOnTitle}
         aria-expanded={open}
-        className={`w-6 h-6 sm:w-7 sm:h-7 flex items-center justify-center rounded-none border text-[11px] sm:text-xs font-bold transition-colors shrink-0 cursor-pointer ${
+        className={`w-7 h-7 flex items-center justify-center border border-slate-900 text-xs font-bold transition-colors shrink-0 cursor-pointer ${
           enabled
-            ? 'bg-[#DC2626] border-[#DC2626] text-white hover:bg-[#B91C1C]'
-            : 'bg-[#FFFFFF] border-[#0F172A] text-slate-400 hover:text-[#0F172A] hover:bg-[#F8FAFC]'
+            ? 'bg-rose-50 text-[#DC2626]'
+            : 'bg-white text-slate-400 hover:text-slate-900 hover:bg-slate-50'
         }`}
       >
         🎵

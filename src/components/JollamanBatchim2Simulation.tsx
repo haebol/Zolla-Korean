@@ -308,7 +308,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
     handleItemClick,
   } = useJollamanStageEngine<Batchim2Item, Batchim2Key>({
     seriesNum: 6,
-    seriesTitle: '6. 졸라받침맨 2 (끝소리 변신)',
+    seriesTitle: '6. J-받침맨 2 (끝소리 변신)',
     items: BATCHIM2_ITEMS,
     audioEnabled,
     bgmTrack: 'retro2d',
@@ -676,10 +676,10 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
   return (
     <JollamanStageShell
       icon="⚡"
-      title="6. 졸라받침맨 2 (끝소리 3대장 변신)"
+      title="6. J-받침맨 2 (끝소리 3대장 변신)"
       accentButtonClass="bg-violet-600 hover:bg-violet-700"
       stageBgClass="bg-sky-100"
-      ariaLabel="졸라맨 6 받침 2탄 끝소리 3대장 변신 2D 시뮬레이션 무대"
+      ariaLabel="J-man 6 받침 2탄 끝소리 3대장 변신 2D 시뮬레이션 무대"
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}

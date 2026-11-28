@@ -169,10 +169,10 @@ const DailyLifeStageInner: React.FC<{
     seriesNum: 14,
     seriesTitle:
       part === 'verb'
-        ? '14-1. 졸라필수동사맨 (8종)'
+        ? '14-1. J-필수동사맨 (8종)'
         : part === 'phrase'
-        ? '14-2. 졸라생존회화맨 (8종)'
-        : '14. 졸라필수동사·회화맨 (16종)',
+        ? '14-2. J-생존회화맨 (8종)'
+        : '14. J-필수동사·회화맨 (16종)',
     items,
     audioEnabled,
     bgmTrack: 'retro2d',
@@ -397,14 +397,14 @@ const DailyLifeStageInner: React.FC<{
       icon="🗣️"
       title={
         part === 'verb'
-          ? '14-1. 졸라필수동사맨 (8종)'
+          ? '14-1. J-필수동사맨 (8종)'
           : part === 'phrase'
-          ? '14-2. 졸라생존회화맨 (8종)'
-          : '14. 졸라필수동사·회화맨 (6탄 16종)'
+          ? '14-2. J-생존회화맨 (8종)'
+          : '14. J-필수동사·회화맨 (6탄 16종)'
       }
       accentButtonClass="bg-rose-600 hover:bg-rose-700"
       stageBgClass="bg-amber-50"
-      ariaLabel="졸라필수동사·생존회화 시뮬레이션 무대"
+      ariaLabel="J-필수동사·생존회화 시뮬레이션 무대"
       cameraViewBox={shorts.computeViewBox(jollaX, jollaY)}
       phase={phase}
       walkTime={anim.walkTime}
@@ -431,7 +431,7 @@ const DailyLifeStageInner: React.FC<{
       pillWidth={items.length > 10 ? 78 : 92}
       pillHeight={items.length > 10 ? 34 : 42}
       getTokenText={(i) => i.skyLabel}
-      walkingHint="위에서 필수 동사나 생존 회화를 누르면 졸라맨이 몸으로 표현해요!"
+      walkingHint="위에서 필수 동사나 생존 회화를 누르면 J-man이 몸으로 표현해요!"
       activeCaption={`${selectedItem.resultDisplay} · ${selectedItem.gagLine}`}
       revealAriaLabel={`${selectedItem.resultDisplay} 정답`}
       revealGlyph={selectedItem.revealGlyph}

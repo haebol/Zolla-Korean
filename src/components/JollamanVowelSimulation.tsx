@@ -30,6 +30,7 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
 
 export interface VowelWord {
   word: string;
@@ -53,7 +54,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅏ',
     sound: '아',
     triggerWord: '아기',
-    gagSummary: '얼굴은 크고 팔다리·몸은 짧은 귀여운 아기가 "으앙~ 으앙~" 계속 울자 육아 중인 졸라맨도 눈물을 찔끔 흘린다!!',
+    gagSummary: '얼굴은 크고 팔다리·몸은 짧은 귀여운 아기가 "으앙~ 으앙~" 계속 울자 육아 중인 J-man도 눈물을 찔끔 흘린다!!',
     color: '#EC4899',
     skyX: 86,
     skyY: 66,
@@ -67,7 +68,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅑ',
     sound: '야',
     triggerWord: '야구공',
-    gagSummary: '아기가 졸라맨을 향해 던진 불꽃 야구공이 배를 정통으로 뚫고 지나간다!! 깡!!',
+    gagSummary: '아기가 J-man을 향해 던진 불꽃 야구공이 배를 정통으로 뚫고 지나간다!! 깡!!',
     color: '#F97316',
     skyX: 178,
     skyY: 84,
@@ -81,7 +82,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅓ',
     sound: '어',
     triggerWord: '어항',
-    gagSummary: '아기가 어항에서 놀다가 풍덩 빠져 거실이 물바다가 되자 졸라맨이 머리를 감싸쥐며 좌절한다!! "안돼~!!"',
+    gagSummary: '아기가 어항에서 놀다가 풍덩 빠져 거실이 물바다가 되자 J-man이 머리를 감싸쥐며 좌절한다!! "안돼~!!"',
     color: '#0EA5E9',
     skyX: 270,
     skyY: 62,
@@ -95,7 +96,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅕ',
     sound: '여',
     triggerWord: '여우',
-    gagSummary: '아기가 화면 밖에서 목줄을 한 여우를 끌고 오더니 여우가 몸을 돌려 방귀를 뿡 뀌어 졸라맨이 기절한다!!',
+    gagSummary: '아기가 화면 밖에서 목줄을 한 여우를 끌고 오더니 여우가 몸을 돌려 방귀를 뿡 뀌어 J-man이 기절한다!!',
     color: '#EA580C',
     skyX: 362,
     skyY: 84,
@@ -123,7 +124,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅛ',
     sound: '요',
     triggerWord: '요요',
-    gagSummary: '아기가 소파 위에 서서 가지고 놀던 요요 줄이 쭉 늘어나더니 졸라맨을 정통으로 맞춰 날려버린다!!',
+    gagSummary: '아기가 소파 위에 서서 가지고 놀던 요요 줄이 쭉 늘어나더니 J-man을 정통으로 맞춰 날려버린다!!',
     color: '#E11D48',
     skyX: 546,
     skyY: 84,
@@ -137,7 +138,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅜ',
     sound: '우',
     triggerWord: '우주선',
-    gagSummary: '깜깜한 밤의 도시를 산책하던 중 우주선이 나타나 아기 졸라맨만 광선으로 데려가버린다!! 아기야~~!!',
+    gagSummary: '깜깜한 밤의 도시를 산책하던 중 우주선이 나타나 아기 J-man만 광선으로 데려가버린다!! 아기야~~!!',
     color: '#10B981',
     skyX: 638,
     skyY: 62,
@@ -151,7 +152,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅠ',
     sound: '유',
     triggerWord: '유령',
-    gagSummary: '깜깜한 밤의 도시에서 "아기야ㅠㅠ" 슬프게 찾던 졸라맨 등 뒤에 유령이 나타나 깜짝 놀란 후 기절한다!!',
+    gagSummary: '깜깜한 밤의 도시에서 "아기야ㅠㅠ" 슬프게 찾던 J-man 등 뒤에 유령이 나타나 깜짝 놀란 후 기절한다!!',
     color: '#0284C7',
     skyX: 730,
     skyY: 84,
@@ -179,7 +180,7 @@ export const KOREAN_VOWELS: VowelItem[] = [
     char: 'ㅣ',
     sound: '이',
     triggerWord: '이빨괴물',
-    gagSummary: '폐가 문을 열자 이빨괴물이 두 번 딱딱거리다가 졸라맨의 이단 날라차기에 산산조각 나 날아가고, 아기 졸라맨이 품에 안기는 해피엔딩!!',
+    gagSummary: '폐가 문을 열자 이빨괴물이 두 번 딱딱거리다가 J-man의 이단 날라차기에 산산조각 나 날아가고, 아기 J-man이 품에 안기는 해피엔딩!!',
     color: '#16A34A',
     skyX: 914,
     skyY: 82,
@@ -242,7 +243,7 @@ export const JollamanVowelSimulation: React.FC<JollamanVowelSimulationProps> = (
     handleItemClick: handleVowelClick,
   } = useJollamanStageEngine<VowelItem, VowelCharKey>({
     seriesNum: 2,
-    seriesTitle: '2. 졸라모음맨 (ㅏ ~ ㅣ)',
+    seriesTitle: '2. J-모음맨 (ㅏ ~ ㅣ)',
     items: KOREAN_VOWELS,
     audioEnabled,
     bgmTrack: 'retro2d',
@@ -564,15 +565,17 @@ export const JollamanVowelSimulation: React.FC<JollamanVowelSimulationProps> = (
   const happyReunionInHaunted =
     activeChar === 'ㅣ' && ((phase === 'action' && anim.actionT >= 0.72) || phase === 'aftermath' || phase === 'reveal');
 
+  const { t } = useI18n();
+  const seriesUi = t.series[2];
   const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
 
   return (
     <JollamanStageShell
       icon="🌟"
-      title="2. 졸라모음맨 (ㅏ ~ ㅣ)"
+      title={seriesUi.title}
       accentButtonClass="bg-indigo-600 hover:bg-indigo-700"
       stageBgClass="bg-pink-50"
-      ariaLabel="졸라맨 2 힘든 육아의 하루 2D 시뮬레이션 무대"
+      ariaLabel={seriesUi.stageAria}
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
@@ -584,7 +587,7 @@ export const JollamanVowelSimulation: React.FC<JollamanVowelSimulationProps> = (
         onToggle: () => setBgmEnabled((prev) => !prev),
         activeClass: 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100',
         activeLabel: '🎵 레트로 BGM',
-        title: '아날로그 2D 레트로 게임 배경음악 켜기/끄기',
+        title: seriesUi.bgmTitle,
       }}
       items={KOREAN_VOWELS}
       selectedItem={selectedVowel}
@@ -597,7 +600,7 @@ export const JollamanVowelSimulation: React.FC<JollamanVowelSimulationProps> = (
       onSelectItem={handleVowelClick}
       onResetToWalking={resetToWalking}
       captionBarWidth={540}
-      walkingHint="하늘의 모음 (ㅏ ~ ㅣ)을 눌러보세요!"
+      walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedVowel.char} · ${selectedVowel.sound} · ${selectedVowel.triggerWord} (${vowelMeaning})`}
       revealAriaLabel={`${selectedVowel.char} ${selectedVowel.sound}, ${selectedVowel.triggerWord} 학습 화면`}
       revealGlyph={selectedVowel.char}

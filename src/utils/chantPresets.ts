@@ -3,7 +3,7 @@
 //   - Series 1 (Sim 1~4): 한글 40자 · 2단 세트 / 이름편 / 단어편 (40)
 //   - Series 2 (Sim 5~7): 받침1(7) + 받침2(9) + 겹앞(8) + 겹뒤(7) = 받침·겹받침 31종 1:1 완벽 대응
 //   - Series 3 (Sim 8~11): 변동1(10) + 변동2(8) + 불규칙(8) + 첨가(8) = 음운변동·불규칙·첨가 34종 1:1 완벽 대응
-//   - Series 4 (Sim 12): 졸라조사맨 4부작 (은/는·이/가·을/를·와/과) 1:1 완벽 대응
+//   - Series 4 (Sim 12): J-조사맨 4부작 (은/는·이/가·을/를·와/과) 1:1 완벽 대응
 //
 //   [PART 2: NEW Next Chant Song Series (시뮬 이후 다음 커리큘럼)]
 //   - Series 5 (신작): 확장 조사 짝꿍 (에·에서·에게·로·으로·부터·까지·도·만 8종)
@@ -25,11 +25,12 @@ export type ChantHangulGroup =
   | 'batchim2'
   | 'double_front'
   | 'double_back'
-  // Sim 8~11 groups
+  // Sim 8~12, 17 groups
   | 'phonology1'
   | 'phonology2'
-  | 'irregular'
   | 'addition'
+  | 'regular'
+  | 'irregular'
   // Sim 12 group
   | 'particle_v2'
   // New Series 5~7 groups
@@ -123,23 +124,24 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
   {
     id: 'phonology_chant',
     tier: 'sim_match',
-    seriesBadge: '시뮬 8~11',
-    label: '🪄 3탄 · 변동·불규칙·첨가 (34)',
-    titleForExport: '3탄 · 음운변동·불규칙·첨가 34종 챈트송 (시뮬 8~11 1:1)',
+    seriesBadge: '시뮬 8~12',
+    label: '🪄 3탄 · 발음·활용 완성 (45)',
+    titleForExport: '3탄 · 발음변동·용언활용 45종 챈트송 (시뮬 8~12 1:1)',
     groups: [
-      { id: 'all', label: '전체 34' },
-      { id: 'phonology1', label: '변동1 (10)' },
-      { id: 'phonology2', label: '변동2 (8)' },
-      { id: 'irregular', label: '불규칙 (8)' },
-      { id: 'addition', label: '첨가·사잇소리 (8)' },
+      { id: 'all', label: '전체 45' },
+      { id: 'phonology1', label: '발음1 (12)' },
+      { id: 'phonology2', label: '발음2 (10)' },
+      { id: 'addition', label: '발음3·첨가 (6)' },
+      { id: 'regular', label: '규칙활용 (10)' },
+      { id: 'irregular', label: '불규칙 (7)' },
     ],
   },
   {
     id: 'particles_chant',
     tier: 'sim_match',
     seriesBadge: '시뮬 12',
-    label: '⚔️ 4탄 · 졸라조사맨 (4부작)',
-    titleForExport: '4탄 · 졸라조사맨 4부작 챈트송 (은·이·을·와 1:1)',
+    label: '⚔️ 4탄 · J-조사맨 (4부작)',
+    titleForExport: '4탄 · J-조사맨 4부작 챈트송 (은·이·을·와 1:1)',
     groups: [
       { id: 'all', label: '전체 4부작' },
     ],
@@ -321,54 +323,67 @@ export const BATCHIM_SEEDS: ExtraChantSeed[] = [
   { char: '많고', line: '많고 | 많, 고, [만코] | ㅎ+ㄱ→ㅋ · many+and', meaning: 'ㅎ+ㄱ→ㅋ · many+and', group: 'double_back', color: '#B91C1C', sceneKey: 'prop:💣|[만코]' },
 ];
 
-// Series 3 (Sim 8 + Sim 9 + Sim 10 + Sim 11 = 34 Exact 1:1 Items!)
+// Series 3 (Sim 8 + Sim 9 + Sim 11 + Sim 17 + Sim 10 = 45 Exact 1:1 Items!)
 export const PHONOLOGY_SEEDS: ExtraChantSeed[] = [
-  // Sim 8: 변동1 (10종 — 먹어, 앉아, 축하, 좋다, 쓰+어, 가+아, 오+아, 주+어, 학교, 국밥)
+  // Sim 8: 발음1 (12종 — 먹어, 앉아, 축하, 좋다, 입학, 잊히다, 학교, 국밥, 잡자, 신고, 갈등, 할 수)
   { char: '먹어', line: '먹어 | 먹, 어, [머거] | liaison · eat', meaning: 'liaison · eat', group: 'phonology1', color: '#0284C7', sceneKey: 'prop:😋|[머거]' },
   { char: '앉아', line: '앉아 | 앉, 아, [안자] | liaison · sit', meaning: 'liaison · sit', group: 'phonology1', color: '#0EA5E9', sceneKey: 'prop:🪑|[안자]' },
   { char: '축하', line: '축하 | 축, 하, [추카] | aspiration · congrats', meaning: 'aspiration · congrats', group: 'phonology1', color: '#EA580C', sceneKey: 'prop:🎉|[추카]' },
   { char: '좋다', line: '좋다 | 좋, 다, [조타] | aspiration · good', meaning: 'aspiration · good', group: 'phonology1', color: '#D97706', sceneKey: 'prop:👍|[조타]' },
-  { char: '쓰+어', line: '쓰+어 | 쓰, 어, 써 | ㅡ-drop · write/use', meaning: 'ㅡ-drop · write/use', group: 'phonology1', color: '#059669', sceneKey: 'prop:✍️|써' },
-  { char: '가+아', line: '가+아 | 가, 아, 가 | ㅏ-drop · go', meaning: 'ㅏ-drop · go', group: 'phonology1', color: '#10B981', sceneKey: 'ㄱ' },
-  { char: '오+아', line: '오+아 | 오, 아, 와 | vowel merge · come', meaning: 'vowel merge · come', group: 'phonology1', color: '#DB2777', sceneKey: 'ㅘ' },
-  { char: '주+어', line: '주+어 | 주, 어, 줘 | vowel merge · give', meaning: 'vowel merge · give', group: 'phonology1', color: '#9333EA', sceneKey: 'prop:🎁|줘' },
+  { char: '입학', line: '입학 | 입, 학, [이팍] | aspiration · admission', meaning: 'aspiration · admission', group: 'phonology1', color: '#F97316', sceneKey: 'prop:🎒|[이팍]' },
+  { char: '잊히다', line: '잊히다 | 잊, 히, [이치다] | aspiration · forgotten', meaning: 'aspiration · forgotten', group: 'phonology1', color: '#F59E0B', sceneKey: 'prop:😶|[이치다]' },
   { char: '학교', line: '학교 | 학, 교, [학꾜] | tensing · school', meaning: 'tensing · school', group: 'phonology1', color: '#6366F1', sceneKey: 'prop:🏫|[학꾜]' },
   { char: '국밥', line: '국밥 | 국, 밥, [국빱] | tensing · rice soup', meaning: 'tensing · rice soup', group: 'phonology1', color: '#7C3AED', sceneKey: 'prop:🍲|[국빱]' },
+  { char: '잡자', line: '잡자 | 잡, 자, [잡짜] | tensing(ㅂ+ㅈ) · let\'s catch', meaning: 'tensing · let\'s catch', group: 'phonology1', color: '#9333EA', sceneKey: 'ㅉ' },
+  { char: '신고', line: '신고 | 신, 고, [신꼬] | tensing(ㄴ+ㄱ) · put on', meaning: 'tensing · put on shoes', group: 'phonology1', color: '#8B5CF6', sceneKey: 'prop:👟|[신꼬]' },
+  { char: '갈등', line: '갈등 | 갈, 등, [갈뜽] | tensing(ㄹ+ㄷ) · conflict', meaning: 'tensing · conflict', group: 'phonology1', color: '#4F46E5', sceneKey: 'prop:⚡|[갈뜽]' },
+  { char: '할 수', line: '할 수 | 할, 수, [할쑤] | tensing(관형사형) · can do', meaning: 'tensing · can do', group: 'phonology1', color: '#4338CA', sceneKey: 'prop:💪|[할쑤]' },
 
-  // Sim 9: 변동2 (8종 — 국물, 입니다, 연락, 설날, 같이, 굳이, 좋아, 많아)
+  // Sim 9: 발음2 (10종 — 국물, 닫는다, 입니다, 강릉, 연락, 설날, 같이, 굳이, 좋아, 넣어)
   { char: '국물', line: '국물 | 국, 물, [궁물] | nasal · broth', meaning: 'nasal · broth', group: 'phonology2', color: '#0D9488', sceneKey: 'prop:👃|[궁물]' },
+  { char: '닫는다', line: '닫는다 | 닫, 는, [단는다] | nasal · close', meaning: 'nasal · close', group: 'phonology2', color: '#14B8A6', sceneKey: 'prop:🚪|[단는다]' },
   { char: '입니다', line: '입니다 | 입, 니, [임니다] | nasal · is/am/are', meaning: 'nasal · is/am/are', group: 'phonology2', color: '#0F766E', sceneKey: 'prop:📦|[임니다]' },
+  { char: '강릉', line: '강릉 | 강, 릉, [강능] | ㄹ-nasal · Gangneung', meaning: 'ㄹ-nasal · Gangneung', group: 'phonology2', color: '#059669', sceneKey: 'prop:🌊|[강능]' },
   { char: '연락', line: '연락 | 연, 락, [열락] | liquid · contact', meaning: 'liquid · contact', group: 'phonology2', color: '#0284C7', sceneKey: 'prop:📞|[열락]' },
   { char: '설날', line: '설날 | 설, 날, [설랄] | liquid · Lunar New Year', meaning: 'liquid · Lunar New Year', group: 'phonology2', color: '#0EA5E9', sceneKey: 'prop:🧧|[설랄]' },
   { char: '같이', line: '같이 | 같, 이, [가치] | palatal · together', meaning: 'palatal · together', group: 'phonology2', color: '#E11D48', sceneKey: 'ㅉ' },
   { char: '굳이', line: '굳이 | 굳, 이, [구지] | palatal · insistently', meaning: 'palatal · insistently', group: 'phonology2', color: '#F43F5E', sceneKey: 'prop:📸|[구지]' },
   { char: '좋아', line: '좋아 | 좋, 아, [조아] | ㅎ-drop · like/good', meaning: 'ㅎ-drop · like/good', group: 'phonology2', color: '#7C3AED', sceneKey: 'prop:🫧|[조아]' },
-  { char: '많아', line: '많아 | 많, 아, [마나] | ㅎ-drop+liaison · many', meaning: 'ㅎ-drop+liaison · many', group: 'phonology2', color: '#9333EA', sceneKey: 'prop:🌟|[마나]' },
+  { char: '넣어', line: '넣어 | 넣, 어, [너어] | ㅎ-drop · put in', meaning: 'ㅎ-drop · put in', group: 'phonology2', color: '#9333EA', sceneKey: 'prop:📥|[너어]' },
 
-  // Sim 10: 불규칙 (8종 — 춥다, 듣다, 짓다, 부르다, 아프다, 파랗다, 만들다, 하다)
-  { char: '춥다', line: '춥다 | 춥, 다, 추워요 | ㅂ-irreg · cold', meaning: 'ㅂ-irreg · cold', group: 'irregular', color: '#0284C7', sceneKey: 'prop:🥶|추워요' },
-  { char: '듣다', line: '듣다 | 듣, 다, 들어요 | ㄷ-irreg · listen', meaning: 'ㄷ-irreg · listen', group: 'irregular', color: '#D97706', sceneKey: 'prop:🎧|들어요' },
-  { char: '짓다', line: '짓다 | 짓, 다, 지어요 | ㅅ-irreg · build', meaning: 'ㅅ-irreg · build', group: 'irregular', color: '#059669', sceneKey: 'prop:🔨|지어요' },
-  { char: '부르다', line: '부르다 | 부, 르, 불러요 | 르-irreg · call/sing', meaning: '르-irreg · call/sing', group: 'irregular', color: '#E11D48', sceneKey: 'prop:📢|불러요' },
-  { char: '아프다', line: '아프다 | 아, 프, 아파요 | ㅡ-drop · hurt/sick', meaning: 'ㅡ-drop · hurt/sick', group: 'irregular', color: '#DC2626', sceneKey: 'prop:🩹|아파요' },
-  { char: '파랗다', line: '파랗다 | 파, 랗, 파래요 | ㅎ-irreg · blue', meaning: 'ㅎ-irreg · blue', group: 'irregular', color: '#2563EB', sceneKey: 'prop:🎨|파래요' },
-  { char: '만들다', line: '만들다 | 만, 들, 만드세요 | ㄹ-drop · make', meaning: 'ㄹ-drop · make', group: 'irregular', color: '#7C3AED', sceneKey: 'prop:🛠️|만드세요' },
-  { char: '하다', line: '하다 | 하, 다, 해요 | 여-irreg · do', meaning: '여-irreg · do', group: 'irregular', color: '#EA580C', sceneKey: 'prop:⚡|해요' },
-
-  // Sim 11: 첨가·사잇소리 (8종 — 콧물, 촛불, 깻잎, 한여름, 가다, 푸르다, 푸다, 녀자)
+  // Sim 11: 발음3·첨가 (6종 — 콧물, 촛불, 깻잎, 한여름, 색연필, 서울역)
   { char: '콧물', line: '콧물 | 콧, 물, [콘물] | saitsori nasal · runny nose', meaning: 'saitsori nasal · runny nose', group: 'addition', color: '#E11D48', sceneKey: 'prop:🤧|[콘물]' },
   { char: '촛불', line: '촛불 | 촛, 불, [초뿔] | saitsori tense · candlelight', meaning: 'saitsori tense · candlelight', group: 'addition', color: '#EA580C', sceneKey: 'prop:🕯️|[초뿔]' },
   { char: '깻잎', line: '깻잎 | 깻, 잎, [깬닙] | ㄴ-insert · perilla leaf', meaning: 'ㄴ-insert · perilla leaf', group: 'addition', color: '#16A34A', sceneKey: 'prop:🌿|[깬닙]' },
   { char: '한여름', line: '한여름 | 한, 여, [한녀름] | ㄴ-insert · midsummer', meaning: 'ㄴ-insert · midsummer', group: 'addition', color: '#D97706', sceneKey: 'prop:☀️|[한녀름]' },
-  { char: '가다', line: '가다 | 가, 다, 가거라 | 거라-irreg · Go!', meaning: '거라-irreg · Go!', group: 'addition', color: '#B45309', sceneKey: 'prop:📜|가거라' },
-  { char: '푸르다', line: '푸르다 | 푸, 르, 푸르러 | 러-irreg · deep blue', meaning: '러-irreg · deep blue', group: 'addition', color: '#0284C7', sceneKey: 'prop:🌊|푸르러' },
-  { char: '푸다', line: '푸다 | 푸, 다, 퍼 | 우-irreg · scoop', meaning: '우-irreg · scoop', group: 'addition', color: '#0EA5E9', sceneKey: 'prop:🥣|퍼' },
-  { char: '녀자', line: '녀자 | 녀, 자, 여자 | initial-law · woman', meaning: 'initial-law · woman', group: 'addition', color: '#7C3AED', sceneKey: 'ㅞ' },
+  { char: '색연필', line: '색연필 | 색, 연, [생년필] | ㄴ-insert+nasal · colored pencil', meaning: 'ㄴ-insert+nasal · colored pencil', group: 'addition', color: '#7C3AED', sceneKey: 'prop:🖍️|[생년필]' },
+  { char: '서울역', line: '서울역 | 서, 울, [서울력] | ㄴ-insert+liquid · Seoul Station', meaning: 'ㄴ-insert+liquid · Seoul Station', group: 'addition', color: '#0284C7', sceneKey: 'prop:🚉|[서울력]' },
+
+  // Sim 17: 규칙활용 (10종 — 잡다, 먹다, 가다, 서다, 아프다, 쓰다, 오다, 주다, 만들다, 하다)
+  { char: '잡다', line: '잡다 | 잡, 아, 잡아요 | vowel harmony · catch', meaning: 'vowel harmony · catch', group: 'regular', color: '#E11D48', sceneKey: 'prop:🤲|잡아요' },
+  { char: '먹다', line: '먹다 | 먹, 어, 먹어요 | vowel harmony · eat', meaning: 'vowel harmony · eat', group: 'regular', color: '#D97706', sceneKey: 'prop:🍜|먹어요' },
+  { char: '가다', line: '가다 | 가, 아, 가요 | ㅏ-drop · go', meaning: 'ㅏ-drop · go', group: 'regular', color: '#059669', sceneKey: 'ㄱ' },
+  { char: '서다', line: '서다 | 서, 어, 서요 | ㅓ-drop · stand', meaning: 'ㅓ-drop · stand', group: 'regular', color: '#0D9488', sceneKey: 'prop:🧍|서요' },
+  { char: '아프다', line: '아프다 | 아, 프, 아파요 | ㅡ-drop · hurt/sick', meaning: 'ㅡ-drop · hurt/sick', group: 'regular', color: '#DC2626', sceneKey: 'prop:🩹|아파요' },
+  { char: '쓰다', line: '쓰다 | 쓰, 어, 써요 | ㅡ-drop · write/use', meaning: 'ㅡ-drop · write/use', group: 'regular', color: '#2563EB', sceneKey: 'prop:✍️|써요' },
+  { char: '오다', line: '오다 | 오, 아, 와요 | vowel merge · come', meaning: 'vowel merge · come', group: 'regular', color: '#DB2777', sceneKey: 'ㅘ' },
+  { char: '주다', line: '주다 | 주, 어, 줘요 | vowel merge · give', meaning: 'vowel merge · give', group: 'regular', color: '#9333EA', sceneKey: 'prop:🎁|줘요' },
+  { char: '만들다', line: '만들다 | 만, 들, 만드세요 | ㄹ-drop · make', meaning: 'ㄹ-drop · make', group: 'regular', color: '#7C3AED', sceneKey: 'prop:🛠️|만드세요' },
+  { char: '하다', line: '하다 | 하, 다, 해요 | 하→해 · do', meaning: '하다→해요 · do', group: 'regular', color: '#EA580C', sceneKey: 'prop:⚡|해요' },
+
+  // Sim 10: 불규칙 (7종 — 춥다, 듣다, 짓다, 부르다, 파랗다, 푸르다, 푸다)
+  { char: '춥다', line: '춥다 | 춥, 다, 추워요 | ㅂ-irreg · cold', meaning: 'ㅂ-irreg · cold', group: 'irregular', color: '#0284C7', sceneKey: 'prop:🥶|추워요' },
+  { char: '듣다', line: '듣다 | 듣, 다, 들어요 | ㄷ-irreg · listen', meaning: 'ㄷ-irreg · listen', group: 'irregular', color: '#D97706', sceneKey: 'prop:🎧|들어요' },
+  { char: '짓다', line: '짓다 | 짓, 다, 지어요 | ㅅ-irreg · build', meaning: 'ㅅ-irreg · build', group: 'irregular', color: '#059669', sceneKey: 'prop:🔨|지어요' },
+  { char: '부르다', line: '부르다 | 부, 르, 불러요 | 르-irreg · call/sing', meaning: '르-irreg · call/sing', group: 'irregular', color: '#E11D48', sceneKey: 'prop:📢|불러요' },
+  { char: '파랗다', line: '파랗다 | 파, 랗, 파래요 | ㅎ-irreg · blue', meaning: 'ㅎ-irreg · blue', group: 'irregular', color: '#2563EB', sceneKey: 'prop:🎨|파래요' },
+  { char: '푸르다', line: '푸르다 | 푸, 르, 푸르러 | 러-irreg · lush blue', meaning: '러-irreg · lush blue', group: 'irregular', color: '#0D9488', sceneKey: 'prop:🌿|푸르러' },
+  { char: '푸다', line: '푸다 | 푸, 다, 퍼 | 우-irreg · scoop', meaning: '우-irreg · scoop', group: 'irregular', color: '#0EA5E9', sceneKey: 'prop:🥣|퍼' },
 ];
 
-// Series 4 (Sim 12: 졸라조사맨 4부작 1:1 — 은/는, 이/가, 을/를, 와/과)
+// Series 4 (Sim 12: J-조사맨 4부작 1:1 — 은/는, 이/가, 을/를, 와/과)
 export const PARTICLE_V2_SEEDS: ExtraChantSeed[] = [
-  { char: '은 / 는', line: '은 / 는 | 받침, 있네, 졸라맨은 / 남자, 예요, 남자예요 | EP.1 졸라맨은 남자예요', meaning: 'EP.1 졸라맨은 남자예요 (은/는)', group: 'particle_v2', color: '#2563EB', sceneKey: 'prop:💪|졸라맨은' },
+  { char: '은 / 는', line: '은 / 는 | 받침, 있네, J-man은 / 남자, 예요, 남자예요 | EP.1 J-man은 남자예요', meaning: 'EP.1 J-man은 남자예요 (은/는)', group: 'particle_v2', color: '#2563EB', sceneKey: 'prop:💪|J-man은' },
   { char: '이 / 가', line: '이 / 가 | 괴물, 이, 괴물이 / 괴물, 이, 자요 | EP.2 괴물이 자요', meaning: 'EP.2 괴물이 자요 (이/가)', group: 'particle_v2', color: '#E11D48', sceneKey: 'prop:👾|괴물이' },
   { char: '을 / 를', line: '을 / 를 | 괴물, 을, 괴물을 / 괴물, 을, 차요 | EP.3 괴물을 차요', meaning: 'EP.3 괴물을 차요 (을/를)', group: 'particle_v2', color: '#059669', sceneKey: 'ㅌ' },
   { char: '와 / 과', line: '와 / 과 | 여자, 친구, 여자친구와 / 우리, 같이, 춤춰요 | EP.4 여자친구와 춤춰요', meaning: 'EP.4 여자친구와 춤춰요 (와/과)', group: 'particle_v2', color: '#7C3AED', sceneKey: 'ㅞ' },
@@ -390,7 +405,7 @@ export const PARTICLE_NEXT_SEEDS: ExtraChantSeed[] = [
 
 // Series 8 (시뮬 16 · 조사 3): 심화 필수 조사 8종 (의·이랑·랑·아/야·한테서·보다·처럼·마다)
 export const PARTICLE_TIER3_SEEDS: ExtraChantSeed[] = [
-  { char: '의 (소유)', line: '의 (소유) | 졸라맨, 의, 졸라맨의 모자 | possessive (의)', meaning: "possessive ('s / of)", group: 'particle_tier3', color: '#2563EB', sceneKey: 'prop:🧢|모자' },
+  { char: '의 (소유)', line: '의 (소유) | J-man, 의, J-man의 모자 | possessive (의)', meaning: "possessive ('s / of)", group: 'particle_tier3', color: '#2563EB', sceneKey: 'prop:🧢|모자' },
   { char: '이랑', line: '이랑 | 수박, 이랑, 수박이랑 우유 | batchim + 이랑 (and)', meaning: 'and/with (batchim → 이랑)', group: 'particle_tier3', color: '#059669', sceneKey: 'prop:🍉|수박' },
   { char: '랑', line: '랑 | 커피, 랑, 커피랑 케이크 | vowel + 랑 (and)', meaning: 'and/with (vowel → 랑)', group: 'particle_tier3', color: '#D97706', sceneKey: 'prop:☕|커피' },
   { char: '아 · 야', line: '아 · 야 | 괴물, 아, 괴물아 안녕 | hey! (아 / 야)', meaning: 'calling name (아 / 야)', group: 'particle_tier3', color: '#9333EA', sceneKey: 'prop:👾|괴물아' },

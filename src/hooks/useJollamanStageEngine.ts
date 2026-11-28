@@ -42,7 +42,7 @@ export interface ActionStepHelpers {
 }
 
 export interface UseJollamanStageEngineOptions<T, K extends string> {
-  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 17;
   seriesTitle: string;
   items: T[];
   audioEnabled?: boolean;
@@ -424,6 +424,8 @@ export function useJollamanStageEngine<T, K extends string = string>({
         anim.aftermathT = Math.min(anim.phaseElapsed / Math.max(0.1, animDur), 1);
 
         if (anim.phaseElapsed >= holdSec) {
+          anim.phaseStartTime = now;
+          anim.phaseElapsed = 0;
           phaseRef.current = 'reveal';
           setPhase('reveal');
           const cur = selectedRef.current;
@@ -437,6 +439,8 @@ export function useJollamanStageEngine<T, K extends string = string>({
             });
           }
         }
+      } else if (currentPhase === 'reveal') {
+        anim.phaseElapsed += dt;
       }
 
       setFrameTick((v) => (v + 1) % 100000);

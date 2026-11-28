@@ -70,10 +70,11 @@ import {
 } from './JollamanSprites10';
 import {
   BlazingSunSvg,
+  ColoredPencilSvg,
   DoubleCandleSvg,
-  RoyalScrollSvg,
   SesameLeafSvg,
   TissueBoxSvg,
+  TrainStationSignSvg,
   WaterLadleSvg,
 } from './JollamanSprites11';
 import { ParticleMonsterSvg } from './JollamanSprites13';
@@ -461,7 +462,7 @@ export function getSeriesCornerIcon(
     case 9:
       return null;
 
-    // Series 10: Irregular Conjugations (8)
+    // Series 10: Irregular Conjugations (7)
     case 10:
       switch (itemKey) {
         case '춥다':
@@ -472,11 +473,15 @@ export function getSeriesCornerIcon(
           return { viewBox: '-44 -48 88 92', svg: <MiniHouseSvg /> };
         case '부르다':
           return { viewBox: '-38 -32 76 66', svg: <MegaphoneSvg /> };
+        case '푸르다':
+          return { viewBox: '-36 -42 72 86', svg: <SesameLeafSvg scale={1} /> };
+        case '푸다':
+          return { viewBox: '-34 -26 102 52', svg: <WaterLadleSvg tilt={0} /> };
         default:
           return null;
       }
 
-    // Series 11: Addition & Saitsori (8)
+    // Series 11: Addition & Saitsori (6)
     case 11:
       switch (itemKey) {
         case '콧물':
@@ -487,10 +492,10 @@ export function getSeriesCornerIcon(
           return { viewBox: '-36 -42 72 86', svg: <SesameLeafSvg scale={1} /> };
         case '한여름':
           return { viewBox: '-46 -46 92 92', svg: <BlazingSunSvg pulse={1} /> };
-        case '가다':
-          return { viewBox: '-48 -38 96 76', svg: <RoyalScrollSvg open={1} /> };
-        case '푸다':
-          return { viewBox: '-34 -26 102 52', svg: <WaterLadleSvg tilt={0} /> };
+        case '색연필':
+          return { viewBox: '-32 -42 64 84', svg: <ColoredPencilSvg bounce={0} /> };
+        case '서울역':
+          return { viewBox: '-44 -42 88 78', svg: <TrainStationSignSvg pulse={1} /> };
         default:
           return null;
       }

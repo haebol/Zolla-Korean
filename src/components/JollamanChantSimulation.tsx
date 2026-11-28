@@ -919,7 +919,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
             snapshotDataUrl: dataUrl,
             stageBgHex: bgHex,
             badgeText: activeMeta.viralHookTag || `🥁 ${bpm}BPM 리듬 챈트송`,
-            headline1: currentItem?.mainChar || '졸라 챈트송',
+            headline1: currentItem?.mainChar || 'J-man 챈트송',
             headline2: curPhrase
               ? `${curPhrase.beats[0]} · ${curPhrase.beats[1]} · ${curPhrase.beats[2]} 👏`
               : activeMeta.itemLabel,

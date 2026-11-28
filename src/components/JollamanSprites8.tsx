@@ -6,14 +6,16 @@ export type PhonologyKey =
   | '앉아'
   | '축하'
   | '좋다'
-  | '쓰+어'
-  | '가+아'
-  | '오+아'
-  | '주+어'
+  | '입학'
+  | '잊히다'
   | '학교'
-  | '국밥';
+  | '국밥'
+  | '잡자'
+  | '신고'
+  | '갈등'
+  | '할 수';
 
-export type PhonologyRuleGroup = 'liaison' | 'aspiration' | 'elision' | 'vowelContract' | 'tensify';
+export type PhonologyRuleGroup = 'liaison' | 'aspiration' | 'tensify';
 
 export function getPhonologyGroup(key: PhonologyKey): PhonologyRuleGroup {
   switch (key) {
@@ -22,15 +24,15 @@ export function getPhonologyGroup(key: PhonologyKey): PhonologyRuleGroup {
       return 'liaison';
     case '축하':
     case '좋다':
+    case '입학':
+    case '잊히다':
       return 'aspiration';
-    case '쓰+어':
-    case '가+아':
-      return 'elision';
-    case '오+아':
-    case '주+어':
-      return 'vowelContract';
     case '학교':
     case '국밥':
+    case '잡자':
+    case '신고':
+    case '갈등':
+    case '할 수':
       return 'tensify';
   }
 }
@@ -122,46 +124,28 @@ export const PhonologyBackdrop: React.FC<{
       ? '#38BDF8'
       : group === 'aspiration'
       ? '#FB923C'
-      : group === 'elision'
-      ? '#60A5FA'
-      : group === 'vowelContract'
-      ? '#F472B6'
       : '#818CF8';
   const skyBot =
     group === 'liaison'
       ? '#F0F9FF'
       : group === 'aspiration'
       ? '#FEF3C7'
-      : group === 'elision'
-      ? '#EFF6FF'
-      : group === 'vowelContract'
-      ? '#FDF2F8'
       : '#EEF2FF';
   const hillFill =
     group === 'liaison'
       ? '#86EFAC'
       : group === 'aspiration'
       ? '#FDBA74'
-      : group === 'elision'
-      ? '#93C5FD'
-      : group === 'vowelContract'
-      ? '#FBCFE8'
       : '#C7D2FE';
   const groundFill =
     group === 'liaison'
       ? '#4ADE80'
       : group === 'aspiration'
       ? '#F59E0B'
-      : group === 'elision'
-      ? '#34D399'
-      : group === 'vowelContract'
-      ? '#EC4899'
       : '#6366F1';
   const pathFill =
     group === 'aspiration'
       ? '#FEF3C7'
-      : group === 'vowelContract'
-      ? '#FCE7F3'
       : group === 'tensify'
       ? '#E0E7FF'
       : '#F1F5F9';
@@ -269,6 +253,149 @@ export const ElectricZapSvg: React.FC<{ color?: string }> = ({ color = '#FACC15'
     strokeWidth="2.5"
     strokeLinejoin="round"
   />
+);
+
+/**
+ * Small crisp "원인!" cause callout pill anchored near the triggering letter
+ */
+export const TriggerCauseTagSvg: React.FC<{
+  label?: string;
+  color?: string;
+  pulse?: number;
+}> = ({ label = '원인!', color = '#DC2626', pulse = 1 }) => (
+  <g transform={`scale(${pulse})`}>
+    <rect
+      x="-28"
+      y="-12"
+      width="56"
+      height="22"
+      rx="11"
+      fill={color}
+      stroke="#FFFFFF"
+      strokeWidth="2.4"
+    />
+    <text x="0" y="3.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#FFFFFF">
+      {label}
+    </text>
+  </g>
+);
+
+/**
+ * Animated directional arrow showing which trigger letter drives the phonology change
+ */
+export const TriggerGuideArrowSvg: React.FC<{
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  cx: number;
+  cy: number;
+  color?: string;
+  pulse?: number;
+}> = ({ x1, y1, x2, y2, cx, cy, color = '#F97316', pulse = 1 }) => {
+  const angle = (Math.atan2(y2 - cy, x2 - cx) * 180) / Math.PI;
+  return (
+    <g opacity={0.92}>
+      <path
+        d={`M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`}
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="8"
+        strokeLinecap="round"
+        strokeDasharray="10 8"
+      />
+      <path
+        d={`M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`}
+        fill="none"
+        stroke={color}
+        strokeWidth="4.5"
+        strokeLinecap="round"
+        strokeDasharray="10 8"
+      />
+      <g transform={`translate(${x2}, ${y2}) rotate(${angle}) scale(${pulse})`}>
+        <polygon
+          points="12,0 -8,-10 -4,0 -8,10"
+          fill={color}
+          stroke="#FFFFFF"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+      </g>
+    </g>
+  );
+};
+
+/**
+ * Pointed 'ㅎ' rocket missile that pierces into ㄱ/ㄷ/ㅂ/ㅈ to trigger aspiration contraction (ㅋ/ㅌ/ㅍ/ㅊ)!
+ * Default orientation points RIGHT (0 deg); pass angleDeg={180} to point LEFT.
+ */
+export const HieutMissileSvg: React.FC<{
+  angleDeg?: number;
+  thrust?: number;
+  scale?: number;
+}> = ({ angleDeg = 0, thrust = 1, scale = 1 }) => (
+  <g transform={`rotate(${angleDeg}) scale(${scale})`}>
+    {/* Blazing rocket exhaust plume behind */}
+    <g transform={`scale(${0.85 + thrust * 0.35}, ${0.85 + thrust * 0.25})`}>
+      <polygon
+        points="-42,-12 -74,-5 -58,0 -80,4 -42,14"
+        fill="#FACC15"
+        stroke="#EA580C"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+      />
+      <polygon points="-42,-6 -62,0 -42,7" fill="#FEF08A" />
+    </g>
+
+    {/* Top & bottom rocket stabilizer fins */}
+    <polygon
+      points="-40,-18 -20,-18 -32,-38 -48,-36"
+      fill="#DC2626"
+      stroke="#0F172A"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+    <polygon
+      points="-40,18 -20,18 -32,38 -48,36"
+      fill="#DC2626"
+      stroke="#0F172A"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+
+    {/* Sleek pointed missile fuselage + razor nosecone */}
+    <path
+      d="M-42 -22 L20 -22 L66 0 L20 22 L-42 22 Q-48 0 -42 -22 Z"
+      fill="#FEF3C7"
+      stroke="#0F172A"
+      strokeWidth="3.6"
+      strokeLinejoin="round"
+    />
+    <polygon
+      points="20,-22 66,0 20,22 28,0"
+      fill="#EF4444"
+      stroke="#0F172A"
+      strokeWidth="3"
+      strokeLinejoin="round"
+    />
+
+    {/* Glowing 'ㅎ' core emblem upright inside missile */}
+    <g transform={`rotate(${-angleDeg})`}>
+      <text
+        x="0"
+        y="17"
+        textAnchor="middle"
+        fontSize="46"
+        fontWeight="900"
+        fill="#DC2626"
+        stroke="#FFFFFF"
+        strokeWidth="5"
+        style={{ paintOrder: 'stroke fill' }}
+      >
+        ㅎ
+      </text>
+    </g>
+  </g>
 );
 
 export const PhonologyStepHudSvg: React.FC<{

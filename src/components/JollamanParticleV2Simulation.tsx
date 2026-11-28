@@ -33,7 +33,7 @@ interface ParticleV2TheaterEpisode
 }
 
 const SERIES12_MEANINGS: Record<ParticleEpisode['id'], string> = {
-  'eun-neun': 'Jollaman is a man.',
+  'eun-neun': 'J-man is a man.',
   'i-ga': 'The monster is sleeping.',
   'eul-reul': 'Kick the monster!',
   'wa-gwa': 'Dance with girlfriend!',
@@ -51,32 +51,32 @@ export const PARTICLE_EPISODES: ParticleEpisode[] = [
     id: 'eun-neun',
     epNum: 1,
     title: '은 / 는 (상남자 플렉스편)',
-    promptBefore: '졸라맨',
+    promptBefore: 'J-man',
     promptAfter: '남자예요.',
     leftOption: '은',
     rightOption: '는',
     correctSide: 'left',
-    completedSentence: '졸라맨은 남자예요.',
-    englishCue: 'Jollaman is a man.',
-    wrongSentenceTag: '졸라맨는?!',
-    monsterLine1: '졸라맨는?! ❌',
+    completedSentence: 'J-man은 남자예요.',
+    englishCue: 'J-man is a man.',
+    wrongSentenceTag: 'J-man는?!',
+    monsterLine1: 'J-man는?! ❌',
     monsterLine2: 'Has Batchim (Final Consonant)',
     wrongKoreanCue: '받침(ㄴ)이 있어요!',
     wrongEnglishCue: 'Has Batchim (Final Consonant) · NOT 는',
-    wrongReasonTts: '땡! 졸라맨는? 아니에요!',
-    happyTag: 'Jollaman is a man!',
+    wrongReasonTts: '땡! 제이맨는? 아니에요!',
+    happyTag: 'J-man is a man!',
     monsterIdleHabit: 'sleep',
     kickStyle: 'flying',
     breakdown: {
-      prefixChars: ['졸', '라'],
+      prefixChars: ['J', '-'],
       targetWord: '맨',
-      topPart: '매',
+      topPart: '맨',
       batchimChar: 'ㄴ',
       badgeLabel: 'Has Batchim (ㄴ)',
       correctParticle: '은',
       wrongParticle: '는',
       wordAfter: '남자예요.',
-      mergedWord: '졸라맨은',
+      mergedWord: 'J-man은',
       combineStyle: 'standard',
     },
   },
@@ -232,7 +232,7 @@ export const JollamanParticleV2Simulation: React.FC<JollamanParticleV2Simulation
     getCameraViewBox,
   } = useParticleTheaterEngine<ParticleV2TheaterEpisode>({
     seriesNum: 12,
-    seriesTitle: '12. 졸라조사맨 (5컷 극장)',
+    seriesTitle: '12. J-조사맨 (5컷 극장)',
     episodes: THEATER_EPISODES,
     audioEnabled,
     bgmTrack: 'latin',
@@ -343,8 +343,8 @@ export const JollamanParticleV2Simulation: React.FC<JollamanParticleV2Simulation
 
   return (
     <ParticleTheaterShell
-      title="12. 졸라조사맨"
-      ariaLabel={`졸라조사맨 ${episode.title} 5컷 극장 무대`}
+      title="12. J-조사맨"
+      ariaLabel={`J-조사맨 ${episode.title} 5컷 극장 무대`}
       stageBgClass={stageBgClass}
       cameraViewBox={getCameraViewBox(500)}
       episodes={THEATER_EPISODES}

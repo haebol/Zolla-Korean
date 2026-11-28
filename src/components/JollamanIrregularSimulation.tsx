@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import {
   playCartoonImpact,
   playCartoonSplat,
+  playAdditionSfx,
   playIrregularSfx,
   playIrregularStepSfx,
 } from '../utils/audio';
@@ -16,13 +17,12 @@ const SERIES10_MEANINGS: Record<IrregularKey, string> = {
   듣다: 'To listen',
   짓다: 'To build',
   부르다: 'To call / sing',
-  아프다: 'To hurt / be sick',
   파랗다: 'It is blue',
-  만들다: 'Please make',
-  하다: 'To do',
+  푸르다: 'Lush & Blue',
+  푸다: 'To scoop out',
 };
 import { JollamanCharacterSvg, JollamanFaceMode } from './JollamanSprites';
-import { GiantHangulSvg, ElectricZapSvg } from './JollamanSprites8';
+import { GiantHangulSvg } from './JollamanSprites8';
 import {
   IrregularKey,
   IrregularBackdrop,
@@ -32,11 +32,11 @@ import {
   ToyHammerSvg,
   MegaphoneSvg,
   BluePaintSplashSvg,
-  BananaPeelSvg,
   BlinkHighlightRingSvg,
   SparkleBurstSvg,
   StepProgressHudSvg,
 } from './JollamanSprites10';
+import { SesameLeafSvg, WaterLadleSvg } from './JollamanSprites11';
 
 export interface IrregularItem {
   key: IrregularKey;
@@ -65,7 +65,7 @@ export const IRREGULAR_ITEMS: IrregularItem[] = [
     pronunciation: '추워요',
     ttsReveal: '춥다, 추워요!',
     color: '#0284C7',
-    skyX: 78,
+    skyX: 98,
     skyY: 60,
   },
   {
@@ -79,7 +79,7 @@ export const IRREGULAR_ITEMS: IrregularItem[] = [
     pronunciation: '들어요',
     ttsReveal: '듣다, 들어요!',
     color: '#D97706',
-    skyX: 198,
+    skyX: 232,
     skyY: 84,
   },
   {
@@ -93,7 +93,7 @@ export const IRREGULAR_ITEMS: IrregularItem[] = [
     pronunciation: '지어요',
     ttsReveal: '짓다, 지어요!',
     color: '#059669',
-    skyX: 319,
+    skyX: 366,
     skyY: 60,
   },
   {
@@ -107,22 +107,8 @@ export const IRREGULAR_ITEMS: IrregularItem[] = [
     pronunciation: '불러요',
     ttsReveal: '부르다, 불러요!',
     color: '#E11D48',
-    skyX: 439,
+    skyX: 500,
     skyY: 84,
-  },
-  {
-    key: '아프다',
-    skyLabel: '아프다',
-    ruleBadge: 'ㅡ탈락',
-    endingText: '아요',
-    completedWord: '아파요',
-    blinkDesc: "모음 'ㅡ' 따로 떼어 + '아' 깜빡!",
-    resultDisplay: '아프다 → 아파요',
-    pronunciation: '아파요',
-    ttsReveal: '아프다, 아파요!',
-    color: '#DC2626',
-    skyX: 560,
-    skyY: 60,
   },
   {
     key: '파랗다',
@@ -135,36 +121,36 @@ export const IRREGULAR_ITEMS: IrregularItem[] = [
     pronunciation: '파래요',
     ttsReveal: '파랗다, 파래요!',
     color: '#2563EB',
-    skyX: 681,
-    skyY: 84,
-  },
-  {
-    key: '만들다',
-    skyLabel: '만들다',
-    ruleBadge: 'ㄹ탈락',
-    endingText: '세요',
-    completedWord: '만드세요',
-    blinkDesc: "받침 'ㄹ'만 따로 떼어 깜빡!",
-    resultDisplay: '만들다 → 만드세요',
-    pronunciation: '만드세요',
-    ttsReveal: '만들다, 만드세요!',
-    color: '#7C3AED',
-    skyX: 801,
+    skyX: 634,
     skyY: 60,
   },
   {
-    key: '하다',
-    skyLabel: '하다',
-    ruleBadge: '여불규칙',
-    endingText: '어요',
-    completedWord: '해요',
-    blinkDesc: "어간 '하' + 어미 '어→여' 깜빡!",
-    resultDisplay: '하다 → 해요',
-    pronunciation: '해요',
-    ttsReveal: '하다, 해요!',
-    color: '#EA580C',
-    skyX: 922,
+    key: '푸르다',
+    skyLabel: '푸르다',
+    ruleBadge: '러불규칙',
+    endingText: '어',
+    completedWord: '푸르러',
+    blinkDesc: "어간 '푸르' 뒤 어미 '어→러' 깜빡!",
+    resultDisplay: '푸르다 → 푸르러',
+    pronunciation: '푸르러',
+    ttsReveal: '푸르다, 푸르러!',
+    color: '#0D9488',
+    skyX: 768,
     skyY: 84,
+  },
+  {
+    key: '푸다',
+    skyLabel: '푸다',
+    ruleBadge: '우불규칙',
+    endingText: '어',
+    completedWord: '퍼',
+    blinkDesc: "어간 모음 'ㅜ' 탈락 + '어' 합체!",
+    resultDisplay: '푸다 → 퍼',
+    pronunciation: '퍼',
+    ttsReveal: '푸다, 퍼!',
+    color: '#0EA5E9',
+    skyX: 902,
+    skyY: 60,
   },
 ];
 
@@ -183,7 +169,7 @@ const STEP_4_T = 0.54;
 const STEP_5_T = 0.84;
 
 const getActionDuration = (key: IrregularKey): number => {
-  if (key === '만들다' || key === '부르다') return 4.8;
+  if (key === '부르다' || key === '푸르다') return 4.8;
   return 4.6;
 };
 
@@ -219,7 +205,7 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
     handleItemClick,
   } = useJollamanStageEngine<IrregularItem, IrregularKey>({
     seriesNum: 10,
-    seriesTitle: '10. 졸라불규칙맨 (8종)',
+    seriesTitle: '12. J-활용맨 2 (불규칙 7종)',
     items: IRREGULAR_ITEMS,
     audioEnabled,
     bgmTrack: 'chillLounge',
@@ -271,26 +257,29 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
       if (t >= STEP_5_T && tracker.maxStep < 5) {
         tracker.maxStep = 5;
         if (audioOn) {
-          const sfxMap: Record<
-            IrregularKey,
-            'bIrreg' | 'dIrreg' | 'sIrreg' | 'reuIrreg' | 'euDrop' | 'hIrreg' | 'lDrop' | 'yeoIrreg'
-          > = {
-            춥다: 'bIrreg',
-            듣다: 'dIrreg',
-            짓다: 'sIrreg',
-            부르다: 'reuIrreg',
-            아프다: 'euDrop',
-            파랗다: 'hIrreg',
-            만들다: 'lDrop',
-            하다: 'yeoIrreg',
-          };
-          playIrregularSfx(sfxMap[item.key]);
+          if (item.key === '푸르다') {
+            playAdditionSfx('reoIrreg');
+          } else if (item.key === '푸다') {
+            playAdditionSfx('uDrop');
+          } else {
+            const sfxMap: Record<
+              '춥다' | '듣다' | '짓다' | '부르다' | '파랗다',
+              'bIrreg' | 'dIrreg' | 'sIrreg' | 'reuIrreg' | 'hIrreg'
+            > = {
+              춥다: 'bIrreg',
+              듣다: 'dIrreg',
+              짓다: 'sIrreg',
+              부르다: 'reuIrreg',
+              파랗다: 'hIrreg',
+            };
+            playIrregularSfx(sfxMap[item.key]);
+          }
           playIrregularStepSfx('complete');
         }
       }
     },
     onAftermathStart: (item, audioOn) => {
-      if (audioOn && (item.key === '만들다' || item.key === '아프다' || item.key === '파랗다')) {
+      if (audioOn && (item.key === '파랗다' || item.key === '푸다')) {
         playCartoonSplat();
       }
     },
@@ -330,7 +319,7 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
     } else if (isKickingDash) {
       // Step 3: Jollaman leaps & kicks '다' out, then hops back cleanly!
       const daKickX =
-        activeKey === '부르다' || activeKey === '아프다' || activeKey === '파랗다' || activeKey === '만들다'
+        activeKey === '부르다' || activeKey === '파랗다' || activeKey === '푸르다'
           ? 490
           : 460;
       if (t < 0.43) {
@@ -351,9 +340,10 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
       if (activeKey === '춥다') {
         jollaX = ACTION_SPOT_X + Math.sin(t * 95) * 3.5;
         jollaFaceMode = t < 0.72 ? 'panic' : 'happy';
-      } else if (activeKey === '아프다') {
-        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 20)) * 12;
-        jollaFaceMode = 'crying';
+      } else if (activeKey === '푸르다') {
+        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 16)) * 12;
+        jollaRot = Math.sin(t * 16) * 8;
+        jollaFaceMode = 'happy';
       } else {
         jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 14)) * 8;
         jollaFaceMode = 'happy';
@@ -370,7 +360,7 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
   } else if (phase === 'aftermath' || phase === 'reveal') {
     jollaX = ACTION_SPOT_X;
     jollaY = GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 6)) * 10;
-    jollaFaceMode = activeKey === '아프다' ? 'crying' : 'happy';
+    jollaFaceMode = 'happy';
   }
 
   const cameraFocusX =
@@ -455,10 +445,10 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
   return (
     <JollamanStageShell
       icon="🧩"
-      title="10. 졸라불규칙맨 (8종)"
+      title="12. J-활용맨 2 (불규칙 7종)"
       accentButtonClass="bg-indigo-600 hover:bg-indigo-700"
       stageBgClass="bg-indigo-50"
-      ariaLabel="졸라맨 10 불규칙 활용 2D 시뮬레이션 무대"
+      ariaLabel="J-man 12 불규칙 활용 2D 시뮬레이션 무대"
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
@@ -486,7 +476,7 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
       captionBarWidth={640}
-      walkingHint="하늘의 불규칙 용언 (춥다 ~ 하다)을 눌러 5단계 변신을 보세요!"
+      walkingHint="하늘의 불규칙 용언 (춥다 ~ 푸다)을 눌러 5단계 변신을 보세요!"
       activeCaption={
         phase === 'action' || phase === 'approaching'
           ? `${selectedItem.ruleBadge} · ${stepHudTextMap[currentStep]}`
@@ -927,100 +917,7 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
             );
           })()}
 
-          {/* 5. 아프다 -> 아파요 (ㅡ탈락: 모음 ㅡ만 따로 떼어 + 아 깜빡 -> ㅡ 탈락 -> 아파요) */}
-          {activeKey === '아프다' && (() => {
-            const splitP = isBlinkStep ? Math.min(1, blinkPhase / 0.2) : 0;
-            const dropP = isBlinkStep && blinkPhase >= 0.54 ? Math.min(1, (blinkPhase - 0.54) / 0.44) : 0;
-            const eoX = 935 - endingEnterP * 250 - attachP * 130;
-            const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
-
-            return (
-              <g>
-                {currentStep < 5 ? (
-                  <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
-                    <g transform="translate(345, 248)">
-                      <GiantHangulSvg text="아" size={154} fill="#1E293B" />
-                    </g>
-
-                    {!isBlinkStep ? (
-                      <g transform="translate(450, 248)">
-                        <GiantHangulSvg text="프" size={154} fill="#DC2626" />
-                      </g>
-                    ) : (
-                      <g>
-                        {/* Consonant ㅍ steady, shifts toward ㅏ as ㅡ drops */}
-                        <g transform={`translate(${450 + dropP * 26}, ${248 - splitP * 34 + dropP * 30})`}>
-                          <GiantHangulSvg text="ㅍ" size={130} fill="#DC2626" />
-                        </g>
-                        {/* Separated vowel ㅡ blinks and drops! */}
-                        {dropP < 0.95 &&
-                          renderBlinkingGlyph(
-                            'ㅡ',
-                            450,
-                            248 + splitP * 54 + dropP * 105,
-                            132,
-                            '#0284C7',
-                            50,
-                            26,
-                            1 - dropP
-                          )}
-                      </g>
-                    )}
-
-                    {kickP < 0.96 && (
-                      <g
-                        transform={`translate(${555 + kickP * 420}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
-                        opacity={1 - kickP}
-                      >
-                        <GiantHangulSvg text="다" size={154} fill="#64748B" />
-                      </g>
-                    )}
-
-                    {actionT >= STEP_2_T && (
-                      <g>
-                        {!isBlinkStep ? (
-                          <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text="아" size={154} fill="#DC2626" />
-                          </g>
-                        ) : (
-                          renderBlinkingGlyph(
-                            '아',
-                            555 - dropP * 50,
-                            248,
-                            154,
-                            '#DC2626',
-                            48,
-                            48
-                          )
-                        )}
-                        <g transform={`translate(${eoX + 105}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={154} fill="#1E293B" />
-                        </g>
-                      </g>
-                    )}
-
-                  </g>
-                ) : (
-                  <g>
-                    <g transform="translate(480, 248)">
-                      <SparkleBurstSvg color="#F87171" progress={anim.aftermathT} />
-                    </g>
-                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(365, 248)">
-                        <GiantHangulSvg text="아" size={172} fill="#1E293B" />
-                      </g>
-                      <g transform="translate(485, 248)">
-                        <GiantHangulSvg text="파" size={184} fill="#DC2626" />
-                      </g>
-                      <g transform="translate(605, 248)">
-                        <GiantHangulSvg text="요" size={172} fill="#1E293B" />
-                      </g>
-                    </g>
-                  </g>
-                )}
-              </g>
-            );
-          })()}
+          {/* (ㅡ탈락 아프다 moved to Series 17 Regular Simulation) */}
 
           {/* 6. 파랗다 -> 파래요 (ㅎ불규칙: 종성 ㅎ 따로 떼어 + 라·아 깜빡 -> 파래요) */}
           {activeKey === '파랗다' && (() => {
@@ -1131,91 +1028,78 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
             );
           })()}
 
-          {/* 7. 만들다 -> 만드세요 (ㄹ탈락: 종성 ㄹ만 따로 떼어 깜빡 -> ㄹ 미끄러져 탈락 -> 만드세요) */}
-          {activeKey === '만들다' && (() => {
-            const splitP = isBlinkStep ? Math.min(1, blinkPhase / 0.2) : 0;
-            const slipP = isBlinkStep && blinkPhase >= 0.54 ? Math.min(1, (blinkPhase - 0.54) / 0.44) : 0;
-            const seX = 930 - endingEnterP * 250 - attachP * 130;
-            const seWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
+          {/* 6. 푸르다 -> 푸르러 (러불규칙: 어간 '푸르' + 어미 '어→러' 깜빡!) */}
+          {activeKey === '푸르다' && (() => {
+            const swirled = isBlinkStep && blinkPhase >= 0.42;
+            const eoX = 935 - endingEnterP * 250 - attachP * 145;
+            const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
               <g>
                 {currentStep < 5 ? (
                   <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
-                    <g transform="translate(345, 248)">
-                      <GiantHangulSvg text="만" size={146} fill="#1E293B" />
+                    <g transform="translate(335, 248)">
+                      <GiantHangulSvg text="푸" size={154} fill="#0284C7" />
                     </g>
-
-                    {!isBlinkStep ? (
-                      <g transform="translate(448, 248)">
-                        <GiantHangulSvg text="들" size={146} fill="#1E293B" />
-                      </g>
-                    ) : (
-                      <g>
-                        <g transform={`translate(448, ${248 - splitP * 30 + slipP * 28})`}>
-                          <GiantHangulSvg text="드" size={144} fill="#7C3AED" />
-                        </g>
-                        <g transform="translate(432, 355)">
-                          <BananaPeelSvg />
-                        </g>
-                        {slipP < 0.95 && (
-                          <g transform={`rotate(${-slipP * 240}, ${448 - slipP * 150}, ${248 + splitP * 74 + Math.sin(slipP * Math.PI) * 18})`}>
-                            {renderBlinkingGlyph(
-                              'ㄹ',
-                              448 - slipP * 150,
-                              248 + splitP * 74 + Math.sin(slipP * Math.PI) * 18,
-                              102,
-                              '#EA580C',
-                              36,
-                              34,
-                              1 - slipP
-                            )}
-                          </g>
-                        )}
-                      </g>
-                    )}
+                    <g transform="translate(445, 248)">
+                      <GiantHangulSvg text="르" size={154} fill="#0D9488" />
+                    </g>
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${550 + kickP * 420}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${555 + kickP * 420}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={146} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={154} fill="#64748B" />
                       </g>
                     )}
 
                     {actionT >= STEP_2_T && (
                       <g>
-                        <g transform={`translate(${seX}, ${seWaitY})`}>
-                          <GiantHangulSvg text="세" size={146} fill="#0F766E" />
-                        </g>
-                        <g transform={`translate(${seX + 98}, ${seWaitY})`}>
-                          <GiantHangulSvg text="요" size={146} fill="#1E293B" />
-                        </g>
+                        {!isBlinkStep ? (
+                          <g transform={`translate(${eoX}, ${eoWaitY})`}>
+                            <GiantHangulSvg text="어" size={158} fill="#64748B" />
+                          </g>
+                        ) : (
+                          <g>
+                            {renderBlinkingGlyph(
+                              swirled ? '러' : '어',
+                              555,
+                              248,
+                              162,
+                              swirled ? '#16A34A' : '#64748B',
+                              50,
+                              50
+                            )}
+                            {swirled && (
+                              <g transform={`translate(555, 236) rotate(${(blinkPhase - 0.42) * 720})`}>
+                                <g transform="translate(68, 0) scale(0.45)">
+                                  <SesameLeafSvg />
+                                </g>
+                                <g transform="translate(-68, 0) scale(0.45)">
+                                  <SesameLeafSvg />
+                                </g>
+                              </g>
+                            )}
+                          </g>
+                        )}
                       </g>
                     )}
-
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(485, 248)">
-                      <SparkleBurstSvg color="#A78BFA" progress={anim.aftermathT} />
+                    <g transform="translate(480, 248)">
+                      <SparkleBurstSvg color="#16A34A" progress={anim.aftermathT} />
                     </g>
-                    <g transform="translate(425, 355)">
-                      <BananaPeelSvg />
-                    </g>
-                    <g transform={`translate(485, 248) scale(${completePop}) translate(-485, -248)`}>
-                      <g transform="translate(335, 248)">
-                        <GiantHangulSvg text="만" size={156} fill="#1E293B" />
+                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
+                      <g transform="translate(365, 248)">
+                        <GiantHangulSvg text="푸" size={172} fill="#0284C7" />
                       </g>
-                      <g transform="translate(435, 248)">
-                        <GiantHangulSvg text="드" size={166} fill="#7C3AED" />
+                      <g transform="translate(485, 248)">
+                        <GiantHangulSvg text="르" size={172} fill="#0D9488" />
                       </g>
-                      <g transform="translate(535, 248)">
-                        <GiantHangulSvg text="세" size={156} fill="#0F766E" />
-                      </g>
-                      <g transform="translate(635, 248)">
-                        <GiantHangulSvg text="요" size={156} fill="#1E293B" />
+                      <g transform="translate(605, 248)">
+                        <GiantHangulSvg text="러" size={184} fill="#16A34A" />
                       </g>
                     </g>
                   </g>
@@ -1224,10 +1108,10 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
             );
           })()}
 
-          {/* 8. 하다 -> 해요 (여불규칙: 어간 '하' + 어미 '어→여' 함께 깜빡 -> 해요) */}
-          {activeKey === '하다' && (() => {
-            const zapped = isBlinkStep && blinkPhase >= 0.42;
-            const mergePull = isBlinkStep && blinkPhase >= 0.68 ? (blinkPhase - 0.68) / 0.32 : 0;
+          {/* 7. 푸다 -> 퍼 (우불규칙: 모음 'ㅜ' 탈락 + '어' 합체!) */}
+          {activeKey === '푸다' && (() => {
+            const scooped = isBlinkStep && blinkPhase >= 0.36;
+            const scoopP = scooped ? Math.min(1, (blinkPhase - 0.36) / 0.54) : 0;
             const eoX = 920 - endingEnterP * 250 - attachP * 145;
             const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
@@ -1237,18 +1121,31 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
                   <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
                     {!isBlinkStep ? (
                       <g transform="translate(395, 248)">
-                        <GiantHangulSvg text="하" size={166} fill="#1E293B" />
+                        <GiantHangulSvg text="푸" size={166} fill="#0EA5E9" />
                       </g>
                     ) : (
-                      renderBlinkingGlyph(
-                        '하',
-                        395 + mergePull * 45,
-                        248,
-                        166,
-                        '#EA580C',
-                        50,
-                        50
-                      )
+                      <g>
+                        <g transform="translate(225, 326)">
+                          <WaterLadleSvg tilt={scooped ? -28 : 0} />
+                        </g>
+                        <g transform={`translate(${395 + scoopP * 55}, 218)`}>
+                          <GiantHangulSvg text="ㅍ" size={138} fill="#0EA5E9" />
+                        </g>
+                        {scoopP < 0.95 && (
+                          <g transform={`rotate(${-scoopP * 220}, ${395 - scoopP * 115}, ${296 - Math.sin(scoopP * Math.PI) * 95})`}>
+                            {renderBlinkingGlyph(
+                              'ㅜ',
+                              395 - scoopP * 115,
+                              296 - Math.sin(scoopP * Math.PI) * 95,
+                              118,
+                              '#0284C7',
+                              42,
+                              36,
+                              1 - scoopP
+                            )}
+                          </g>
+                        )}
+                      </g>
                     )}
 
                     {kickP < 0.96 && (
@@ -1261,45 +1158,26 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
                     )}
 
                     {actionT >= STEP_2_T && (
-                      <g>
-                        {!isBlinkStep ? (
-                          <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text="어" size={166} fill="#EA580C" />
-                          </g>
-                        ) : (
-                          renderBlinkingGlyph(
-                            zapped ? '여' : '어',
-                            525 - mergePull * 45,
-                            248,
-                            166,
-                            '#EA580C',
-                            50,
-                            50
-                          )
-                        )}
-                        <g transform={`translate(${eoX + 120 - mergePull * 60}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={166} fill="#1E293B" />
+                      !isBlinkStep ? (
+                        <g transform={`translate(${eoX}, ${eoWaitY})`}>
+                          <GiantHangulSvg text="어" size={166} fill="#1E293B" />
                         </g>
-                        {zapped && (
-                          <g transform={`translate(460, 224) scale(${1 + Math.sin(actionT * 48) * 0.2})`}>
-                            <ElectricZapSvg color="#FACC15" />
-                          </g>
-                        )}
-                      </g>
+                      ) : (
+                        renderBlinkingGlyph('어', 525 - scoopP * 55, 248, 166, '#0EA5E9', 50, 50)
+                      )
                     )}
-
                   </g>
                 ) : (
                   <g>
                     <g transform="translate(480, 248)">
-                      <SparkleBurstSvg color="#FACC15" progress={anim.aftermathT} />
+                      <SparkleBurstSvg color="#38BDF8" progress={anim.aftermathT} />
+                    </g>
+                    <g transform="translate(225, 326)">
+                      <WaterLadleSvg tilt={-20} />
                     </g>
                     <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(415, 248)">
-                        <GiantHangulSvg text="해" size={188} fill="#EA580C" />
-                      </g>
-                      <g transform="translate(545, 248)">
-                        <GiantHangulSvg text="요" size={178} fill="#1E293B" />
+                      <g transform="translate(480, 248)">
+                        <GiantHangulSvg text="퍼" size={202} fill="#0EA5E9" />
                       </g>
                     </g>
                   </g>

@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect } from 'react';
 import { playCutePop } from '../utils/audio';
 import { AdminWorkspace } from './AdminWorkspace';
 import { useAdminCatalog } from '../context/AdminCatalogContext';
+import { useI18n } from '../context/I18nContext';
 
 const ShortsStudioToolbar = lazy(() =>
   import('./ShortsStudioToolbar').then((m) => ({ default: m.ShortsStudioToolbar }))
@@ -33,6 +34,9 @@ const JollamanPhonologySimulation = lazy(() =>
 const JollamanPhonology2Simulation = lazy(() =>
   import('./JollamanPhonology2Simulation').then((m) => ({ default: m.JollamanPhonology2Simulation }))
 );
+const JollamanRegularSimulation = lazy(() =>
+  import('./JollamanRegularSimulation').then((m) => ({ default: m.JollamanRegularSimulation }))
+);
 const JollamanIrregularSimulation = lazy(() =>
   import('./JollamanIrregularSimulation').then((m) => ({ default: m.JollamanIrregularSimulation }))
 );
@@ -48,19 +52,13 @@ const JollamanParticleExtSimulation = lazy(() =>
 const JollamanParticle3Simulation = lazy(() =>
   import('./JollamanParticle3Simulation').then((m) => ({ default: m.JollamanParticle3Simulation }))
 );
-const JollamanDailyLifeSimulation = lazy(() =>
-  import('./JollamanDailyLifeSimulation').then((m) => ({ default: m.JollamanDailyLifeSimulation }))
-);
-const JollamanKPatternSimulation = lazy(() =>
-  import('./JollamanKPatternSimulation').then((m) => ({ default: m.JollamanKPatternSimulation }))
-);
 const JollamanChantSimulation = lazy(() =>
   import('./JollamanChantSimulation').then((m) => ({ default: m.JollamanChantSimulation }))
 );
 
-const StageLoadingFallback: React.FC = () => (
+const StageLoadingFallback: React.FC<{ label: string }> = ({ label }) => (
   <div className="w-full min-h-[320px] sm:min-h-[420px] bg-[#F8FAFC] border-2 border-[#0F172A] flex items-center justify-center text-xs sm:text-sm font-bold text-[#475569]">
-    무대 불러오는 중...
+    {label}
   </div>
 );
 import {
@@ -87,11 +85,12 @@ interface JollamanArcadeHubProps {
   audioEnabled: boolean;
 }
 
-const CATEGORY_TABS: { id: Exclude<MainCategory, 'all'>; label: string }[] = [
-  { id: 'jamo', label: '자음모음' },
-  { id: 'batchim', label: '받침' },
-  { id: 'phonology', label: '음운변동' },
-  { id: 'particles', label: '조사회화' },
+const CATEGORY_IDS: Exclude<MainCategory, 'all'>[] = [
+  'jamo',
+  'batchim',
+  'phonology',
+  'morphology',
+  'particles',
 ];
 
 const renderSimulationForSeries = (seriesId: SeriesId, audioEnabled: boolean) => {
@@ -116,20 +115,18 @@ const renderSimulationForSeries = (seriesId: SeriesId, audioEnabled: boolean) =>
       return <JollamanPhonologySimulation audioEnabled={audioEnabled} />;
     case 'phonology2':
       return <JollamanPhonology2Simulation audioEnabled={audioEnabled} />;
-    case 'irregular':
-      return <JollamanIrregularSimulation audioEnabled={audioEnabled} />;
     case 'addition':
       return <JollamanAdditionSimulation audioEnabled={audioEnabled} />;
+    case 'regular':
+      return <JollamanRegularSimulation audioEnabled={audioEnabled} />;
+    case 'irregular':
+      return <JollamanIrregularSimulation audioEnabled={audioEnabled} />;
     case 'particleV2':
       return <JollamanParticleV2Simulation audioEnabled={audioEnabled} />;
     case 'particleExt':
       return <JollamanParticleExtSimulation audioEnabled={audioEnabled} />;
     case 'particle3':
       return <JollamanParticle3Simulation audioEnabled={audioEnabled} />;
-    case 'dailyLife':
-      return <JollamanDailyLifeSimulation audioEnabled={audioEnabled} />;
-    case 'kPattern':
-      return <JollamanKPatternSimulation audioEnabled={audioEnabled} />;
   }
 };
 
@@ -146,6 +143,7 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
   audioEnabled,
 }) => {
   const { orderedSeries, setCurrentViewSeriesId } = useAdminCatalog();
+  const { t } = useI18n();
 
   useEffect(() => {
     setCurrentViewSeriesId(activeSeries);
@@ -189,83 +187,88 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
     ? activeSeries
     : visibleSeries[0]?.id ?? 'consonants';
 
-  // Public Twin-App View: Combined 1단(대분류) + 2단(단원 버튼) matching 해볼수학 proportions
+  // Public Twin-App View: Row 2 Category Bar + Unit Buttons
   return (
     <div className="w-full max-w-[1200px] mx-auto flex flex-col font-body">
       <div className="pb-4 border-b border-slate-200 space-y-3">
-        {/* 1단 대분류 줄: 전체 / 자음모음 받침 음운변동 조사회화 */}
+        {/* Row 2 Top Text Line: 전체 / 자음모음 받침 음운변동 조사회화 */}
         <nav
-          className="flex flex-nowrap items-center gap-x-2 sm:gap-x-4 text-[13px] sm:text-sm font-bold tracking-tight overflow-x-auto"
-          aria-label="단원 대분류"
+          className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-xs sm:text-sm font-bold tracking-tight md:overflow-visible"
+          aria-label={t.hub.categoryAriaLabel}
         >
           <button
             onClick={() => onSelectCategory('all')}
-            className={`pb-0.5 border-b-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+            className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
               category === 'all'
-                ? 'border-[#DC2626] text-[#DC2626]'
-                : 'border-transparent text-[#0F172A] hover:text-[#DC2626]'
+                ? 'text-[#DC2626] border-[#DC2626]'
+                : 'text-slate-800 border-transparent hover:text-[#DC2626]'
             }`}
           >
-            전체
+            <span className="sm:hidden">{t.hub.allCategoryMobile}</span>
+            <span className="hidden sm:inline">{t.hub.allCategory}</span>
           </button>
 
-          <span className="text-[#CBD5E1] select-none shrink-0" aria-hidden="true">
+          <span className="text-slate-300 select-none shrink-0" aria-hidden="true">
             /
           </span>
 
-          {CATEGORY_TABS.map((tab) => {
-            const open = isCategoryPublic(tab.id);
-            const active = open && category === tab.id;
+          {CATEGORY_IDS.map((catId) => {
+            const open = isCategoryPublic(catId);
+            const active = open && category === catId;
             return (
               <button
-                key={tab.id}
+                key={catId}
                 type="button"
                 disabled={!open}
                 aria-disabled={!open}
                 onClick={() => {
                   if (!open) return;
-                  onSelectCategory(tab.id);
+                  onSelectCategory(catId);
                 }}
-                className={`pb-0.5 border-b-2 whitespace-nowrap shrink-0 transition-colors ${
+                className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   !open
-                    ? 'border-transparent text-slate-300 cursor-not-allowed'
+                    ? 'text-slate-300 border-transparent cursor-not-allowed'
                     : active
-                    ? 'border-[#DC2626] text-[#DC2626] cursor-pointer'
-                    : 'border-transparent text-[#0F172A] hover:text-[#DC2626] cursor-pointer'
+                    ? 'text-[#DC2626] border-[#DC2626] cursor-pointer'
+                    : 'text-slate-800 border-transparent hover:text-[#DC2626] cursor-pointer'
                 }`}
               >
-                {tab.label}
+                <span className="sm:hidden">{t.hub.categoriesMobile[catId]}</span>
+                <span className="hidden sm:inline">{t.hub.categories[catId]}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* 2단 단원 버튼 줄: px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold border-2 border-slate-900 */}
+        {/* Row 2 Bottom Unit Selection Buttons */}
         <div
           className="flex flex-wrap items-center gap-1.5 sm:gap-2"
           role="tablist"
-          aria-label="단원 시리즈 선택"
+          aria-label={t.hub.seriesAriaLabel}
         >
           {visibleSeries.map((series) => {
             const active = displaySeriesId === series.id;
+            const localized = t.hub.seriesLabels[series.id];
+            const desktopLabel = localized?.label ?? series.label;
+            const mobileLabel = localized?.mobileLabel ?? series.mobileLabel;
             return (
               <button
                 key={series.id}
                 role="tab"
                 aria-selected={active}
-                title={series.label}
+                title={desktopLabel}
                 onClick={() => {
                   playCutePop();
                   onSelectSeries(series.id);
                 }}
-                className={`px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold rounded-none border-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#DC2626] text-[#FFFFFF] border-slate-900'
-                    : 'bg-[#FFFFFF] text-[#1E293B] border-slate-900 hover:bg-[#F8FAFC]'
+                    ? 'bg-[#DC2626] text-white border-2 border-slate-900'
+                    : 'bg-white text-slate-800 border-2 border-slate-900 hover:bg-slate-50'
                 }`}
               >
-                <span className="sm:hidden">{series.mobileLabel}</span>
-                <span className="hidden sm:inline">{series.label}</span>
+                <span className="sm:hidden">{mobileLabel}</span>
+                <span className="hidden sm:inline">{desktopLabel}</span>
               </button>
             );
           })}
@@ -273,7 +276,7 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
       </div>
 
       {/* 3단 단원 제목/컨트롤 + 무대 */}
-      <Suspense fallback={<StageLoadingFallback />}>
+      <Suspense fallback={<StageLoadingFallback label={t.hub.loadingStage} />}>
         {renderSimulationForSeries(displaySeriesId, audioEnabled)}
       </Suspense>
     </div>

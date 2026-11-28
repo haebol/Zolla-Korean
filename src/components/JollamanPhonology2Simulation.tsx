@@ -3,7 +3,6 @@ import {
   playCartoonImpact,
   playCartoonSplat,
   playIrregularStepSfx,
-  playPhonologySfx,
   playPhonology2Sfx,
 } from '../utils/audio';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
@@ -13,14 +12,16 @@ import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
 
 const SERIES9_MEANINGS: Record<Phonology2Key, string> = {
-  국물: 'Soup Broth (Nasalization)',
-  입니다: 'Is / Am Polite (Nasalization)',
-  연락: 'Contact (Liquidization)',
-  설날: 'Lunar New Year (Liquidization)',
-  같이: 'Together (Palatalization)',
-  굳이: 'Deliberately (Palatalization)',
+  국물: 'Soup Broth (ㄱ→ㅇ Nasalization)',
+  닫는다: 'Close (ㄷ→ㄴ Nasalization)',
+  입니다: 'Is / Am Polite (ㅂ→ㅁ Nasalization)',
+  강릉: 'Gangneung (ㄹ→ㄴ Nasalization)',
+  연락: 'Contact (ㄴ+ㄹ Liquidization)',
+  설날: 'Lunar New Year (ㄹ+ㄴ Liquidization)',
+  같이: 'Together (ㅌ Palatalization)',
+  굳이: 'Deliberately (ㄷ Palatalization)',
   좋아: 'Good / Like (ㅎ Drop)',
-  많아: 'Is A Lot (ㅎ Drop + Liaison)',
+  넣어: 'Put In (ㅎ Drop)',
 };
 import { JollamanCharacterSvg, JollamanFaceMode, DizzyStarOrbitSvg } from './JollamanSprites';
 import {
@@ -60,85 +61,113 @@ export const PHONOLOGY2_ITEMS: Phonology2Item[] = [
   {
     key: '국물',
     skyLabel: '국물',
-    ruleBadge: '비음화',
+    ruleBadge: '비음화(ㄱ→ㅇ)',
     resultDisplay: '국물 → [궁물]',
     pronunciation: '궁물',
-    ttsReveal: '국. 물, 궁물!',
+    ttsReveal: '국|물||궁물!',
     setupVoice: '어? 미음 위에 뭐가 있어서 냄새가 나는데?',
     beat1Voice: '으악 냄새! 기역이 이응 코가 됐어!',
     beat2Voice: '내 코도 왕코 됐네, 궁물!',
     color: '#0D9488',
-    skyX: 78,
-    skyY: 60,
+    skyX: 64,
+    skyY: 58,
+  },
+  {
+    key: '닫는다',
+    skyLabel: '닫는다',
+    ruleBadge: '비음화(ㄷ→ㄴ)',
+    resultDisplay: '닫는다 → [단는다]',
+    pronunciation: '단는다',
+    ttsReveal: '닫|는|다||단는다!',
+    setupVoice: '디귿이 니은을 만나러 가네?',
+    beat1Voice: '킁킁! 디귿도 니은 콧소리로 변신!',
+    beat2Voice: '코가 맹맹해졌어, 단는다!',
+    color: '#14B8A6',
+    skyX: 161,
+    skyY: 84,
   },
   {
     key: '입니다',
     skyLabel: '입니다',
-    ruleBadge: '비음화',
+    ruleBadge: '비음화(ㅂ→ㅁ)',
     resultDisplay: '입니다 → [임니다]',
     pronunciation: '임니다',
-    ttsReveal: '입. 니다, 임니다!',
+    ttsReveal: '입|니|다||임니다!',
     setupVoice: '비읍이 니은을 만나러 가네!',
     beat1Voice: '뾰로롱! 비읍이 네모 미음 됐어!',
     beat2Voice: '나도 네모 상자에 갇혔네, 임니다!',
     color: '#0F766E',
-    skyX: 198,
+    skyX: 258,
+    skyY: 58,
+  },
+  {
+    key: '강릉',
+    skyLabel: '강릉',
+    ruleBadge: 'ㄹ의 비음화',
+    resultDisplay: '강릉 → [강능]',
+    pronunciation: '강능',
+    ttsReveal: '강|릉||강능!',
+    setupVoice: '이응 코 뒤에서 리을이 구부러져 있네!',
+    beat1Voice: '킁! 이응 콧소리 맞고 리을이 니은으로!',
+    beat2Voice: '코맹맹이 강능 도착!',
+    color: '#059669',
+    skyX: 355,
     skyY: 84,
   },
   {
     key: '연락',
     skyLabel: '연락',
-    ruleBadge: '유음화',
+    ruleBadge: '유음화(ㄴ+ㄹ)',
     resultDisplay: '연락 → [열락]',
     pronunciation: '열락',
-    ttsReveal: '연. 락, 열락!',
+    ttsReveal: '연|락||열락!',
     setupVoice: '반듯한 니은 위에 서 있으니까 편하다~',
     beat1Voice: '어?! 니은이 리을처럼 흐물흐물해졌어!',
     beat2Voice: '으아악 어지러워!!',
     color: '#0284C7',
-    skyX: 319,
-    skyY: 60,
+    skyX: 452,
+    skyY: 58,
   },
   {
     key: '설날',
     skyLabel: '설날',
-    ruleBadge: '유음화',
+    ruleBadge: '유음화(ㄹ+ㄴ)',
     resultDisplay: '설날 → [설랄]',
     pronunciation: '설랄',
-    ttsReveal: '설. 날, 설랄!',
+    ttsReveal: '설|날||설랄!',
     setupVoice: '리을 옆에 니은이 서 있네!',
     beat1Voice: '출렁! 니은이 리을 스프링 됐어!',
     beat2Voice: '으악! 튕겨 나간다!!',
     color: '#0EA5E9',
-    skyX: 439,
+    skyX: 549,
     skyY: 84,
   },
   {
     key: '같이',
     skyLabel: '같이',
-    ruleBadge: '구개음화',
+    ruleBadge: '구개음화(ㅌ)',
     resultDisplay: '같이 → [가치]',
     pronunciation: '가치',
-    ttsReveal: '같. 이, 가치!',
+    ttsReveal: '같|이||가치!',
     setupVoice: '티읕이 이 모음 앞에 섰어!',
     beat1Voice: '찰칵! 치읓으로 변신!!',
     beat2Voice: '눈부셔! 카메라 플래시 맞았어!',
     color: '#E11D48',
-    skyX: 560,
-    skyY: 60,
+    skyX: 646,
+    skyY: 58,
   },
   {
     key: '굳이',
     skyLabel: '굳이',
-    ruleBadge: '구개음화',
+    ruleBadge: '구개음화(ㄷ)',
     resultDisplay: '굳이 → [구지]',
     pronunciation: '구지',
-    ttsReveal: '굳. 이, 구지!',
+    ttsReveal: '굳|이||구지!',
     setupVoice: '이응 안에서 쉬는데 디귿이 오네?',
     beat1Voice: '디귿이 이랑 만나 뾰족 지읒 됐어!',
     beat2Voice: '아야! 뿔에 찔렸어!!',
     color: '#F43F5E',
-    skyX: 681,
+    skyX: 743,
     skyY: 84,
   },
   {
@@ -147,26 +176,26 @@ export const PHONOLOGY2_ITEMS: Phonology2Item[] = [
     ruleBadge: 'ㅎ탈락',
     resultDisplay: '좋아 → [조아]',
     pronunciation: '조아',
-    ttsReveal: '좋. 아, 조아!',
+    ttsReveal: '좋|아||조아!',
     setupVoice: '히읗 비눗방울에 매달려 볼까~',
     beat1Voice: '뽕! 히읗이 사라져버렸어!!',
     beat2Voice: '으악! 바닥에 쿵!',
     color: '#7C3AED',
-    skyX: 801,
-    skyY: 60,
+    skyX: 840,
+    skyY: 58,
   },
   {
-    key: '많아',
-    skyLabel: '많아',
-    ruleBadge: 'ㅎ탈락+연음',
-    resultDisplay: '많아 → [마나]',
-    pronunciation: '마나',
-    ttsReveal: '많. 아, 마나!',
-    setupVoice: '또 힘없는 이응 안에서 꿀잠 자야지~',
-    beat1Voice: '뽕! 히읗이 사라졌네?!',
-    beat2Voice: '으악! 남은 니은이 굴러온다!!',
+    key: '넣어',
+    skyLabel: '넣어',
+    ruleBadge: 'ㅎ탈락',
+    resultDisplay: '넣어 → [너어]',
+    pronunciation: '너어',
+    ttsReveal: '넣|어||너어!',
+    setupVoice: '이번엔 넣어 속 히읗 방울이 둥둥~',
+    beat1Voice: '뽕! 또 히읗이 터져버렸어!!',
+    beat2Voice: '으악! 또 쿵 떨어졌네!',
     color: '#9333EA',
-    skyX: 922,
+    skyX: 937,
     skyY: 84,
   },
 ];
@@ -182,8 +211,6 @@ const GROUND_Y = 368;
 
 const getActionDuration = (key: Phonology2Key): number => {
   if (key === '연락' || key === '설날') return 3.65;
-  if (key === '많아') return 3.85;
-  if (key === '좋아') return 3.55;
   return 3.55;
 };
 
@@ -209,7 +236,7 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
     handleItemClick,
   } = useJollamanStageEngine<Phonology2Item, Phonology2Key>({
     seriesNum: 9,
-    seriesTitle: '9. 졸라음운변동맨 2 (8종)',
+    seriesTitle: '9. J-발음맨 2 (비음·유음·구개·ㅎ)',
     items: PHONOLOGY2_ITEMS,
     audioEnabled,
     bgmTrack: 'carol',
@@ -230,10 +257,10 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
     getSpeakText: (item) => item.ttsReveal,
     getActionDuration: (item) => getActionDuration(item.key),
     getTargetStartX: (item) => {
-      if (item.key === '굳이' || item.key === '많아') return 505;
-      if (item.key === '좋아') return 275;
+      if (item.key === '굳이') return 505;
+      if (item.key === '좋아' || item.key === '넣어') return 275;
       if (item.key === '연락') return 325;
-      if (item.key === '입니다') return 735;
+      if (item.key === '입니다' || item.key === '닫는다') return 735;
       return 695;
     },
     onSelectPreHook: (item) => {
@@ -252,32 +279,21 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
         markImpact();
         if (audioOn) {
           const group = getPhonology2Group(item.key);
-          if (item.key === '많아') {
-            playPhonology2Sfx('hDrop');
-          } else {
-            const sfxType =
-              group === 'nasal'
-                ? 'nasal'
-                : group === 'liquid'
-                ? 'liquid'
-                : group === 'palatal'
-                ? 'palatal'
-                : 'hDrop';
-            playPhonology2Sfx(sfxType);
-          }
+          const sfxType =
+            group === 'nasal'
+              ? 'nasal'
+              : group === 'liquid'
+              ? 'liquid'
+              : group === 'palatal'
+              ? 'palatal'
+              : 'hDrop';
+          playPhonology2Sfx(sfxType);
         }
-      }
-      if (tracker.key === item.key && item.key === '많아' && t >= 0.38 && tracker.maxStep < 3) {
-        tracker.maxStep = 3;
-        if (audioOn) playIrregularStepSfx('blink');
       }
       if (t >= 0.62 && !secondaryTriggered) {
         markSecondary();
         if (audioOn) {
-          if (item.key === '많아') {
-            playPhonologySfx('liaison');
-            playCartoonImpact();
-          } else if (item.key === '좋아' || item.key === '설날' || item.key === '연락') {
+          if (item.key === '좋아' || item.key === '넣어' || item.key === '설날' || item.key === '연락') {
             playCartoonSplat();
           } else if (item.key === '굳이') {
             playCartoonImpact();
@@ -289,10 +305,8 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
           ? 0.68
           : item.key === '연락'
           ? 0.7
-          : item.key === '좋아'
+          : item.key === '좋아' || item.key === '넣어'
           ? 0.78
-          : item.key === '많아'
-          ? 0.84
           : 0.72;
       if (tracker.key === item.key && t >= completeAt && tracker.maxStep < 4) {
         tracker.maxStep = 4;
@@ -320,11 +334,11 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
 
   if (phase === 'approaching') {
     const t = anim.objectAppear;
-    if (activeKey === '굳이' || activeKey === '많아') {
+    if (activeKey === '굳이') {
       jollaY = GROUND_Y - 52 - Math.sin(t * Math.PI) * 65 - t * 64;
       jollaScaleX = 0.84;
       jollaScaleY = 0.84;
-    } else if (activeKey === '좋아') {
+    } else if (activeKey === '좋아' || activeKey === '넣어') {
       jollaY = GROUND_Y - 52 - t * 50;
     } else if (activeKey === '연락') {
       jollaY = GROUND_Y - 52 - t * 38;
@@ -332,8 +346,22 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
   } else if (phase === 'action') {
     const t = anim.actionT;
     switch (activeKey) {
-      case '국물': {
+      case '국물':
+      case '강릉': {
         jollaX = 695;
+        if (t < 0.44) {
+          jollaY = GROUND_Y - 52;
+          jollaFaceMode = t < 0.3 ? 'happy' : 'panic';
+        } else {
+          const hop = Math.abs(Math.sin(Math.min((t - 0.44) / 0.25, 1) * Math.PI)) * 34;
+          jollaY = GROUND_Y - 52 - hop;
+          jollaFaceMode = 'dizzy';
+          showRedHonkNose = true;
+        }
+        break;
+      }
+      case '닫는다': {
+        jollaX = 735;
         if (t < 0.44) {
           jollaY = GROUND_Y - 52;
           jollaFaceMode = t < 0.3 ? 'happy' : 'panic';
@@ -425,7 +453,8 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
         }
         break;
       }
-      case '좋아': {
+      case '좋아':
+      case '넣어': {
         if (t < 0.56) {
           const floatUp = Math.min(t / 0.56, 1);
           jollaX = 275 + Math.sin(t * 9) * 10;
@@ -443,35 +472,18 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
         }
         break;
       }
-      case '많아': {
-        if (t < 0.56) {
-          // Napping inside hollow ㅇ while ㅎ bubble pops on the left!
-          jollaX = 505;
-          jollaY = 252 + Math.sin(anim.walkTime * 3) * 2;
-          jollaScaleX = 0.82;
-          jollaScaleY = 0.82;
-          jollaRot = -12;
-          jollaFaceMode = t < 0.36 ? 'happy' : 'panic';
-        } else if (t < 0.84) {
-          // Knocked flying out of ㅇ when remaining ㄴ charges in (Series 8 liaison gag)!
-          const knock = (t - 0.56) / 0.28;
-          jollaX = 505 + knock * 270;
-          jollaY = 252 - Math.sin(knock * Math.PI) * 95 + knock * 86;
-          jollaRot = knock * 540;
-          jollaFaceMode = 'panic';
-        } else {
-          jollaX = 775;
-          jollaY = GROUND_Y - 38;
-          jollaRot = 24;
-          jollaFaceMode = 'dizzy';
-        }
-        break;
-      }
     }
   } else if (phase === 'aftermath' || phase === 'reveal') {
     switch (activeKey) {
       case '국물':
+      case '강릉':
         jollaX = 695;
+        jollaY = GROUND_Y - 52;
+        jollaFaceMode = 'dizzy';
+        showRedHonkNose = true;
+        break;
+      case '닫는다':
+        jollaX = 735;
         jollaY = GROUND_Y - 52;
         jollaFaceMode = 'dizzy';
         showRedHonkNose = true;
@@ -507,18 +519,13 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
         jollaFaceMode = 'crying';
         break;
       case '좋아':
+      case '넣어':
         jollaX = 275;
         jollaY = GROUND_Y - 26;
         jollaRot = 90;
         jollaScaleX = 1.25;
         jollaScaleY = 0.72;
         jollaFaceMode = 'crying';
-        break;
-      case '많아':
-        jollaX = 775;
-        jollaY = GROUND_Y - 38;
-        jollaRot = 24;
-        jollaFaceMode = 'dizzy';
         break;
     }
   }
@@ -529,13 +536,15 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
   const actionT = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
   const mergedThreshold: Record<Phonology2Key, number> = {
     국물: 0.72,
+    닫는다: 0.72,
     입니다: 0.72,
+    강릉: 0.72,
     연락: 0.7,
     설날: 0.68,
     같이: 0.72,
     굳이: 0.72,
     좋아: 0.78,
-    많아: 0.84,
+    넣어: 0.78,
   };
   const mergedT = mergedThreshold[activeKey];
   const currentStep: 1 | 2 | 3 | 4 =
@@ -549,27 +558,24 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
 
   const isBlinkWindow = phase === 'action' && actionT >= 0.1 && actionT < 0.34;
   const blinkOn = isBlinkWindow ? Math.floor((actionT - 0.1) * 28) % 2 === 0 : false;
-  const isManhaNBlink = phase === 'action' && activeKey === '많아' && actionT >= 0.38 && actionT < 0.5;
-  const manhaNBlinkOn = isManhaNBlink ? Math.floor((actionT - 0.38) * 32) % 2 === 0 : false;
 
   const blinkHintMap: Record<Phonology2Key, string> = {
     국물: "받침 'ㄱ' + 뒷 'ㅁ' 깜빡!",
+    닫는다: "받침 'ㄷ' + 뒷 'ㄴ' 깜빡!",
     입니다: "받침 'ㅂ' + 뒷 'ㄴ' 깜빡!",
+    강릉: "받침 'ㅇ' + 뒷 'ㄹ' 깜빡!",
     연락: "받침 'ㄴ' + 뒷 'ㄹ' 깜빡!",
     설날: "받침 'ㄹ' + 뒷 'ㄴ' 깜빡!",
     같이: "받침 'ㅌ' + 모음 '이' 깜빡!",
     굳이: "받침 'ㄷ' + 모음 '이' 깜빡!",
     좋아: "사라질 받침 'ㅎ' 깜빡!",
-    많아: "사라질 받침 'ㅎ' 먼저 깜빡!",
+    넣어: "사라질 받침 'ㅎ' 깜빡!",
   };
 
   const stepHudTextMap: Record<1 | 2 | 3 | 4, string> = {
     1: `1단계: 원래 글자 '${selectedItem.skyLabel}' 등장!`,
     2: `2단계: ${blinkHintMap[activeKey]}`,
-    3:
-      activeKey === '많아' && actionT >= 0.38 && actionT < 0.5
-        ? "3단계: 남은 'ㄴ' + 빈 'ㅇ' 깜빡!!"
-        : `3단계: ${selectedItem.ruleBadge} 변신 중!!`,
+    3: `3단계: ${selectedItem.ruleBadge} 변신 중!!`,
     4: `4단계: [${selectedItem.pronunciation}] 발음 완성!!`,
   };
 
@@ -600,10 +606,10 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
   return (
     <JollamanStageShell
       icon="🧪"
-      title="9. 졸라음운변동맨 2 (8종)"
+      title="9. J-발음맨 2 (비음·유음·구개·ㅎ)"
       accentButtonClass="bg-teal-600 hover:bg-teal-700"
       stageBgClass="bg-teal-50"
-      ariaLabel="졸라맨 9 음운 변동 2탄 2D 시뮬레이션 무대"
+      ariaLabel="J-man 9 발음 규칙 2탄 2D 시뮬레이션 무대"
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
@@ -625,13 +631,13 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
       getSkyY={(item) => item.skyY}
       getColor={(item) => item.color}
       skyTokenStyle="pill"
-      pillWidth={92}
-      pillHeight={48}
+      pillWidth={80}
+      pillHeight={44}
       getTokenText={(item) => item.skyLabel}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
       captionBarWidth={620}
-      walkingHint="하늘의 음운 변동 (국물 ~ 많아)을 눌러보세요!"
+      walkingHint="하늘의 발음 규칙 (국물 ~ 넣어)을 눌러보세요!"
       activeCaption={
         phase === 'action' || phase === 'approaching'
           ? `${selectedItem.ruleBadge} · ${stepHudTextMap[currentStep]}`
@@ -755,6 +761,64 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                 );
               })()}
 
+              {/* MECHANIC 1A-2: 닫는다 -> [단는다] (ㄷ touches ㄴ and turns into ㄴ!) */}
+              {activeKey === '닫는다' && (() => {
+                const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+                const moving = t >= 0.16 && t < 0.44;
+                const morphed = t >= 0.44 && t < 0.72;
+                const merged = t >= 0.72;
+
+                let consX = 232;
+                let consY = 322;
+                if (moving) {
+                  const p = (t - 0.16) / 0.28;
+                  consX = 232 + p * 145;
+                  consY = 322 - p * 82;
+                } else if (morphed) {
+                  const back = Math.min((t - 0.44) / 0.24, 1);
+                  consX = 377 - back * 145;
+                  consY = 240 + back * 82;
+                }
+
+                return (
+                  <g>
+                    {!merged ? (
+                      <g>
+                        <g transform="translate(226, 214)">
+                          <GiantHangulSvg text="다" size={156} fill="#1E293B" />
+                        </g>
+                        {renderPhonologyBlink(
+                          morphed ? 'ㄴ' : 'ㄷ',
+                          consX,
+                          consY,
+                          118,
+                          morphed ? '#14B8A6' : '#EA580C',
+                          40,
+                          38
+                        )}
+                        {renderPhonologyBlink('는', 445, 244, 172, '#0F766E', 54, 54)}
+                        <g transform="translate(595, 244)">
+                          <GiantHangulSvg text="다" size={172} fill="#1E293B" />
+                        </g>
+                      </g>
+                    ) : (
+                      <g>
+                        <g transform="translate(245, 244)">
+                          <PhonologySparkleBurstSvg color="#14B8A6" progress={1} />
+                          <GiantHangulSvg text="단" size={184} fill="#14B8A6" />
+                        </g>
+                        <g transform="translate(425, 244)">
+                          <GiantHangulSvg text="는" size={180} fill="#1E293B" />
+                        </g>
+                        <g transform="translate(595, 244)">
+                          <GiantHangulSvg text="다" size={180} fill="#1E293B" />
+                        </g>
+                      </g>
+                    )}
+                  </g>
+                );
+              })()}
+
               {/* MECHANIC 1B: 입니다 -> [임니다] (Everyday #1 Korean word: ㅂ touches ㄴ and morphs into square ㅁ!) */}
               {activeKey === '입니다' && (() => {
                 const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
@@ -810,6 +874,63 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                       </g>
                     )}
 
+                  </g>
+                );
+              })()}
+
+              {/* MECHANIC 1C: 강릉 -> [강능] (ㄹ의 비음화: 받침 ㅇ nasal wave turns curly ㄹ into straight ㄴ!) */}
+              {activeKey === '강릉' && (() => {
+                const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+                const zapping = t >= 0.16 && t < 0.44;
+                const morphed = t >= 0.44 && t < 0.72;
+                const merged = t >= 0.72;
+
+                const waveP = zapping ? (t - 0.16) / 0.28 : 0;
+                const waveX = 278 + waveP * 224;
+                const waveY = 318 - waveP * 130;
+
+                return (
+                  <g>
+                    {!merged ? (
+                      <g>
+                        <g transform="translate(272, 214)">
+                          <GiantHangulSvg text="가" size={156} fill="#1E293B" />
+                        </g>
+                        {renderPhonologyBlink('ㅇ', 278, 318, 114, '#059669', 40, 38)}
+
+                        {zapping && phase === 'action' && (
+                          <g transform={`translate(${waveX}, ${waveY}) scale(${1 + Math.sin(t * 42) * 0.15})`}>
+                            <ElectricZapSvg color="#10B981" />
+                          </g>
+                        )}
+
+                        {renderPhonologyBlink(
+                          morphed ? 'ㄴ' : 'ㄹ',
+                          515,
+                          186,
+                          116,
+                          morphed ? '#059669' : '#EA580C',
+                          42,
+                          38
+                        )}
+                        <g transform="translate(515, 252)">
+                          <GiantHangulSvg text="ㅡ" size={136} fill="#1E293B" />
+                        </g>
+                        <g transform="translate(515, 318)">
+                          <GiantHangulSvg text="ㅇ" size={108} fill="#1E293B" />
+                        </g>
+                      </g>
+                    ) : (
+                      <g>
+                        <g transform="translate(310, 244)">
+                          <GiantHangulSvg text="강" size={186} fill="#1E293B" />
+                        </g>
+                        <g transform="translate(505, 244)">
+                          <PhonologySparkleBurstSvg color="#059669" progress={1} />
+                          <GiantHangulSvg text="능" size={188} fill="#059669" />
+                        </g>
+                      </g>
+                    )}
                   </g>
                 );
               })()}
@@ -994,9 +1115,10 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                 );
               })()}
 
-              {/* MECHANIC 4A: 좋아 -> [조아] (ㅎ inflates into a soap bubble while Jollaman hangs on, then POPS!) */}
-              {activeKey === '좋아' && (() => {
+              {/* MECHANIC 4: 좋아 -> [조아] & 넣어 -> [너어] (ㅎ inflates into a soap bubble while Jollaman hangs on, then POPS!) */}
+              {(activeKey === '좋아' || activeKey === '넣어') && (() => {
                 const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+                const isJoa = activeKey === '좋아';
                 const inflating = t < 0.56;
                 const popped = t >= 0.56;
                 const bubbleProgress = inflating ? t / 0.56 : 1;
@@ -1008,11 +1130,11 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                   <g>
                     <g transform={`translate(${275 + (popped ? 45 : 0)}, 222)`}>
                       {t >= 0.78 && <PhonologySparkleBurstSvg color="#7C3AED" progress={1} />}
-                      <GiantHangulSvg text="조" size={182} fill="#1E293B" />
+                      <GiantHangulSvg text={isJoa ? '조' : '너'} size={182} fill="#1E293B" />
                     </g>
                     <g transform={`translate(${ahX}, 238)`}>
                       {t >= 0.78 && <PhonologySparkleBurstSvg color="#A855F7" progress={1} />}
-                      <GiantHangulSvg text="아" size={182} fill="#7C3AED" />
+                      <GiantHangulSvg text={isJoa ? '아' : '어'} size={182} fill={isJoa ? '#7C3AED' : '#9333EA'} />
                     </g>
 
                     {inflating && (
@@ -1045,118 +1167,6 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                       <g transform="translate(275, 240)">
                         <SoapBubblePopSvg progress={popAnim} />
                       </g>
-                    )}
-                  </g>
-                );
-              })()}
-
-              {/* MECHANIC 4B: 많아 -> [마나] (Combo! First ㅎ soap bubble POPS & vanishes, then remaining ㄴ liaison charges into hollow ㅇ!) */}
-              {activeKey === '많아' && (() => {
-                const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-                const hInflating = t < 0.36;
-                const hPopped = t >= 0.36;
-                const hPopAnim = hPopped ? Math.min((t - 0.36) / 0.2, 1) : 0;
-
-                const nCharging = t >= 0.48 && t < 0.84;
-                const merged = t >= 0.84;
-
-                let nX = 250;
-                let nY = 320;
-                let nRot = 0;
-                if (nCharging && phase === 'action') {
-                  const p = (t - 0.48) / 0.36;
-                  nX = 250 + p * 245;
-                  nY = 320 - Math.abs(Math.sin(p * Math.PI * 2.5)) * 28 - p * 84;
-                  nRot = p * 540;
-                }
-
-                const ieungFly = t >= 0.56 ? Math.min((t - 0.56) / 0.28, 1) : 0;
-
-                return (
-                  <g>
-                    {/* Left static CV '마' */}
-                    <g transform="translate(268, 222)">
-                      <GiantHangulSvg text="마" size={168} fill="#1E293B" />
-                    </g>
-
-                    {/* Inflating & popping ㅎ bubble */}
-                    {hInflating && (
-                      <g
-                        transform={`translate(322, ${318 - (t / 0.36) * 44}) scale(${
-                          (1 + (t / 0.36) * 0.35) * (isBlinkWindow ? (blinkOn ? 1.1 : 0.96) : 1)
-                        })`}
-                      >
-                        {isBlinkWindow && (
-                          <PhonologyBlinkRingSvg blinkOn={blinkOn} color="#7C3AED" rx={56} ry={56} />
-                        )}
-                        <circle
-                          cx="0"
-                          cy="0"
-                          r="52"
-                          fill={isBlinkWindow && blinkOn ? '#FEF08A' : '#E0E7FF'}
-                          fillOpacity={isBlinkWindow ? (blinkOn ? 0.65 : 0.3) : 0.45}
-                          stroke={isBlinkWindow && blinkOn ? '#F59E0B' : '#8B5CF6'}
-                          strokeWidth={isBlinkWindow && blinkOn ? 5 : 3.5}
-                        />
-                        <GiantHangulSvg
-                          text="ㅎ"
-                          size={92}
-                          fill={isBlinkWindow && blinkOn ? '#EA580C' : '#7C3AED'}
-                        />
-                      </g>
-                    )}
-                    {hPopped && hPopAnim < 0.98 && phase === 'action' && (
-                      <g transform="translate(322, 274)">
-                        <SoapBubblePopSvg progress={hPopAnim} />
-                      </g>
-                    )}
-
-                    {/* Remaining ㄴ charges across into hollow ㅇ (Series 8 liaison gag!) */}
-                    {!merged && (
-                      <g transform={`rotate(${nRot}, ${nX}, ${nY})`}>
-                        {renderPhonologyBlink(
-                          'ㄴ',
-                          nX,
-                          nY,
-                          114,
-                          '#EA580C',
-                          40,
-                          38,
-                          isManhaNBlink,
-                          manhaNBlinkOn
-                        )}
-                      </g>
-                    )}
-
-                    {/* Right syllable: Hollow ㅇ + ㅏ -> 나! */}
-                    {!merged ? (
-                      <g>
-                        {ieungFly < 0.95 && (
-                          <g
-                            transform={`translate(${505 - ieungFly * 90}, ${246 - ieungFly * 180}) rotate(${-ieungFly * 210}) scale(${1 - ieungFly * 0.4})`}
-                            opacity={1 - ieungFly}
-                          >
-                            {isManhaNBlink && (
-                              <PhonologyBlinkRingSvg blinkOn={manhaNBlinkOn} color="#9333EA" rx={58} ry={58} />
-                            )}
-                            <GiantHollowIeungSvg radius={54} cracked={ieungFly > 0} />
-                          </g>
-                        )}
-                        <g transform="translate(595, 248)">
-                          <GiantHangulSvg text="ㅏ" size={172} fill="#1E293B" />
-                        </g>
-                      </g>
-                    ) : (
-                      <g transform="translate(525, 242)">
-                        <PhonologySparkleBurstSvg color="#9333EA" progress={1} />
-                        <GiantHangulSvg text="나" size={188} fill="#7C3AED" />
-                      </g>
-                    )}
-
-                    {t < 0.36 && phase === 'action' && (
-                      <text x="505" y="168" textAnchor="middle" fontSize="18" fontWeight="900" fill="#475569">
-                        Zzz
-                      </text>
                     )}
                   </g>
                 );
@@ -1208,10 +1218,11 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
             )}
             {(phase === 'aftermath' || phase === 'reveal') &&
               (activeKey === '국물' ||
+                activeKey === '닫는다' ||
+                activeKey === '강릉' ||
                 activeKey === '연락' ||
                 activeKey === '설날' ||
-                activeKey === '같이' ||
-                activeKey === '많아') && (
+                activeKey === '같이') && (
                 <DizzyStarOrbitSvg walkTime={anim.walkTime} />
               )}
           </g>

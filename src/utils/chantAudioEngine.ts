@@ -583,6 +583,7 @@ export function speakChantBeatToken(
   }
   // Strip bracket/arrow notation (e.g. "[한구거]", "👏", "→") so Korean TTS reads pure syllables cleanly
   const clean = token
+    .replace(/j-man/gi, '제이맨')
     .replace(/[[\]()→<>]/g, ' ')
     .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
     .replace(/\s+/g, ' ')

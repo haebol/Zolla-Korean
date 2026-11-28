@@ -189,7 +189,7 @@ export interface ShortsStudioContextValue {
 
 const DEFAULT_META: ShortsActiveMeta = {
   seriesNum: 1,
-  seriesTitle: '졸라맨 한국어',
+  seriesTitle: 'J-man 한국어',
   itemKey: 'ㄱ',
   itemLabel: 'ㄱ · 기차',
   itemBadge: '기역',

@@ -85,7 +85,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㄱ',
     triggerWord: '수박',
     sampleSyllable: '박',
-    gagSummary: '수박밭에서 통통 두드리던 대왕 수박이 펑 터져 졸라맨 머리에 헬멧처럼 푹 씌워진다!!',
+    gagSummary: '수박밭에서 통통 두드리던 대왕 수박이 펑 터져 J-man 머리에 헬멧처럼 푹 씌워진다!!',
     color: '#16A34A',
     skyX: 110,
     skyY: 64,
@@ -95,7 +95,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㄴ',
     triggerWord: '눈',
     sampleSyllable: '눈',
-    gagSummary: '작은 수박이 눈밭을 구르며 거대 눈덩이로 변신하더니 졸라맨을 삼켜 눈사람으로 만들어버린다!!',
+    gagSummary: '작은 수박이 눈밭을 구르며 거대 눈덩이로 변신하더니 J-man을 삼켜 눈사람으로 만들어버린다!!',
     color: '#0284C7',
     skyX: 240,
     skyY: 82,
@@ -125,7 +125,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㅁ',
     triggerWord: '곰',
     sampleSyllable: '곰',
-    gagSummary: '곰이 두 손으로 수박을 굴리며 돌진해 사라지자 졸라맨이 쿵 부딪혀 하늘로 날아올랐다 떨어지고 만다!!',
+    gagSummary: '곰이 두 손으로 수박을 굴리며 돌진해 사라지자 J-man이 쿵 부딪혀 하늘로 날아올랐다 떨어지고 만다!!',
     color: '#B45309',
     skyX: 630,
     skyY: 62,
@@ -135,7 +135,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㅂ',
     triggerWord: '삽',
     sampleSyllable: '삽',
-    gagSummary: '수박을 파묻으려고 땅을 파다 오히려 졸라맨이 자기 구덩이에 파묻히고 수박만 멀쩡하다!!',
+    gagSummary: '수박을 파묻으려고 땅을 파다 오히려 J-man이 자기 구덩이에 파묻히고 수박만 멀쩡하다!!',
     color: '#EC4899',
     skyX: 760,
     skyY: 82,
@@ -197,7 +197,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
     handleItemClick,
   } = useJollamanStageEngine<BatchimItem, BatchimKey>({
     seriesNum: 5,
-    seriesTitle: '5. 졸라받침맨 1 (7대 대표음)',
+    seriesTitle: '5. J-받침맨 1 (7대 대표음)',
     items: BATCHIM_ITEMS,
     audioEnabled,
     bgmTrack: 'carol',
@@ -533,10 +533,10 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
   return (
     <JollamanStageShell
       icon="🎯"
-      title="5. 졸라받침맨 1 (7대 대표음)"
+      title="5. J-받침맨 1 (7대 대표음)"
       accentButtonClass="bg-sky-600 hover:bg-sky-700"
       stageBgClass="bg-sky-100"
-      ariaLabel="졸라맨 5 받침 7대 대표음 2D 시뮬레이션 무대"
+      ariaLabel="J-man 5 받침 7대 대표음 2D 시뮬레이션 무대"
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}

@@ -1,6 +1,7 @@
 import React, { Suspense, useMemo, useRef, useState } from 'react';
 import { playCutePop } from '../utils/audio';
 import {
+  isSeriesPublic,
   MainCategory,
   SeriesId,
   TeacherSubTab,
@@ -30,7 +31,8 @@ const CATEGORY_LABELS: Record<MainCategory, string> = {
   jamo: '자음모음',
   batchim: '받침',
   phonology: '음운변동',
-  particles: '조사회화',
+  morphology: '용언활용',
+  particles: '조사',
 };
 
 const CATEGORY_FILTER_OPTIONS: { id: MainCategory; label: string }[] = [
@@ -38,7 +40,8 @@ const CATEGORY_FILTER_OPTIONS: { id: MainCategory; label: string }[] = [
   { id: 'jamo', label: '자음모음' },
   { id: 'batchim', label: '받침' },
   { id: 'phonology', label: '음운변동' },
-  { id: 'particles', label: '조사회화' },
+  { id: 'morphology', label: '용언활용' },
+  { id: 'particles', label: '조사' },
 ];
 
 const StageFallback: React.FC = () => (
@@ -79,6 +82,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
     activeMeta,
     customSelectedKeys,
     setCustomSelectedKeys,
+    rangeMode,
     setRangeMode,
   } = useShortsStudio();
 
@@ -86,9 +90,12 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   const [catFilter, setCatFilter] = useState<MainCategory>('all');
   const [itemSearch, setItemSearch] = useState('');
   const [previewMode, setPreviewMode] = useState<'theater' | 'chant'>('theater');
+  const [adminViewMode, setAdminViewMode] = useState<'preview' | 'audit'>('preview');
+  const [viewportMode, setViewportMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  // Inline password & backup settings state (no narrow popup modal)
+  // Inline password & backup settings state
   const [curPw, setCurPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
@@ -105,6 +112,11 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
     [orderedSeries, activeSeries]
   );
 
+  const publicCount = useMemo(
+    () => orderedSeries.filter((s) => isSeriesPublic(s.id)).length,
+    [orderedSeries]
+  );
+
   const filteredSeries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return orderedSeries.filter((s) => {
@@ -116,6 +128,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
         s.label.toLowerCase().includes(q) ||
         s.mobileLabel.toLowerCase().includes(q) ||
         s.chantTitle.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q) ||
         catLabel.includes(q)
       );
     });
@@ -123,7 +136,6 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
 
   const canReorderUnits = searchQuery.trim() === '' && catFilter === 'all';
 
-  // Ordered items for the currently selected unit (populated live by the preview stage)
   const orderedUnitItems = useMemo(() => {
     return getOrderedItems(activeSeries, activeCatalog, (c) => c.key);
   }, [activeSeries, activeCatalog, getOrderedItems]);
@@ -151,20 +163,33 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
     itemOrderBySeries[activeSeries] && itemOrderBySeries[activeSeries]!.length > 0
   );
 
-  const activePreviewKey = customSelectedKeys[0] || activeMeta.itemKey || orderedUnitItems[0]?.key;
+  const activePreviewKey =
+    rangeMode === 'single'
+      ? customSelectedKeys[0] || activeMeta.itemKey || orderedUnitItems[0]?.key
+      : activeMeta.itemKey || orderedUnitItems[0]?.key;
 
   const handleSelectUnit = (seriesId: SeriesId, category: Exclude<MainCategory, 'all'>) => {
     playCutePop();
     setRangeMode('all');
+    setCustomSelectedKeys([]);
     onSelectCategory(category);
     onSelectSeries(seriesId);
     setItemSearch('');
   };
 
-  const handleSelectPreviewItem = (itemKey: string) => {
+  const handleSelectPreviewItem = (itemKey: string, switchToPreview = false) => {
     playCutePop();
     setRangeMode('single');
     setCustomSelectedKeys([itemKey]);
+    if (switchToPreview) {
+      setAdminViewMode('preview');
+    }
+  };
+
+  const handleShowAllItemsInUnit = () => {
+    playCutePop();
+    setRangeMode('all');
+    setCustomSelectedKeys([]);
   };
 
   const handleCopyStandaloneUrl = async () => {
@@ -237,26 +262,31 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-100 text-slate-900 flex flex-col font-body">
+    <div className="min-h-screen w-full bg-white text-slate-900 flex flex-col font-body">
       {/* Top Full-Width Admin Bar */}
       <header className="sticky top-0 z-30 bg-white border-b-2 border-slate-900 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="flex items-center gap-2">
             <span className="font-game text-lg sm:text-xl tracking-tight text-slate-900">
-              졸라한글맨 관리자
+              J-man한글 관리자
             </span>
             <span className="px-1.5 py-0.5 text-[11px] font-bold bg-slate-900 text-white">
               ADMIN
             </span>
           </div>
 
-          {/* 전체 단원 수 */}
           <div
             className="flex flex-wrap items-center gap-1.5 text-xs font-bold"
-            aria-label="전체 단원 수"
+            aria-label="단원 현황"
           >
             <span className="px-2 py-1 bg-slate-100 border border-slate-300 text-slate-800 tabular-nums">
-              전체 단원 <strong className="text-slate-950">{totalSeriesCount}</strong>
+              전체 <strong className="text-slate-950">{totalSeriesCount}</strong>
+            </span>
+            <span className="px-2 py-1 bg-emerald-50 border border-emerald-300 text-emerald-800 tabular-nums">
+              공개 {publicCount}
+            </span>
+            <span className="px-2 py-1 bg-amber-50 border border-amber-300 text-amber-800 tabular-nums">
+              미공개 {totalSeriesCount - publicCount}
             </span>
           </div>
         </div>
@@ -281,7 +311,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                   : 'bg-white text-slate-800 hover:bg-slate-50'
               }`}
             >
-              단원 관리 (3단)
+              단원 검수
             </button>
             <button
               type="button"
@@ -356,500 +386,593 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
         </div>
       </header>
 
-      {/* Inline Settings & Backup Panel (No narrow popup modal) */}
+      {/* Inline Settings & Backup Panel */}
       {settingsOpen && (
         <section
           aria-label="관리자 설정 및 백업"
-          className="bg-white border-b-2 border-slate-900 px-3 sm:px-6 py-3 flex flex-col gap-3"
+          className="bg-slate-50 border-b-2 border-slate-900 px-3 sm:px-6 py-3 flex flex-col gap-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <button
-                type="button"
-                onClick={handleDownloadJsonBackup}
-                className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-50 cursor-pointer"
-              >
-                설정 JSON 백업
-              </button>
-              <button
-                type="button"
-                onClick={() => importInputRef.current?.click()}
-                className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-50 cursor-pointer"
-              >
-                설정 불러오기
-              </button>
-              <input
-                ref={importInputRef}
-                type="file"
-                accept="application/json,.json"
-                onChange={handleImportJsonFile}
-                className="hidden"
-              />
-              {!resetArmed ? (
+          <div className="max-w-[1200px] w-full mx-auto flex flex-col gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <button
                   type="button"
-                  onClick={() => setResetArmed(true)}
-                  className="px-2.5 py-1 border border-rose-300 bg-rose-50 text-rose-700 font-bold hover:bg-rose-100 cursor-pointer"
+                  onClick={handleDownloadJsonBackup}
+                  className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-100 cursor-pointer"
                 >
-                  순서 초기화
+                  설정 JSON 백업
                 </button>
-              ) : (
-                <div className="inline-flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playCutePop();
-                      resetAllAdminConfig();
-                      setResetArmed(false);
-                      setBackupMsg({ type: 'ok', text: '기본 순서로 초기화했습니다.' });
-                      window.setTimeout(() => setBackupMsg(null), 2500);
-                    }}
-                    className="px-2.5 py-1 bg-[#DC2626] text-white font-bold cursor-pointer"
-                  >
-                    초기화 확인
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setResetArmed(false)}
-                    className="px-2 py-1 border border-slate-300 bg-white text-slate-600 font-bold cursor-pointer"
-                  >
-                    취소
-                  </button>
-                </div>
-              )}
-              {backupMsg && (
-                <span
-                  className={`font-bold ${
-                    backupMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-100 cursor-pointer"
                 >
-                  {backupMsg.text}
+                  설정 불러오기
+                </button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleImportJsonFile}
+                  className="hidden"
+                />
+                {!resetArmed ? (
+                  <button
+                    type="button"
+                    onClick={() => setResetArmed(true)}
+                    className="px-2.5 py-1 border border-rose-300 bg-rose-50 text-rose-700 font-bold hover:bg-rose-100 cursor-pointer"
+                  >
+                    순서 초기화
+                  </button>
+                ) : (
+                  <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playCutePop();
+                        resetAllAdminConfig();
+                        setResetArmed(false);
+                        setBackupMsg({ type: 'ok', text: '기본 순서로 초기화했습니다.' });
+                        window.setTimeout(() => setBackupMsg(null), 2500);
+                      }}
+                      className="px-2.5 py-1 bg-[#DC2626] text-white font-bold cursor-pointer"
+                    >
+                      초기화 확인
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setResetArmed(false)}
+                      className="px-2 py-1 border border-slate-300 bg-white text-slate-600 font-bold cursor-pointer"
+                    >
+                      취소
+                    </button>
+                  </div>
+                )}
+                {backupMsg && (
+                  <span
+                    className={`font-bold ${
+                      backupMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'
+                    }`}
+                  >
+                    {backupMsg.text}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 text-xs">
+                <a
+                  href={standaloneUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-100"
+                >
+                  🌐 독립 웹 열기
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyStandaloneUrl}
+                  className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-100 cursor-pointer"
+                >
+                  {copiedUrl ? '✓ 주소 복사됨' : '📋 독립 웹 주소 복사'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playCutePop();
+                    onLockTeacher();
+                  }}
+                  className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-100 cursor-pointer"
+                >
+                  🔒 관리자 잠금
+                </button>
+              </div>
+            </div>
+
+            <form
+              onSubmit={handleSaveNewPassword}
+              className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 text-xs"
+            >
+              <span className="font-bold text-slate-700">관리자 비밀번호 변경:</span>
+              <input
+                type="password"
+                inputMode="numeric"
+                value={curPw}
+                onChange={(e) => setCurPw(e.target.value)}
+                placeholder="현재 비번"
+                className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+              />
+              <input
+                type="password"
+                inputMode="numeric"
+                value={newPw}
+                onChange={(e) => setNewPw(e.target.value)}
+                placeholder="새 비번"
+                className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+              />
+              <input
+                type="password"
+                inputMode="numeric"
+                value={confirmPw}
+                onChange={(e) => setConfirmPw(e.target.value)}
+                placeholder="새 비번 확인"
+                className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold cursor-pointer"
+              >
+                비밀번호 저장
+              </button>
+              {pwMsg && (
+                <span className={`font-bold ${pwMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'}`}>
+                  {pwMsg.text}
                 </span>
               )}
-            </div>
-
-            <div className="flex items-center gap-1.5 text-xs">
-              <a
-                href={standaloneUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-50"
-              >
-                🌐 독립 웹 열기
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyStandaloneUrl}
-                className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-50 cursor-pointer"
-              >
-                {copiedUrl ? '✓ 주소 복사됨' : '📋 독립 웹 주소 복사'}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  playCutePop();
-                  onLockTeacher();
-                }}
-                className="px-2.5 py-1 border border-slate-900 bg-white text-slate-900 font-bold hover:bg-slate-50 cursor-pointer"
-              >
-                🔒 관리자 잠금
-              </button>
-            </div>
+            </form>
           </div>
-
-          <form
-            onSubmit={handleSaveNewPassword}
-            className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 text-xs"
-          >
-            <span className="font-bold text-slate-700">관리자 비밀번호 변경:</span>
-            <input
-              type="password"
-              inputMode="numeric"
-              value={curPw}
-              onChange={(e) => setCurPw(e.target.value)}
-              placeholder="현재 비번"
-              className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-            />
-            <input
-              type="password"
-              inputMode="numeric"
-              value={newPw}
-              onChange={(e) => setNewPw(e.target.value)}
-              placeholder="새 비번"
-              className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-            />
-            <input
-              type="password"
-              inputMode="numeric"
-              value={confirmPw}
-              onChange={(e) => setConfirmPw(e.target.value)}
-              placeholder="새 비번 확인"
-              className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-            />
-            <button
-              type="submit"
-              className="px-3 py-1 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold cursor-pointer"
-            >
-              비밀번호 저장
-            </button>
-            {pwMsg && (
-              <span className={`font-bold ${pwMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'}`}>
-                {pwMsg.text}
-              </span>
-            )}
-          </form>
         </section>
       )}
 
       {/* Main Workspace Area */}
       {teacherSubTab === 'admin' ? (
-        <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-[320px_340px_1fr] xl:grid-cols-[350px_380px_1fr] min-h-0">
-          {/* [1단 좌측 패널] 전체 단원 및 카테고리 목록 */}
-          <aside
-            aria-label="전체 단원 및 카테고리 목록"
-            className="bg-white border-b-2 lg:border-b-0 lg:border-r-2 border-slate-900 flex flex-col lg:h-[calc(100vh-62px)] lg:sticky lg:top-[62px]"
+        <div className="flex-1 w-full bg-white flex flex-col">
+          {/* Student-Faithful Category & Full 17-Unit Navigation Bar */}
+          <section
+            aria-label="전체 단원 선택 바"
+            className="bg-white border-b border-slate-200"
           >
-            <div className="p-3 border-b border-slate-200 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-sm font-black text-slate-900">1. 전체 단원 목록</h2>
-                <span className="text-[11px] font-bold text-slate-500">
-                  {filteredSeries.length} / {totalSeriesCount}개
-                </span>
-              </div>
-
-              {/* 키워드 빠른 검색창 */}
-              <div className="relative">
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="단원·카테고리 빠른 검색..."
-                  aria-label="단원 키워드 검색"
-                  className="w-full pl-2.5 pr-7 py-1.5 text-xs border-2 border-slate-900 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#DC2626]"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="검색어 지우기"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-900 px-1 cursor-pointer"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-
-              {/* 카테고리 필터 */}
-              <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="카테고리 필터">
-                {CATEGORY_FILTER_OPTIONS.map((opt) => {
-                  const active = catFilter === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setCatFilter(opt.id)}
-                      className={`px-2 py-0.5 text-[11px] font-bold border cursor-pointer transition-colors ${
-                        active
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-white text-slate-700 border-slate-300 hover:border-slate-900'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 단원 리스트 */}
-            <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
-              {filteredSeries.length === 0 ? (
-                <div className="p-6 text-center text-xs font-bold text-slate-400">
-                  검색 조건에 맞는 단원이 없습니다.
-                </div>
-              ) : (
-                filteredSeries.map((series, idx) => {
-                  const isSelected = series.id === activeSeries;
-                  const globalIdx = orderedSeries.findIndex((s) => s.id === series.id);
-                  return (
-                    <div
-                      key={series.id}
-                      className={`px-3 py-2.5 flex items-center gap-2 transition-colors ${
-                        isSelected
-                          ? 'bg-rose-50 border-l-4 border-l-[#DC2626]'
-                          : 'bg-white hover:bg-slate-50'
-                      }`}
-                    >
-                      {/* 순서 이동 (▲/▼) */}
-                      <div className="flex flex-col gap-0.5 shrink-0">
+            <div className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-4 pb-3 space-y-3">
+              {/* Row A: Category Filter + View Mode & Drawer Controls */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <nav
+                  className="flex flex-wrap items-center gap-x-3 sm:gap-x-6 text-xs sm:text-sm font-bold tracking-tight"
+                  aria-label="단원 대분류 필터"
+                >
+                  {CATEGORY_FILTER_OPTIONS.map((opt, idx) => {
+                    const active = catFilter === opt.id;
+                    return (
+                      <React.Fragment key={opt.id}>
+                        {idx === 1 && (
+                          <span className="text-slate-300 select-none" aria-hidden="true">
+                            /
+                          </span>
+                        )}
                         <button
                           type="button"
-                          disabled={!canReorderUnits || globalIdx <= 0}
                           onClick={() => {
                             playCutePop();
-                            moveSeriesOrder(series.id, 'up');
+                            setCatFilter(opt.id);
                           }}
-                          title={canReorderUnits ? '위로 이동' : '전체 필터에서만 순서 이동 가능'}
-                          aria-label={`${series.theaterTitle} 위로 이동`}
-                          className="w-5 h-4 flex items-center justify-center text-[10px] font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-900 hover:text-white disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                          className={`pb-0.5 whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                            active
+                              ? 'text-[#DC2626] border-[#DC2626]'
+                              : 'text-slate-800 border-transparent hover:text-[#DC2626]'
+                          }`}
                         >
-                          ▲
+                          {opt.label}
+                        </button>
+                      </React.Fragment>
+                    );
+                  })}
+                </nav>
+
+                {/* View Mode + Viewport Width + Order Drawer Toggle */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div
+                    className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white"
+                    role="tablist"
+                    aria-label="검수 보기 방식"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={adminViewMode === 'preview'}
+                      onClick={() => {
+                        playCutePop();
+                        setAdminViewMode('preview');
+                      }}
+                      className={`px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
+                        adminViewMode === 'preview'
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      실물 미리보기
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={adminViewMode === 'audit'}
+                      onClick={() => {
+                        playCutePop();
+                        setAdminViewMode('audit');
+                      }}
+                      className={`px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
+                        adminViewMode === 'audit'
+                          ? 'bg-slate-900 text-white'
+                          : 'bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      문법·항목 검수표 ({orderedUnitItems.length})
+                    </button>
+                  </div>
+
+                  {adminViewMode === 'preview' && (
+                    <>
+                      <div className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playCutePop();
+                            setViewportMode('desktop');
+                          }}
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                            viewportMode === 'desktop'
+                              ? 'bg-sky-600 text-white'
+                              : 'bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                          title="실제 학생용 PC 폭 (1200px)"
+                        >
+                          PC (100%)
                         </button>
                         <button
                           type="button"
-                          disabled={!canReorderUnits || globalIdx >= orderedSeries.length - 1}
                           onClick={() => {
                             playCutePop();
-                            moveSeriesOrder(series.id, 'down');
+                            setViewportMode('mobile');
                           }}
-                          title={canReorderUnits ? '아래로 이동' : '전체 필터에서만 순서 이동 가능'}
-                          aria-label={`${series.theaterTitle} 아래로 이동`}
-                          className="w-5 h-4 flex items-center justify-center text-[10px] font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-900 hover:text-white disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                            viewportMode === 'mobile'
+                              ? 'bg-sky-600 text-white'
+                              : 'bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                          title="모바일 세로 폭 (390px)"
                         >
-                          ▼
+                          모바일 (390px)
                         </button>
                       </div>
 
-                      {/* 단원 선택 영역 */}
-                      <button
-                        type="button"
-                        onClick={() => handleSelectUnit(series.id, series.category)}
-                        className="flex-1 min-w-0 text-left cursor-pointer focus:outline-none"
-                      >
-                        <div className="flex items-center gap-1.5 mb-0.5">
-                          <span className="font-mono text-[10px] font-bold text-slate-400 tabular-nums">
-                            {String(idx + 1).padStart(2, '0')}
-                          </span>
-                          <span className="px-1.5 py-0.2 text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                            {CATEGORY_LABELS[series.category]}
-                          </span>
-                        </div>
-                        <div
-                          className={`text-xs sm:text-[13px] font-extrabold truncate ${
-                            isSelected ? 'text-[#DC2626]' : 'text-slate-900'
+                      <div className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playCutePop();
+                            setRangeMode('all');
+                            setCustomSelectedKeys([]);
+                            setPreviewMode('theater');
+                          }}
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                            previewMode === 'theater'
+                              ? 'bg-slate-900 text-white'
+                              : 'bg-white text-slate-700 hover:bg-slate-50'
                           }`}
                         >
-                          {series.theaterTitle}
-                        </div>
-                        <div className="text-[11px] text-slate-500 truncate">
-                          단원버튼: {series.label} ({series.mobileLabel})
-                        </div>
-                      </button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </aside>
+                          한글팡
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playCutePop();
+                            setRangeMode('all');
+                            setCustomSelectedKeys([]);
+                            setPreviewMode('chant');
+                          }}
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                            previewMode === 'chant'
+                              ? 'bg-slate-900 text-white'
+                              : 'bg-white text-slate-700 hover:bg-slate-50'
+                          }`}
+                        >
+                          챈트송
+                        </button>
+                      </div>
+                    </>
+                  )}
 
-          {/* [2단 중앙 패널] 선택된 단원의 항목 리스트 */}
-          <section
-            aria-label="선택된 단원의 항목 목록"
-            className="bg-white border-b-2 lg:border-b-0 lg:border-r-2 border-slate-900 flex flex-col lg:h-[calc(100vh-62px)] lg:sticky lg:top-[62px]"
-          >
-            <div className="p-3 border-b border-slate-200 space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <h2 className="text-sm font-black text-slate-900 truncate">
-                      2. {selectedMeta?.theaterTitle ?? ''} 항목
-                    </h2>
-                    <span className="px-1.5 py-0.5 text-[11px] font-bold bg-slate-900 text-white tabular-nums shrink-0">
-                      {orderedUnitItems.length}개
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    항목을 클릭하면 우측 학생 미리보기에서 즉시 재생됩니다.
-                  </p>
-                </div>
-
-                {hasCustomItemOrder && (
                   <button
                     type="button"
                     onClick={() => {
                       playCutePop();
-                      resetItemOrderForSeries(activeSeries);
+                      setDrawerOpen((v) => !v);
                     }}
-                    className="px-2 py-1 text-[10px] font-bold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-200 shrink-0 cursor-pointer"
+                    className={`px-2.5 py-1 text-[11px] font-bold border-2 border-slate-900 cursor-pointer transition-colors ${
+                      drawerOpen
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-white text-slate-800 hover:bg-slate-50'
+                    }`}
                   >
-                    순서 기본값
+                    {drawerOpen ? '목록·순서 닫기 ▲' : '목록·순서 ▼'}
                   </button>
-                )}
-              </div>
-
-              {/* 항목 빠른 검색 */}
-              <div className="relative">
-                <input
-                  type="text"
-                  value={itemSearch}
-                  onChange={(e) => setItemSearch(e.target.value)}
-                  placeholder="현재 단원 내 항목 검색..."
-                  aria-label="현재 단원 항목 검색"
-                  className="w-full pl-2.5 pr-7 py-1.5 text-xs border border-slate-400 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-slate-900 focus:bg-white"
-                />
-                {itemSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setItemSearch('')}
-                    aria-label="항목 검색어 지우기"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-900 px-1 cursor-pointer"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
-              {visibleUnitItems.length === 0 ? (
-                <div className="p-6 text-center text-xs font-bold text-slate-400">
-                  {orderedUnitItems.length === 0
-                    ? '단원 항목을 불러오는 중입니다...'
-                    : '검색어에 해당하는 항목이 없습니다.'}
                 </div>
-              ) : (
-                visibleUnitItems.map((item) => {
-                  const realIdx = orderedUnitKeys.indexOf(item.key);
-                  const isActiveItem = item.key === activePreviewKey;
+              </div>
+
+              {/* Row B: Student-Identical Unit Selection Buttons (All 17 Units Accessible) */}
+              <div
+                className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+                role="tablist"
+                aria-label="전체 단원 선택"
+              >
+                {filteredSeries.map((series) => {
+                  const active = activeSeries === series.id;
+                  const isPublic = isSeriesPublic(series.id);
                   return (
-                    <div
-                      key={item.key}
-                      className={`px-3 py-2.5 flex items-center gap-2 transition-colors ${
-                        isActiveItem
-                          ? 'bg-sky-50 border-l-4 border-l-sky-600'
-                          : 'bg-white hover:bg-slate-50'
+                    <button
+                      key={series.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      title={`${series.theaterTitle} (${isPublic ? '공개' : '미공개'})`}
+                      onClick={() => handleSelectUnit(series.id, series.category)}
+                      className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 border-2 border-slate-900 transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                        active
+                          ? 'bg-[#DC2626] text-white'
+                          : isPublic
+                          ? 'bg-white text-slate-900 hover:bg-slate-50'
+                          : 'bg-slate-50 text-slate-700 hover:bg-amber-50'
                       }`}
                     >
-                      {/* 항목 순서 이동 (▲/▼) */}
-                      <div className="flex flex-col gap-0.5 shrink-0">
-                        <button
-                          type="button"
-                          disabled={!canReorderItems || realIdx <= 0}
-                          onClick={() => {
-                            playCutePop();
-                            moveItemOrder(activeSeries, orderedUnitKeys, item.key, 'up');
-                          }}
-                          title="항목 위로 이동"
-                          aria-label={`${item.label} 위로 이동`}
-                          className="w-5 h-4 flex items-center justify-center text-[10px] font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-900 hover:text-white disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                        >
-                          ▲
-                        </button>
-                        <button
-                          type="button"
-                          disabled={!canReorderItems || realIdx >= orderedUnitKeys.length - 1}
-                          onClick={() => {
-                            playCutePop();
-                            moveItemOrder(activeSeries, orderedUnitKeys, item.key, 'down');
-                          }}
-                          title="항목 아래로 이동"
-                          aria-label={`${item.label} 아래로 이동`}
-                          className="w-5 h-4 flex items-center justify-center text-[10px] font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-900 hover:text-white disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                        >
-                          ▼
-                        </button>
-                      </div>
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                          active
+                            ? 'bg-white'
+                            : isPublic
+                            ? 'bg-emerald-500'
+                            : 'bg-amber-500'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{series.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                      {/* 항목 정보 및 클릭 시 우측 실시간 미리보기 점프 */}
+              {/* Row C: Quick Item Jump Chips for Active Unit */}
+              {orderedUnitItems.length > 0 && (
+                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1">
+                  <span className="text-[11px] font-extrabold text-slate-500 mr-1 shrink-0">
+                    항목 ({orderedUnitItems.length}):
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleShowAllItemsInUnit}
+                    className={`px-2 py-0.5 text-[11px] font-bold border cursor-pointer transition-colors ${
+                      rangeMode !== 'single'
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-600 border-slate-300 hover:border-slate-900'
+                    }`}
+                  >
+                    전체 보기
+                  </button>
+                  {orderedUnitItems.map((item, idx) => {
+                    const isFocused = rangeMode === 'single' && item.key === activePreviewKey;
+                    return (
                       <button
+                        key={item.key}
                         type="button"
                         onClick={() => handleSelectPreviewItem(item.key)}
-                        className="flex-1 min-w-0 text-left cursor-pointer focus:outline-none"
+                        title={`${item.label}${item.badge ? ` · ${item.badge}` : ''}`}
+                        className={`px-2 py-0.5 text-[11px] font-bold border cursor-pointer transition-colors tabular-nums ${
+                          isFocused
+                            ? 'bg-sky-600 text-white border-sky-700'
+                            : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50 hover:border-slate-900'
+                        }`}
                       >
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[10px] font-bold text-slate-400 tabular-nums shrink-0">
-                            {String(realIdx + 1).padStart(2, '0')}
-                          </span>
-                          <span className="px-1.5 py-0.5 text-xs font-black bg-slate-900 text-white shrink-0">
-                            {item.key}
-                          </span>
-                          <span className="text-xs sm:text-[13px] font-extrabold text-slate-900 truncate">
-                            {item.label}
-                          </span>
-                          {item.badge && item.badge !== item.key && (
-                            <span className="text-[11px] font-bold text-slate-500 shrink-0">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
-                        {item.caption && (
-                          <div className="text-[11px] text-slate-600 mt-1 line-clamp-2 leading-snug">
-                            {item.caption}
-                          </div>
-                        )}
-                        {item.romanized && (
-                          <div className="text-[10px] font-bold text-emerald-700 mt-0.5 truncate">
-                            [{item.romanized}]
-                          </div>
-                        )}
+                        <span className="opacity-60 mr-1">{String(idx + 1).padStart(2, '0')}</span>
+                        <span>{item.key}</span>
                       </button>
-                    </div>
-                  );
-                })
+                    );
+                  })}
+                </div>
               )}
             </div>
           </section>
 
-          {/* [3단 우측 패널] 실시간 학생 화면 미리보기 */}
+          {/* Optional Collapsible Order & Search Panel (Hidden by default so preview keeps 100% width) */}
+          {drawerOpen && (
+            <section
+              aria-label="단원 및 항목 검색·순서 조정"
+              className="bg-slate-50 border-b-2 border-slate-900 px-3 sm:px-6 py-4"
+            >
+              <div className="max-w-[1200px] w-full mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Left: Unit Search & Order */}
+                <div className="bg-white border-2 border-slate-900 flex flex-col max-h-[340px]">
+                  <div className="p-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
+                    <span className="text-xs font-black text-slate-900">
+                      단원 목록 · 순서 ({filteredSeries.length}/{totalSeriesCount})
+                    </span>
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="단원/ID 검색..."
+                      className="w-40 px-2 py-1 text-xs border border-slate-400 bg-white focus:outline-none focus:border-slate-900"
+                    />
+                  </div>
+                  <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
+                    {filteredSeries.map((series, idx) => {
+                      const isSelected = series.id === activeSeries;
+                      const globalIdx = orderedSeries.findIndex((s) => s.id === series.id);
+                      const isPublic = isSeriesPublic(series.id);
+                      return (
+                        <div
+                          key={series.id}
+                          className={`px-2.5 py-2 flex items-center gap-2 ${
+                            isSelected ? 'bg-rose-50' : 'bg-white hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              disabled={!canReorderUnits || globalIdx <= 0}
+                              onClick={() => {
+                                playCutePop();
+                                moveSeriesOrder(series.id, 'up');
+                              }}
+                              className="w-5 h-5 text-[10px] font-bold border border-slate-300 bg-white hover:bg-slate-900 hover:text-white disabled:opacity-30 cursor-pointer"
+                            >
+                              ▲
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!canReorderUnits || globalIdx >= orderedSeries.length - 1}
+                              onClick={() => {
+                                playCutePop();
+                                moveSeriesOrder(series.id, 'down');
+                              }}
+                              className="w-5 h-5 text-[10px] font-bold border border-slate-300 bg-white hover:bg-slate-900 hover:text-white disabled:opacity-30 cursor-pointer"
+                            >
+                              ▼
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSelectUnit(series.id, series.category)}
+                            className="flex-1 min-w-0 text-left flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <span className="text-xs font-bold text-slate-900 truncate">
+                              <span className="font-mono text-[10px] text-slate-400 mr-1.5">
+                                {String(idx + 1).padStart(2, '0')}
+                              </span>
+                              {series.theaterTitle}
+                            </span>
+                            <span
+                              className={`px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${
+                                isPublic
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {isPublic ? '공개' : '미공개'}
+                            </span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right: Active Unit Items Search & Order */}
+                <div className="bg-white border-2 border-slate-900 flex flex-col max-h-[340px]">
+                  <div className="p-2.5 border-b border-slate-200 flex items-center justify-between gap-2">
+                    <span className="text-xs font-black text-slate-900 truncate">
+                      {selectedMeta?.label} 항목 순서 ({orderedUnitItems.length})
+                    </span>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {hasCustomItemOrder && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playCutePop();
+                            resetItemOrderForSeries(activeSeries);
+                          }}
+                          className="px-2 py-0.5 text-[10px] font-bold border border-slate-300 bg-slate-100 hover:bg-slate-200 cursor-pointer"
+                        >
+                          기본값
+                        </button>
+                      )}
+                      <input
+                        type="text"
+                        value={itemSearch}
+                        onChange={(e) => setItemSearch(e.target.value)}
+                        placeholder="항목 검색..."
+                        className="w-36 px-2 py-1 text-xs border border-slate-400 bg-white focus:outline-none focus:border-slate-900"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex-1 overflow-y-auto divide-y divide-slate-200">
+                    {visibleUnitItems.map((item) => {
+                      const realIdx = orderedUnitKeys.indexOf(item.key);
+                      const isActiveItem = rangeMode === 'single' && item.key === activePreviewKey;
+                      return (
+                        <div
+                          key={item.key}
+                          className={`px-2.5 py-2 flex items-center gap-2 ${
+                            isActiveItem ? 'bg-sky-50' : 'bg-white hover:bg-slate-50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-0.5 shrink-0">
+                            <button
+                              type="button"
+                              disabled={!canReorderItems || realIdx <= 0}
+                              onClick={() => {
+                                playCutePop();
+                                moveItemOrder(activeSeries, orderedUnitKeys, item.key, 'up');
+                              }}
+                              className="w-5 h-5 text-[10px] font-bold border border-slate-300 bg-white hover:bg-slate-900 hover:text-white disabled:opacity-30 cursor-pointer"
+                            >
+                              ▲
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!canReorderItems || realIdx >= orderedUnitKeys.length - 1}
+                              onClick={() => {
+                                playCutePop();
+                                moveItemOrder(activeSeries, orderedUnitKeys, item.key, 'down');
+                              }}
+                              className="w-5 h-5 text-[10px] font-bold border border-slate-300 bg-white hover:bg-slate-900 hover:text-white disabled:opacity-30 cursor-pointer"
+                            >
+                              ▼
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSelectPreviewItem(item.key, true)}
+                            className="flex-1 min-w-0 text-left flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <span className="text-xs font-bold text-slate-900 truncate">
+                              <span className="font-mono text-[10px] text-slate-400 mr-1.5">
+                                {String(realIdx + 1).padStart(2, '0')}
+                              </span>
+                              {item.label}
+                            </span>
+                            {item.badge && (
+                              <span className="text-[10px] font-bold text-slate-500 shrink-0">
+                                {item.badge}
+                              </span>
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* View 1: Real-Scale Student Preview (Exact 1200px Student Container, or 390px Mobile Frame) */}
           <main
-            aria-label="학생 화면 실시간 미리보기"
-            className="bg-slate-100 p-3 sm:p-5 flex flex-col gap-3 min-w-0"
+            aria-label="실물 학생 화면 미리보기"
+            className={`flex-1 bg-white pb-12 ${adminViewMode === 'preview' ? 'block' : 'hidden'}`}
           >
-            <div className="bg-white border-2 border-slate-900 p-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2 min-w-0">
-                <span className="px-2 py-0.5 text-[11px] font-black bg-sky-600 text-white">
-                  3. 실시간 학생 화면 미리보기
-                </span>
-                <span className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
-                  {previewMode === 'theater'
-                    ? selectedMeta?.theaterTitle
-                    : selectedMeta?.chantTitle}
-                </span>
-                {activeMeta.itemLabel && (
-                  <span className="text-xs font-bold text-[#DC2626] truncate">
-                    · {activeMeta.itemLabel}
-                  </span>
-                )}
-              </div>
-
-              <div className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    playCutePop();
-                    setRangeMode('all');
-                    setPreviewMode('theater');
-                  }}
-                  className={`px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
-                    previewMode === 'theater'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  졸라맨극장 보기
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playCutePop();
-                    setRangeMode('all');
-                    setPreviewMode('chant');
-                  }}
-                  className={`px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
-                    previewMode === 'chant'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  챈트송 보기
-                </button>
-              </div>
-            </div>
-
-            {/* Authentic Student Stage Frame */}
-            <div className="bg-white border-2 border-slate-900 p-3 sm:p-5 shadow-sm">
+            <div
+              className={`mx-auto pt-4 flex flex-col justify-start transition-all ${
+                viewportMode === 'mobile'
+                  ? 'max-w-[390px] w-full px-3 border-x-2 border-dashed border-slate-300 min-h-[680px]'
+                  : 'max-w-[1200px] w-full px-3 sm:px-6'
+              }`}
+            >
               <Suspense fallback={<StageFallback />}>
                 {previewMode === 'chant'
                   ? renderChantViewer(activeSeries, audioEnabled)
@@ -857,9 +980,183 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               </Suspense>
             </div>
           </main>
+
+          {/* View 2: Grammar & Curriculum Audit Table */}
+          {adminViewMode === 'audit' && (
+            <section
+              aria-label="문법 및 단원 항목 검수표"
+              className="flex-1 bg-slate-50 pb-12"
+            >
+              <div className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-5 space-y-6">
+                {/* Active Unit Grammar Audit Table */}
+                <div className="bg-white border-2 border-slate-900 overflow-hidden">
+                  <div className="px-4 py-3 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-black">
+                        {selectedMeta?.theaterTitle}
+                      </span>
+                      <span className="px-2 py-0.5 text-[11px] font-bold bg-white/15 text-white">
+                        {CATEGORY_LABELS[selectedMeta?.category ?? 'jamo']}
+                      </span>
+                      <span
+                        className={`px-2 py-0.5 text-[11px] font-bold ${
+                          isSeriesPublic(activeSeries)
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-amber-400 text-slate-950'
+                        }`}
+                      >
+                        {isSeriesPublic(activeSeries) ? '공개 중' : '미공개(검수 대상)'}
+                      </span>
+                    </div>
+                    <span className="text-xs font-bold text-slate-300">
+                      총 {orderedUnitItems.length}개 항목 · 행 클릭 시 실물 무대로 즉시 이동
+                    </span>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-slate-100 border-b-2 border-slate-900 text-slate-700">
+                          <th className="py-2 px-3 font-black w-12">#</th>
+                          <th className="py-2 px-3 font-black whitespace-nowrap">Key</th>
+                          <th className="py-2 px-3 font-black whitespace-nowrap">표제어 / 변화 결과</th>
+                          <th className="py-2 px-3 font-black whitespace-nowrap">규칙·분류 배지</th>
+                          <th className="py-2 px-3 font-black whitespace-nowrap">로마자 / 발음</th>
+                          <th className="py-2 px-3 font-black">설명 (Caption)</th>
+                          <th className="py-2 px-3 font-black text-right whitespace-nowrap">동작</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {orderedUnitItems.length === 0 ? (
+                          <tr>
+                            <td colSpan={7} className="py-8 text-center text-slate-400 font-bold">
+                              단원 항목을 불러오는 중입니다...
+                            </td>
+                          </tr>
+                        ) : (
+                          orderedUnitItems.map((item, idx) => (
+                            <tr
+                              key={item.key}
+                              onClick={() => handleSelectPreviewItem(item.key, true)}
+                              className="hover:bg-sky-50 cursor-pointer transition-colors"
+                            >
+                              <td className="py-2.5 px-3 font-mono text-[11px] font-bold text-slate-400 tabular-nums">
+                                {String(idx + 1).padStart(2, '0')}
+                              </td>
+                              <td className="py-2.5 px-3 font-black text-slate-900 whitespace-nowrap">
+                                {item.key}
+                              </td>
+                              <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                                {item.label}
+                              </td>
+                              <td className="py-2.5 px-3 whitespace-nowrap">
+                                {item.badge ? (
+                                  <span className="px-2 py-0.5 text-[11px] font-bold bg-rose-50 text-[#DC2626] border border-rose-200">
+                                    {item.badge}
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-300">-</span>
+                                )}
+                              </td>
+                              <td className="py-2.5 px-3 font-mono text-[11px] font-bold text-emerald-700 whitespace-nowrap">
+                                {item.romanized || '-'}
+                              </td>
+                              <td className="py-2.5 px-3 text-slate-600 max-w-[360px]">
+                                {item.caption || '-'}
+                              </td>
+                              <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleSelectPreviewItem(item.key, true);
+                                  }}
+                                  className="px-2.5 py-1 text-[11px] font-bold bg-slate-900 text-white hover:bg-[#DC2626] cursor-pointer transition-colors"
+                                >
+                                  무대 재생 →
+                                </button>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* All 17 Units Structure Overview */}
+                <div className="bg-white border-2 border-slate-900 overflow-hidden">
+                  <div className="px-4 py-2.5 bg-slate-100 border-b-2 border-slate-900 flex items-center justify-between">
+                    <span className="text-xs font-black text-slate-900">
+                      전체 단원 체계 일람 ({totalSeriesCount}개)
+                    </span>
+                    <span className="text-[11px] font-bold text-slate-500">
+                      단원을 클릭하면 해당 단원의 항목 검수표로 전환됩니다
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-300 text-slate-600">
+                          <th className="py-2 px-3 font-black w-12">#</th>
+                          <th className="py-2 px-3 font-black">대분류</th>
+                          <th className="py-2 px-3 font-black">단원명</th>
+                          <th className="py-2 px-3 font-black">버튼명 (PC/모바일)</th>
+                          <th className="py-2 px-3 font-black">Series ID</th>
+                          <th className="py-2 px-3 font-black">상태</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-200">
+                        {orderedSeries.map((series, idx) => {
+                          const isCurrent = series.id === activeSeries;
+                          const isPublic = isSeriesPublic(series.id);
+                          return (
+                            <tr
+                              key={series.id}
+                              onClick={() => handleSelectUnit(series.id, series.category)}
+                              className={`cursor-pointer transition-colors ${
+                                isCurrent ? 'bg-rose-50' : 'hover:bg-slate-50'
+                              }`}
+                            >
+                              <td className="py-2 px-3 font-mono text-[11px] font-bold text-slate-400 tabular-nums">
+                                {String(idx + 1).padStart(2, '0')}
+                              </td>
+                              <td className="py-2 px-3 font-bold text-slate-700 whitespace-nowrap">
+                                {CATEGORY_LABELS[series.category]}
+                              </td>
+                              <td className="py-2 px-3 font-extrabold text-slate-900 whitespace-nowrap">
+                                {series.theaterTitle}
+                              </td>
+                              <td className="py-2 px-3 text-slate-600 whitespace-nowrap">
+                                {series.label} / {series.mobileLabel}
+                              </td>
+                              <td className="py-2 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">
+                                {series.id}
+                              </td>
+                              <td className="py-2 px-3 whitespace-nowrap">
+                                <span
+                                  className={`px-2 py-0.5 text-[10px] font-bold ${
+                                    isPublic
+                                      ? 'bg-emerald-100 text-emerald-800'
+                                      : 'bg-amber-100 text-amber-800'
+                                  }`}
+                                >
+                                  {isPublic ? '공개' : '미공개'}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
       ) : (
-        /* Existing Teacher Studios (Shorts Studio / Chant Studio) preserved in full width */
+        /* Existing Teacher Studios (Shorts Studio / Chant Studio) */
         <div className="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 py-4 flex flex-col gap-3">
           {teacherSubTab === 'shorts' ? (
             <div className="flex flex-col gap-2">

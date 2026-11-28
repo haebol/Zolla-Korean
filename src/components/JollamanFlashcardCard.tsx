@@ -1,4 +1,5 @@
 import React from 'react';
+import { useI18n } from '../context/I18nContext';
 
 export interface JollamanCornerIcon {
   viewBox: string;
@@ -15,6 +16,7 @@ export interface JollamanFlashcardConfig {
   meaning: string;
   romanization: string;
   cornerIcon?: JollamanCornerIcon | null;
+  cornerActor?: React.ReactNode;
 }
 
 interface JollamanFlashcardCardProps extends JollamanFlashcardConfig {
@@ -33,10 +35,12 @@ export const JollamanFlashcardCard: React.FC<JollamanFlashcardCardProps> = ({
   meaning,
   romanization,
   cornerIcon,
+  cornerActor,
   shortsAspect,
   isPaused = false,
   onClose,
 }) => {
+  const { t } = useI18n();
   const glyphLen = glyph.replace(/\s+/g, '').length;
   const glyphFontSize =
     glyphLen <= 2
@@ -85,7 +89,7 @@ export const JollamanFlashcardCard: React.FC<JollamanFlashcardCardProps> = ({
     >
       <button
         onClick={onClose}
-        title={isPaused ? '클릭하면 카드를 닫고 걷기로 돌아가요!' : '클릭하면 일시정지돼요!'}
+        title={isPaused ? t.stage.cardClickToClose : t.stage.cardClickToPause}
         style={{
           height: 'auto',
           minHeight: shortsAspect ? '76cqh' : '74cqh',
@@ -223,6 +227,20 @@ export const JollamanFlashcardCard: React.FC<JollamanFlashcardCardProps> = ({
             <svg viewBox={cornerIcon.viewBox} className="w-full h-full overflow-visible">
               {cornerIcon.svg}
             </svg>
+          </div>
+        )}
+
+        {/* Foreground Animated J-man Vignette hovering right along the card's front/right edge */}
+        {cornerActor && (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute z-30 flex items-center justify-center ${
+              shortsAspect
+                ? '-right-[4.5cqw] -bottom-[4.8cqh] w-[32cqw] h-[29cqw]'
+                : '-right-[12.5cqh] -bottom-[4.5cqh] w-[27cqh] h-[25cqh]'
+            }`}
+          >
+            {cornerActor}
           </div>
         )}
       </button>

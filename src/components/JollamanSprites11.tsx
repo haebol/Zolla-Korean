@@ -5,12 +5,10 @@ export type AdditionKey =
   | '촛불'
   | '깻잎'
   | '한여름'
-  | '가다'
-  | '푸르다'
-  | '푸다'
-  | '녀자';
+  | '색연필'
+  | '서울역';
 
-export type AdditionRuleGroup = 'sait' | 'nAdd' | 'oldIrreg' | 'initial';
+export type AdditionRuleGroup = 'sait' | 'nAdd';
 
 export function getAdditionGroup(key: AdditionKey): AdditionRuleGroup {
   switch (key) {
@@ -19,13 +17,9 @@ export function getAdditionGroup(key: AdditionKey): AdditionRuleGroup {
       return 'sait';
     case '깻잎':
     case '한여름':
+    case '색연필':
+    case '서울역':
       return 'nAdd';
-    case '가다':
-    case '푸르다':
-    case '푸다':
-      return 'oldIrreg';
-    case '녀자':
-      return 'initial';
   }
 }
 
@@ -107,46 +101,11 @@ export const AdditionBackdrop: React.FC<{
 
   const group = getAdditionGroup(activeKey);
 
-  const skyTop =
-    group === 'sait'
-      ? '#FB7185'
-      : group === 'nAdd'
-      ? '#F59E0B'
-      : group === 'oldIrreg'
-      ? '#38BDF8'
-      : '#A78BFA';
-  const skyBot =
-    group === 'sait'
-      ? '#FFF1F2'
-      : group === 'nAdd'
-      ? '#FFFBEB'
-      : group === 'oldIrreg'
-      ? '#F0F9FF'
-      : '#F5F3FF';
-  const hillFill =
-    group === 'sait'
-      ? '#FECDD3'
-      : group === 'nAdd'
-      ? '#FDE68A'
-      : group === 'oldIrreg'
-      ? '#BAE6FD'
-      : '#DDD6FE';
-  const groundFill =
-    group === 'sait'
-      ? '#E11D48'
-      : group === 'nAdd'
-      ? '#D97706'
-      : group === 'oldIrreg'
-      ? '#0284C7'
-      : '#7C3AED';
-  const pathFill =
-    group === 'sait'
-      ? '#FFE4E6'
-      : group === 'nAdd'
-      ? '#FEF3C7'
-      : group === 'oldIrreg'
-      ? '#E0F2FE'
-      : '#EDE9FE';
+  const skyTop = group === 'sait' ? '#FB7185' : '#F59E0B';
+  const skyBot = group === 'sait' ? '#FFF1F2' : '#FFFBEB';
+  const hillFill = group === 'sait' ? '#FECDD3' : '#FDE68A';
+  const groundFill = group === 'sait' ? '#E11D48' : '#D97706';
+  const pathFill = group === 'sait' ? '#FFE4E6' : '#FEF3C7';
 
   return (
     <g>
@@ -268,16 +227,6 @@ export const BlazingSunSvg: React.FC<{ pulse?: number }> = ({ pulse = 1 }) => (
   </g>
 );
 
-export const RoyalScrollSvg: React.FC<{ open?: number }> = ({ open = 1 }) => (
-  <g transform={`scale(${open}, 1)`}>
-    <rect x="-34" y="-20" width="68" height="40" rx="4" fill="#FEF3C7" stroke="#B45309" strokeWidth="2.5" />
-    <rect x="-40" y="-24" width="10" height="48" rx="5" fill="#D97706" stroke="#78350F" strokeWidth="2" />
-    <rect x="30" y="-24" width="10" height="48" rx="5" fill="#D97706" stroke="#78350F" strokeWidth="2" />
-    <circle cx="0" cy="0" r="11" fill="#DC2626" opacity="0.85" />
-    <circle cx="0" cy="0" r="7" fill="none" stroke="#FEF3C7" strokeWidth="1.5" />
-  </g>
-);
-
 export const WaterLadleSvg: React.FC<{ tilt?: number }> = ({ tilt = 0 }) => (
   <g transform={`rotate(${tilt})`}>
     {/* Handle */}
@@ -288,13 +237,24 @@ export const WaterLadleSvg: React.FC<{ tilt?: number }> = ({ tilt = 0 }) => (
   </g>
 );
 
-export const StageBarrierGateSvg: React.FC = () => (
-  <g>
-    <rect x="-26" y="-24" width="52" height="14" rx="3" fill="#FACC15" stroke="#1E293B" strokeWidth="2.5" />
-    <line x1="-16" y1="-24" x2="-8" y2="-10" stroke="#1E293B" strokeWidth="4" />
-    <line x1="0" y1="-24" x2="8" y2="-10" stroke="#1E293B" strokeWidth="4" />
-    <line x1="16" y1="-24" x2="24" y2="-10" stroke="#1E293B" strokeWidth="4" />
-    <rect x="-20" y="-10" width="6" height="32" fill="#475569" />
-    <rect x="14" y="-10" width="6" height="32" fill="#475569" />
+export const ColoredPencilSvg: React.FC<{ bounce?: number }> = ({ bounce = 0 }) => (
+  <g transform={`translate(0, ${-bounce * 10}) rotate(-18)`}>
+    <rect x="-12" y="-14" width="24" height="44" rx="3" fill="#7C3AED" stroke="#4C1D95" strokeWidth="2.5" />
+    <rect x="-4" y="-14" width="8" height="44" fill="#A78BFA" opacity="0.65" />
+    <polygon points="-12,-14 12,-14 0,-36" fill="#FDE68A" stroke="#92400E" strokeWidth="2" strokeLinejoin="round" />
+    <polygon points="-4,-28 4,-28 0,-36" fill="#7C3AED" />
+    <rect x="-12" y="26" width="24" height="8" rx="2" fill="#F472B6" stroke="#831843" strokeWidth="2" />
+  </g>
+);
+
+export const TrainStationSignSvg: React.FC<{ pulse?: number }> = ({ pulse = 1 }) => (
+  <g transform={`scale(${pulse})`}>
+    <rect x="-4" y="-6" width="8" height="36" fill="#475569" stroke="#1E293B" strokeWidth="2" />
+    <rect x="-38" y="-34" width="76" height="32" rx="8" fill="#0284C7" stroke="#0F172A" strokeWidth="2.5" />
+    <rect x="-32" y="-28" width="64" height="20" rx="5" fill="#FFFFFF" />
+    <circle cx="-21" cy="-18" r="4" fill="#0284C7" />
+    <text x="5" y="-13" textAnchor="middle" fontSize="12" fontWeight="900" fill="#0F172A">
+      서울역
+    </text>
   </g>
 );

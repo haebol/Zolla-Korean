@@ -171,44 +171,44 @@ const V2_EP_LINES: Record<
 > = {
   'eun-neun': {
     ko: {
-      hook: '졸라맨 □ 남자예요. 은 vs 는, 무엇을 고를까?',
+      hook: 'J-man □ 남자예요. 은 vs 는, 무엇을 고를까?',
       rule: '오답 "는"! 받침 ㄴ 뒤에는 [은]이 와야 해요!',
-      answer: '정답: 졸라맨은 남자예요! (상남자 플렉스 성공!)',
+      answer: '정답: J-man은 남자예요! (상남자 플렉스 성공!)',
     },
     en: {
-      hook: 'Jollaman □ a man. Which particle: 은 or 는?',
+      hook: 'J-man □ a man. Which particle: 은 or 는?',
       rule: 'Wrong pick "는"! Batchim ㄴ takes [은]!',
-      answer: 'Answer: 졸라맨은 남자예요! (With final consonant → 은)',
+      answer: 'Answer: J-man은 남자예요! (With final consonant → 은)',
     },
     vi: {
-      hook: 'Jollaman □ đàn ông. Chọn 은 hay 는?',
+      hook: 'J-man □ đàn ông. Chọn 은 hay 는?',
       rule: 'Sai rồi "는"! Có phụ âm cuối (받침 ㄴ) phải dùng [은]!',
-      answer: 'Đáp án: 졸라맨은 남자예요! (졸라맨 + 은)',
+      answer: 'Đáp án: J-man은 남자예요! (J-man + 은)',
     },
     bn: {
-      hook: 'জোল্লাম্যান □ একজন পুরুষ। কোনটি হবে: 은 নাকি 는?',
+      hook: 'জে-ম্যান □ একজন পুরুষ। কোনটি হবে: 은 নাকি 는?',
       rule: 'ভুল "는"! বাচ্চিম ㄴ-এর পরে [은] বসে!',
-      answer: 'সঠিক উত্তর: 졸라맨은 남자예요! (ব্যঞ্জনবর্ণ শেষ → 은)',
+      answer: 'সঠিক উত্তর: J-man은 남자예요! (ব্যঞ্জনবর্ণ শেষ → 은)',
     },
     zh: {
-      hook: '火柴人 □ 男人。选 은 还是 는？',
+      hook: 'J-man □ 男人。选 은 还是 는？',
       rule: '选错“는”啦！有韵尾(받침 ㄴ)后面要接 [은]！',
-      answer: '正确答案：졸라맨은 남자예요！（有收音接 은）',
+      answer: '正确答案：J-man은 남자예요！（有收音接 은）',
     },
     ru: {
-      hook: 'Джолламэн □ мужчина. Выбираем 은 или 는?',
+      hook: 'Джей-мэн □ мужчина. Выбираем 은 или 는?',
       rule: 'Ошибка «는»! После патчима ㄴ ставится [은]!',
-      answer: 'Ответ: 졸라맨은 남자예요! (После согласной → 은)',
+      answer: 'Ответ: J-man은 남자예요! (После согласной → 은)',
     },
     ja: {
-      hook: 'ゾラマン □ 男です。은 と 는、どっち？',
+      hook: 'J-man □ 男です。은 と 는、どっち？',
       rule: '不正解「는」！パッチム ㄴ の後ろには [은] が来ます！',
-      answer: '正解：졸라맨은 남자예요！（パッチムあり → 은）',
+      answer: '正解：J-man은 남자예요！（パッチムあり → 은）',
     },
     mn: {
-      hook: 'Жолламэн □ эрэгтэй. 은 эсвэл 는 алиныг сонгох вэ?',
+      hook: 'Жэй-мэн □ эрэгтэй. 은 эсвэл 는 алиныг сонгох вэ?',
       rule: 'Буруу "는"! Патчим ㄴ-ийн ард [은] ордог!',
-      answer: 'Зөв хариулт: 졸라맨은 남자예요! (Дэвсгэр үсэгтэй → 은)',
+      answer: 'Зөв хариулт: J-man은 남자예요! (Дэвсгэр үсэгтэй → 은)',
     },
   },
   'i-ga': {
@@ -369,6 +369,10 @@ function buildStandardCueLines(
         ? `‘${item.key}’ 그대로 읽으면 틀려요! 진짜 발음은?`
         : seriesNum === 10
         ? `불규칙 활용 ‘${item.key}’ 변신! 어떻게 바뀔까?`
+        : seriesNum === 11
+        ? `사잇소리·ㄴ첨가 ‘${item.key}’! 중간에 숨은 소리는?`
+        : seriesNum === 17
+        ? `규칙 활용 ‘${item.key}’ + 어미! 어떻게 변할까?`
         : seriesNum === 13
         ? `장소·방향·시간 확장 조사 ‘${item.key}’, 1초 만에 끝!`
         : seriesNum === 14
@@ -544,7 +548,7 @@ export const TITLE_PATTERN_LABELS = [
   '① 도발·퀴즈형 (클릭률 1순위)',
   '② 리듬·챌린지형 (반복시청용)',
   '③ 비밀·치트키형 (검색·저장용)',
-  '④ 졸라맨 개그형 (바이럴용)',
+  '④ J-man 개그형 (바이럴용)',
   '⑤ 초고속 마스터형 (완주율용)',
 ];
 
@@ -562,8 +566,8 @@ function buildLocalizedMetaList(
     ko: {
       title: isChant
         ? `${variantTag} [${keySummary}] 4박자 박수 챈트송! (${secLabel}) #한국어 #한글`
-        : `${variantTag} 외국인 99% 헷갈리는 [${keySummary}] 졸라맨 1초 컷! (${secLabel})`,
-      description: `졸라맨 애니메이션과 함께 쉽고 웃기게 배우는 한국어! 무료 웹앱 연습 👉 ${appUrl}`,
+        : `${variantTag} 외국인 99% 헷갈리는 [${keySummary}] J-man 1초 컷! (${secLabel})`,
+      description: `J-man 애니메이션과 함께 쉽고 웃기게 배우는 한국어! 무료 웹앱 연습 👉 ${appUrl}`,
     },
     en: {
       title: isChant
@@ -656,7 +660,7 @@ export function buildYouTubeUploadPackage(
       `외국인용 한글 [${keySummary}] 4박자 발음 리듬 강의 (${secLabel}) #KLanguage`,
     ],
     [
-      `졸라맨이랑 춤추면서 외우는 [${keySummary}] 😂 틀리면 땡! #Shorts`,
+      `J-man이랑 춤추면서 외우는 [${keySummary}] 😂 틀리면 땡! #Shorts`,
       `Funniest Korean Rhythm Lesson! Stickman [${keySummary}] Dance 👏 #Hangul`,
       `왕초보도 10초 만에 따라 부르는 [${keySummary}] 챈트송 (${secLabel})`,
     ],
@@ -671,7 +675,7 @@ export function buildYouTubeUploadPackage(
     [
       `외국인 99% 틀리는 한국어 [${keySummary}]! 1초 발음 치트키 🤯 #Shorts`,
       `99% of foreigners misread [${keySummary}]! Watch Stickman fix it 👀 #Korean`,
-      `${seriesTitle} [${keySummary}] ${secLabel} 완성! #졸라한글맨`,
+      `${seriesTitle} [${keySummary}] ${secLabel} 완성! #Jman한글`,
     ],
     [
       `이거 맞히면 한국어 천재 인정? [${keySummary}] 3초 퀴즈 ⏱️ #Shorts`,
@@ -684,9 +688,9 @@ export function buildYouTubeUploadPackage(
       `한글 원리 한 방 정리: ${seriesTitle} (${keySummary})`,
     ],
     [
-      `졸라맨이 온몸으로 알려주는 [${keySummary}] ㅋㅋㅋ 안 외워질 수가 없음 #Shorts`,
+      `J-man이 온몸으로 알려주는 [${keySummary}] ㅋㅋㅋ 안 외워질 수가 없음 #Shorts`,
       `Stickman suffers so you learn Korean [${keySummary}] 😂 #Animation`,
-      `웃다가 외우는 ${seriesTitle} [${keySummary}] (${secLabel}) #졸라한글맨`,
+      `웃다가 외우는 ${seriesTitle} [${keySummary}] (${secLabel}) #Jman한글`,
     ],
     [
       `딱 ${secLabel} 만에 [${keySummary}] 평생 안 까먹는 그림 암기법 ⚡ #Shorts`,
@@ -708,7 +712,7 @@ export function buildYouTubeUploadPackage(
   }
 
   const chaptersDescription = [
-    `🏃 Jolla Hangul · ${seriesTitle} (${items.length} parts · ${timeline.totalDurationSec.toFixed(1)}s)`,
+    `🏃 J-man Hangul · ${seriesTitle} (${items.length} parts · ${timeline.totalDurationSec.toFixed(1)}s)`,
     seriesNum === 99
       ? `🥁 3-Beat + Beat-4 Clap! Call & Response Korean Rhythm Chant (Listen → Your Turn!)`
       : `Stickman Korean Animation — Visual, funny & unforgettable Korean pronunciation!`,
@@ -728,7 +732,7 @@ export function buildYouTubeUploadPackage(
   const pinnedComment = pinnedPool[pIdx % pinnedPool.length];
 
   const baseTags = [
-    '졸라한글맨',
+    'J-man한글',
     'StickmanKorean',
     seriesTitle,
     '한국어공부',

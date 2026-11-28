@@ -1,4 +1,4 @@
-// Revised Romanization of Korean + Viral Hook / Comic Bubble helpers for all 11 Jollaman series
+// Revised Romanization of Korean + Viral Hook / Comic Bubble helpers for all J-man series
 
 const INITIAL_CONSONANTS = [
   'g', 'kk', 'n', 'd', 'tt', 'r', 'm', 'b', 'pp',
@@ -39,7 +39,14 @@ export function romanizeKorean(input: string): string {
   if (!cleaned) return '';
 
   const parts: string[] = [];
-  for (const ch of cleaned) {
+  let idx = 0;
+  while (idx < cleaned.length) {
+    if (cleaned.slice(idx, idx + 5).toLowerCase() === 'j-man') {
+      parts.push('J-man');
+      idx += 5;
+      continue;
+    }
+    const ch = cleaned[idx];
     const code = ch.charCodeAt(0);
     if (code >= 0xac00 && code <= 0xd7a3) {
       const offset = code - 0xac00;
@@ -52,6 +59,7 @@ export function romanizeKorean(input: string): string {
     } else if (ch === ' ') {
       parts.push(' ');
     }
+    idx += 1;
   }
 
   return parts
@@ -193,6 +201,20 @@ export function buildViralHookCopy(
       enQuestion: `"${key}" + -eoyo = How does it mutate?! 🤔`,
     };
   }
+  if (seriesNum === 11) {
+    return {
+      tag: '🧲 사잇소리·ㄴ첨가 퀴즈',
+      question: `‘${key}’ 중간에 소리가 숨어있다?!`,
+      enQuestion: `Hidden sound inside "${key}"?! Listen! 👂`,
+    };
+  }
+  if (seriesNum === 17) {
+    return {
+      tag: '📐 용언 규칙 활용 퀴즈',
+      question: `‘${key}’ + 아요/어요 = 어떻게 말할까?`,
+      enQuestion: `How to conjugate "${key}" politely?! 🤔`,
+    };
+  }
   if (seriesNum === 12) {
     if (key === '로/으로') {
       return {
@@ -326,6 +348,11 @@ export function buildIntroHookDefaults(
         subtitle: '1-sec hack! 👇',
       };
     case 11:
+      return {
+        title: 'Hidden ㄴ Sound?!\nRead Carefully! 🧲',
+        titleKo: '글자 사이에 숨은 ㄴ·된소리 찾기!',
+        subtitle: '1-sec sound trick! 👂',
+      };
     case 12:
     case 13:
       return {
@@ -345,6 +372,12 @@ export function buildIntroHookDefaults(
         title: '의·랑·보다·처럼\nin 1 Second! 🔥',
         titleKo: '조사 3 심화 필수 1초 구분!',
         subtitle: 'Pick & speak! 👇',
+      };
+    case 17:
+      return {
+        title: '아요 vs 어요:\n1-Sec Verb Rule! 📐',
+        titleKo: '모음조화·축약·탈락 규칙 활용 1초 컷!',
+        subtitle: 'Conjugate fast! ⚡',
       };
     case 99:
       return {

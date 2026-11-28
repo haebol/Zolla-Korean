@@ -472,7 +472,7 @@ export const JollamanParticleExtSimulation: React.FC<JollamanParticleExtSimulati
     getCameraViewBox,
   } = useParticleTheaterEngine<ParticleExtItem>({
     seriesNum: 13,
-    seriesTitle: '13. 졸라확장조사맨 (인생극장 8종)',
+    seriesTitle: '13. J-확장조사맨 (인생극장 8종)',
     episodes: PARTICLE_EXT_ITEMS,
     audioEnabled,
     bgmTrack: 'memeShorts',
@@ -787,8 +787,8 @@ export const JollamanParticleExtSimulation: React.FC<JollamanParticleExtSimulati
 
   return (
     <ParticleTheaterShell
-      title="13. 졸라확장조사맨"
-      ariaLabel={`졸라확장조사맨 ${episode.title} 인생극장 무대`}
+      title="13. J-확장조사맨"
+      ariaLabel={`J-확장조사맨 ${episode.title} 인생극장 무대`}
       stageBgClass={stageBgClass}
       cameraViewBox={getCameraViewBox(500)}
       episodes={PARTICLE_EXT_ITEMS}

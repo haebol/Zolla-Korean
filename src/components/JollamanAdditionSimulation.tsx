@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   playCartoonImpact,
-  playCartoonSplat,
   playAdditionSfx,
 } from '../utils/audio';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
@@ -15,10 +14,8 @@ const SERIES11_MEANINGS: Record<AdditionKey, string> = {
   촛불: 'Candlelight',
   깻잎: 'Perilla leaf',
   한여름: 'Midsummer',
-  가다: 'Go! (Imperative)',
-  푸르다: 'Lush & Blue',
-  푸다: 'To scoop out',
-  녀자: 'Woman / Lady',
+  색연필: 'Colored pencil',
+  서울역: 'Seoul Station',
 };
 import { JollamanCharacterSvg, JollamanFaceMode, SparkleBurstSvg } from './JollamanSprites';
 import { GiantHangulSvg, ElectricZapSvg } from './JollamanSprites8';
@@ -29,9 +26,8 @@ import {
   DoubleCandleSvg,
   SesameLeafSvg,
   BlazingSunSvg,
-  RoyalScrollSvg,
-  WaterLadleSvg,
-  StageBarrierGateSvg,
+  ColoredPencilSvg,
+  TrainStationSignSvg,
 } from './JollamanSprites11';
 
 export interface AdditionItem {
@@ -53,9 +49,9 @@ export const ADDITION_ITEMS: AdditionItem[] = [
     ruleBadge: '사잇소리 비음화',
     resultDisplay: '콧물 → [콘물]',
     pronunciation: '콘물',
-    ttsReveal: '콧. 물, 콘물!',
+    ttsReveal: '콧|물||콘물!',
     color: '#E11D48',
-    skyX: 78,
+    skyX: 110,
     skyY: 60,
   },
   {
@@ -64,9 +60,9 @@ export const ADDITION_ITEMS: AdditionItem[] = [
     ruleBadge: '사잇소리 된소리',
     resultDisplay: '촛불 → [초뿔]',
     pronunciation: '초뿔',
-    ttsReveal: '촛. 불, 초뿔!',
+    ttsReveal: '촛|불||초뿔!',
     color: '#EA580C',
-    skyX: 198,
+    skyX: 266,
     skyY: 84,
   },
   {
@@ -75,9 +71,9 @@ export const ADDITION_ITEMS: AdditionItem[] = [
     ruleBadge: '사잇소리+ㄴ첨가',
     resultDisplay: '깻잎 → [깬닙]',
     pronunciation: '깬닙',
-    ttsReveal: '깻. 잎, 깬닙!',
+    ttsReveal: '깻|잎||깬닙!',
     color: '#16A34A',
-    skyX: 319,
+    skyX: 422,
     skyY: 60,
   },
   {
@@ -86,53 +82,31 @@ export const ADDITION_ITEMS: AdditionItem[] = [
     ruleBadge: 'ㄴ첨가',
     resultDisplay: '한여름 → [한녀름]',
     pronunciation: '한녀름',
-    ttsReveal: '한. 여름, 한녀름!',
+    ttsReveal: '한|여|름||한녀름!',
     color: '#D97706',
-    skyX: 439,
+    skyX: 578,
     skyY: 84,
   },
   {
-    key: '가다',
-    skyLabel: '가다',
-    ruleBadge: '거라·너라 불규칙',
-    resultDisplay: '가다 → 가거라',
-    pronunciation: '가거라',
-    ttsReveal: '가다, 가거라!',
-    color: '#B45309',
-    skyX: 560,
-    skyY: 60,
-  },
-  {
-    key: '푸르다',
-    skyLabel: '푸르다',
-    ruleBadge: '러불규칙',
-    resultDisplay: '푸르다 → 푸르러',
-    pronunciation: '푸르러',
-    ttsReveal: '푸르다, 푸르러!',
-    color: '#0284C7',
-    skyX: 681,
-    skyY: 84,
-  },
-  {
-    key: '푸다',
-    skyLabel: '푸다',
-    ruleBadge: '우불규칙',
-    resultDisplay: '푸다 → 퍼',
-    pronunciation: '퍼',
-    ttsReveal: '푸다, 퍼!',
-    color: '#0EA5E9',
-    skyX: 801,
-    skyY: 60,
-  },
-  {
-    key: '녀자',
-    skyLabel: '녀자',
-    ruleBadge: '두음법칙',
-    resultDisplay: '녀자 → 여자',
-    pronunciation: '여자',
-    ttsReveal: '녀자, 여자!',
+    key: '색연필',
+    skyLabel: '색연필',
+    ruleBadge: 'ㄴ첨가+비음화',
+    resultDisplay: '색연필 → [생년필]',
+    pronunciation: '생년필',
+    ttsReveal: '색|연|필||생년필!',
     color: '#7C3AED',
-    skyX: 922,
+    skyX: 734,
+    skyY: 60,
+  },
+  {
+    key: '서울역',
+    skyLabel: '서울역',
+    ruleBadge: 'ㄴ첨가+유음화',
+    resultDisplay: '서울역 → [서울력]',
+    pronunciation: '서울력',
+    ttsReveal: '서|울|역||서울력!',
+    color: '#0284C7',
+    skyX: 890,
     skyY: 84,
   },
 ];
@@ -147,7 +121,7 @@ const ACTION_SPOT_X = 320;
 const GROUND_Y = 368;
 
 const getActionDuration = (key: AdditionKey): number => {
-  if (key === '한여름' || key === '푸르다') return 3.65;
+  if (key === '한여름' || key === '색연필' || key === '서울역') return 3.65;
   return 3.55;
 };
 
@@ -168,7 +142,7 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
     handleItemClick,
   } = useJollamanStageEngine<AdditionItem, AdditionKey>({
     seriesNum: 11,
-    seriesTitle: '11. 졸라첨가·사잇소리맨 (8종)',
+    seriesTitle: '10. J-발음맨 3 (사잇소리·ㄴ첨가)',
     items: ADDITION_ITEMS,
     audioEnabled,
     bgmTrack: 'retro2d',
@@ -189,23 +163,21 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
     getSpeakText: (item) => item.ttsReveal,
     getActionDuration: (item) => getActionDuration(item.key),
     getTargetStartX: (item) =>
-      item.key === '한여름' || item.key === '가다' || item.key === '푸르다' ? 730 : 700,
+      item.key === '한여름' || item.key === '색연필' || item.key === '서울역' ? 730 : 700,
     onActionProgress: (item, t, { audioEnabled: audioOn, impactTriggered, secondaryTriggered, markImpact, markSecondary }) => {
       if (t >= 0.34 && !impactTriggered) {
         markImpact();
         if (audioOn) {
           const sfxMap: Record<
             AdditionKey,
-            'noseSait' | 'candleSait' | 'leafAdd' | 'summerAdd' | 'georaIrreg' | 'reoIrreg' | 'uDrop' | 'dueumKick'
+            'noseSait' | 'candleSait' | 'leafAdd' | 'summerAdd'
           > = {
             콧물: 'noseSait',
             촛불: 'candleSait',
             깻잎: 'leafAdd',
             한여름: 'summerAdd',
-            가다: 'georaIrreg',
-            푸르다: 'reoIrreg',
-            푸다: 'uDrop',
-            녀자: 'dueumKick',
+            색연필: 'summerAdd',
+            서울역: 'leafAdd',
           };
           playAdditionSfx(sfxMap[item.key]);
         }
@@ -213,9 +185,9 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
       if (t >= 0.66 && !secondaryTriggered) {
         markSecondary();
         if (audioOn) {
-          if (item.key === '푸다' || item.key === '가다') {
-            playCartoonSplat();
-          } else if (item.key === '한여름' || item.key === '녀자' || item.key === '촛불') {
+          if (item.key === '색연필' || item.key === '서울역') {
+            playCartoonImpact();
+          } else if (item.key === '한여름' || item.key === '촛불') {
             playCartoonImpact();
           }
         }
@@ -291,51 +263,26 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
         }
         break;
       }
-      case '가다': {
+      case '색연필': {
         jollaX = 730;
         if (t < 0.42) {
           jollaY = GROUND_Y - 52;
           jollaFaceMode = 'happy';
         } else {
-          const hop = Math.sin(Math.min((t - 0.42) / 0.45, 1) * Math.PI) * 48;
+          const hop = Math.sin(Math.min((t - 0.42) / 0.45, 1) * Math.PI) * 44;
           jollaY = GROUND_Y - 52 - hop;
           jollaFaceMode = 'panic';
         }
         break;
       }
-      case '푸르다': {
+      case '서울역': {
         jollaX = 730;
-        if (t < 0.42) {
-          jollaY = GROUND_Y - 52;
-          jollaFaceMode = 'happy';
-        } else {
-          const lift = Math.sin(Math.min((t - 0.42) / 0.5, 1) * Math.PI);
-          jollaY = GROUND_Y - 52 - lift * 44;
-          jollaRot = Math.sin(t * 18) * 14;
-          jollaFaceMode = 'dizzy';
-        }
-        break;
-      }
-      case '푸다': {
-        jollaX = 700;
-        if (t < 0.42) {
-          jollaY = GROUND_Y - 52;
-          jollaFaceMode = 'happy';
-        } else {
-          const hop = Math.sin(Math.min((t - 0.42) / 0.4, 1) * Math.PI) * 45;
-          jollaY = GROUND_Y - 52 - hop;
-          jollaFaceMode = 'panic';
-        }
-        break;
-      }
-      case '녀자': {
-        jollaX = 700;
         if (t < 0.42) {
           jollaY = GROUND_Y - 52;
           jollaFaceMode = 'happy';
         } else {
           const jump = Math.sin(Math.min((t - 0.42) / 0.44, 1) * Math.PI);
-          jollaY = GROUND_Y - 52 - jump * 62;
+          jollaY = GROUND_Y - 52 - jump * 52;
           jollaFaceMode = 'happy';
         }
         break;
@@ -364,23 +311,13 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
         jollaRot = 72;
         jollaFaceMode = 'dizzy';
         break;
-      case '가다':
+      case '색연필':
         jollaX = 730;
         jollaY = GROUND_Y - 52;
         jollaFaceMode = 'happy';
         break;
-      case '푸르다':
+      case '서울역':
         jollaX = 730;
-        jollaY = GROUND_Y - 52;
-        jollaFaceMode = 'dizzy';
-        break;
-      case '푸다':
-        jollaX = 700;
-        jollaY = GROUND_Y - 52;
-        jollaFaceMode = 'panic';
-        break;
-      case '녀자':
-        jollaX = 700;
         jollaY = GROUND_Y - 52;
         jollaFaceMode = 'happy';
         break;
@@ -397,10 +334,10 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
   return (
     <JollamanStageShell
       icon="🧲"
-      title="11. 졸라첨가·사잇소리맨 (8종)"
+      title="10. J-발음맨 3 (사잇소리·ㄴ첨가)"
       accentButtonClass="bg-rose-600 hover:bg-rose-700"
       stageBgClass="bg-rose-50"
-      ariaLabel="졸라맨 11 첨가·사잇소리·거라/러/우/두음 2D 시뮬레이션 무대"
+      ariaLabel="J-man 10 사잇소리·ㄴ첨가 2D 시뮬레이션 무대"
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
@@ -422,13 +359,13 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
       getSkyY={(item) => item.skyY}
       getColor={(item) => item.color}
       skyTokenStyle="pill"
-      pillWidth={92}
+      pillWidth={102}
       pillHeight={48}
       getTokenText={(item) => item.skyLabel}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
       captionBarWidth={600}
-      walkingHint="하늘의 첨가·사잇소리 (콧물 ~ 녀자)을 눌러보세요!"
+      walkingHint="하늘의 사잇소리·ㄴ첨가 (콧물 ~ 서울역)을 눌러보세요!"
       activeCaption={`${selectedItem.resultDisplay} · [${selectedItem.pronunciation}] (${selectedItem.ruleBadge})`}
       revealAriaLabel={`${selectedItem.resultDisplay} 학습 화면`}
       revealGlyph={selectedItem.pronunciation}
@@ -673,190 +610,120 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
                 );
               })()}
 
-              {/* 5. 가다 -> 가거라 (Royal decree stamps out -아라 and snaps -거라!) */}
-              {activeKey === '가다' && (() => {
+              {/* 5. 색연필 -> [생년필] (ㄴ첨가 + 비음화: 여→녀 & ㄱ→ㅇ!) */}
+              {activeKey === '색연필' && (() => {
                 const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-                const stamped = t >= 0.36;
-                const merged = t >= 0.7;
-                const stampP = stamped ? Math.min((t - 0.36) / 0.28, 1) : 0;
-
-                return (
-                  <g>
-                    <g transform="translate(250, 242)">
-                      <GiantHangulSvg text="가" size={168} fill="#1E293B" />
-                    </g>
-
-                    {!merged ? (
-                      <g>
-                        <g
-                          transform={`translate(${420 - stampP * 35}, ${242 + stampP * 110}) rotate(${-stampP * 40})`}
-                          opacity={1 - stampP}
-                        >
-                          <GiantHangulSvg text="아" size={160} fill="#94A3B8" />
-                        </g>
-                        {stamped && (
-                          <g transform={`translate(420, ${135 + stampP * 107})`}>
-                            <GiantHangulSvg text="거" size={172} fill="#B45309" />
-                          </g>
-                        )}
-                      </g>
-                    ) : (
-                      <g transform="translate(420, 242)">
-                        <GiantHangulSvg text="거" size={178} fill="#B45309" />
-                      </g>
-                    )}
-
-                    <g transform="translate(580, 242)">
-                      <GiantHangulSvg text="라" size={168} fill="#B45309" />
-                    </g>
-
-                    {phase === 'action' && t < 0.76 && (
-                      <g transform={`translate(420, ${stamped ? 132 : 110})`}>
-                        <RoyalScrollSvg open={0.85 + Math.sin(t * 20) * 0.1} />
-                      </g>
-                    )}
-
-                    {merged && (
-                      <g transform="translate(420, 242)">
-                        <SparkleBurstSvg color="#FACC15" progress={anim.aftermathT} />
-                      </g>
-                    )}
-                  </g>
-                );
-              })()}
-
-              {/* 6. 푸르다 -> 푸르러 (Green leaf swirl turns -어 into -러!) */}
-              {activeKey === '푸르다' && (() => {
-                const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-                const swirled = t >= 0.36;
+                const dropped = t >= 0.34;
+                const nasalized = t >= 0.56;
                 const merged = t >= 0.72;
+                const fallP = dropped ? Math.min((t - 0.34) / 0.3, 1) : 0;
 
                 return (
                   <g>
-                    <g transform="translate(230, 242)">
-                      <GiantHangulSvg text="푸" size={162} fill="#0284C7" />
-                    </g>
-                    <g transform="translate(390, 242)">
-                      <GiantHangulSvg text="르" size={162} fill="#0284C7" />
-                    </g>
-
-                    <g transform={`translate(560, 242) scale(${merged ? 1.08 : 1})`}>
-                      <GiantHangulSvg
-                        text={swirled ? '러' : '어'}
-                        size={172}
-                        fill={swirled ? '#16A34A' : '#64748B'}
-                      />
-                    </g>
-
-                    {swirled && !merged && phase === 'action' && (
-                      <g transform={`translate(560, 230) rotate(${(t - 0.36) * 720})`}>
-                        <g transform="translate(72, 0) scale(0.5)">
-                          <SesameLeafSvg />
-                        </g>
-                        <g transform="translate(-72, 0) scale(0.5)">
-                          <SesameLeafSvg />
-                        </g>
-                      </g>
-                    )}
-
-                    {merged && (
-                      <g transform="translate(560, 242)">
-                        <SparkleBurstSvg color="#16A34A" progress={anim.aftermathT} />
-                      </g>
-                    )}
-                  </g>
-                );
-              })()}
-
-              {/* 7. 푸다 -> 퍼 (Giant water ladle scoops ㅜ out and merges ㅍ + ㅓ -> 퍼!) */}
-              {activeKey === '푸다' && (() => {
-                const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-                const scooped = t >= 0.36;
-                const merged = t >= 0.7;
-                const scoopP = scooped ? Math.min((t - 0.36) / 0.34, 1) : 0;
-
-                return (
-                  <g>
-                    <g transform="translate(185, 326)">
-                      <WaterLadleSvg tilt={scooped && phase === 'action' ? -28 : 0} />
+                    <g transform="translate(155, 336)">
+                      <ColoredPencilSvg bounce={dropped && !merged ? Math.abs(Math.sin(t * 22)) : 0} />
                     </g>
 
                     {!merged ? (
                       <g>
-                        <g transform={`translate(${370 + scoopP * 35}, 212)`}>
-                          <GiantHangulSvg text="ㅍ" size={138} fill="#0EA5E9" />
+                        <g transform="translate(260, 242)">
+                          <GiantHangulSvg
+                            text={nasalized ? '생' : '색'}
+                            size={158}
+                            fill={nasalized ? '#7C3AED' : '#1E293B'}
+                          />
                         </g>
-                        {scoopP < 0.96 && (
-                          <g
-                            transform={`translate(${370 - scoopP * 140}, ${300 - Math.sin(scoopP * Math.PI) * 110}) rotate(${-scoopP * 240})`}
-                            opacity={1 - scoopP}
-                          >
-                            <GiantHangulSvg text="ㅜ" size={120} fill="#0284C7" />
+                        {dropped && (
+                          <g transform={`translate(430, ${92 + fallP * 136})`}>
+                            <GiantHangulSvg text="ㄴ" size={114} fill="#D97706" />
                           </g>
                         )}
-                        <g transform={`translate(${525 - scoopP * 55}, 242)`}>
-                          <GiantHangulSvg text="ㅓ" size={168} fill="#1E293B" />
+                        <g transform="translate(430, 242)">
+                          <GiantHangulSvg
+                            text={nasalized ? '년' : '연'}
+                            size={158}
+                            fill={nasalized ? '#D97706' : '#64748B'}
+                          />
+                        </g>
+                        <g transform="translate(595, 242)">
+                          <GiantHangulSvg text="필" size={158} fill="#1E293B" />
                         </g>
                       </g>
                     ) : (
-                      <g transform="translate(445, 240)">
-                        <GiantHangulSvg text="퍼" size={202} fill="#0EA5E9" />
+                      <g>
+                        <g transform="translate(260, 242)">
+                          <GiantHangulSvg text="생" size={172} fill="#7C3AED" />
+                        </g>
+                        <g transform="translate(430, 242)">
+                          <GiantHangulSvg text="년" size={172} fill="#D97706" />
+                        </g>
+                        <g transform="translate(595, 242)">
+                          <GiantHangulSvg text="필" size={162} fill="#1E293B" />
+                        </g>
                       </g>
                     )}
 
                     {merged && (
-                      <g transform="translate(445, 240)">
-                        <SparkleBurstSvg color="#38BDF8" progress={anim.aftermathT} />
+                      <g transform="translate(360, 242)">
+                        <SparkleBurstSvg color="#A855F7" progress={anim.aftermathT} />
                       </g>
                     )}
                   </g>
                 );
               })()}
 
-              {/* 8. 녀자 -> 여자 (Dueum barrier gate kicks initial ㄴ out of the stage!) */}
-              {activeKey === '녀자' && (() => {
+              {/* 6. 서울역 -> [서울력] (ㄴ첨가 + 유음화: 역→녁→력!) */}
+              {activeKey === '서울역' && (() => {
                 const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-                const kicked = t >= 0.36;
-                const settled = t >= 0.7;
-                const kickP = kicked ? Math.min((t - 0.36) / 0.38, 1) : 0;
+                const dropped = t >= 0.34;
+                const liquidized = t >= 0.56;
+                const merged = t >= 0.72;
+                const fallP = dropped ? Math.min((t - 0.34) / 0.28, 1) : 0;
 
                 return (
                   <g>
-                    <g transform="translate(215, 344)">
-                      <StageBarrierGateSvg />
+                    <g transform="translate(155, 338)">
+                      <TrainStationSignSvg pulse={dropped ? 1 + Math.sin(t * 20) * 0.05 : 1} />
                     </g>
 
-                    {!settled ? (
+                    {!merged ? (
                       <g>
-                        {kickP < 0.96 && (
-                          <g
-                            transform={`translate(${310 - kickP * 230}, ${212 - kickP * 185}) rotate(${-kickP * 420})`}
-                            opacity={1 - kickP}
-                          >
-                            <GiantHangulSvg text="ㄴ" size={114} fill="#EA580C" />
+                        <g transform="translate(260, 242)">
+                          <GiantHangulSvg text="서" size={158} fill="#1E293B" />
+                        </g>
+                        <g transform="translate(425, 242)">
+                          <GiantHangulSvg text="울" size={158} fill="#0284C7" />
+                        </g>
+                        {dropped && !liquidized && (
+                          <g transform={`translate(595, ${92 + fallP * 136})`}>
+                            <GiantHangulSvg text="ㄴ" size={112} fill="#D97706" />
                           </g>
                         )}
-                        <g transform={`translate(${410 - kickP * 45}, 240)`}>
-                          <GiantHangulSvg text="여" size={172} fill="#7C3AED" />
-                        </g>
-                        <g transform={`translate(${565 - kickP * 20}, 240)`}>
-                          <GiantHangulSvg text="자" size={172} fill="#1E293B" />
+                        <g transform="translate(595, 242)">
+                          <GiantHangulSvg
+                            text={liquidized ? '력' : dropped ? '녁' : '역'}
+                            size={158}
+                            fill={liquidized ? '#0284C7' : dropped ? '#D97706' : '#64748B'}
+                          />
                         </g>
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(365, 240)">
-                          <GiantHangulSvg text="여" size={188} fill="#7C3AED" />
+                        <g transform="translate(260, 242)">
+                          <GiantHangulSvg text="서" size={162} fill="#1E293B" />
                         </g>
-                        <g transform="translate(545, 240)">
-                          <GiantHangulSvg text="자" size={188} fill="#1E293B" />
+                        <g transform="translate(425, 242)">
+                          <GiantHangulSvg text="울" size={168} fill="#0284C7" />
+                        </g>
+                        <g transform="translate(595, 242)">
+                          <GiantHangulSvg text="력" size={176} fill="#0284C7" />
                         </g>
                       </g>
                     )}
 
-                    {settled && (
-                      <g transform="translate(455, 240)">
-                        <SparkleBurstSvg color="#A855F7" progress={anim.aftermathT} />
+                    {merged && (
+                      <g transform="translate(510, 242)">
+                        <SparkleBurstSvg color="#38BDF8" progress={anim.aftermathT} />
                       </g>
                     )}
                   </g>
@@ -884,7 +751,7 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
               activeChar={activeKey}
             />
             {(phase === 'aftermath' || phase === 'reveal') &&
-              (activeKey === '콧물' || activeKey === '한여름' || activeKey === '푸르다') && (
+              (activeKey === '콧물' || activeKey === '한여름') && (
                 <text
                   x={Math.cos(anim.walkTime * 6) * 16}
                   y={-66 + Math.sin(anim.walkTime * 6) * 4}

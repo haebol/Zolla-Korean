@@ -42,6 +42,20 @@ export function decomposeLastHangul(word: string): DecomposedHangulWord {
     };
   }
 
+  const jmanMatch = clean.match(/^(.*?)(j-)(man)$/i);
+  if (jmanMatch) {
+    return {
+      prefix: `${jmanMatch[1]}${jmanMatch[2]}`,
+      target: jmanMatch[3],
+      topPart: jmanMatch[3],
+      cho: 'm',
+      jung: 'a',
+      jong: 'ㄴ',
+      hasBatchim: true,
+      vowelLayout: 'vertical',
+    };
+  }
+
   const chars = Array.from(clean);
   const target = chars[chars.length - 1] ?? '';
   const prefix = chars.slice(0, -1).join('');
