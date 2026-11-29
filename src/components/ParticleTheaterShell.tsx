@@ -83,21 +83,21 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
   const showHeader = !isSimpleWhite || !shorts.studioOpen;
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto flex flex-col select-none font-body">
+    <div className="w-full max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto flex flex-col select-none font-body">
       {/* Row 3 Unified Stage Header */}
       {showHeader && (
-        <div className="pt-4 pb-3 border-b-2 border-slate-900 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2.5 gap-x-3 lg:gap-x-4">
+        <div className="pt-3 pb-2.5 border-b-[1.5px] border-slate-900 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2 gap-x-2.5 lg:gap-x-3.5">
           <div className="w-full flex items-center justify-between gap-2 md:contents">
             <div className="flex items-baseline gap-1.5 min-w-0 md:order-1 md:shrink-0">
-              <h1 className="font-game text-xl sm:text-2xl text-slate-900 tracking-tight whitespace-nowrap truncate font-normal">
+              <h1 className="font-game text-[17px] sm:text-xl text-slate-900 tracking-tight whitespace-nowrap truncate font-normal">
                 {title}
               </h1>
-              <span className="font-game text-base sm:text-lg text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
+              <span className="font-game text-sm sm:text-base text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
                 ({episodes.length})
               </span>
             </div>
 
-            <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 md:order-3">
+            <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 md:order-3">
               <BgmCompactButton
                 enabled={audioEnabled && bgmEnabled}
                 volumeLevel={shorts.bgmVolumeLevel}
@@ -121,10 +121,10 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
                   aria-label={
                     shorts.autoplayActive || shorts.introHookActive ? '전체감상 정지' : '전체감상'
                   }
-                  className={`h-7 px-2 sm:px-2.5 flex items-center justify-center text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-6 px-1.5 sm:px-2 flex items-center justify-center text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     shorts.autoplayActive || shorts.introHookActive
-                      ? 'bg-rose-50 text-[#DC2626]'
-                      : 'bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#111111] text-white'
+                      : 'bg-white text-slate-800 hover:bg-slate-50'
                   }`}
                 >
                   <span>
@@ -139,19 +139,19 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
                   }}
                   title={shorts.isPaused ? '계속 감상' : '일시정지'}
                   aria-label={shorts.isPaused ? '계속 감상' : '일시정지'}
-                  className={`h-7 w-7 px-0 flex items-center justify-center text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-6 w-6 px-0 flex items-center justify-center text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     shorts.isPaused
-                      ? 'bg-rose-50 text-[#DC2626]'
-                      : 'bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#111111] text-white'
+                      : 'bg-white text-slate-800 hover:bg-slate-50'
                   }`}
                 >
                   <span className="flex items-center justify-center" aria-hidden="true">
                     {shorts.isPaused ? (
-                      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current">
+                      <svg viewBox="0 0 16 16" className="w-3 h-3 fill-current">
                         <polygon points="4,2.5 13.5,8 4,13.5" />
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current">
+                      <svg viewBox="0 0 16 16" className="w-3 h-3 fill-current">
                         <rect x="3.5" y="3" width="3" height="10" />
                         <rect x="9.5" y="3" width="3" height="10" />
                       </svg>
@@ -163,7 +163,7 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
           </div>
 
           <div
-            className="w-full md:w-auto md:flex-1 md:min-w-0 md:order-2 md:pl-3 lg:pl-6 md:pr-2 flex flex-wrap items-center justify-start gap-x-2 sm:gap-x-3.5 md:gap-x-2 lg:gap-x-3.5 gap-y-1.5 text-[12.5px] sm:text-[14px] md:text-[13px] lg:text-[15px] font-bold"
+            className="w-full md:w-auto md:flex-1 md:min-w-0 md:order-2 md:pl-3 lg:pl-5 md:pr-2 flex flex-wrap items-center justify-start gap-x-1.5 sm:gap-x-3 md:gap-x-1.5 lg:gap-x-3 gap-y-1 text-[11.5px] sm:text-[12.5px] md:text-[12px] lg:text-[13px] font-bold"
             role="tablist"
             aria-label="조사 에피소드 선택"
           >
@@ -195,7 +195,7 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
       )}
 
       {/* Main 2D Stage */}
-      <div className={showHeader ? 'mt-4 sm:mt-5' : 'mt-2'}>
+      <div className={showHeader ? 'mt-3 sm:mt-4' : 'mt-2'}>
         <JollamanStageFrame stageBgClass={stageBgClass}>
           <svg
             viewBox={cameraViewBox}
@@ -244,37 +244,37 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
       </div>
 
       {/* High-Readability Bottom Subtitle & Control Deck */}
-      <div className="mt-3 bg-[#FFFFFF] border-2 border-[#141B29] rounded-none px-3 py-2.5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-2.5 bg-[#FFFFFF] border-[1.5px] border-[#141B29] rounded-none px-3 py-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-          <div className="text-sm sm:text-base text-[#0F172A] font-black leading-snug break-words">
+          <div className="text-xs sm:text-sm text-[#0F172A] font-black leading-snug break-words">
             {footerText}
           </div>
           {footerSubText && (
-            <div className="text-xs sm:text-sm text-[#475569] font-bold leading-snug break-words">
+            <div className="text-[11px] sm:text-xs text-[#475569] font-bold leading-snug break-words">
               {footerSubText}
             </div>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 shrink-0">
           {cutStep && (
-            <div className="inline-flex items-stretch border-2 border-[#0F172A] bg-[#F8FAFC]">
+            <div className="inline-flex items-stretch border-[1.5px] border-[#0F172A] bg-[#F8FAFC]">
               <button
                 type="button"
                 onClick={cutStep.onPrev}
                 aria-label="이전 컷"
-                className="px-2.5 py-1.5 text-xs sm:text-sm font-black text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2 py-1 text-[11px] sm:text-xs font-black text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer whitespace-nowrap shrink-0"
               >
                 ◀ 이전
               </button>
-              <span className="font-mono-num px-2 py-1.5 text-xs sm:text-sm font-black text-[#DC2626] border-x border-[#0F172A] bg-[#FFFFFF] flex items-center whitespace-nowrap">
+              <span className="font-mono-num px-2 py-1 text-[11px] sm:text-xs font-black text-[#DC2626] border-x border-[#0F172A] bg-[#FFFFFF] flex items-center whitespace-nowrap">
                 {cutStep.current}/{cutStep.total}컷
               </span>
               <button
                 type="button"
                 onClick={cutStep.onNext}
                 aria-label="다음 컷"
-                className="px-2.5 py-1.5 text-xs sm:text-sm font-black text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer whitespace-nowrap shrink-0"
+                className="px-2 py-1 text-[11px] sm:text-xs font-black text-[#0F172A] hover:bg-[#E2E8F0] cursor-pointer whitespace-nowrap shrink-0"
               >
                 다음 ▶
               </button>
@@ -285,14 +285,14 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
             <button
               type="button"
               onClick={() => onSelectSide('left')}
-              className="px-3 py-1.5 text-sm font-black rounded-none border-2 border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1 text-xs font-black rounded-none border-[1.5px] border-[#2563EB] bg-[#EFF6FF] text-[#1D4ED8] hover:bg-[#DBEAFE] cursor-pointer whitespace-nowrap shrink-0"
             >
               {episode.leftOption}
             </button>
             <button
               type="button"
               onClick={() => onSelectSide('right')}
-              className="px-3 py-1.5 text-sm font-black rounded-none border-2 border-[#E11D48] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6] cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1 text-xs font-black rounded-none border-[1.5px] border-[#E11D48] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6] cursor-pointer whitespace-nowrap shrink-0"
             >
               {episode.rightOption}
             </button>

@@ -84,17 +84,17 @@ export const HaebolFamilyFooter: React.FC<HaebolFamilyFooterProps> = ({
   return (
     <footer
       onDoubleClick={onDoubleClick}
-      className="print:hidden bg-white md:-mt-6"
+      className="print:hidden bg-[#EFF4FA] md:-mt-4"
     >
       {resolvedMobile && (
-        <div className="md:hidden border-t border-slate-200 max-w-[1200px] mx-auto px-3 sm:px-6 py-4 text-center text-xs text-slate-500 font-body">
+        <div className="md:hidden border-t border-slate-200 max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto px-3 sm:px-6 py-3.5 text-center text-[11px] text-slate-500 font-body">
           {resolvedMobile}
         </div>
       )}
 
       <div className="hidden md:block font-body">
-        <div className="max-w-[1200px] mx-auto px-6 py-5 text-center">
-          <p className="text-[13px] font-medium tracking-[0.03em] text-slate-500">
+        <div className="max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto px-6 py-4 text-center">
+          <p className="text-xs font-medium tracking-[0.03em] text-slate-500">
             {tagline}
           </p>
         </div>
@@ -102,7 +102,7 @@ export const HaebolFamilyFooter: React.FC<HaebolFamilyFooterProps> = ({
         <div className="border-t border-slate-200">
           <nav
             aria-label="haebol family sites"
-            className="max-w-[1200px] mx-auto px-6 py-6 flex items-center justify-center gap-x-10 lg:gap-x-14 text-xs tracking-[0.06em]"
+            className="max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto px-6 py-5 flex items-center justify-center gap-x-8 lg:gap-x-12 text-[11px] tracking-[0.06em]"
           >
             {HAEBOL_FAMILY_SITES.map((site) => {
               const label = site.id === 'hub' ? homeLabel : site.name;

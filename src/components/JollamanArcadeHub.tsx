@@ -189,11 +189,11 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
 
   // Public Twin-App View: Row 2 Category Bar + Unit Buttons
   return (
-    <div className="w-full max-w-[1200px] mx-auto flex flex-col font-body">
-      <div className="pb-4 border-b border-slate-200 space-y-3">
+    <div className="w-full max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto flex flex-col font-body">
+      <div className="pb-3 border-b border-slate-200 space-y-2">
         {/* Row 2 Top Text Line: 전체 / 자음모음 받침 음운변동 조사회화 */}
         <nav
-          className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-xs sm:text-sm font-bold tracking-tight md:overflow-visible"
+          className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-5 lg:gap-x-6 text-[11px] sm:text-[13px] font-bold tracking-tight md:overflow-visible"
           aria-label={t.hub.categoryAriaLabel}
         >
           <button
@@ -242,7 +242,7 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
 
         {/* Row 2 Bottom Unit Selection Buttons */}
         <div
-          className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+          className="flex flex-wrap items-center gap-1 sm:gap-1.5"
           role="tablist"
           aria-label={t.hub.seriesAriaLabel}
         >
@@ -261,10 +261,10 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
                   playCutePop();
                   onSelectSeries(series.id);
                 }}
-                className={`px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#DC2626] text-white border-2 border-slate-900'
-                    : 'bg-white text-slate-800 border-2 border-slate-900 hover:bg-slate-50'
+                    ? 'bg-[#111111] text-white border-[1.5px] border-[#111111]'
+                    : 'bg-white text-slate-800 border-[1.5px] border-slate-800 hover:bg-slate-100'
                 }`}
               >
                 <span className="sm:hidden">{mobileLabel}</span>

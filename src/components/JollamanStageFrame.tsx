@@ -470,7 +470,7 @@ export const JollamanStageFrame: React.FC<JollamanStageFrameProps> = ({
       className={`relative mx-auto aspect-video overflow-hidden ${stageBgClass} ${
         cleanRecordMode
           ? 'w-[min(100vw,calc(100dvh*16/9))] rounded-none border-0'
-          : 'w-[min(100%,calc(76dvh*16/9))] rounded-none border-2 border-[#141B29]'
+          : 'w-[min(100%,880px,calc(72dvh*16/9))] rounded-none border-2 border-[#141B29]'
       }`}
     >
       {children}

@@ -147,12 +147,12 @@ export const LanguageDropdown: React.FC = () => {
         aria-expanded={open}
         aria-label={t.nav.selectLanguage}
         title={t.nav.selectLanguage}
-        className="h-8 px-1 sm:px-2.5 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold inline-flex items-center gap-1 sm:gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        className="h-7 px-1.5 sm:px-2 bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-[11px] font-bold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
       >
-        <GlobeSvg className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+        <GlobeSvg className="w-3 h-3 text-slate-500 shrink-0" />
         <FlagCircleSvg
           lang={lang}
-          className="w-[15px] h-[15px] rounded-full border border-slate-300 shrink-0"
+          className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0"
         />
         <span className="hidden sm:inline">{currentMeta.label}</span>
       </button>
@@ -161,7 +161,7 @@ export const LanguageDropdown: React.FC = () => {
         <div
           role="listbox"
           aria-label={t.nav.selectLanguage}
-          className="absolute right-0 top-full mt-1.5 z-50 min-w-[148px] bg-white border border-slate-300 shadow-lg p-1 flex flex-col gap-0.5"
+          className="absolute right-0 top-full mt-1.5 z-50 min-w-[140px] bg-white border border-slate-300 shadow-lg p-1 flex flex-col gap-0.5"
         >
           {UI_LANGUAGES.map((item) => {
             const active = item.code === lang;
@@ -176,16 +176,16 @@ export const LanguageDropdown: React.FC = () => {
                   setLang(item.code);
                   setOpen(false);
                 }}
-                className={`w-full px-2.5 py-1.5 text-xs font-bold flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${
+                className={`w-full px-2 py-1.5 text-[11px] font-bold flex items-center justify-between gap-2 text-left cursor-pointer transition-colors ${
                   active
-                    ? 'bg-rose-50 text-[#DC2626]'
+                    ? 'bg-slate-100 text-slate-900'
                     : 'text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <span className="inline-flex items-center gap-2 min-w-0">
                   <FlagCircleSvg
                     lang={item.code}
-                    className="w-[15px] h-[15px] rounded-full border border-slate-300 shrink-0"
+                    className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0"
                   />
                   <span className="truncate">{item.label}</span>
                 </span>

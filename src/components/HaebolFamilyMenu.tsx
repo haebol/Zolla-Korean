@@ -60,17 +60,17 @@ export const HaebolFamilyMenu: React.FC<HaebolFamilyMenuProps> = ({
         aria-expanded={open}
         aria-label={menuLabel}
         title={menuLabel}
-        className={`w-7 h-7 sm:w-8 sm:h-8 inline-flex items-center justify-center transition-colors cursor-pointer touch-manipulation ${
-          open ? 'bg-rose-50 text-[#DC2626]' : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
+        className={`w-6 h-6 sm:w-7 sm:h-7 inline-flex items-center justify-center transition-colors cursor-pointer touch-manipulation ${
+          open ? 'bg-slate-100 text-slate-900' : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
         }`}
       >
         <svg
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.3"
+          strokeWidth="2.2"
           strokeLinecap="round"
-          className="w-5 h-5 sm:w-[22px] sm:h-[22px]"
+          className="w-4 h-4 sm:w-[18px] sm:h-[18px]"
           aria-hidden="true"
         >
           <line x1="4" y1="6.5" x2="20" y2="6.5" />
@@ -83,7 +83,7 @@ export const HaebolFamilyMenu: React.FC<HaebolFamilyMenuProps> = ({
         <div
           role="menu"
           aria-label={menuLabel}
-          className="absolute left-0 top-full mt-2 z-50 min-w-[186px] sm:min-w-[200px] bg-white border border-slate-300 shadow-lg p-1.5 flex flex-col gap-0.5"
+          className="absolute left-0 top-full mt-1.5 z-50 min-w-[176px] sm:min-w-[190px] bg-white border border-slate-300 shadow-lg p-1.5 flex flex-col gap-0.5"
         >
           {homeSite && homeSite.id !== currentSiteId && (
             <>
@@ -91,7 +91,7 @@ export const HaebolFamilyMenu: React.FC<HaebolFamilyMenuProps> = ({
                 role="menuitem"
                 href={buildHref(homeSite.href, homeSite.supportedLangs)}
                 onClick={() => playCutePop()}
-                className="w-full px-2.5 py-2 text-xs font-bold flex items-center justify-between gap-3 text-slate-900 hover:bg-slate-100 transition-colors"
+                className="w-full px-2 py-1.5 text-[11px] font-bold flex items-center justify-between gap-3 text-slate-900 hover:bg-slate-100 transition-colors"
               >
                 <span className="inline-flex items-center gap-2">
                   <span

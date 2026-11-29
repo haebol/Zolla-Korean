@@ -33,6 +33,9 @@ export interface UiTranslations {
   footer: {
     tagline: string;
   };
+  banner: {
+    cta: string;
+  };
   hub: {
     loadingStage: string;
     categoryAriaLabel: string;
@@ -85,6 +88,9 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
     },
     footer: {
       tagline: 'J-man한글 haebol.com | 한글 나라 고생 배틀',
+    },
+    banner: {
+      cta: '한글 학습지 다운로드',
     },
     hub: {
       loadingStage: '무대 불러오는 중...',
@@ -174,6 +180,9 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
     footer: {
       tagline: 'J-man한글 haebol.com | Hangul Land Struggle Battle',
     },
+    banner: {
+      cta: 'Download Hangul Worksheets',
+    },
     hub: {
       loadingStage: 'Loading stage...',
       categoryAriaLabel: 'Unit categories',
@@ -262,6 +271,9 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
     footer: {
       tagline: 'J-man한글 haebol.com | Đại Chiến Xứ Sở Hangul',
     },
+    banner: {
+      cta: 'Tải phiếu học Hangul',
+    },
     hub: {
       loadingStage: 'Đang tải sân khấu...',
       categoryAriaLabel: 'Danh mục bài học',
@@ -349,6 +361,9 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
     },
     footer: {
       tagline: 'J-man한글 haebol.com | হাঙ্গুল দেশের মজার যুদ্ধ',
+    },
+    banner: {
+      cta: 'হাঙ্গুল ওয়ার্কশিট ডাউনলোড',
     },
     hub: {
       loadingStage: 'স্টেজ লোড হচ্ছে...',

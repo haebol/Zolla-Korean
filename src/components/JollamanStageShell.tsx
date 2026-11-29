@@ -231,29 +231,29 @@ export function JollamanStageShell<T, K extends string = string>({
   const showHeader = !shorts.simpleWhiteShorts || !shorts.studioOpen;
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto flex flex-col select-none font-body">
+    <div className="w-full max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto flex flex-col select-none font-body">
       {/* Row 3 Unified Stage Header */}
       {showHeader && (
-      <div className="pt-4 pb-3 border-b-2 border-slate-900 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2.5 gap-x-3 lg:gap-x-4">
+      <div className="pt-3 pb-2.5 border-b-[1.5px] border-slate-900 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2 gap-x-2.5 lg:gap-x-3.5">
         <div className="w-full flex items-center justify-between gap-2 md:contents">
           {!shorts.simpleWhiteShorts ? (
             <div className="flex items-baseline gap-1.5 min-w-0 md:order-1 md:shrink-0">
-              <h1 className="font-game text-xl sm:text-2xl text-slate-900 tracking-tight whitespace-nowrap truncate font-normal">
+              <h1 className="font-game text-[17px] sm:text-xl text-slate-900 tracking-tight whitespace-nowrap truncate font-normal">
                 {title.replace(/\s*\([^)]*\)\s*$/, '')}
               </h1>
-              <span className="font-game text-base sm:text-lg text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
+              <span className="font-game text-sm sm:text-base text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
                 ({items.length})
               </span>
             </div>
           ) : (
             <div className="flex items-baseline gap-1.5 min-w-0 md:order-1 md:shrink-0">
-              <span className="font-game text-base sm:text-lg text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
+              <span className="font-game text-sm sm:text-base text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
                 ({items.length})
               </span>
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0 md:order-3">
+          <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 md:order-3">
             {bgmConfig && (
               <BgmCompactButton
                 enabled={bgmConfig.audioEnabled && bgmConfig.enabled}
@@ -280,10 +280,10 @@ export function JollamanStageShell<T, K extends string = string>({
                 }}
                 title={shorts.autoplayActive ? t.stage.stopAllTitle : t.stage.playAllTitle}
                 aria-label={shorts.autoplayActive ? t.stage.stopAllTitle : t.stage.playAllTitle}
-                className={`h-7 px-2 sm:px-2.5 flex items-center justify-center text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`h-6 px-1.5 sm:px-2 flex items-center justify-center text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   shorts.autoplayActive
-                    ? 'bg-rose-50 text-[#DC2626]'
-                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'bg-[#111111] text-white'
+                    : 'bg-white text-slate-800 hover:bg-slate-50'
                 }`}
               >
                 <span>{shorts.autoplayActive ? t.stage.stopAllButton : t.stage.playAllButton}</span>
@@ -296,19 +296,19 @@ export function JollamanStageShell<T, K extends string = string>({
                 }}
                 title={shorts.isPaused ? t.stage.resumeTitle : t.stage.pauseTitle}
                 aria-label={shorts.isPaused ? t.stage.resumeTitle : t.stage.pauseTitle}
-                className={`h-7 w-7 px-0 flex items-center justify-center text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`h-6 w-6 px-0 flex items-center justify-center text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   shorts.isPaused
-                    ? 'bg-rose-50 text-[#DC2626]'
-                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'bg-[#111111] text-white'
+                    : 'bg-white text-slate-800 hover:bg-slate-50'
                 }`}
               >
                 <span className="flex items-center justify-center" aria-hidden="true">
                   {shorts.isPaused ? (
-                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current">
+                    <svg viewBox="0 0 16 16" className="w-3 h-3 fill-current">
                       <polygon points="4,2.5 13.5,8 4,13.5" />
                     </svg>
                   ) : (
-                    <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current">
+                    <svg viewBox="0 0 16 16" className="w-3 h-3 fill-current">
                       <rect x="3.5" y="3" width="3" height="10" />
                       <rect x="9.5" y="3" width="3" height="10" />
                     </svg>
@@ -324,14 +324,14 @@ export function JollamanStageShell<T, K extends string = string>({
           const isSingleCharMediumList =
             !tabGroups && orderedTabItems.length >= 9 && orderedTabItems.length <= 12;
           const tabGapClasses = isSingleCharLongList
-            ? 'gap-x-[3.5px] sm:gap-x-3 md:gap-x-1 lg:gap-x-2.5 xl:gap-x-3.5'
+            ? 'gap-x-[3px] sm:gap-x-2.5 md:gap-x-1 lg:gap-x-2 xl:gap-x-3'
             : isSingleCharMediumList
-            ? 'gap-x-2 sm:gap-x-3.5 md:gap-x-2 lg:gap-x-3 xl:gap-x-4'
-            : 'gap-x-2.5 sm:gap-x-4 md:gap-x-2.5 lg:gap-x-3.5 xl:gap-x-4';
+            ? 'gap-x-1.5 sm:gap-x-3 md:gap-x-1.5 lg:gap-x-2.5 xl:gap-x-3.5'
+            : 'gap-x-2 sm:gap-x-3.5 md:gap-x-2 lg:gap-x-3 xl:gap-x-3.5';
 
           return (
             <div
-              className={`w-full md:w-auto md:flex-1 md:min-w-0 md:order-2 md:pl-3 lg:pl-6 md:pr-2 flex flex-wrap items-center justify-start ${tabGapClasses} gap-y-1.5 text-[12.5px] sm:text-[14px] md:text-[13px] lg:text-[15px] font-bold`}
+              className={`w-full md:w-auto md:flex-1 md:min-w-0 md:order-2 md:pl-3 lg:pl-5 md:pr-2 flex flex-wrap items-center justify-start ${tabGapClasses} gap-y-1 text-[11.5px] sm:text-[12.5px] md:text-[12px] lg:text-[13px] font-bold`}
               role="list"
               aria-label={t.stage.itemQuickSelectAria}
             >
@@ -384,7 +384,7 @@ export function JollamanStageShell<T, K extends string = string>({
       )}
 
       {/* Main 2D Stage */}
-      <div className={showHeader ? 'mt-4 sm:mt-5' : 'mt-2'}>
+      <div className={showHeader ? 'mt-3 sm:mt-4' : 'mt-2'}>
       <JollamanStageFrame stageBgClass={stageBgClass}>
         <svg
           viewBox={cameraViewBox}

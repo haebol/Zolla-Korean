@@ -57,9 +57,9 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
                 onSelectVolume(lvl);
                 setOpen(false);
               }}
-              className={`font-mono-num w-7 h-7 text-xs font-bold leading-none transition-colors cursor-pointer ${
+              className={`font-mono-num w-6 h-6 text-[11px] font-bold leading-none transition-colors cursor-pointer ${
                 enabled && volumeLevel === lvl
-                  ? 'bg-rose-50 text-[#DC2626]'
+                  ? 'bg-[#111111] text-white'
                   : 'bg-white text-slate-700 hover:bg-slate-50'
               }`}
               title={t.stage.bgmVolumeLevelTitle(lvl)}
@@ -74,7 +74,7 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
               if (enabled) onToggleEnabled();
               setOpen(false);
             }}
-            className="px-2 h-7 text-xs font-bold bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap cursor-pointer"
+            className="px-1.5 h-6 text-[11px] font-bold bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap cursor-pointer"
             title={t.stage.bgmOffTitle}
           >
             {t.stage.bgmOffLabel}
@@ -97,9 +97,9 @@ export const BgmCompactButton: React.FC<BgmCompactButtonProps> = ({
         title={enabled ? t.stage.bgmOpenVolumeTitle : t.stage.bgmOnTitle}
         aria-label={enabled ? t.stage.bgmOpenVolumeAria : t.stage.bgmOnTitle}
         aria-expanded={open}
-        className={`w-7 h-7 flex items-center justify-center border border-slate-900 text-xs font-bold transition-colors shrink-0 cursor-pointer ${
+        className={`w-6 h-6 flex items-center justify-center border border-slate-900 text-[11px] font-bold transition-colors shrink-0 cursor-pointer ${
           enabled
-            ? 'bg-rose-50 text-[#DC2626]'
+            ? 'bg-[#111111] text-white'
             : 'bg-white text-slate-400 hover:text-slate-900 hover:bg-slate-50'
         }`}
       >

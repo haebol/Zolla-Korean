@@ -182,7 +182,7 @@ export const JollamanThinkingFullShotSvg: React.FC<{
 };
 
 /**
- * Persistent Top Quiz Prompt Box ("졸라맨 [?] 남자예요.", "공원 [?] 뛰어요." etc.)
+ * Persistent Top Quiz Prompt Box ("J-man [?] 남자예요.", "공원 [?] 뛰어요." etc.)
  */
 export const ParticleQuizPromptSvg: React.FC<{
   episode: DecisionTheatrePrompt;

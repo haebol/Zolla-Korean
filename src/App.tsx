@@ -9,6 +9,7 @@ import { I18nProvider, useI18n } from './context/I18nContext';
 import { LanguageDropdown } from './components/LanguageDropdown';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
 import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
+import { HaebolPromoBanner } from './components/HaebolPromoBanner';
 import {
   AppMode,
   isCategoryPublic,
@@ -297,11 +298,11 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-[#EFF4FA] text-slate-900 flex flex-col">
       {/* Row 1 Twin Global Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200 print:hidden">
-        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-4">
-          <div className="inline-flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto px-3 sm:px-6 h-13 sm:h-14 flex items-center justify-between gap-1 sm:gap-3">
+          <div className="inline-flex items-center gap-1 sm:gap-1.5 shrink-0">
             <HaebolFamilyMenu
               currentSiteId="jk"
               lang={lang}
@@ -312,7 +313,7 @@ const AppContent: React.FC = () => {
               type="button"
               onClick={handleBrandClick}
               onDoubleClick={handleBrandDoubleClick}
-              className="font-game text-[17px] sm:text-2xl tracking-tight text-slate-900 whitespace-nowrap font-normal select-none cursor-pointer touch-manipulation bg-transparent border-0 p-0 text-left focus:outline-none"
+              className="font-game text-[15px] sm:text-xl tracking-tight text-slate-900 whitespace-nowrap font-normal select-none cursor-pointer touch-manipulation bg-transparent border-0 p-0 text-left focus:outline-none"
             >
               J-man한글
             </button>
@@ -322,15 +323,15 @@ const AppContent: React.FC = () => {
               title="haebol.com"
               className="inline-flex items-center shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
             >
-              <RedShoesJollamanLogoSvg className="h-7 sm:h-9 w-auto object-contain shrink-0" />
+              <RedShoesJollamanLogoSvg className="h-6 sm:h-7 w-auto object-contain shrink-0" />
             </a>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
-            <nav className="flex items-center gap-0.5 sm:gap-2" aria-label={t.nav.modeSwitchLabel}>
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+            <nav className="flex items-center gap-0.5 sm:gap-1.5" aria-label={t.nav.modeSwitchLabel}>
               <button
                 onClick={() => handleSelectAppMode('theater')}
-                className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+                className={`px-1 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
                   appMode === 'theater'
                     ? 'text-[#DC2626] border-[#DC2626]'
                     : 'text-slate-600 border-transparent hover:text-slate-900'
@@ -343,21 +344,21 @@ const AppContent: React.FC = () => {
                 type="button"
                 disabled
                 aria-disabled="true"
-                className="px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 text-slate-300 border-transparent cursor-not-allowed"
+                className="px-1 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 text-slate-300 border-transparent cursor-not-allowed"
               >
                 <span className="sm:hidden">{t.nav.chantMobile}</span>
                 <span className="hidden sm:inline">{t.nav.chant}</span>
               </button>
             </nav>
 
-            <span className="h-4 w-px bg-slate-200 mx-0 sm:mx-0.5 shrink-0" aria-hidden="true" />
+            <span className="h-3.5 w-px bg-slate-200 mx-0 sm:mx-0.5 shrink-0" aria-hidden="true" />
 
             <button
               type="button"
               disabled
               aria-disabled="true"
               aria-label={t.nav.print}
-              className="px-1.5 sm:px-3.5 py-1.5 text-xs font-bold border-2 inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+              className="px-1.5 sm:px-2.5 py-1 text-[11px] font-bold border inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
             >
               <span>{t.nav.print}</span>
             </button>
@@ -368,8 +369,8 @@ const AppContent: React.FC = () => {
       </header>
 
       {/* Main Content Area */}
-      <main className="pb-12 bg-white flex-1">
-        <div className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-4 flex flex-col justify-start">
+      <main className="pb-10 bg-[#EFF4FA] flex-1">
+        <div className="max-w-[min(100%,968px,calc(72dvh*16/9+88px))] w-full mx-auto px-3 sm:px-6 pt-3 flex flex-col justify-start">
           <JollamanArcadeHub
             appMode={appMode}
             category={activeCategory}
@@ -381,6 +382,10 @@ const AppContent: React.FC = () => {
             onExitAdmin={handleExitToLearner}
             onLockTeacher={handleLockTeacher}
             audioEnabled={true}
+          />
+          <HaebolPromoBanner
+            ctaLabel={t.banner.cta}
+            lang={lang}
           />
         </div>
       </main>
