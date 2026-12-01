@@ -1,10 +1,196 @@
 import express from 'express';
 import path from 'path';
+import fs from 'fs';
+import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+const AUTH_DATA_DIR = path.resolve(__dirname, '.data');
+const AUTH_STORE_PATH = path.resolve(AUTH_DATA_DIR, 'admin-auth.json');
+const RUNTIME_SESSION_SECRET = crypto.randomBytes(32);
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+const LOGIN_WINDOW_MS = 1000 * 60 * 5; // 5 minutes
+const MAX_LOGIN_FAILURES = 8;
+
+interface StoredAdminCredential {
+  version: 1;
+  salt: string;
+  hash: string;
+  updatedAt: string;
+}
+
+interface AdminTokenPayload {
+  role: 'admin';
+  jti: string;
+  iat: number;
+  exp: number;
+  epoch: string;
+}
+
+const revokedTokenJtis = new Set<string>();
+const loginFailuresByIp = new Map<string, { count: number; resetAt: number }>();
+let claimInProgress = false;
+
+function getSessionSecret(): string | Buffer {
+  const envSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  return envSecret && envSecret.length >= 16 ? envSecret : RUNTIME_SESSION_SECRET;
+}
+
+function getEnvAdminPasscode(): string {
+  return process.env.ADMIN_PASSCODE?.trim() ?? '';
+}
+
+function resolveSafeAuthStorePath(): string {
+  const resolved = path.resolve(AUTH_STORE_PATH);
+  if (!resolved.startsWith(AUTH_DATA_DIR + path.sep)) {
+    throw new Error('Invalid auth storage path');
+  }
+  return resolved;
+}
+
+function readStoredAdminCredential(): StoredAdminCredential | null {
+  try {
+    const filePath = resolveSafeAuthStorePath();
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<StoredAdminCredential>;
+    if (
+      parsed &&
+      parsed.version === 1 &&
+      typeof parsed.salt === 'string' &&
+      parsed.salt.length >= 16 &&
+      typeof parsed.hash === 'string' &&
+      parsed.hash.length === 128 &&
+      typeof parsed.updatedAt === 'string'
+    ) {
+      return parsed as StoredAdminCredential;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredAdminCredential(passcode: string): StoredAdminCredential {
+  const filePath = resolveSafeAuthStorePath();
+  fs.mkdirSync(AUTH_DATA_DIR, { recursive: true, mode: 0o700 });
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(passcode, salt, 64).toString('hex');
+  const record: StoredAdminCredential = {
+    version: 1,
+    salt,
+    hash,
+    updatedAt: new Date().toISOString(),
+  };
+  const tmpPath = path.resolve(AUTH_DATA_DIR, `admin-auth.${crypto.randomUUID()}.tmp`);
+  if (!tmpPath.startsWith(AUTH_DATA_DIR + path.sep)) {
+    throw new Error('Invalid temp path');
+  }
+  fs.writeFileSync(tmpPath, JSON.stringify(record, null, 2), { encoding: 'utf8', mode: 0o600 });
+  fs.renameSync(tmpPath, filePath);
+  return record;
+}
+
+function getCurrentAuthEpoch(): string {
+  const envCode = getEnvAdminPasscode();
+  if (envCode) {
+    return crypto.createHash('sha256').update(`env:${envCode}`).digest('hex').slice(0, 16);
+  }
+  const stored = readStoredAdminCredential();
+  if (stored) {
+    return crypto.createHash('sha256').update(`db:${stored.updatedAt}:${stored.hash}`).digest('hex').slice(0, 16);
+  }
+  return 'unconfigured';
+}
+
+function verifySubmittedPasscode(submitted: string): boolean {
+  const envCode = getEnvAdminPasscode();
+  if (envCode) {
+    const a = crypto.createHash('sha256').update(submitted, 'utf8').digest();
+    const b = crypto.createHash('sha256').update(envCode, 'utf8').digest();
+    return crypto.timingSafeEqual(a, b);
+  }
+  const stored = readStoredAdminCredential();
+  if (!stored) return false;
+  const derived = crypto.scryptSync(submitted, stored.salt, 64);
+  const expected = Buffer.from(stored.hash, 'hex');
+  if (derived.length !== expected.length) return false;
+  return crypto.timingSafeEqual(derived, expected);
+}
+
+function issueAdminToken(epoch: string): string {
+  const now = Date.now();
+  const payload: AdminTokenPayload = {
+    role: 'admin',
+    jti: crypto.randomUUID(),
+    iat: now,
+    exp: now + TOKEN_TTL_MS,
+    epoch,
+  };
+  const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(encoded).digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
+function verifyAdminToken(authHeader: string | undefined): AdminTokenPayload | null {
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  const dotIdx = token.indexOf('.');
+  if (dotIdx <= 0) return null;
+  const encoded = token.slice(0, dotIdx);
+  const sig = token.slice(dotIdx + 1);
+  const expectedSig = crypto.createHmac('sha256', getSessionSecret()).update(encoded).digest('base64url');
+  const sigBuf = Buffer.from(sig, 'utf8');
+  const expBuf = Buffer.from(expectedSig, 'utf8');
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as Partial<AdminTokenPayload>;
+    if (
+      parsed.role !== 'admin' ||
+      typeof parsed.jti !== 'string' ||
+      typeof parsed.exp !== 'number' ||
+      typeof parsed.epoch !== 'string'
+    ) {
+      return null;
+    }
+    if (Date.now() > parsed.exp) return null;
+    if (revokedTokenJtis.has(parsed.jti)) return null;
+    if (parsed.epoch !== getCurrentAuthEpoch()) return null;
+    return parsed as AdminTokenPayload;
+  } catch {
+    return null;
+  }
+}
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = loginFailuresByIp.get(ip);
+  if (!entry) return false;
+  if (now > entry.resetAt) {
+    loginFailuresByIp.delete(ip);
+    return false;
+  }
+  return entry.count >= MAX_LOGIN_FAILURES;
+}
+
+function recordLoginFailure(ip: string): void {
+  const now = Date.now();
+  const entry = loginFailuresByIp.get(ip);
+  if (!entry || now > entry.resetAt) {
+    loginFailuresByIp.set(ip, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function clearLoginFailures(ip: string): void {
+  loginFailuresByIp.delete(ip);
+}
 
 const ALLOWED_VOICES = new Set(['Kore', 'Zephyr', 'Puck']);
 
@@ -32,7 +218,124 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '64kb' }));
+
+  app.get('/api/admin/auth/status', (req, res) => {
+    const envManaged = Boolean(getEnvAdminPasscode());
+    const configured = envManaged || Boolean(readStoredAdminCredential());
+    const session = configured ? verifyAdminToken(req.headers.authorization) : null;
+    return res.json({
+      configured,
+      envManaged,
+      authenticated: Boolean(session),
+    });
+  });
+
+  app.post('/api/admin/auth/claim', (req, res) => {
+    if (claimInProgress) {
+      return res.status(409).json({ error: '초기 설정 처리 중입니다. 잠시 후 다시 시도해 주세요.' });
+    }
+    claimInProgress = true;
+    try {
+      if (getEnvAdminPasscode() || readStoredAdminCredential()) {
+        return res.status(409).json({
+          error: '이미 관리자 비밀번호가 설정되어 있습니다. 비밀번호를 입력해 주세요.',
+          code: 'ALREADY_CONFIGURED',
+        });
+      }
+      const rawPasscode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+      if (rawPasscode.length < 4 || rawPasscode.length > 64) {
+        return res.status(400).json({ error: '비밀번호는 4자 이상 64자 이하로 설정해 주세요.' });
+      }
+      writeStoredAdminCredential(rawPasscode);
+      const token = issueAdminToken(getCurrentAuthEpoch());
+      return res.json({ token, envManaged: false });
+    } catch {
+      return res.status(500).json({ error: '관리자 비밀번호 저장 중 오류가 발생했습니다.' });
+    } finally {
+      claimInProgress = false;
+    }
+  });
+
+  app.post('/api/admin/auth/login', (req, res) => {
+    const envManaged = Boolean(getEnvAdminPasscode());
+    const configured = envManaged || Boolean(readStoredAdminCredential());
+    if (!configured) {
+      return res.status(409).json({
+        error: '아직 관리자 비밀번호가 설정되지 않았습니다. 먼저 초기 비밀번호를 설정해 주세요.',
+        code: 'NOT_CONFIGURED',
+      });
+    }
+
+    const clientIp = req.ip || 'unknown';
+    if (isRateLimited(clientIp)) {
+      return res.status(429).json({
+        error: '비밀번호 입력 시도가 너무 많습니다. 5분 후 다시 시도해 주세요.',
+      });
+    }
+
+    const rawPasscode = typeof req.body?.passcode === 'string' ? req.body.passcode.trim() : '';
+    if (!rawPasscode || rawPasscode.length > 64) {
+      recordLoginFailure(clientIp);
+      return res.status(401).json({ error: '비밀번호가 올바르지 않습니다.' });
+    }
+
+    if (!verifySubmittedPasscode(rawPasscode)) {
+      recordLoginFailure(clientIp);
+      return res.status(401).json({ error: '비밀번호가 올바르지 않습니다.' });
+    }
+
+    clearLoginFailures(clientIp);
+    const token = issueAdminToken(getCurrentAuthEpoch());
+    return res.json({ token, envManaged });
+  });
+
+  app.post('/api/admin/auth/change-password', (req, res) => {
+    const session = verifyAdminToken(req.headers.authorization);
+    if (!session) {
+      return res.status(401).json({
+        error: '관리자 인증이 만료되었습니다. 다시 잠금 해제해 주세요.',
+        code: 'UNAUTHORIZED',
+      });
+    }
+
+    if (getEnvAdminPasscode()) {
+      return res.status(409).json({
+        error: '서버 비밀 설정(ADMIN_PASSCODE)이 적용 중입니다. AI Studio Settings → Secrets에서 ADMIN_PASSCODE 값을 변경해 주세요.',
+        code: 'ENV_MANAGED',
+      });
+    }
+
+    const currentPasscode =
+      typeof req.body?.currentPasscode === 'string' ? req.body.currentPasscode.trim() : '';
+    const newPasscode =
+      typeof req.body?.newPasscode === 'string' ? req.body.newPasscode.trim() : '';
+
+    if (!currentPasscode || !verifySubmittedPasscode(currentPasscode)) {
+      return res.status(401).json({ error: '현재 비밀번호가 일치하지 않습니다.' });
+    }
+    if (newPasscode.length < 4 || newPasscode.length > 64) {
+      return res.status(400).json({ error: '새 비밀번호는 4자 이상 64자 이하로 입력해 주세요.' });
+    }
+
+    try {
+      revokedTokenJtis.add(session.jti);
+      writeStoredAdminCredential(newPasscode);
+      const nextToken = issueAdminToken(getCurrentAuthEpoch());
+      return res.json({ token: nextToken, envManaged: false });
+    } catch {
+      return res.status(500).json({ error: '새 비밀번호 저장 중 오류가 발생했습니다.' });
+    }
+  });
+
+  app.post('/api/admin/auth/logout', (req, res) => {
+    const session = verifyAdminToken(req.headers.authorization);
+    if (session) {
+      revokedTokenJtis.add(session.jti);
+    }
+    return res.json({ ok: true });
+  });
 
   app.post('/api/tts', async (req, res) => {
     try {

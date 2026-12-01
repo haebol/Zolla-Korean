@@ -90,6 +90,9 @@ interface JollamanArcadeHubProps {
   onLockTeacher: () => void;
   audioEnabled: boolean;
   onOpenConsonantWorksheet?: () => void;
+  adminToken?: string | null;
+  authEnvManaged?: boolean;
+  onAdminTokenUpdated?: (token: string) => void;
 }
 
 const CATEGORY_IDS: Exclude<MainCategory, 'all'>[] = [
@@ -153,6 +156,9 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
   onLockTeacher,
   audioEnabled,
   onOpenConsonantWorksheet,
+  adminToken = null,
+  authEnvManaged = false,
+  onAdminTokenUpdated,
 }) => {
   const { orderedSeries, setCurrentViewSeriesId } = useAdminCatalog();
   const { t } = useI18n();
@@ -192,6 +198,9 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
           <JollamanChantSimulation mode="studio" audioEnabled={audioOn} />
         )}
         onOpenConsonantWorksheet={onOpenConsonantWorksheet}
+        adminToken={adminToken}
+        authEnvManaged={authEnvManaged}
+        onAdminTokenUpdated={onAdminTokenUpdated}
       />
     );
   }

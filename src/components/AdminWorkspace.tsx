@@ -8,12 +8,6 @@ import {
 } from '../constants/seriesCatalog';
 import { useAdminCatalog } from '../context/AdminCatalogContext';
 import { useShortsStudio } from '../context/ShortsStudioContext';
-import {
-  getAdminRequirePassword,
-  getTeacherPassword,
-  setAdminRequirePassword,
-  TEACHER_PASSWORD_STORAGE_KEY,
-} from '../App';
 import { getStandaloneAppUrl } from '../utils/appUrl';
 
 interface AdminWorkspaceProps {
@@ -30,6 +24,9 @@ interface AdminWorkspaceProps {
   renderShortsStudioToolbar: () => React.ReactNode;
   renderChantStudio: (audioEnabled: boolean) => React.ReactNode;
   onOpenConsonantWorksheet?: () => void;
+  adminToken?: string | null;
+  authEnvManaged?: boolean;
+  onAdminTokenUpdated?: (token: string) => void;
 }
 
 const CATEGORY_LABELS: Record<MainCategory, string> = {
@@ -70,6 +67,9 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   renderShortsStudioToolbar,
   renderChantStudio,
   onOpenConsonantWorksheet,
+  adminToken = null,
+  authEnvManaged = false,
+  onAdminTokenUpdated,
 }) => {
   const {
     orderedSeries,
@@ -109,11 +109,11 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   const [curPw, setCurPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
   const [pwMsg, setPwMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [backupMsg, setBackupMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [resetArmed, setResetArmed] = useState(false);
-  const [requirePwOnEntry, setRequirePwOnEntry] = useState<boolean>(getAdminRequirePassword);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const standaloneUrl = getStandaloneAppUrl();
@@ -214,34 +214,70 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
     }
   };
 
-  const handleSaveNewPassword = (e: React.FormEvent) => {
+  const handleSaveNewPassword = async (e: React.FormEvent) => {
     e.preventDefault();
-    const currentActual = getTeacherPassword();
-    if (curPw.trim() !== currentActual) {
-      setPwMsg({ type: 'err', text: '현재 비밀번호가 일치하지 않습니다.' });
+    if (pwSaving) return;
+    if (authEnvManaged) {
+      setPwMsg({
+        type: 'err',
+        text: 'Secrets(ADMIN_PASSCODE)가 설정되어 있어 AI Studio Settings → Secrets에서 변경해야 합니다.',
+      });
       return;
     }
+    if (!adminToken) {
+      setPwMsg({ type: 'err', text: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.' });
+      return;
+    }
+    const currentVal = curPw.trim();
     const next = newPw.trim();
-    if (next.length < 1) {
-      setPwMsg({ type: 'err', text: '새 비밀번호를 입력해 주세요.' });
+    if (!currentVal) {
+      setPwMsg({ type: 'err', text: '현재 비밀번호를 입력해 주세요.' });
+      return;
+    }
+    if (next.length < 4) {
+      setPwMsg({ type: 'err', text: '새 비밀번호는 4자 이상으로 입력해 주세요.' });
       return;
     }
     if (next !== confirmPw.trim()) {
       setPwMsg({ type: 'err', text: '새 비밀번호 확인이 일치하지 않습니다.' });
       return;
     }
+
+    setPwSaving(true);
+    setPwMsg(null);
     try {
-      window.localStorage.setItem(TEACHER_PASSWORD_STORAGE_KEY, next);
+      const res = await fetch('/api/admin/auth/change-password', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ currentPasscode: currentVal, newPasscode: next }),
+      });
+      const data = (await res.json()) as { token?: string; error?: string; code?: string };
+      if (!res.ok || !data.token) {
+        if (data.code === 'UNAUTHORIZED') {
+          onLockTeacher();
+          return;
+        }
+        setPwMsg({ type: 'err', text: data.error || '비밀번호 저장에 실패했습니다.' });
+        return;
+      }
+      playCutePop();
+      onAdminTokenUpdated?.(data.token);
+      setCurPw('');
+      setNewPw('');
+      setConfirmPw('');
+      setPwMsg({
+        type: 'ok',
+        text: '서버에 고정 저장되었습니다. 이제 모든 기기에서 새 번호로만 열립니다.',
+      });
+      window.setTimeout(() => setPwMsg(null), 3500);
     } catch {
-      setPwMsg({ type: 'err', text: '브라우저 저장소에 저장할 수 없습니다.' });
-      return;
+      setPwMsg({ type: 'err', text: '서버 통신에 실패했습니다. 잠시 후 다시 시도해 주세요.' });
+    } finally {
+      setPwSaving(false);
     }
-    playCutePop();
-    setCurPw('');
-    setNewPw('');
-    setConfirmPw('');
-    setPwMsg({ type: 'ok', text: '비밀번호가 변경되었습니다.' });
-    window.setTimeout(() => setPwMsg(null), 2000);
   };
 
   const handleDownloadJsonBackup = () => {
@@ -554,62 +590,55 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
-              <form
-                onSubmit={handleSaveNewPassword}
-                className="flex flex-wrap items-center gap-2"
-              >
-                <span className="font-bold text-slate-700">관리자 비밀번호 변경:</span>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  value={curPw}
-                  onChange={(e) => setCurPw(e.target.value)}
-                  placeholder="현재 비번"
-                  className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-                />
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  value={newPw}
-                  onChange={(e) => setNewPw(e.target.value)}
-                  placeholder="새 비번"
-                  className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-                />
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  value={confirmPw}
-                  onChange={(e) => setConfirmPw(e.target.value)}
-                  placeholder="새 비번 확인"
-                  className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-                />
-                <button
-                  type="submit"
-                  className="px-3 py-1 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold cursor-pointer"
+              {authEnvManaged ? (
+                <div className="text-xs font-bold text-slate-700">
+                  🔐 환경 변수(<code className="px-1 bg-slate-100 border border-slate-300">ADMIN_PASSCODE</code>)로 전 기기 고정 잠금 중입니다. 변경은 Cloudflare Pages(Variables and Secrets) 또는 AI Studio(Secrets)에서 진행하세요.
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSaveNewPassword}
+                  className="flex flex-wrap items-center gap-2"
                 >
-                  비밀번호 저장
-                </button>
-                {pwMsg && (
-                  <span className={`font-bold ${pwMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'}`}>
-                    {pwMsg.text}
-                  </span>
-                )}
-              </form>
+                  <span className="font-bold text-slate-700">관리자 비밀번호 변경 (전 기기 동기화):</span>
+                  <input
+                    type="password"
+                    value={curPw}
+                    onChange={(e) => setCurPw(e.target.value)}
+                    placeholder="현재 비번"
+                    className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                  />
+                  <input
+                    type="password"
+                    value={newPw}
+                    onChange={(e) => setNewPw(e.target.value)}
+                    placeholder="새 비번 (4자+)"
+                    className="w-28 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                  />
+                  <input
+                    type="password"
+                    value={confirmPw}
+                    onChange={(e) => setConfirmPw(e.target.value)}
+                    placeholder="새 비번 확인"
+                    className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={pwSaving}
+                    className="px-3 py-1 bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white font-bold cursor-pointer"
+                  >
+                    {pwSaving ? '저장 중...' : '비밀번호 저장'}
+                  </button>
+                  {pwMsg && (
+                    <span className={`font-bold ${pwMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'}`}>
+                      {pwMsg.text}
+                    </span>
+                  )}
+                </form>
+              )}
 
-              <label className="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={requirePwOnEntry}
-                  onChange={(e) => {
-                    playCutePop();
-                    const next = e.target.checked;
-                    setRequirePwOnEntry(next);
-                    setAdminRequirePassword(next);
-                  }}
-                  className="w-3.5 h-3.5 accent-[#DC2626] cursor-pointer"
-                />
-                <span>새 브라우저 접속 시 비밀번호 확인 (영구 저장)</span>
-              </label>
+              <span className="inline-flex items-center gap-1.5 font-bold text-emerald-800 bg-emerald-50 border border-emerald-300 px-2.5 py-1 select-none">
+                <span>🔒 모든 기기 공통 서버 잠금 활성화 (초기 비번 없음)</span>
+              </span>
             </div>
           </div>
         </section>
