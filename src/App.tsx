@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { JollamanArcadeHub } from './components/JollamanArcadeHub';
 import { ShortsStudioProvider, useShortsStudio } from './context/ShortsStudioContext';
 import { ChantStudioProvider } from './context/ChantStudioContext';
@@ -10,6 +10,82 @@ import { LanguageDropdown } from './components/LanguageDropdown';
 import { HaebolFamilyFooter } from './components/HaebolFamilyFooter';
 import { HaebolFamilyMenu } from './components/HaebolFamilyMenu';
 import { HaebolPromoBanner } from './components/HaebolPromoBanner';
+
+const ConsonantWorksheetView = lazy(() =>
+  import('./components/ConsonantWorksheetView').then((m) => ({
+    default: m.ConsonantWorksheetView,
+  }))
+);
+const VowelWorksheetView = lazy(() =>
+  import('./components/VowelWorksheetView').then((m) => ({
+    default: m.VowelWorksheetView,
+  }))
+);
+const DoubleConsonantWorksheetView = lazy(() =>
+  import('./components/DoubleConsonantWorksheetView').then((m) => ({
+    default: m.DoubleConsonantWorksheetView,
+  }))
+);
+const CompoundVowelWorksheetView = lazy(() =>
+  import('./components/CompoundVowelWorksheetView').then((m) => ({
+    default: m.CompoundVowelWorksheetView,
+  }))
+);
+const BatchimWorksheetView = lazy(() =>
+  import('./components/BatchimWorksheetView').then((m) => ({
+    default: m.BatchimWorksheetView,
+  }))
+);
+const Batchim2WorksheetView = lazy(() =>
+  import('./components/Batchim2WorksheetView').then((m) => ({
+    default: m.Batchim2WorksheetView,
+  }))
+);
+const DoubleBatchimWorksheetView = lazy(() =>
+  import('./components/DoubleBatchimWorksheetView').then((m) => ({
+    default: m.DoubleBatchimWorksheetView,
+  }))
+);
+const Phonology1WorksheetView = lazy(() =>
+  import('./components/Phonology1WorksheetView').then((m) => ({
+    default: m.Phonology1WorksheetView,
+  }))
+);
+const Phonology2WorksheetView = lazy(() =>
+  import('./components/Phonology2WorksheetView').then((m) => ({
+    default: m.Phonology2WorksheetView,
+  }))
+);
+const AdditionWorksheetView = lazy(() =>
+  import('./components/AdditionWorksheetView').then((m) => ({
+    default: m.AdditionWorksheetView,
+  }))
+);
+const RegularWorksheetView = lazy(() =>
+  import('./components/RegularWorksheetView').then((m) => ({
+    default: m.RegularWorksheetView,
+  }))
+);
+const IrregularWorksheetView = lazy(() =>
+  import('./components/IrregularWorksheetView').then((m) => ({
+    default: m.IrregularWorksheetView,
+  }))
+);
+const ParticleWorksheetView = lazy(() =>
+  import('./components/ParticleWorksheetView').then((m) => ({
+    default: m.ParticleWorksheetView,
+  }))
+);
+const ExpressionWorksheetView = lazy(() =>
+  import('./components/ExpressionWorksheetView').then((m) => ({
+    default: m.ExpressionWorksheetView,
+  }))
+);
+const Expression2WorksheetView = lazy(() =>
+  import('./components/Expression2WorksheetView').then((m) => ({
+    default: m.Expression2WorksheetView,
+  }))
+);
 import {
   AppMode,
   isCategoryPublic,
@@ -20,6 +96,8 @@ import {
 } from './constants/seriesCatalog';
 
 const TEACHER_LOCKED_STORAGE_KEY = 'haebol_admin_explicit_lock';
+const TEACHER_SESSION_UNLOCKED_KEY = 'haebol_admin_session_unlocked';
+export const TEACHER_REQUIRE_PW_STORAGE_KEY = 'haebol_admin_require_password_v1';
 export const TEACHER_PASSWORD_STORAGE_KEY = 'haebol_teacher_password';
 const DEFAULT_TEACHER_PASSWORD = '1234';
 
@@ -33,18 +111,50 @@ export function getTeacherPassword(): string {
   return DEFAULT_TEACHER_PASSWORD;
 }
 
+export function getAdminRequirePassword(): boolean {
+  try {
+    const saved = window.localStorage.getItem(TEACHER_REQUIRE_PW_STORAGE_KEY);
+    if (saved === '0') return false;
+  } catch {
+    // Ignore storage errors
+  }
+  return true;
+}
+
+export function setAdminRequirePassword(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(TEACHER_REQUIRE_PW_STORAGE_KEY, enabled ? '1' : '0');
+    if (!enabled) {
+      window.localStorage.removeItem(TEACHER_LOCKED_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function getInitialAdminLocked(): boolean {
+  try {
+    if (window.sessionStorage.getItem(TEACHER_SESSION_UNLOCKED_KEY) === '1') {
+      return false;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  if (getAdminRequirePassword()) return true;
+  try {
+    return window.localStorage.getItem(TEACHER_LOCKED_STORAGE_KEY) === '1';
+  } catch {
+    return true;
+  }
+}
+
 const AppContent: React.FC = () => {
   const [appMode, setAppMode] = useState<AppMode>('theater');
   const [activeCategory, setActiveCategory] = useState<MainCategory>('jamo');
   const [activeSeries, setActiveSeries] = useState<SeriesId>('consonants');
   const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>('admin');
-  const [adminLocked, setAdminLocked] = useState<boolean>(() => {
-    try {
-      return window.sessionStorage.getItem(TEACHER_LOCKED_STORAGE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  const [adminLocked, setAdminLocked] = useState<boolean>(getInitialAdminLocked);
+  const [openWorksheetSeries, setOpenWorksheetSeries] = useState<SeriesId | null>(null);
 
   // Inline full-screen password gate state (used only if teacher explicitly locked Admin mode)
   const [pwInput, setPwInput] = useState('');
@@ -193,7 +303,8 @@ const AppContent: React.FC = () => {
     if (pwInput.trim() === getTeacherPassword()) {
       playCutePop();
       try {
-        window.sessionStorage.removeItem(TEACHER_LOCKED_STORAGE_KEY);
+        window.sessionStorage.setItem(TEACHER_SESSION_UNLOCKED_KEY, '1');
+        window.localStorage.removeItem(TEACHER_LOCKED_STORAGE_KEY);
       } catch {
         // Ignore storage restrictions
       }
@@ -209,7 +320,8 @@ const AppContent: React.FC = () => {
 
   const handleLockTeacher = () => {
     try {
-      window.sessionStorage.setItem(TEACHER_LOCKED_STORAGE_KEY, '1');
+      window.sessionStorage.removeItem(TEACHER_SESSION_UNLOCKED_KEY);
+      window.localStorage.setItem(TEACHER_LOCKED_STORAGE_KEY, '1');
     } catch {
       // Ignore storage restrictions
     }
@@ -217,11 +329,59 @@ const AppContent: React.FC = () => {
     setAppMode('theater');
   };
 
+  if (openWorksheetSeries !== null) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen w-full bg-slate-100 flex items-center justify-center text-sm font-bold text-slate-700">
+            컬러 학습지 불러오는 중...
+          </div>
+        }
+      >
+        {openWorksheetSeries === 'consonants' ? (
+          <ConsonantWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'vowels' ? (
+          <VowelWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'advanced' ? (
+          <DoubleConsonantWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'compound' ? (
+          <CompoundVowelWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'batchim' ? (
+          <BatchimWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'batchim2' ? (
+          <Batchim2WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'doubleBatchim1' ||
+          openWorksheetSeries === 'doubleBatchim2' ? (
+          <DoubleBatchimWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'phonology' ? (
+          <Phonology1WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'phonology2' ? (
+          <Phonology2WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'addition' ? (
+          <AdditionWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'regular' ? (
+          <RegularWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'irregular' ? (
+          <IrregularWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'expressions' ? (
+          <ExpressionWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'expressions2' ? (
+          <Expression2WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : (
+          <ParticleWorksheetView
+            initialUnit={openWorksheetSeries}
+            onClose={() => setOpenWorksheetSeries(null)}
+          />
+        )}
+      </Suspense>
+    );
+  }
+
   // Full-Screen Admin Mode (Popup removed -> full browser width 3-column Admin workspace)
   if (appMode === 'teacher') {
     if (adminLocked) {
       return (
-        <div className="min-h-screen w-full bg-slate-100 text-slate-900 flex flex-col font-body">
+        <div className="min-h-screen w-full bg-white text-slate-900 flex flex-col font-body">
           <header className="bg-white border-b-2 border-slate-900 px-4 sm:px-6 h-16 flex items-center justify-between">
             <span className="font-game text-xl sm:text-2xl tracking-tight text-slate-900">
               J-man한글 관리자
@@ -293,16 +453,17 @@ const AppContent: React.FC = () => {
         onExitAdmin={handleExitToLearner}
         onLockTeacher={handleLockTeacher}
         audioEnabled={true}
+        onOpenConsonantWorksheet={() => setOpenWorksheetSeries(activeSeries)}
       />
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#EFF4FA] text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-body">
       {/* Row 1 Twin Global Header */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200 print:hidden">
-        <div className="max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto px-3 sm:px-6 h-13 sm:h-14 flex items-center justify-between gap-1 sm:gap-3">
-          <div className="inline-flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="max-w-[1200px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-1 sm:gap-4">
+          <div className="inline-flex items-center gap-1 sm:gap-2 shrink-0">
             <HaebolFamilyMenu
               currentSiteId="jk"
               lang={lang}
@@ -313,25 +474,27 @@ const AppContent: React.FC = () => {
               type="button"
               onClick={handleBrandClick}
               onDoubleClick={handleBrandDoubleClick}
-              className="font-game text-[15px] sm:text-xl tracking-tight text-slate-900 whitespace-nowrap font-normal select-none cursor-pointer touch-manipulation bg-transparent border-0 p-0 text-left focus:outline-none"
+              className="font-game text-[17px] sm:text-2xl tracking-tight text-slate-900 whitespace-nowrap font-normal select-none cursor-pointer touch-manipulation bg-transparent border-0 p-0 text-left focus:outline-none"
             >
               J-man한글
             </button>
             <a
               href={`https://haebol.com?lang=${encodeURIComponent(lang)}`}
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="haebol.com"
               title="haebol.com"
               className="inline-flex items-center shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
             >
-              <RedShoesJollamanLogoSvg className="h-6 sm:h-7 w-auto object-contain shrink-0" />
+              <RedShoesJollamanLogoSvg className="h-7 sm:h-9 w-auto object-contain shrink-0" />
             </a>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <nav className="flex items-center gap-0.5 sm:gap-1.5" aria-label={t.nav.modeSwitchLabel}>
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            <nav className="flex items-center gap-0.5 sm:gap-2" aria-label={t.nav.modeSwitchLabel}>
               <button
                 onClick={() => handleSelectAppMode('theater')}
-                className={`px-1 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
+                className={`px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 cursor-pointer ${
                   appMode === 'theater'
                     ? 'text-[#DC2626] border-[#DC2626]'
                     : 'text-slate-600 border-transparent hover:text-slate-900'
@@ -344,21 +507,21 @@ const AppContent: React.FC = () => {
                 type="button"
                 disabled
                 aria-disabled="true"
-                className="px-1 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 text-slate-300 border-transparent cursor-not-allowed"
+                className="px-1 sm:px-3 py-1.5 text-xs sm:text-sm font-bold transition-colors whitespace-nowrap shrink-0 border-b-2 text-slate-300 border-transparent cursor-not-allowed"
               >
                 <span className="sm:hidden">{t.nav.chantMobile}</span>
                 <span className="hidden sm:inline">{t.nav.chant}</span>
               </button>
             </nav>
 
-            <span className="h-3.5 w-px bg-slate-200 mx-0 sm:mx-0.5 shrink-0" aria-hidden="true" />
+            <span className="h-4 w-px bg-slate-200 mx-0 sm:mx-0.5 shrink-0" aria-hidden="true" />
 
             <button
               type="button"
               disabled
               aria-disabled="true"
               aria-label={t.nav.print}
-              className="px-1.5 sm:px-2.5 py-1 text-[11px] font-bold border inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
+              className="px-1.5 sm:px-3.5 py-1.5 text-xs font-bold border-2 inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed"
             >
               <span>{t.nav.print}</span>
             </button>
@@ -369,8 +532,8 @@ const AppContent: React.FC = () => {
       </header>
 
       {/* Main Content Area */}
-      <main className="pb-10 bg-[#EFF4FA] flex-1">
-        <div className="max-w-[min(100%,968px,calc(72dvh*16/9+88px))] w-full mx-auto px-3 sm:px-6 pt-3 flex flex-col justify-start">
+      <main className="pb-12 bg-white flex-1">
+        <div className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-4 flex flex-col justify-start">
           <JollamanArcadeHub
             appMode={appMode}
             category={activeCategory}
@@ -383,10 +546,7 @@ const AppContent: React.FC = () => {
             onLockTeacher={handleLockTeacher}
             audioEnabled={true}
           />
-          <HaebolPromoBanner
-            ctaLabel={t.banner.cta}
-            lang={lang}
-          />
+          <HaebolPromoBanner />
         </div>
       </main>
 

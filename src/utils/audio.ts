@@ -1345,7 +1345,7 @@ function speakSequenceWithDeviceTts(
         if (chunk.pauseAfterMs > 0 && idx + 1 < chunks.length) {
           const waitMs =
             isTensificationContrast && chunks[idx + 1]?.isFinal
-              ? Math.max(chunk.pauseAfterMs, 680)
+              ? Math.max(chunk.pauseAfterMs, 340)
               : chunk.pauseAfterMs;
           speechPauseTimer = window.setTimeout(() => {
             speechPauseTimer = null;

@@ -8,7 +8,12 @@ import {
 } from '../constants/seriesCatalog';
 import { useAdminCatalog } from '../context/AdminCatalogContext';
 import { useShortsStudio } from '../context/ShortsStudioContext';
-import { getTeacherPassword, TEACHER_PASSWORD_STORAGE_KEY } from '../App';
+import {
+  getAdminRequirePassword,
+  getTeacherPassword,
+  setAdminRequirePassword,
+  TEACHER_PASSWORD_STORAGE_KEY,
+} from '../App';
 import { getStandaloneAppUrl } from '../utils/appUrl';
 
 interface AdminWorkspaceProps {
@@ -24,6 +29,7 @@ interface AdminWorkspaceProps {
   renderChantViewer: (seriesId: SeriesId, audioEnabled: boolean) => React.ReactNode;
   renderShortsStudioToolbar: () => React.ReactNode;
   renderChantStudio: (audioEnabled: boolean) => React.ReactNode;
+  onOpenConsonantWorksheet?: () => void;
 }
 
 const CATEGORY_LABELS: Record<MainCategory, string> = {
@@ -63,6 +69,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   renderChantViewer,
   renderShortsStudioToolbar,
   renderChantStudio,
+  onOpenConsonantWorksheet,
 }) => {
   const {
     orderedSeries,
@@ -94,6 +101,9 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   const [viewportMode, setViewportMode] = useState<'desktop' | 'mobile'>('desktop');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [expandMobileUnits, setExpandMobileUnits] = useState(false);
+  const [expandMobileItems, setExpandMobileItems] = useState(false);
+  const [expandMobileShortsUnits, setExpandMobileShortsUnits] = useState(false);
 
   // Inline password & backup settings state
   const [curPw, setCurPw] = useState('');
@@ -103,6 +113,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [backupMsg, setBackupMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [resetArmed, setResetArmed] = useState(false);
+  const [requirePwOnEntry, setRequirePwOnEntry] = useState<boolean>(getAdminRequirePassword);
   const importInputRef = useRef<HTMLInputElement | null>(null);
 
   const standaloneUrl = getStandaloneAppUrl();
@@ -263,37 +274,91 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
 
   return (
     <div className="min-h-screen w-full bg-white text-slate-900 flex flex-col font-body">
-      {/* Top Full-Width Admin Bar */}
-      <header className="sticky top-0 z-30 bg-white border-b-2 border-slate-900 px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2">
-            <span className="font-game text-lg sm:text-xl tracking-tight text-slate-900">
-              J-man한글 관리자
+      {/* Top Full-Width Admin Bar: compact 2-row on mobile (non-sticky so stage maximizes viewport), classic 1-row sticky on md+ */}
+      <header className="relative md:sticky md:top-0 z-30 bg-white border-b-2 border-slate-900 px-2.5 sm:px-6 py-2 md:py-2.5 flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2 md:gap-2.5">
+        {/* Row 1: Title + Status Pill + Quick Actions */}
+        <div className="flex items-center justify-between gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="font-game text-base sm:text-xl tracking-tight text-slate-900 truncate">
+                J-man한글 관리자
+              </span>
+              <span className="px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold bg-slate-900 text-white shrink-0">
+                ADMIN
+              </span>
+            </div>
+
+            {/* Mobile compact status badge */}
+            <span
+              className="md:hidden px-1.5 py-0.5 text-[10px] font-bold bg-emerald-50 border border-emerald-300 text-emerald-800 tabular-nums shrink-0 whitespace-nowrap"
+              aria-label="단원 현황"
+            >
+              공개 {publicCount}/{totalSeriesCount}
             </span>
-            <span className="px-1.5 py-0.5 text-[11px] font-bold bg-slate-900 text-white">
-              ADMIN
-            </span>
+
+            {/* Desktop full status badges */}
+            <div
+              className="hidden md:flex flex-wrap items-center gap-1.5 text-xs font-bold"
+              aria-label="단원 현황"
+            >
+              <span className="px-2 py-1 bg-slate-100 border border-slate-300 text-slate-800 tabular-nums">
+                전체 <strong className="text-slate-950">{totalSeriesCount}</strong>
+              </span>
+              <span className="px-2 py-1 bg-emerald-50 border border-emerald-300 text-emerald-800 tabular-nums">
+                공개 {publicCount}
+              </span>
+              <span className="px-2 py-1 bg-amber-50 border border-amber-300 text-amber-800 tabular-nums">
+                미공개 {totalSeriesCount - publicCount}
+              </span>
+            </div>
           </div>
 
-          <div
-            className="flex flex-wrap items-center gap-1.5 text-xs font-bold"
-            aria-label="단원 현황"
-          >
-            <span className="px-2 py-1 bg-slate-100 border border-slate-300 text-slate-800 tabular-nums">
-              전체 <strong className="text-slate-950">{totalSeriesCount}</strong>
-            </span>
-            <span className="px-2 py-1 bg-emerald-50 border border-emerald-300 text-emerald-800 tabular-nums">
-              공개 {publicCount}
-            </span>
-            <span className="px-2 py-1 bg-amber-50 border border-amber-300 text-amber-800 tabular-nums">
-              미공개 {totalSeriesCount - publicCount}
-            </span>
+          {/* Mobile compact action icon buttons on Row 1 */}
+          <div className="flex md:hidden items-center gap-1 shrink-0">
+            <a
+              href={standaloneUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => playCutePop()}
+              title="독립 웹앱으로 바로 열기 (인쇄 가능)"
+              aria-label="독립 웹앱으로 바로 열기 (인쇄 가능)"
+              className="h-7 px-2 text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap inline-flex items-center justify-center"
+            >
+              🌐
+            </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setSettingsOpen((v) => !v);
+              }}
+              aria-label="설정 및 백업"
+              title="설정·백업"
+              className={`h-7 px-2 text-[11px] font-bold border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap inline-flex items-center justify-center ${
+                settingsOpen ? 'bg-slate-900 text-white' : 'bg-white text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              ⚙
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                onExitToLearner();
+              }}
+              className="h-7 px-2 text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap"
+            >
+              ← 학습자
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {/* Row 2 (Mobile: full-width 3-segment tabs) / Desktop: Tabs + Action Buttons */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <div
-            className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white"
+            className="grid grid-cols-3 md:inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white w-full md:w-auto"
             role="tablist"
             aria-label="관리자 작업 모드"
           >
@@ -305,7 +370,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 playCutePop();
                 onSelectTeacherSubTab('admin');
               }}
-              className={`px-2.5 py-1.5 text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-2 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
                 teacherSubTab === 'admin'
                   ? 'bg-[#DC2626] text-white'
                   : 'bg-white text-slate-800 hover:bg-slate-50'
@@ -321,7 +386,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 playCutePop();
                 onSelectTeacherSubTab('shorts');
               }}
-              className={`px-2.5 py-1.5 text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-2 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
                 teacherSubTab === 'shorts'
                   ? 'bg-[#DC2626] text-white'
                   : 'bg-white text-slate-800 hover:bg-slate-50'
@@ -337,7 +402,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 playCutePop();
                 onSelectTeacherSubTab('chantStudio');
               }}
-              className={`px-2.5 py-1.5 text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`px-2 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
                 teacherSubTab === 'chantStudio'
                   ? 'bg-[#DC2626] text-white'
                   : 'bg-white text-slate-800 hover:bg-slate-50'
@@ -354,7 +419,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
             onClick={() => playCutePop()}
             title="독립 웹앱으로 바로 열기 (인쇄 가능)"
             aria-label="독립 웹앱으로 바로 열기 (인쇄 가능)"
-            className="px-2.5 py-1.5 text-xs font-bold bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap inline-flex items-center gap-1"
+            className="hidden md:inline-flex px-2.5 py-1.5 text-xs font-bold bg-white hover:bg-slate-50 text-slate-900 border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap items-center gap-1"
           >
             <span aria-hidden="true">🌐</span>
             <span>독립웹</span>
@@ -366,7 +431,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               playCutePop();
               setSettingsOpen((v) => !v);
             }}
-            className={`px-2.5 py-1.5 text-xs font-bold border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap ${
+            className={`hidden md:inline-flex px-2.5 py-1.5 text-xs font-bold border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap ${
               settingsOpen ? 'bg-slate-900 text-white' : 'bg-white text-slate-900 hover:bg-slate-50'
             }`}
           >
@@ -379,7 +444,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               playCutePop();
               onExitToLearner();
             }}
-            className="px-3 py-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap"
+            className="hidden md:inline-flex px-3 py-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap"
           >
             ← 학습자 화면으로 돌아가기
           </button>
@@ -488,47 +553,64 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               </div>
             </div>
 
-            <form
-              onSubmit={handleSaveNewPassword}
-              className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200 text-xs"
-            >
-              <span className="font-bold text-slate-700">관리자 비밀번호 변경:</span>
-              <input
-                type="password"
-                inputMode="numeric"
-                value={curPw}
-                onChange={(e) => setCurPw(e.target.value)}
-                placeholder="현재 비번"
-                className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-              />
-              <input
-                type="password"
-                inputMode="numeric"
-                value={newPw}
-                onChange={(e) => setNewPw(e.target.value)}
-                placeholder="새 비번"
-                className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-              />
-              <input
-                type="password"
-                inputMode="numeric"
-                value={confirmPw}
-                onChange={(e) => setConfirmPw(e.target.value)}
-                placeholder="새 비번 확인"
-                className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-              />
-              <button
-                type="submit"
-                className="px-3 py-1 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold cursor-pointer"
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
+              <form
+                onSubmit={handleSaveNewPassword}
+                className="flex flex-wrap items-center gap-2"
               >
-                비밀번호 저장
-              </button>
-              {pwMsg && (
-                <span className={`font-bold ${pwMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'}`}>
-                  {pwMsg.text}
-                </span>
-              )}
-            </form>
+                <span className="font-bold text-slate-700">관리자 비밀번호 변경:</span>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={curPw}
+                  onChange={(e) => setCurPw(e.target.value)}
+                  placeholder="현재 비번"
+                  className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                />
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={newPw}
+                  onChange={(e) => setNewPw(e.target.value)}
+                  placeholder="새 비번"
+                  className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                />
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  value={confirmPw}
+                  onChange={(e) => setConfirmPw(e.target.value)}
+                  placeholder="새 비번 확인"
+                  className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold cursor-pointer"
+                >
+                  비밀번호 저장
+                </button>
+                {pwMsg && (
+                  <span className={`font-bold ${pwMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'}`}>
+                    {pwMsg.text}
+                  </span>
+                )}
+              </form>
+
+              <label className="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={requirePwOnEntry}
+                  onChange={(e) => {
+                    playCutePop();
+                    const next = e.target.checked;
+                    setRequirePwOnEntry(next);
+                    setAdminRequirePassword(next);
+                  }}
+                  className="w-3.5 h-3.5 accent-[#DC2626] cursor-pointer"
+                />
+                <span>새 브라우저 접속 시 비밀번호 확인 (영구 저장)</span>
+              </label>
+            </div>
           </div>
         </section>
       )}
@@ -536,16 +618,16 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
       {/* Main Workspace Area */}
       {teacherSubTab === 'admin' ? (
         <div className="flex-1 w-full bg-white flex flex-col">
-          {/* Student-Faithful Category & Full 17-Unit Navigation Bar */}
+          {/* Student-Faithful Category & Full 16-Unit Navigation Bar */}
           <section
             aria-label="전체 단원 선택 바"
             className="bg-white border-b border-slate-200"
           >
-            <div className="max-w-[1200px] w-full mx-auto px-3 sm:px-6 pt-4 pb-3 space-y-3">
+            <div className="max-w-[1200px] w-full mx-auto px-2.5 sm:px-6 pt-2.5 sm:pt-4 pb-2 sm:pb-3 space-y-2 sm:space-y-3">
               {/* Row A: Category Filter + View Mode & Drawer Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-2">
                 <nav
-                  className="flex flex-wrap items-center gap-x-3 sm:gap-x-6 text-xs sm:text-sm font-bold tracking-tight"
+                  className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-x-3.5 sm:gap-x-6 text-xs sm:text-sm font-bold tracking-tight pb-0.5 md:pb-0"
                   aria-label="단원 대분류 필터"
                 >
                   {CATEGORY_FILTER_OPTIONS.map((opt, idx) => {
@@ -553,7 +635,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                     return (
                       <React.Fragment key={opt.id}>
                         {idx === 1 && (
-                          <span className="text-slate-300 select-none" aria-hidden="true">
+                          <span className="text-slate-300 select-none shrink-0" aria-hidden="true">
                             /
                           </span>
                         )}
@@ -563,7 +645,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                             playCutePop();
                             setCatFilter(opt.id);
                           }}
-                          className={`pb-0.5 whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
+                          className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                             active
                               ? 'text-[#DC2626] border-[#DC2626]'
                               : 'text-slate-800 border-transparent hover:text-[#DC2626]'
@@ -577,9 +659,9 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 </nav>
 
                 {/* View Mode + Viewport Width + Order Drawer Toggle */}
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1.5">
                   <div
-                    className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white"
+                    className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white shrink-0"
                     role="tablist"
                     aria-label="검수 보기 방식"
                   >
@@ -591,13 +673,14 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                         playCutePop();
                         setAdminViewMode('preview');
                       }}
-                      className={`px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
+                      className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
                         adminViewMode === 'preview'
                           ? 'bg-slate-900 text-white'
                           : 'bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      실물 미리보기
+                      <span className="sm:hidden">미리보기</span>
+                      <span className="hidden sm:inline">실물 미리보기</span>
                     </button>
                     <button
                       type="button"
@@ -607,26 +690,28 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                         playCutePop();
                         setAdminViewMode('audit');
                       }}
-                      className={`px-2.5 py-1 text-xs font-bold cursor-pointer transition-colors ${
+                      className={`px-2 sm:px-2.5 py-1 text-[11px] sm:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
                         adminViewMode === 'audit'
                           ? 'bg-slate-900 text-white'
                           : 'bg-white text-slate-700 hover:bg-slate-50'
                       }`}
                     >
-                      문법·항목 검수표 ({orderedUnitItems.length})
+                      <span className="sm:hidden">검수표 ({orderedUnitItems.length})</span>
+                      <span className="hidden sm:inline">문법·항목 검수표 ({orderedUnitItems.length})</span>
                     </button>
                   </div>
 
                   {adminViewMode === 'preview' && (
                     <>
-                      <div className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white">
+                      {/* Viewport toggle is only meaningful on md+ screens where desktop exceeds 390px */}
+                      <div className="hidden md:inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white shrink-0">
                         <button
                           type="button"
                           onClick={() => {
                             playCutePop();
                             setViewportMode('desktop');
                           }}
-                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
                             viewportMode === 'desktop'
                               ? 'bg-sky-600 text-white'
                               : 'bg-white text-slate-700 hover:bg-slate-50'
@@ -641,7 +726,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                             playCutePop();
                             setViewportMode('mobile');
                           }}
-                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
                             viewportMode === 'mobile'
                               ? 'bg-sky-600 text-white'
                               : 'bg-white text-slate-700 hover:bg-slate-50'
@@ -652,7 +737,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                         </button>
                       </div>
 
-                      <div className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white">
+                      <div className="inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white shrink-0">
                         <button
                           type="button"
                           onClick={() => {
@@ -661,7 +746,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                             setCustomSelectedKeys([]);
                             setPreviewMode('theater');
                           }}
-                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
                             previewMode === 'theater'
                               ? 'bg-slate-900 text-white'
                               : 'bg-white text-slate-700 hover:bg-slate-50'
@@ -677,7 +762,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                             setCustomSelectedKeys([]);
                             setPreviewMode('chant');
                           }}
-                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors ${
+                          className={`px-2 py-1 text-[11px] font-bold cursor-pointer transition-colors whitespace-nowrap ${
                             previewMode === 'chant'
                               ? 'bg-slate-900 text-white'
                               : 'bg-white text-slate-700 hover:bg-slate-50'
@@ -695,94 +780,147 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                       playCutePop();
                       setDrawerOpen((v) => !v);
                     }}
-                    className={`px-2.5 py-1 text-[11px] font-bold border-2 border-slate-900 cursor-pointer transition-colors ${
+                    className={`px-2 sm:px-2.5 py-1 text-[11px] font-bold border-2 border-slate-900 cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
                       drawerOpen
                         ? 'bg-amber-400 text-slate-950'
                         : 'bg-white text-slate-800 hover:bg-slate-50'
                     }`}
                   >
-                    {drawerOpen ? '목록·순서 닫기 ▲' : '목록·순서 ▼'}
+                    <span className="sm:hidden">{drawerOpen ? '순서 ▲' : '순서 ▼'}</span>
+                    <span className="hidden sm:inline">{drawerOpen ? '목록·순서 닫기 ▲' : '목록·순서 ▼'}</span>
                   </button>
+
+                  {onOpenConsonantWorksheet && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playCutePop();
+                        onOpenConsonantWorksheet();
+                      }}
+                      className="px-2 sm:px-2.5 py-1 text-[11px] font-bold border-2 border-slate-900 bg-amber-50 hover:bg-amber-100 text-slate-900 cursor-pointer transition-colors whitespace-nowrap shrink-0"
+                    >
+                      🎨 학습지
+                    </button>
+                  )}
                 </div>
               </div>
 
-              {/* Row B: Student-Identical Unit Selection Buttons (All 17 Units Accessible) */}
-              <div
-                className="flex flex-wrap items-center gap-1.5 sm:gap-2"
-                role="tablist"
-                aria-label="전체 단원 선택"
-              >
-                {filteredSeries.map((series) => {
-                  const active = activeSeries === series.id;
-                  const isPublic = isSeriesPublic(series.id);
-                  return (
-                    <button
-                      key={series.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      title={`${series.theaterTitle} (${isPublic ? '공개' : '미공개'})`}
-                      onClick={() => handleSelectUnit(series.id, series.category)}
-                      className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 border-2 border-slate-900 transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
-                        active
-                          ? 'bg-[#DC2626] text-white'
-                          : isPublic
-                          ? 'bg-white text-slate-900 hover:bg-slate-50'
-                          : 'bg-slate-50 text-slate-700 hover:bg-amber-50'
-                      }`}
-                    >
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                          active
-                            ? 'bg-white'
-                            : isPublic
-                            ? 'bg-emerald-500'
-                            : 'bg-amber-500'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span>{series.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Row C: Quick Item Jump Chips for Active Unit */}
-              {orderedUnitItems.length > 0 && (
-                <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1">
-                  <span className="text-[11px] font-extrabold text-slate-500 mr-1 shrink-0">
-                    항목 ({orderedUnitItems.length}):
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleShowAllItemsInUnit}
-                    className={`px-2 py-0.5 text-[11px] font-bold border cursor-pointer transition-colors ${
-                      rangeMode !== 'single'
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-600 border-slate-300 hover:border-slate-900'
-                    }`}
-                  >
-                    전체 보기
-                  </button>
-                  {orderedUnitItems.map((item, idx) => {
-                    const isFocused = rangeMode === 'single' && item.key === activePreviewKey;
+              {/* Row B: Unit Selection Strip (single-row horizontal swipe on mobile with optional expand toggle; full wrap on md+) */}
+              <div className="flex items-start gap-1.5">
+                <div
+                  className={`flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2 ${
+                    expandMobileUnits
+                      ? 'flex-wrap'
+                      : 'flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap'
+                  }`}
+                  role="tablist"
+                  aria-label="전체 단원 선택"
+                >
+                  {filteredSeries.map((series) => {
+                    const active = activeSeries === series.id;
+                    const isPublic = isSeriesPublic(series.id);
                     return (
                       <button
-                        key={item.key}
+                        key={series.id}
                         type="button"
-                        onClick={() => handleSelectPreviewItem(item.key)}
-                        title={`${item.label}${item.badge ? ` · ${item.badge}` : ''}`}
-                        className={`px-2 py-0.5 text-[11px] font-bold border cursor-pointer transition-colors tabular-nums ${
-                          isFocused
-                            ? 'bg-sky-600 text-white border-sky-700'
-                            : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50 hover:border-slate-900'
+                        role="tab"
+                        aria-selected={active}
+                        title={`${series.theaterTitle} (${isPublic ? '공개' : '미공개'})`}
+                        onClick={() => handleSelectUnit(series.id, series.category)}
+                        className={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 border-2 border-slate-900 transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                          active
+                            ? 'bg-[#DC2626] text-white'
+                            : isPublic
+                            ? 'bg-white text-slate-900 hover:bg-slate-50'
+                            : 'bg-slate-50 text-slate-700 hover:bg-amber-50'
                         }`}
                       >
-                        <span className="opacity-60 mr-1">{String(idx + 1).padStart(2, '0')}</span>
-                        <span>{item.key}</span>
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            active
+                              ? 'bg-white'
+                              : isPublic
+                              ? 'bg-emerald-500'
+                              : 'bg-amber-500'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span className="md:hidden">{series.mobileLabel}</span>
+                        <span className="hidden md:inline">{series.label}</span>
                       </button>
                     );
                   })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playCutePop();
+                    setExpandMobileUnits((v) => !v);
+                  }}
+                  aria-expanded={expandMobileUnits}
+                  title={expandMobileUnits ? '단원 한 줄로 접기' : '단원 전체 펼치기'}
+                  className="md:hidden px-2 py-1 text-[11px] font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {expandMobileUnits ? '접기▲' : '전체▼'}
+                </button>
+              </div>
+
+              {/* Row C: Quick Item Jump Chips for Active Unit (single-row swipe on mobile with expand toggle) */}
+              {orderedUnitItems.length > 0 && (
+                <div className="pt-1.5 sm:pt-2 border-t border-slate-100 flex items-start gap-1.5">
+                  <div
+                    className={`flex-1 min-w-0 flex items-center gap-1 ${
+                      expandMobileItems
+                        ? 'flex-wrap'
+                        : 'flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap'
+                    }`}
+                  >
+                    <span className="text-[11px] font-extrabold text-slate-500 mr-0.5 shrink-0 whitespace-nowrap">
+                      항목({orderedUnitItems.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleShowAllItemsInUnit}
+                      className={`px-2 py-0.5 text-[11px] font-bold border cursor-pointer transition-colors whitespace-nowrap shrink-0 ${
+                        rangeMode !== 'single'
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-600 border-slate-300 hover:border-slate-900'
+                      }`}
+                    >
+                      전체 보기
+                    </button>
+                    {orderedUnitItems.map((item, idx) => {
+                      const isFocused = rangeMode === 'single' && item.key === activePreviewKey;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() => handleSelectPreviewItem(item.key)}
+                          title={`${item.label}${item.badge ? ` · ${item.badge}` : ''}`}
+                          className={`px-2 py-0.5 text-[11px] font-bold border cursor-pointer transition-colors tabular-nums whitespace-nowrap shrink-0 ${
+                            isFocused
+                              ? 'bg-sky-600 text-white border-sky-700'
+                              : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50 hover:border-slate-900'
+                          }`}
+                        >
+                          <span className="opacity-60 mr-1">{String(idx + 1).padStart(2, '0')}</span>
+                          <span>{item.key}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playCutePop();
+                      setExpandMobileItems((v) => !v);
+                    }}
+                    aria-expanded={expandMobileItems}
+                    title={expandMobileItems ? '항목 한 줄로 접기' : '항목 전체 펼치기'}
+                    className="md:hidden px-1.5 py-0.5 text-[10.5px] font-bold border border-slate-300 bg-slate-50 text-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {expandMobileItems ? '접기▲' : '펼침▼'}
+                  </button>
                 </div>
               )}
             </div>
@@ -1157,33 +1295,51 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
         </div>
       ) : (
         /* Existing Teacher Studios (Shorts Studio / Chant Studio) */
-        <div className="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 py-4 flex flex-col gap-3">
+        <div className="flex-1 w-full max-w-[1280px] mx-auto px-2.5 sm:px-6 py-2.5 sm:py-4 flex flex-col gap-2 sm:gap-3">
           {teacherSubTab === 'shorts' ? (
-            <div className="flex flex-col gap-2">
-              <div
-                className="flex flex-wrap items-center gap-1 sm:gap-2"
-                role="tablist"
-                aria-label="쇼츠 스튜디오 단원 선택"
-              >
-                {orderedSeries.map((series) => {
-                  const active = activeSeries === series.id;
-                  return (
-                    <button
-                      key={series.id}
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => handleSelectUnit(series.id, series.category)}
-                      className={`py-1 px-2 sm:py-1.5 sm:px-3 text-xs font-bold rounded-none border-2 border-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                        active
-                          ? 'bg-[#DC2626] text-white'
-                          : 'bg-white text-slate-800 hover:bg-slate-50'
-                      }`}
-                    >
-                      <span className="sm:hidden">{series.mobileLabel}</span>
-                      <span className="hidden sm:inline">{series.label}</span>
-                    </button>
-                  );
-                })}
+            <div className="flex flex-col gap-1.5 sm:gap-2">
+              <div className="flex items-start gap-1.5">
+                <div
+                  className={`flex-1 min-w-0 flex items-center gap-1 sm:gap-2 ${
+                    expandMobileShortsUnits
+                      ? 'flex-wrap'
+                      : 'flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap'
+                  }`}
+                  role="tablist"
+                  aria-label="쇼츠 스튜디오 단원 선택"
+                >
+                  {orderedSeries.map((series) => {
+                    const active = activeSeries === series.id;
+                    return (
+                      <button
+                        key={series.id}
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => handleSelectUnit(series.id, series.category)}
+                        className={`py-1 px-2 sm:py-1.5 sm:px-3 text-xs font-bold rounded-none border-2 border-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          active
+                            ? 'bg-[#DC2626] text-white'
+                            : 'bg-white text-slate-800 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="sm:hidden">{series.mobileLabel}</span>
+                        <span className="hidden sm:inline">{series.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    playCutePop();
+                    setExpandMobileShortsUnits((v) => !v);
+                  }}
+                  aria-expanded={expandMobileShortsUnits}
+                  title={expandMobileShortsUnits ? '단원 한 줄로 접기' : '단원 전체 펼치기'}
+                  className="md:hidden px-2 py-1 text-[11px] font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {expandMobileShortsUnits ? '접기▲' : '전체▼'}
+                </button>
               </div>
 
               <Suspense fallback={<StageFallback />}>

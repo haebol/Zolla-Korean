@@ -154,7 +154,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '몫 [목]',
     pronunciation: '목',
     sampleSyllable: '몫',
-    gagSummary: '피자집 테이블에 차려진 6조각 피자! 눈 깜짝할 새 5조각이 순삭되고 J-man이 겨우 남은 마지막 한 조각을 사수한다. "내 몫!!"',
+    gagSummary: '순삭된 피자 6조각 중 마지막 한 조각 "내 몫!!"',
     color: '#EA580C',
     skyX: 88,
     skyY: 60,
@@ -166,7 +166,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '앉다 [안따]',
     pronunciation: '안따',
     sampleSyllable: '앉',
-    gagSummary: '수영장 플라잉체어에 앉아 쉬던 J-man! 갑자기 의자 스프링이 띠용 발사되어 수영장에 풍덩 빠지고 ㄴ만 남는다!',
+    gagSummary: '플라잉체어가 띠용 발사! 수영장에 빠져 ㄴ만 남음!',
     color: '#0EA5E9',
     skyX: 206,
     skyY: 84,
@@ -178,7 +178,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '많네 [만네]',
     pronunciation: '만네',
     sampleSyllable: '많',
-    gagSummary: '실내 볼풀장에 풍덩 뛰어든 J-man! 알록달록 공이 너무 많아 폭 파묻히고, 공 사이로 두 눈과 ㄴ만 빼꼼 나온다!',
+    gagSummary: '공이 너무 많은 볼풀장에 폭 파묻혀 ㄴ만 빼꼼!',
     color: '#2563EB',
     skyX: 324,
     skyY: 60,
@@ -190,7 +190,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '짧다 [짤따]',
     pronunciation: '짤따',
     sampleSyllable: '짧',
-    gagSummary: '놀이공원 초단축 30cm 롤러코스터! 출발하자마자 0.1초 만에 도착해버린 J-man이 어리둥절한 표정으로 ㄹ을 가리킨다!',
+    gagSummary: '0.1초 만에 끝난 초단축 롤러코스터! ㄹ만 남음!',
     color: '#EC4899',
     skyX: 442,
     skyY: 84,
@@ -202,7 +202,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '외곬 [외골]',
     pronunciation: '외골',
     sampleSyllable: '곬',
-    gagSummary: '일방통행 외곬 레일카! 뒤로도 옆으로도 갈 수 없는 외길에서 유턴 금지 문에 막힌 ㅅ은 떨어지고, 빛나는 ㄹ만 따라 직진한다!',
+    gagSummary: '유턴 금지 외길 레일카! ㅅ 떨어지고 ㄹ만 직진!',
     color: '#B91C1C',
     skyX: 560,
     skyY: 60,
@@ -214,7 +214,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '핥다 [할따]',
     pronunciation: '할따',
     sampleSyllable: '핥',
-    gagSummary: '커다란 3단 아이스크림을 먹으려던 J-man! 핥으려는 순간 지나가던 귀여운 강아지가 낼름 먼저 핥아먹어버리고 ㄹ만 남는다!',
+    gagSummary: '아이스크림을 강아지가 낼름 핥아먹어 ㄹ만 남음!',
     color: '#D97706',
     skyX: 678,
     skyY: 84,
@@ -226,7 +226,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '싫어 [시러]',
     pronunciation: '시러',
     sampleSyllable: '싫',
-    gagSummary: '어두워진 놀이공원의 귀신·좀비 퍼레이드! 귀신에게 붙잡힌 J-man이 "싫어!!" 외치고 ㄹ만 남고 [시러]로 연음!',
+    gagSummary: '귀신 퍼레이드에 "싫어!!" 외치고 [시러]로 연음!',
     color: '#16A34A',
     skyX: 796,
     skyY: 60,
@@ -238,7 +238,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '없다 [업따]',
     pronunciation: '업따',
     sampleSyllable: '없',
-    gagSummary: '밤늦은 놀이공원 출구에 도착했는데 출구가 없다! 표지판을 확인하니 "출구 없음"... ㅅ이 사라지고 ㅂ만 덩그러니 남는다!',
+    gagSummary: '"출구 없음" 표지판 앞 ㅅ이 사라지고 ㅂ만 덩그러니!',
     color: '#4F46E5',
     skyX: 912,
     skyY: 84,
@@ -257,7 +257,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '닭 [닥]',
     pronunciation: '닥',
     sampleSyllable: '닭',
-    gagSummary: '닭장 앞에서 꼬꼬닭을 약올리다 화난 대왕 수탉에게 쪼여 둥지 위에 쿵 앉더니 황금알을 퐁 낳아버린다!!',
+    gagSummary: '화난 대왕 수탉에게 쪼여 둥지 위 황금알을 퐁!!',
     color: '#DC2626',
     skyX: 102,
     skyY: 60,
@@ -269,7 +269,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '굶다 [굼따]',
     pronunciation: '굼따',
     sampleSyllable: '굶',
-    gagSummary: '며칠 굶어 텅 빈 냉장고 문을 열자 나방만 날아오르고 배꼽에서 꼬르륵 회오리 바람이 터져 빙글빙글 돈다!!',
+    gagSummary: '텅 빈 냉장고 앞 굶주린 배꼽에서 회오리 바람 윙!',
     color: '#0284C7',
     skyX: 234,
     skyY: 84,
@@ -281,7 +281,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '읊다 [읍따]',
     pronunciation: '읍따',
     sampleSyllable: '읊',
-    gagSummary: '멋지게 가을 시를 읊다 크게 벌린 입속으로 낙엽과 왕파리가 쏙 들어가 놀라 마이크까지 통째로 삼켜버린다!!',
+    gagSummary: '시를 읊다 벌린 입에 낙엽과 파리가 쏙! 마이크 삼킴!',
     color: '#EA580C',
     skyX: 366,
     skyY: 60,
@@ -293,7 +293,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '밟다 [밥따]',
     pronunciation: '밥따',
     sampleSyllable: '밟',
-    gagSummary: '여덟은 [여덜]이지만 밟다만 예외 [밥따]! 대왕 핑크 풍선껌을 철퍽 밟아 180도 다리 찢기 후 얼굴에 풍선이 펑!!',
+    gagSummary: '밟다만 예외 [밥따]! 대왕 풍선껌 밟고 얼굴에 펑!!',
     color: '#DB2777',
     skyX: 500,
     skyY: 84,
@@ -305,7 +305,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '읽고 [일꼬]',
     pronunciation: '일꼬',
     sampleSyllable: '읽',
-    gagSummary: '닭은 [닥]이지만 뒤가 ㄱ이면 예외! ㄺ의 ㄱ이 튕겨나가고 슈퍼 ㄹ이 출동해 [일꼬]로 변신한다!!',
+    gagSummary: 'ㄺ+ㄱ 만나면 예외! ㄱ 튕겨나가고 슈퍼 ㄹ [일꼬]!',
     color: '#059669',
     skyX: 634,
     skyY: 60,
@@ -317,7 +317,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '많아 [마나]',
     pronunciation: '마나',
     sampleSyllable: '마나',
-    gagSummary: 'ㅎ이 모음을 만나면 뿅! 투명하게 사라지고, 남은 ㄴ(ㄹ)이 트램펄린 점프로 건너가 [마나/시러]로 연음된다!!',
+    gagSummary: 'ㅎ이 모음 만나 투명 탈락! ㄴ이 점프해 [마나] 연음!',
     color: '#0284C7',
     skyX: 766,
     skyY: 84,
@@ -329,7 +329,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '많고 [만코]',
     pronunciation: '만코',
     sampleSyllable: '코',
-    gagSummary: 'ㅎ이 파열음(ㄱ·ㄷ·ㅈ)을 만나면 불꽃 대포처럼 부딪혀 ㅋ·ㅌ·ㅊ 거센소리로 합체 폭발한다!!',
+    gagSummary: 'ㅎ+ㄱ·ㄷ·ㅈ 충돌! 불꽃 대포처럼 ㅋ·ㅌ·ㅊ 폭발!!',
     color: '#B91C1C',
     skyX: 898,
     skyY: 60,
@@ -936,17 +936,10 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       getSkyX={(item) => item.skyX}
       getSkyY={(item) => item.skyY}
       getColor={(item) => item.color}
-      skyTokenStyle={part === 'back' ? 'pill' : 'balloon'}
-      pillWidth={96}
-      pillHeight={42}
+      skyTokenStyle="balloon"
       getTokenText={(item) => {
         if (item.char === '짧다') return 'ㄼ';
-        if (part === 'back') {
-          if (item.char === 'ㄺ') return '닭(ㄺ)';
-          if (item.char === 'ㄻ') return '굶(ㄻ)';
-          if (item.char === 'ㄿ') return '읊(ㄿ)';
-          if (item.char === 'ㄼ') return '밟다';
-        }
+        if (part === 'back' && item.char === 'ㄼ') return '밟다';
         return item.char;
       }}
       getTabLabel={(item) => {
@@ -964,11 +957,9 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
               { prefixLabel: '앞자음으로 발음', keys: ['ㄳ', 'ㄵ', 'ㄶ', '짧다', 'ㄽ', 'ㄾ', 'ㅀ', 'ㅄ'] },
             ]
       }
-      getSkyTokenBadge={(item) =>
+      isSkyTokenGolden={(item) =>
         part === 'back' &&
         (item.char === 'ㄼ' || item.char === '읽고' || item.char === '많아' || item.char === '많고')
-          ? '★ EX'
-          : undefined
       }
       orbRadius={31}
       orbFontSize={32}

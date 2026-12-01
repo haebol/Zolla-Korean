@@ -86,24 +86,24 @@ export interface DailyLifeItem {
 // Exact 1:1 Match with DAILY_VERB_PHRASE_SEEDS (16 items: 8 verbs + 8 survival phrases)
 export const DAILY_LIFE_ITEMS: DailyLifeItem[] = [
   // Essential Verbs (8)
-  { key: '가다', group: 'verb', skyLabel: '가다', revealGlyph: '가다', ruleBadge: '필수 동사 (go)', resultDisplay: '가다 → 가요!', pronunciation: '가요', ttsReveal: '가다, 가요!', gagLine: '제트 로켓 스케이트 슝~!', color: '#EF4444', backdrop: 'street_race' },
-  { key: '오다', group: 'verb', skyLabel: '오다', revealGlyph: '오다', ruleBadge: '필수 동사 (come)', resultDisplay: '오다 → 와요!', pronunciation: '와요', ttsReveal: '오다, 와요!', gagLine: '이리 와요! 자석 철컥!', color: '#F97316', backdrop: 'street_race' },
-  { key: '먹다', group: 'verb', skyLabel: '먹다', revealGlyph: '먹다', ruleBadge: '필수 동사 (eat)', resultDisplay: '먹다 → 먹어요!', pronunciation: '먹어요', ttsReveal: '먹다, 먹어요!', gagLine: '대왕 라면 진공흡입!', color: '#EAB308', backdrop: 'bunsik_shop' },
-  { key: '마시다', group: 'verb', skyLabel: '마시다', revealGlyph: '마시다', ruleBadge: '필수 동사 (drink)', resultDisplay: '마시다 → 마셔요!', pronunciation: '마셔요', ttsReveal: '마시다, 마셔요!', gagLine: '2미터 버블티 빨대 쪽~!', color: '#06B6D4', backdrop: 'bunsik_shop' },
-  { key: '자다', group: 'verb', skyLabel: '자다', revealGlyph: '자다', ruleBadge: '필수 동사 (sleep)', resultDisplay: '자다 → 자요!', pronunciation: '자요', ttsReveal: '자다, 자요!', gagLine: '드르렁 코골다 깜짝 뻥!', color: '#6366F1', backdrop: 'bedroom_night' },
-  { key: '보다', group: 'verb', skyLabel: '보다', revealGlyph: '보다', ruleBadge: '필수 동사 (watch)', resultDisplay: '보다 → 봐요!', pronunciation: '봐요', ttsReveal: '보다, 봐요!', gagLine: 'TV 보고 눈알 띠용!!', color: '#8B5CF6', backdrop: 'living_tv' },
-  { key: '주다', group: 'verb', skyLabel: '주다', revealGlyph: '주다', ruleBadge: '필수 동사 (give)', resultDisplay: '주다 → 주세요!', pronunciation: '주세요', ttsReveal: '주다, 주세요!', gagLine: '낙하산 선물 쏙~!', color: '#10B981', backdrop: 'plaza_bow' },
-  { key: '좋아하다', group: 'verb', skyLabel: '좋아해', revealGlyph: '좋아해', ruleBadge: '필수 동사 (like)', resultDisplay: '좋아하다 → 좋아해요!', pronunciation: '좋아해요', ttsReveal: '좋아하다, 좋아해요!', gagLine: '하트 풍선 타고 둥실~', color: '#EC4899', backdrop: 'sunset_love' },
+  { key: '가다', group: 'verb', skyLabel: '가다', revealGlyph: '가다', ruleBadge: '필수 동사 (go)', resultDisplay: '가다 → 가요!', pronunciation: '가요', ttsReveal: '가다, 가요!', gagLine: '출발~!', color: '#EF4444', backdrop: 'street_race' },
+  { key: '오다', group: 'verb', skyLabel: '오다', revealGlyph: '오다', ruleBadge: '필수 동사 (come)', resultDisplay: '오다 → 와요!', pronunciation: '와요', ttsReveal: '오다, 와요!', gagLine: '이리 와요!', color: '#F97316', backdrop: 'street_race' },
+  { key: '먹다', group: 'verb', skyLabel: '먹다', revealGlyph: '먹다', ruleBadge: '필수 동사 (eat)', resultDisplay: '먹다 → 먹어요!', pronunciation: '먹어요', ttsReveal: '먹다, 먹어요!', gagLine: '후루룩 냠!', color: '#EAB308', backdrop: 'bunsik_shop' },
+  { key: '마시다', group: 'verb', skyLabel: '마시다', revealGlyph: '마시다', ruleBadge: '필수 동사 (drink)', resultDisplay: '마시다 → 마셔요!', pronunciation: '마셔요', ttsReveal: '마시다, 마셔요!', gagLine: '꿀꺽꿀꺽!', color: '#06B6D4', backdrop: 'bunsik_shop' },
+  { key: '자다', group: 'verb', skyLabel: '자다', revealGlyph: '자다', ruleBadge: '필수 동사 (sleep)', resultDisplay: '자다 → 자요!', pronunciation: '자요', ttsReveal: '자다, 자요!', gagLine: '쿨쿨... Zzz', color: '#6366F1', backdrop: 'bedroom_night' },
+  { key: '보다', group: 'verb', skyLabel: '보다', revealGlyph: '보다', ruleBadge: '필수 동사 (watch)', resultDisplay: '보다 → 봐요!', pronunciation: '봐요', ttsReveal: '보다, 봐요!', gagLine: '우와~!', color: '#8B5CF6', backdrop: 'living_tv' },
+  { key: '주다', group: 'verb', skyLabel: '주다', revealGlyph: '주다', ruleBadge: '필수 동사 (give)', resultDisplay: '주다 → 주세요!', pronunciation: '주세요', ttsReveal: '주다, 주세요!', gagLine: '선물이에요!', color: '#10B981', backdrop: 'plaza_bow' },
+  { key: '좋아하다', group: 'verb', skyLabel: '좋아해', revealGlyph: '좋아해', ruleBadge: '필수 동사 (like)', resultDisplay: '좋아하다 → 좋아해요!', pronunciation: '좋아해요', ttsReveal: '좋아하다, 좋아해요!', gagLine: '너무 좋아요!', color: '#EC4899', backdrop: 'sunset_love' },
 
   // Survival Phrases (8)
-  { key: '안녕', group: 'phrase', skyLabel: '안녕', revealGlyph: '안녕!', ruleBadge: '생존 회화 (hello)', resultDisplay: '안녕하세요!', pronunciation: '안녕하세요', ttsReveal: '안녕하세요!', gagLine: '90도 초고속 폴더인사!', color: '#0EA5E9', backdrop: 'plaza_bow' },
-  { key: '감사', group: 'phrase', skyLabel: '감사', revealGlyph: '감사!', ruleBadge: '생존 회화 (thanks)', resultDisplay: '감사합니다!', pronunciation: '감사합니다', ttsReveal: '감사합니다!', gagLine: '감사 폭죽 별빛 팡팡!', color: '#22C55E', backdrop: 'plaza_bow' },
-  { key: '죄송', group: 'phrase', skyLabel: '죄송', revealGlyph: '죄송!', ruleBadge: '생존 회화 (sorry)', resultDisplay: '죄송해요!', pronunciation: '죄송해요', ttsReveal: '죄송해요!', gagLine: '명품 도자기 와장창 싹싹!', color: '#64748B', backdrop: 'gallery_vase' },
-  { key: '괜찮아', group: 'phrase', skyLabel: '괜찮아', revealGlyph: '괜찮아', ruleBadge: '생존 회화 (okay)', resultDisplay: '괜찮아요!', pronunciation: '괜찮아요', ttsReveal: '괜찮아요!', gagLine: '100톤 맞아도 왕혹 엄지척!', color: '#059669', backdrop: 'street_race' },
-  { key: '얼마', group: 'phrase', skyLabel: '얼마', revealGlyph: '얼마?', ruleBadge: '생존 회화 (how much)', resultDisplay: '얼마예요?', pronunciation: '얼마예요', ttsReveal: '얼마예요?', gagLine: '999,999원?! 띠용 기절!', color: '#D97706', backdrop: 'market_stall' },
-  { key: '맛있어', group: 'phrase', skyLabel: '맛있어', revealGlyph: '맛있어!', ruleBadge: '생존 회화 (delicious)', resultDisplay: '맛있어요!', pronunciation: '맛있어요', ttsReveal: '맛있어요!', gagLine: '무지개 맛 빔 발사!!', color: '#E11D48', backdrop: 'bunsik_shop' },
-  { key: '배고파', group: 'phrase', skyLabel: '배고파', revealGlyph: '배고파!', ruleBadge: '생존 회화 (hungry)', resultDisplay: '배고파요!', pronunciation: '배고파요', ttsReveal: '배고파요!', gagLine: '배꼽시계 꼬르륵~ 스테이크 신기루!', color: '#EA580C', backdrop: 'bunsik_shop' },
-  { key: '사랑해', group: 'phrase', skyLabel: '사랑해', revealGlyph: '사랑해!', ruleBadge: '생존 회화 (love)', resultDisplay: '사랑해요!', pronunciation: '사랑해요', ttsReveal: '사랑해요!', gagLine: '큐피드 하트 화살 명중!!', color: '#F43F5E', backdrop: 'sunset_love' },
+  { key: '안녕', group: 'phrase', skyLabel: '안녕', revealGlyph: '안녕!', ruleBadge: '생존 회화 (hello)', resultDisplay: '안녕하세요!', pronunciation: '안녕하세요', ttsReveal: '안녕하세요!', gagLine: '안녕하세요!', color: '#0EA5E9', backdrop: 'plaza_bow' },
+  { key: '감사', group: 'phrase', skyLabel: '감사', revealGlyph: '감사!', ruleBadge: '생존 회화 (thanks)', resultDisplay: '감사합니다!', pronunciation: '감사합니다', ttsReveal: '감사합니다!', gagLine: '감사합니다!', color: '#22C55E', backdrop: 'plaza_bow' },
+  { key: '죄송', group: 'phrase', skyLabel: '죄송', revealGlyph: '죄송!', ruleBadge: '생존 회화 (sorry)', resultDisplay: '죄송해요!', pronunciation: '죄송해요', ttsReveal: '죄송해요!', gagLine: '죄송해요!!', color: '#64748B', backdrop: 'gallery_vase' },
+  { key: '괜찮아', group: 'phrase', skyLabel: '괜찮아', revealGlyph: '괜찮아', ruleBadge: '생존 회화 (okay)', resultDisplay: '괜찮아요!', pronunciation: '괜찮아요', ttsReveal: '괜찮아요!', gagLine: '괜찮아요!', color: '#059669', backdrop: 'street_race' },
+  { key: '얼마', group: 'phrase', skyLabel: '얼마', revealGlyph: '얼마?', ruleBadge: '생존 회화 (how much)', resultDisplay: '얼마예요?', pronunciation: '얼마예요', ttsReveal: '얼마예요?', gagLine: '얼마예요?!', color: '#D97706', backdrop: 'market_stall' },
+  { key: '맛있어', group: 'phrase', skyLabel: '맛있어', revealGlyph: '맛있어!', ruleBadge: '생존 회화 (delicious)', resultDisplay: '맛있어요!', pronunciation: '맛있어요', ttsReveal: '맛있어요!', gagLine: '최고예요!!', color: '#E11D48', backdrop: 'bunsik_shop' },
+  { key: '배고파', group: 'phrase', skyLabel: '배고파', revealGlyph: '배고파!', ruleBadge: '생존 회화 (hungry)', resultDisplay: '배고파요!', pronunciation: '배고파요', ttsReveal: '배고파요!', gagLine: '배고파요~', color: '#EA580C', backdrop: 'bunsik_shop' },
+  { key: '사랑해', group: 'phrase', skyLabel: '사랑해', revealGlyph: '사랑해!', ruleBadge: '생존 회화 (love)', resultDisplay: '사랑해요!', pronunciation: '사랑해요', ttsReveal: '사랑해요!', gagLine: '사랑해요!', color: '#F43F5E', backdrop: 'sunset_love' },
 ];
 
 type DailyPart = 'all' | 'verb' | 'phrase';
@@ -189,7 +189,8 @@ const DailyLifeStageInner: React.FC<{
     getLabel: (item) => item.resultDisplay,
     getBadge: (item) => item.ruleBadge,
     getAccentColor: (item) => item.color,
-    getCaption: (item) => `${item.resultDisplay} · ${item.gagLine}`,
+    getCaption: (item) =>
+      `${item.resultDisplay} (${tWordMeaning(14, item.key, SERIES14_MEANINGS[item.key])})`,
     getSpeakText: (item) => item.ttsReveal,
     getActionDuration: () => 3.25,
     getTargetStartX: () => ACTION_SPOT_X,
@@ -432,7 +433,7 @@ const DailyLifeStageInner: React.FC<{
       pillHeight={items.length > 10 ? 34 : 42}
       getTokenText={(i) => i.skyLabel}
       walkingHint="위에서 필수 동사나 생존 회화를 누르면 J-man이 몸으로 표현해요!"
-      activeCaption={`${selectedItem.resultDisplay} · ${selectedItem.gagLine}`}
+      activeCaption={`${selectedItem.resultDisplay} (${tWordMeaning(14, selectedItem.key, SERIES14_MEANINGS[selectedItem.key])})`}
       revealAriaLabel={`${selectedItem.resultDisplay} 정답`}
       revealGlyph={selectedItem.revealGlyph}
       revealGlyphSize="medium"

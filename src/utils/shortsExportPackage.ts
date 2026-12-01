@@ -373,6 +373,10 @@ function buildStandardCueLines(
         ? `사잇소리·ㄴ첨가 ‘${item.key}’! 중간에 숨은 소리는?`
         : seriesNum === 17
         ? `규칙 활용 ‘${item.key}’ + 어미! 어떻게 변할까?`
+        : seriesNum === 18
+        ? `한국어 용언 표현 ‘${item.key}’! 언제 말할까?`
+        : seriesNum === 19
+        ? `생활 필수 표현 ‘${item.key}’! 언제 이렇게 말할까?`
         : seriesNum === 13
         ? `장소·방향·시간 확장 조사 ‘${item.key}’, 1초 만에 끝!`
         : seriesNum === 14
@@ -750,7 +754,7 @@ export function buildYouTubeUploadPackage(
       ? 'KoreanParticles'
       : seriesNum === 14
       ? 'KoreanPhrases'
-      : seriesNum === 15
+      : seriesNum === 15 || seriesNum === 18 || seriesNum === 19
       ? 'KoreanGrammar'
       : 'HangulForBeginners',
     seriesNum === 99
@@ -759,8 +763,8 @@ export function buildYouTubeUploadPackage(
       ? '한국어조사'
       : seriesNum === 14
       ? '한국어회화'
-      : seriesNum === 15
-      ? '한국어문법'
+      : seriesNum === 15 || seriesNum === 18 || seriesNum === 19
+      ? '한국어표현'
       : '외국인한국어',
     ...items.slice(0, 6).map((it) => it.key),
   ];

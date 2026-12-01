@@ -410,7 +410,7 @@ export const PhonologyStepHudSvg: React.FC<{
 
   const steps: { num: 1 | 2 | 3 | 4; short: string }[] = [
     { num: 1, short: '원래 글자' },
-    { num: 2, short: '변동 깜빡!' },
+    { num: 2, short: '변동 확인' },
     { num: 3, short: '변신!' },
     { num: 4, short: '발음 완성' },
   ];

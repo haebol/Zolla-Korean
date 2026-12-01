@@ -64,6 +64,8 @@ export interface UiTranslations {
     bgmOnTitle: string;
     bgmOpenVolumeTitle: string;
     bgmOpenVolumeAria: string;
+    fullscreenTitle: string;
+    exitFullscreenTitle: string;
   };
   series: {
     1: { title: string; stageAria: string; walkingHint: string; bgmTitle: string };
@@ -87,7 +89,7 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       homeLabel: '홈',
     },
     footer: {
-      tagline: 'J-man한글 haebol.com | 한글 나라 고생 배틀',
+      tagline: '© J-man한글(haebol.com) | 한글 나라 고생 배틀',
     },
     banner: {
       cta: '한글 학습지 다운로드',
@@ -117,6 +119,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         vowels: { label: '기본모음', mobileLabel: '모음' },
         advanced: { label: '쌍자음', mobileLabel: '쌍자음' },
         compound: { label: '복합모음', mobileLabel: '복합' },
+        expressions: { label: '표현 (용언 9종)', mobileLabel: '표현' },
+        expressions2: { label: '표현 2 (생활 9종)', mobileLabel: '표현2' },
       },
     },
     stage: {
@@ -137,6 +141,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       bgmOnTitle: 'BGM 켜기',
       bgmOpenVolumeTitle: 'BGM 음량(1·2·3) / 끄기',
       bgmOpenVolumeAria: 'BGM 음량 및 끄기 열기',
+      fullscreenTitle: '전체 화면 (가로 감상)',
+      exitFullscreenTitle: '전체 화면 닫기',
     },
     series: {
       1: {
@@ -178,7 +184,7 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       homeLabel: 'Home',
     },
     footer: {
-      tagline: 'J-man한글 haebol.com | Hangul Land Struggle Battle',
+      tagline: '© J-man한글(haebol.com) | Hangul Land Struggle Battle',
     },
     banner: {
       cta: 'Download Hangul Worksheets',
@@ -208,6 +214,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         vowels: { label: 'Basic Vowels', mobileLabel: 'Vowels' },
         advanced: { label: 'Double Consonants', mobileLabel: 'Doubles' },
         compound: { label: 'Compound Vowels', mobileLabel: 'Compound' },
+        expressions: { label: 'Expressions (9 Verbs)', mobileLabel: 'Expr' },
+        expressions2: { label: 'Expressions 2 (Daily 9)', mobileLabel: 'Expr 2' },
       },
     },
     stage: {
@@ -228,6 +236,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       bgmOnTitle: 'Turn on BGM',
       bgmOpenVolumeTitle: 'BGM Volume (1·2·3) / Off',
       bgmOpenVolumeAria: 'Open BGM volume and mute',
+      fullscreenTitle: 'Fullscreen Landscape',
+      exitFullscreenTitle: 'Exit Fullscreen',
     },
     series: {
       1: {
@@ -269,7 +279,7 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       homeLabel: 'Trang chủ',
     },
     footer: {
-      tagline: 'J-man한글 haebol.com | Đại Chiến Xứ Sở Hangul',
+      tagline: '© J-man한글(haebol.com) | Đại Chiến Xứ Sở Hangul',
     },
     banner: {
       cta: 'Tải phiếu học Hangul',
@@ -299,6 +309,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         vowels: { label: 'Nguyên âm cơ bản', mobileLabel: 'Nguyên âm' },
         advanced: { label: 'Phụ âm đôi', mobileLabel: 'Phụ âm đôi' },
         compound: { label: 'Nguyên âm ghép', mobileLabel: 'Âm ghép' },
+        expressions: { label: 'Biểu đạt (9 từ)', mobileLabel: 'Biểu đạt' },
+        expressions2: { label: 'Biểu đạt 2 (9 từ)', mobileLabel: 'Biểu đạt 2' },
       },
     },
     stage: {
@@ -319,6 +331,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       bgmOnTitle: 'Bật BGM',
       bgmOpenVolumeTitle: 'Âm lượng BGM (1·2·3) / Tắt',
       bgmOpenVolumeAria: 'Mở âm lượng và tắt BGM',
+      fullscreenTitle: 'Toàn màn hình ngang',
+      exitFullscreenTitle: 'Thoát toàn màn hình',
     },
     series: {
       1: {
@@ -360,7 +374,7 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       homeLabel: 'হোম',
     },
     footer: {
-      tagline: 'J-man한글 haebol.com | হাঙ্গুল দেশের মজার যুদ্ধ',
+      tagline: '© J-man한글(haebol.com) | হাঙ্গুল দেশের মজার যুদ্ধ',
     },
     banner: {
       cta: 'হাঙ্গুল ওয়ার্কশিট ডাউনলোড',
@@ -390,6 +404,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         vowels: { label: 'মৌলিক স্বর', mobileLabel: 'স্বরবর্ণ' },
         advanced: { label: 'যুগ্ম ব্যঞ্জন', mobileLabel: 'যুগ্ম' },
         compound: { label: 'যৌগিক স্বর', mobileLabel: 'যৌগিক' },
+        expressions: { label: 'প্রকাশভঙ্গি (৯টি)', mobileLabel: 'প্রকাশ' },
+        expressions2: { label: 'প্রকাশভঙ্গি ২ (৯টি)', mobileLabel: 'প্রকাশ ২' },
       },
     },
     stage: {
@@ -410,6 +426,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
       bgmOnTitle: 'BGM চালু করুন',
       bgmOpenVolumeTitle: 'BGM ভলিউম (১·২·৩) / বন্ধ',
       bgmOpenVolumeAria: 'BGM ভলিউম ও মিউট খুলুন',
+      fullscreenTitle: 'পূর্ণ পর্দা (আড়াআড়ি)',
+      exitFullscreenTitle: 'পূর্ণ পর্দা বন্ধ করুন',
     },
     series: {
       1: {

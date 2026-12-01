@@ -26,7 +26,9 @@ export type SeriesId =
   | 'irregular'
   | 'particleV2'
   | 'particleExt'
-  | 'particle3';
+  | 'particle3'
+  | 'expressions'
+  | 'expressions2';
 
 export interface SeriesMeta {
   id: SeriesId;
@@ -199,6 +201,26 @@ export const SERIES_CATALOG: SeriesMeta[] = [
     chantTitle: '15. 조사 3 챈트송',
     chantPresetId: 'particles_tier3_chant',
     chantGroup: 'all',
+  },
+  {
+    id: 'expressions',
+    category: 'morphology',
+    label: '표현 (용언 9종)',
+    mobileLabel: '표현',
+    theaterTitle: '16. J-표현맨 (용언 9종)',
+    chantTitle: '16. 용언 표현 11종 챈트송',
+    chantPresetId: 'ga_expression_chant',
+    chantGroup: 'ga_expression',
+  },
+  {
+    id: 'expressions2',
+    category: 'morphology',
+    label: '표현 2 (생활 9종)',
+    mobileLabel: '표현2',
+    theaterTitle: '17. J-표현맨 2 (생활 표현 9종)',
+    chantTitle: '17. 생활 표현 11종 챈트송',
+    chantPresetId: 'expr2_chant',
+    chantGroup: 'manna_expr2',
   },
 ];
 

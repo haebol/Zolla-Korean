@@ -475,9 +475,6 @@ export const SlammedPorchDoorSvg: React.FC<{ slammed: boolean }> = ({ slammed })
         <rect x="-24" y="-74" width="48" height="139" fill="#78350F" stroke="#451A03" strokeWidth="3.5" />
         <rect x="-16" y="-60" width="32" height="44" rx="3" fill="#92400E" stroke="#451A03" strokeWidth="2" />
         <circle cx="14" cy="-6" r="4.5" fill="#FACC15" stroke="#451A03" strokeWidth="1.5" />
-        <text x="2" y="-82" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FDE047" stroke="#0F172A" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
-          찰칵!
-        </text>
       </g>
     ) : (
       <g>
@@ -696,9 +693,6 @@ export const MeltingJieutCanopySvg: React.FC<{
             strokeLinejoin="round"
           />
           <rect x="-52" y="-60" width="106" height="14" rx="6" fill="#FDBA74" stroke="#9A3412" strokeWidth="2.5" />
-          <text x="-4" y="-34" textAnchor="middle" fontSize="18" fontWeight="900" fill="#9A3412">
-            ㄷ 그늘!
-          </text>
         </g>
       )}
     </g>
@@ -887,7 +881,6 @@ export const PieupForestTentSvg: React.FC<{ folded: boolean }> = ({ folded }) =>
         <line x1="-42" y1="-94" x2="-42" y2="0" stroke="#78350F" strokeWidth="8" strokeLinecap="round" />
         <line x1="42" y1="-94" x2="42" y2="0" stroke="#78350F" strokeWidth="8" strokeLinecap="round" />
         <line x1="-66" y1="-2" x2="66" y2="-2" stroke="#92400E" strokeWidth="9" strokeLinecap="round" />
-        <text x="0" y="-108" textAnchor="middle" fontSize="22" fontWeight="900" fill="#A7F3D0">ㅍ 텐트</text>
       </g>
     ) : (
       /* Folded neatly inward into sturdy square ㅂ tent! */
@@ -948,21 +941,12 @@ export const TreasureChestGiantDigutSvg: React.FC<{
         <path d="M-38 -14 Q0 -38 38 -14 Z" fill="#D97706" stroke="#78350F" strokeWidth="3.5" />
       )}
 
-      {teasing && !popped && (
-        <text x="0" y="-44" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FDE047">
-          여기 뭐가 있다~?!
-        </text>
-      )}
-
       {/* Giant Golden [ㄷ] Stamp Mascot Launching Left! */}
       {popped && (
         <g transform={`translate(${-88 * popScale}, -42) scale(${0.6 + popScale * 0.55})`}>
           <circle cx="0" cy="0" r="36" fill="#DC2626" stroke="#FEF08A" strokeWidth="4" />
           <text x="0" y="13" textAnchor="middle" fontSize="42" fontWeight="900" fill="#FFFFFF">
             ㄷ
-          </text>
-          <text x="0" y="-44" textAnchor="middle" fontSize="16" fontWeight="900" fill="#FEF08A" stroke="#7F1D1D" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
-            나 여기 있[ㄷ]다!!
           </text>
         </g>
       )}

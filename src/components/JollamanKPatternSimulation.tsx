@@ -84,20 +84,20 @@ export interface KPatternItem {
 // Exact 1:1 Match with TENSE_HONORIFIC_SEEDS (12 items: 6 K-Patterns + 6 Numbers & Days)
 export const KPATTERN_ITEMS: KPatternItem[] = [
   // Patterns (6)
-  { key: '과거 았/었', group: 'pattern', skyLabel: '았/었', revealGlyph: '았 / 었', ruleBadge: '만능 K-패턴 (과거)', resultDisplay: '먹었어요 · 갔어요', pronunciation: '먹었어요', ttsReveal: '먹었어요! 갔어요!', gagLine: '타임머신 과거 역주행 슝!', color: '#2563EB', backdrop: 'timelab' },
-  { key: '미래 ㄹ래요', group: 'pattern', skyLabel: 'ㄹ래요', revealGlyph: '-ㄹ래요', ruleBadge: '만능 K-패턴 (미래)', resultDisplay: '갈래요 · 먹을래요', pronunciation: '갈래요', ttsReveal: '갈래요! 먹을래요!', gagLine: '수정구 예언! 미래 로켓 발사!!', color: '#0EA5E9', backdrop: 'timelab' },
-  { key: '-고 싶다', group: 'pattern', skyLabel: '고싶다', revealGlyph: '-고 싶다', ruleBadge: '만능 K-패턴 (희망)', resultDisplay: '가고 싶어요 · 보고 싶어요', pronunciation: '가고 싶어요', ttsReveal: '가고 싶어요! 보고 싶어요!', gagLine: '아이스크림 꿈구름 둥실둥실~', color: '#EC4899', backdrop: 'dreamcloud' },
-  { key: '-지 마', group: 'pattern', skyLabel: '-지 마', revealGlyph: '-지 마!', ruleBadge: '만능 K-패턴 (금지)', resultDisplay: '울지 마요 · 가지 마요', pronunciation: '가지 마요', ttsReveal: '울지 마요! 가지 마요!', gagLine: '유압 스톱 손바닥 납작 쿵!!', color: '#DC2626', backdrop: 'diner' },
-  { key: '안 (부정)', group: 'pattern', skyLabel: '안 ~', revealGlyph: '안 ~', ruleBadge: '만능 K-패턴 (부정)', resultDisplay: '안 가요 · 안 먹어요', pronunciation: '안 먹어요', ttsReveal: '안 가요! 안 먹어요!', gagLine: '브로콜리 쉭! 발차기! 안 먹어!', color: '#7C3AED', backdrop: 'diner' },
-  { key: '-(으)세요', group: 'pattern', skyLabel: '으세요', revealGlyph: '-(으)세요', ruleBadge: '만능 K-패턴 (존댓말)', resultDisplay: '오세요 · 앉으세요', pronunciation: '앉으세요', ttsReveal: '오세요! 앉으세요!', gagLine: 'VIP 레드카펫 왕관 대접!', color: '#059669', backdrop: 'vip_red' },
+  { key: '과거 았/었', group: 'pattern', skyLabel: '았/었', revealGlyph: '았 / 었', ruleBadge: '만능 K-패턴 (과거)', resultDisplay: '먹었어요 · 갔어요', pronunciation: '먹었어요', ttsReveal: '먹었어요! 갔어요!', gagLine: '과거로 슝!', color: '#2563EB', backdrop: 'timelab' },
+  { key: '미래 ㄹ래요', group: 'pattern', skyLabel: 'ㄹ래요', revealGlyph: '-ㄹ래요', ruleBadge: '만능 K-패턴 (미래)', resultDisplay: '갈래요 · 먹을래요', pronunciation: '갈래요', ttsReveal: '갈래요! 먹을래요!', gagLine: '미래로 출발!', color: '#0EA5E9', backdrop: 'timelab' },
+  { key: '-고 싶다', group: 'pattern', skyLabel: '고싶다', revealGlyph: '-고 싶다', ruleBadge: '만능 K-패턴 (희망)', resultDisplay: '가고 싶어요 · 보고 싶어요', pronunciation: '가고 싶어요', ttsReveal: '가고 싶어요! 보고 싶어요!', gagLine: '먹고 싶어요!', color: '#EC4899', backdrop: 'dreamcloud' },
+  { key: '-지 마', group: 'pattern', skyLabel: '-지 마', revealGlyph: '-지 마!', ruleBadge: '만능 K-패턴 (금지)', resultDisplay: '울지 마요 · 가지 마요', pronunciation: '가지 마요', ttsReveal: '울지 마요! 가지 마요!', gagLine: '하지 마요!!', color: '#DC2626', backdrop: 'diner' },
+  { key: '안 (부정)', group: 'pattern', skyLabel: '안 ~', revealGlyph: '안 ~', ruleBadge: '만능 K-패턴 (부정)', resultDisplay: '안 가요 · 안 먹어요', pronunciation: '안 먹어요', ttsReveal: '안 가요! 안 먹어요!', gagLine: '안 먹어요!', color: '#7C3AED', backdrop: 'diner' },
+  { key: '-(으)세요', group: 'pattern', skyLabel: '으세요', revealGlyph: '-(으)세요', ruleBadge: '만능 K-패턴 (존댓말)', resultDisplay: '오세요 · 앉으세요', pronunciation: '앉으세요', ttsReveal: '오세요! 앉으세요!', gagLine: '어서 오세요!', color: '#059669', backdrop: 'vip_red' },
 
   // Numbers & Days (6)
-  { key: '하나·둘·셋', group: 'countday', skyLabel: '하나둘', revealGlyph: '하나·둘·셋', ruleBadge: '숫자·요일 (고유어)', resultDisplay: '하나! 둘! 셋!', pronunciation: '하나 둘 셋', ttsReveal: '하나, 둘, 셋!', gagLine: '1·2·3 볼링핀 저글링 머리 쿵!', color: '#F97316', backdrop: 'circus' },
-  { key: '넷·다섯·여섯', group: 'countday', skyLabel: '넷다섯', revealGlyph: '넷·다섯·여섯', ruleBadge: '숫자·요일 (고유어)', resultDisplay: '넷! 다섯! 여섯!', pronunciation: '넷 다섯 여섯', ttsReveal: '넷, 다섯, 여섯!', gagLine: '600kg 바벨 번쩍?! 바닥 푹!', color: '#EAB308', backdrop: 'circus' },
-  { key: '일·이·삼', group: 'countday', skyLabel: '일이삼', revealGlyph: '일·이·삼', ruleBadge: '숫자·요일 (한자어)', resultDisplay: '일·이·삼·사·오·육!', pronunciation: '일 이 삼 사 오 육', ttsReveal: '일, 이, 삼, 사, 오, 육!', gagLine: '금화 잭팟 계산기 딩동!!', color: '#16A34A', backdrop: 'circus' },
-  { key: '월·화·수', group: 'countday', skyLabel: '월화수', revealGlyph: '월·화·수', ruleBadge: '숫자·요일 (주초)', resultDisplay: '월요일 · 화요일 · 수요일', pronunciation: '월화수요일', ttsReveal: '월요일, 화요일, 수요일!', gagLine: '월요병 바위·화요일 불·수요일 파도!', color: '#0284C7', backdrop: 'office_disco' },
-  { key: '목·금·토·일', group: 'countday', skyLabel: '불금!', revealGlyph: '금·토·일!', ruleBadge: '숫자·요일 (주말)', resultDisplay: '목 · 금 · 토 · 일요일!', pronunciation: '목금토일', ttsReveal: '목요일, 금요일, 토요일, 일요일!', gagLine: '넥타이 홱! 불금 미러볼 디스코!', color: '#DB2777', backdrop: 'office_disco' },
-  { key: '어제·오늘·내일', group: 'countday', skyLabel: '어제오늘', revealGlyph: '어제·오늘·내일', ruleBadge: '숫자·요일 (시간)', resultDisplay: '어제 · 오늘 · 내일', pronunciation: '어제 오늘 내일', ttsReveal: '어제, 오늘, 내일!', gagLine: '초고속 달력 종이 철썩 얼굴 강타!', color: '#9333EA', backdrop: 'timelab' },
+  { key: '하나·둘·셋', group: 'countday', skyLabel: '하나둘', revealGlyph: '하나·둘·셋', ruleBadge: '숫자·요일 (고유어)', resultDisplay: '하나! 둘! 셋!', pronunciation: '하나 둘 셋', ttsReveal: '하나, 둘, 셋!', gagLine: '하나, 둘, 셋!', color: '#F97316', backdrop: 'circus' },
+  { key: '넷·다섯·여섯', group: 'countday', skyLabel: '넷다섯', revealGlyph: '넷·다섯·여섯', ruleBadge: '숫자·요일 (고유어)', resultDisplay: '넷! 다섯! 여섯!', pronunciation: '넷 다섯 여섯', ttsReveal: '넷, 다섯, 여섯!', gagLine: '무거워요!!', color: '#EAB308', backdrop: 'circus' },
+  { key: '일·이·삼', group: 'countday', skyLabel: '일이삼', revealGlyph: '일·이·삼', ruleBadge: '숫자·요일 (한자어)', resultDisplay: '일·이·삼·사·오·육!', pronunciation: '일 이 삼 사 오 육', ttsReveal: '일, 이, 삼, 사, 오, 육!', gagLine: '일, 이, 삼, 사!', color: '#16A34A', backdrop: 'circus' },
+  { key: '월·화·수', group: 'countday', skyLabel: '월화수', revealGlyph: '월·화·수', ruleBadge: '숫자·요일 (주초)', resultDisplay: '월요일 · 화요일 · 수요일', pronunciation: '월화수요일', ttsReveal: '월요일, 화요일, 수요일!', gagLine: '월·화·수!', color: '#0284C7', backdrop: 'office_disco' },
+  { key: '목·금·토·일', group: 'countday', skyLabel: '불금!', revealGlyph: '금·토·일!', ruleBadge: '숫자·요일 (주말)', resultDisplay: '목 · 금 · 토 · 일요일!', pronunciation: '목금토일', ttsReveal: '목요일, 금요일, 토요일, 일요일!', gagLine: '신나는 주말!', color: '#DB2777', backdrop: 'office_disco' },
+  { key: '어제·오늘·내일', group: 'countday', skyLabel: '어제오늘', revealGlyph: '어제·오늘·내일', ruleBadge: '숫자·요일 (시간)', resultDisplay: '어제 · 오늘 · 내일', pronunciation: '어제 오늘 내일', ttsReveal: '어제, 오늘, 내일!', gagLine: '어제·오늘·내일!', color: '#9333EA', backdrop: 'timelab' },
 ];
 
 type KPatternPart = 'all' | 'pattern' | 'countday';
@@ -183,7 +183,8 @@ const KPatternStageInner: React.FC<{
     getLabel: (item) => item.resultDisplay,
     getBadge: (item) => item.ruleBadge,
     getAccentColor: (item) => item.color,
-    getCaption: (item) => `${item.resultDisplay} · ${item.gagLine}`,
+    getCaption: (item) =>
+      `${item.resultDisplay} (${tWordMeaning(15, item.key, SERIES15_MEANINGS[item.key])})`,
     getSpeakText: (item) => item.ttsReveal,
     getActionDuration: () => 3.25,
     getTargetStartX: () => ACTION_SPOT_X,
@@ -431,7 +432,7 @@ const KPatternStageInner: React.FC<{
       pillHeight={items.length > 8 ? 35 : 42}
       getTokenText={(i) => i.skyLabel}
       walkingHint="위에서 K-패턴이나 숫자·요일을 고르면 J-man의 개그가 시작돼요!"
-      activeCaption={`${selectedItem.resultDisplay} · ${selectedItem.gagLine}`}
+      activeCaption={`${selectedItem.resultDisplay} (${tWordMeaning(15, selectedItem.key, SERIES15_MEANINGS[selectedItem.key])})`}
       revealAriaLabel={`${selectedItem.resultDisplay} 정답`}
       revealGlyph={selectedItem.revealGlyph}
       revealGlyphSize="medium"

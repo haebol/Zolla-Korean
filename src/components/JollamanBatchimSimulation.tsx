@@ -85,7 +85,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㄱ',
     triggerWord: '수박',
     sampleSyllable: '박',
-    gagSummary: '수박밭에서 통통 두드리던 대왕 수박이 펑 터져 J-man 머리에 헬멧처럼 푹 씌워진다!!',
+    gagSummary: '대왕 수박이 펑! 터져 머리에 수박 헬멧이 푹!',
     color: '#16A34A',
     skyX: 110,
     skyY: 64,
@@ -95,7 +95,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㄴ',
     triggerWord: '눈',
     sampleSyllable: '눈',
-    gagSummary: '작은 수박이 눈밭을 구르며 거대 눈덩이로 변신하더니 J-man을 삼켜 눈사람으로 만들어버린다!!',
+    gagSummary: '거대 눈덩이로 변신한 수박에 삼켜져 눈사람 변신!',
     color: '#0284C7',
     skyX: 240,
     skyY: 82,
@@ -105,7 +105,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㄷ',
     triggerWord: '숟가락',
     sampleSyllable: '숟',
-    gagSummary: '거대 쇠 숟가락 투석기에 튕겨 공중 3회전 뒤 대왕 국그릇에 첨벙 빠져버린다!!',
+    gagSummary: '숟가락 투석기에 튕겨 대왕 국그릇에 첨벙!!',
     color: '#6366F1',
     skyX: 370,
     skyY: 60,
@@ -115,7 +115,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㄹ',
     triggerWord: '칼',
     sampleSyllable: '칼',
-    gagSummary: '칼로 수박을 자르려다 오히려 칼에게 공격당해 쓰러지고, 수박만 멀쩡히 남는다!!',
+    gagSummary: '칼로 수박을 자르려다 오히려 칼에게 싹둑 당함!!',
     color: '#EAB308',
     skyX: 500,
     skyY: 84,
@@ -125,7 +125,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㅁ',
     triggerWord: '곰',
     sampleSyllable: '곰',
-    gagSummary: '곰이 두 손으로 수박을 굴리며 돌진해 사라지자 J-man이 쿵 부딪혀 하늘로 날아올랐다 떨어지고 만다!!',
+    gagSummary: '수박 굴리던 곰과 쿵! 충돌해 하늘로 날아오름!',
     color: '#B45309',
     skyX: 630,
     skyY: 62,
@@ -135,7 +135,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㅂ',
     triggerWord: '삽',
     sampleSyllable: '삽',
-    gagSummary: '수박을 파묻으려고 땅을 파다 오히려 J-man이 자기 구덩이에 파묻히고 수박만 멀쩡하다!!',
+    gagSummary: '수박을 파묻으려다 오히려 J-man이 구덩이에 쏙!',
     color: '#EC4899',
     skyX: 760,
     skyY: 82,
@@ -145,7 +145,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㅇ',
     triggerWord: '공',
     sampleSyllable: '공',
-    gagSummary: '스트라이크를 날린 볼링공에 은은한 초록 줄무늬가... 혹시 수박인가?!',
+    gagSummary: '스트라이크 볼링공에 초록 줄무늬... 혹시 수박?!',
     color: '#EF4444',
     skyX: 890,
     skyY: 64,
@@ -557,6 +557,9 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
       getSkyX={(item) => item.skyX}
       getSkyY={(item) => item.skyY}
       getColor={(item) => item.color}
+      skyTokenStyle="balloon"
+      orbRadius={31}
+      orbFontSize={32}
       getTokenText={(item) => item.char}
       getTabLabel={(item) => `받침${item.char}`}
       tabGroups={[

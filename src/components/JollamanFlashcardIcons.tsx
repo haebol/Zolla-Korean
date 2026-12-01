@@ -1,4 +1,6 @@
 import React from 'react';
+import { resolveExpressionSlotId } from '../constants/expressionPredicates';
+import { resolveExpression2SlotId } from '../constants/expressionPredicates2';
 import { JollamanCornerIcon } from './JollamanFlashcardCard';
 import {
   CartoonHeartSvg,
@@ -588,6 +590,68 @@ export function getSeriesCornerIcon(
         default:
           return null;
       }
+
+    // Series 18: Korean Expressions across 9 predicates (11 slots)
+    case 18: {
+      const exprSlot = resolveExpressionSlotId(itemKey) ?? itemKey;
+      switch (exprSlot) {
+        case 'present':
+          return { viewBox: '-44 -48 88 92', svg: <MiniHouseSvg /> };
+        case 'past':
+          return { viewBox: '-78 -114 156 170', svg: <TimeMachineCapsuleSvg walkTime={walkTime} active={true} /> };
+        case 'future':
+          return { viewBox: '-48 -68 96 124', svg: <SpaceXRocketSvg firing={true} walkTime={walkTime} /> };
+        case 'suggest':
+          return { viewBox: '-36 -64 72 126', svg: <BuddyJollamanSvg walkTime={walkTime} /> };
+        case 'polite':
+          return { viewBox: '-42 -48 84 62', svg: <RoyalCrownAndCarpetSvg /> };
+        case 'wish':
+          return { viewBox: '-28 -28 56 54', svg: <CartoonHeartSvg size={1.6} color="#EC4899" stroke="#831843" /> };
+        case 'progressive':
+          return { viewBox: '-134 -78 268 152', svg: <GreenCityBusSvg walkTime={walkTime} label="LIVE!" /> };
+        case 'and':
+          return { viewBox: '-44 -42 88 78', svg: <TrainStationSignSvg pulse={1} /> };
+        case 'if':
+          return { viewBox: '-54 -82 108 132', svg: <CrystalFortuneOrbSvg walkTime={walkTime} /> };
+        case 'sequence':
+          return { viewBox: '-80 -112 128 174', svg: <GiantBobaCupSvg drainLevel={0.15} /> };
+        case 'because':
+          return { viewBox: '-64 -64 128 128', svg: <BlazingDaySunSvg heating={false} walkTime={walkTime} /> };
+        default:
+          return null;
+      }
+    }
+
+    // Series 19: Korean Expressions 2 across 9 predicates (11 daily communication slots)
+    case 19: {
+      const slot2 = resolveExpression2SlotId(itemKey) ?? itemKey;
+      switch (slot2) {
+        case 'neg_an':
+          return { viewBox: '-52 -54 104 96', svg: <EvilBroccoliPlateSvg kickedProgress={0} /> };
+        case 'neg_mot':
+          return { viewBox: '-46 -80 92 140', svg: <ShatteredVasePedestalSvg broken={true} progress={1} /> };
+        case 'dont':
+          return { viewBox: '-64 -44 128 96', svg: <GiantStopHandStampSvg slammed={true} /> };
+        case 'can':
+          return { viewBox: '-48 -68 96 124', svg: <SpaceXRocketSvg firing={true} walkTime={walkTime} /> };
+        case 'cant':
+          return { viewBox: '-52 -56 104 102', svg: <EmptyFridgeSvg isOpen={true} walkTime={walkTime} /> };
+        case 'try':
+          return { viewBox: '-42 -58 96 86', svg: <SpringGiftBoxSvg sprung={false} progress={0} /> };
+        case 'must':
+          return { viewBox: '-54 -52 108 108', svg: <FlippingCalendarPagesSvg t={0.25} /> };
+        case 'may':
+          return { viewBox: '-42 -48 84 62', svg: <RoyalCrownAndCarpetSvg /> };
+        case 'shall':
+          return { viewBox: '-36 -64 72 126', svg: <BuddyJollamanSvg walkTime={walkTime} /> };
+        case 'wanna':
+          return { viewBox: '-28 -28 56 54', svg: <CartoonHeartSvg size={1.6} color="#EC4899" stroke="#831843" /> };
+        case 'context':
+          return { viewBox: '-54 -82 108 132', svg: <CrystalFortuneOrbSvg walkTime={walkTime} /> };
+        default:
+          return null;
+      }
+    }
 
     default:
       return null;

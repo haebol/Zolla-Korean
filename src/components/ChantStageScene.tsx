@@ -788,7 +788,11 @@ export const ChantStageScene: React.FC<ChantStageSceneProps> = ({
           fontSize={
             celebrationActive
               ? 28
-              : activeWord.length >= 7
+              : activeWord.length >= 9
+              ? 16.5
+              : activeWord.length === 8
+              ? 18.5
+              : activeWord.length === 7
               ? 20
               : activeWord.length === 6
               ? 23
@@ -839,6 +843,15 @@ export const ChantStageScene: React.FC<ChantStageSceneProps> = ({
         </g>
       ) : (
         <g transform={`translate(500, ${actorY})`}>
+          {/* Spotlight Stage Floor Ring pulsing in Response ("Your Turn") */}
+          <ellipse
+            cx="0"
+            cy="66"
+            rx={(shortsAspect ? 74 : 84) + impulse * 16}
+            ry={(shortsAspect ? 16 : 18) + impulse * 4}
+            fill={isBeat4 ? '#FACC15' : '#FB7185'}
+            opacity={isBeat4 ? 0.42 : 0.24 + impulse * 0.2}
+          />
           <ChantComedyActorSwitch
             setId={comedySetId}
             beatInBar={beatInBar}

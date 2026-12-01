@@ -19,8 +19,6 @@ import {
 import {
   Batchim2Key,
   Batchim2Backdrop,
-  BatchimTransformOverlaySvg,
-  ComicExclaimSvg,
   SlammedPorchDoorSvg,
   FreezingWindAndMorphSvg,
   FrozenJollamanIceCubeSvg,
@@ -144,7 +142,7 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '부엌',
     pronunciation: '부억',
     sampleSyllable: '엌',
-    gagSummary: '부엌에서 화려하게 팬케이크를 뒤집다 ㅋ의 가운데 막대가 뚝! 부러지며 [ㄱ]만 남아 머리 위로 철푸덕!!',
+    gagSummary: '팬케이크 뒤집다 ㅋ 막대 뚝! [ㄱ]으로 철푸덕!!',
     color: '#0284C7',
     skyX: 90,
     skyY: 62,
@@ -156,8 +154,8 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '밖',
     pronunciation: '박',
     sampleSyllable: '밖',
-    gagSummary: '현관문 밖 눈보라에 문까지 찰칵 잠기자 쌍기역(ㄲ)이 오들오들 얼어붙어 [ㄱ] 하나로 합체한다!!',
-    color: '#2563EB',
+    gagSummary: '현관 밖 눈보라에 ㄲ이 얼어붙어 [ㄱ] 하나로 합체!',
+    color: '#0284C7',
     skyX: 192,
     skyY: 84,
   },
@@ -168,8 +166,8 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '밭',
     pronunciation: '받',
     sampleSyllable: '밭',
-    gagSummary: '밭에서 대왕 무를 뽑다 ㅌ 가운데 줄이 뻥! 떨어져 나가 [ㄷ]으로 변신하고 반동으로 밭고랑에 거꾸로 푹!!',
-    color: '#D97706',
+    gagSummary: '무 뽑다 ㅌ 가운데 줄 뻥! [ㄷ]으로 밭고랑에 푹!!',
+    color: '#E11D48',
     skyX: 295,
     skyY: 60,
   },
@@ -180,7 +178,7 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '옷',
     pronunciation: '옫',
     sampleSyllable: '옷',
-    gagSummary: '풀 먹여 빳빳한 새 옷을 입자마자 ㅅ 목깃이 네모 ㄷ 철갑처럼 굳어버려 통나무처럼 앞으로 쿵 쓰러진다!!',
+    gagSummary: '빳빳한 새 옷 ㅅ이 네모 [ㄷ]처럼 굳어 통나무 쿵!',
     color: '#E11D48',
     skyX: 397,
     skyY: 84,
@@ -192,8 +190,8 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '있다',
     pronunciation: '읻따',
     sampleSyllable: '있',
-    gagSummary: '보물상자가 "여기 뭐가 있다~!" 약올리더니 대왕 [ㄷ] 스탬프가 쾅!! 튀어나와 ㅆ을 [ㄷ]으로 바꿔버린다!!',
-    color: '#DC2626',
+    gagSummary: '보물상자 속 대왕 [ㄷ] 스탬프가 ㅆ을 쾅! 찍어버림!',
+    color: '#E11D48',
     skyX: 500,
     skyY: 60,
   },
@@ -204,8 +202,8 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '낮',
     pronunciation: '낟',
     sampleSyllable: '낮',
-    gagSummary: '12시 대낮의 이글거리는 태양열에 뾰족한 ㅈ 지붕이 녹아내려 납작한 [ㄷ] 그늘막으로 변신한다!!',
-    color: '#EA580C',
+    gagSummary: '대낮 태양열에 ㅈ 지붕이 녹아 납작한 [ㄷ] 변신!',
+    color: '#E11D48',
     skyX: 602,
     skyY: 84,
   },
@@ -216,8 +214,8 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '꽃',
     pronunciation: '꼳',
     sampleSyllable: '꽃',
-    gagSummary: '꽃향기를 맡으려다 꼭대기 꿀벌이 윙~ 날아가 ㅊ 윗점이 빠지더니 코를 쏘여 ㄷ 화분 속에 거꾸로 빠진다!!',
-    color: '#DB2777',
+    gagSummary: '꿀벌이 ㅊ 윗점을 떼고 윙~ 코 쏘여 [ㄷ] 화분에 푹!',
+    color: '#E11D48',
     skyX: 705,
     skyY: 62,
   },
@@ -228,8 +226,8 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '히읗',
     pronunciation: '히읃',
     sampleSyllable: '읗',
-    gagSummary: '끝소리가 약해 떨던 유령 ㅎ이 마법 거울 앞에서 황금 [ㄷ] 기사 투구를 장착해 [히읃]으로 당당히 변신!!',
-    color: '#B91C1C',
+    gagSummary: '마법 거울 앞 유령 ㅎ이 황금 [ㄷ] 기사 투구 장착!',
+    color: '#E11D48',
     skyX: 807,
     skyY: 84,
   },
@@ -240,7 +238,7 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '숲',
     pronunciation: '숩',
     sampleSyllable: '숲',
-    gagSummary: '숲속 ㅍ 텐트 위로 거대 솔방울이 쿵!! 떨어지자 삐죽 나온 처마가 안으로 접혀 네모 [ㅂ] 텐트가 된다!!',
+    gagSummary: '솔방울 쿵! 숲속 ㅍ 텐트가 접혀 네모 [ㅂ] 텐트 변신!',
     color: '#059669',
     skyX: 910,
     skyY: 62,
@@ -665,11 +663,6 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
     }
   }
 
-  const isTransformed =
-    phase === 'aftermath' ||
-    phase === 'reveal' ||
-    (phase === 'action' && anim.actionT >= IMPACT_AT[activeChar]);
-
   const revealSubtitle = tRevealSubtitle(6, selectedItem.char, selectedItem.gagSummary);
   const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
 
@@ -700,11 +693,16 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       getSkyX={(item) => item.skyX}
       getSkyY={(item) => item.skyY}
       getColor={(item) => item.color}
-      skyTokenStyle="pill"
-      pillWidth={66}
-      pillHeight={42}
+      skyTokenStyle="balloon"
+      orbRadius={30}
+      orbFontSize={32}
       getTokenText={(item) => item.char}
-      getSkyTokenBadge={(item) => `[${item.repSound}]`}
+      balloonFamilyKnots={[
+        { keys: ['ㅋ', 'ㄲ'], knotX: 141, knotY: 152, label: '[ㄱ]', color: '#0284C7' },
+        { keys: ['ㅌ', 'ㅅ', 'ㅆ', 'ㅈ', 'ㅊ', 'ㅎ'], knotX: 551, knotY: 162, label: '[ㄷ]', color: '#E11D48' },
+        { keys: ['ㅍ'], knotX: 910, knotY: 150, label: '[ㅂ]', color: '#059669' },
+      ]}
+      hideComicBubble={true}
       tabGroups={[
         {
           anchorChar: 'ㄱ',
@@ -784,23 +782,6 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         />
       }
     >
-      {/* 2.5. IN-STAGE TRANSFORMATION PLAQUE (Always cleanly visible in 16:9 & 9:16!) */}
-      {(phase === 'action' || phase === 'aftermath') && (
-        <g
-          transform={`translate(${Math.max(ACTION_SPOT_X - 45, Math.min(ACTION_SPOT_X + 55, jollaX + 18))}, ${GROUND_Y - 198})`}
-        >
-          <BatchimTransformOverlaySvg
-            triggerWord={selectedItem.triggerWord}
-            pronunciation={selectedItem.pronunciation}
-            origBatchim={selectedItem.char}
-            repSound={selectedItem.repSound}
-            color={selectedItem.color}
-            transformed={isTransformed}
-            walkTime={anim.walkTime}
-          />
-        </g>
-      )}
-
       {/* 3. SCENARIO PROPS & TRANSFORM GAGS */}
       {phase !== 'walking' && (
         <g opacity={phase === 'approaching' ? Math.min(1, anim.objectAppear * 1.2) : 1}>
@@ -818,11 +799,6 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 <g transform={`translate(${ACTION_SPOT_X + 95}, ${GROUND_Y - 46})`}>
                   <FreezingWindAndMorphSvg freezing={freezing} frozen={frozen} walkTime={anim.walkTime} />
                 </g>
-                {phase === 'action' && t >= 0.18 && t < 0.36 && (
-                  <g transform={`translate(${jollaX + 26}, ${jollaY - 76})`}>
-                    <ComicExclaimSvg color="#38BDF8" />
-                  </g>
-                )}
               </g>
             );
           })()}
@@ -830,22 +806,11 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
           {/* ㅅ (옷): Super-stiff starched 'ㅅ' shirt locks into rigid 'ㄷ' frame! */}
           {activeChar === 'ㅅ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const stiffLocked = phase === 'aftermath' || phase === 'reveal' || t >= 0.34;
             return (
               <g>
                 {phase === 'action' && t >= 0.34 && t < 0.56 && (
                   <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 96})`}>
                     <ComicImpactBurstSvg scale={0.95} fill="#FDE047" stroke="#E11D48" />
-                    <text x="0" y="-36" textAnchor="middle" fontSize="19" fontWeight="900" fill="#E11D48" stroke="#FFFFFF" strokeWidth="3.5" style={{ paintOrder: 'stroke fill' }}>
-                      빳빳 ㄷ!!
-                    </text>
-                  </g>
-                )}
-                {!stiffLocked && phase !== 'approaching' && (
-                  <g transform={`translate(${ACTION_SPOT_X + 68}, ${GROUND_Y - 58})`}>
-                    <text x="0" y="-38" textAnchor="middle" fontSize="13" fontWeight="900" fill="#9F1239">
-                      풀 먹인 새 옷!
-                    </text>
                   </g>
                 )}
               </g>
@@ -910,9 +875,6 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 {phase === 'action' && t >= 0.42 && t < 0.65 && (
                   <g transform={`translate(${ACTION_SPOT_X + 10}, ${GROUND_Y - 76})`}>
                     <ComicImpactBurstSvg scale={1} fill="#FDE047" stroke="#DB2777" />
-                    <text x="0" y="-38" textAnchor="middle" fontSize="20" fontWeight="900" fill="#DB2777" stroke="#FFFFFF" strokeWidth="3.5" style={{ paintOrder: 'stroke fill' }}>
-                      아야! 톡!!
-                    </text>
                   </g>
                 )}
               </g>
@@ -982,9 +944,6 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 {phase === 'action' && t >= 0.46 && t < 0.70 && (
                   <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 68})`}>
                     <ComicImpactBurstSvg scale={1.1} />
-                    <text x="0" y="-44" textAnchor="middle" fontSize="22" fontWeight="900" fill="#0284C7" stroke="#FFFFFF" strokeWidth="3.5" style={{ paintOrder: 'stroke fill' }}>
-                      뚝!! 깡!!
-                    </text>
                   </g>
                 )}
               </g>
@@ -1022,9 +981,6 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 {phase === 'action' && t >= 0.40 && t < 0.64 && (
                   <g transform={`translate(${ACTION_SPOT_X + 55}, ${GROUND_Y - 76})`}>
                     <ComicImpactBurstSvg scale={1.1} />
-                    <text x="0" y="-42" textAnchor="middle" fontSize="22" fontWeight="900" fill="#D97706" stroke="#FFFFFF" strokeWidth="3.5" style={{ paintOrder: 'stroke fill' }}>
-                      뻥!!
-                    </text>
                   </g>
                 )}
               </g>
@@ -1060,16 +1016,13 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 {phase === 'action' && t >= 0.40 && t < 0.66 && (
                   <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 110})`}>
                     <ComicImpactBurstSvg scale={1.1} fill="#FDE047" stroke="#059669" />
-                    <text x="0" y="-42" textAnchor="middle" fontSize="22" fontWeight="900" fill="#059669" stroke="#FFFFFF" strokeWidth="3.5" style={{ paintOrder: 'stroke fill' }}>
-                      쿵!! ㅂ 변신!
-                    </text>
                   </g>
                 )}
               </g>
             );
           })()}
 
-          {/* ㅆ (있다): Treasure Chest pops giant [ㄷ] mascot stamp shouting "나 여기 있[ㄷ]다!!" */}
+          {/* ㅆ (있다): Treasure Chest pops giant [ㄷ] mascot stamp */}
           {activeChar === 'ㅆ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
             const teasing = phase === 'action' && t >= 0.18 && t < 0.44;
@@ -1086,17 +1039,9 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                     walkTime={anim.walkTime}
                   />
                 </g>
-                {teasing && (
-                  <g transform={`translate(${jollaX + 18}, ${jollaY - 76})`}>
-                    <ComicExclaimSvg color="#FACC15" />
-                  </g>
-                )}
                 {phase === 'action' && t >= 0.44 && t < 0.70 && (
                   <g transform={`translate(${ACTION_SPOT_X + 18}, ${GROUND_Y - 82})`}>
                     <ComicImpactBurstSvg scale={1.15} fill="#FACC15" stroke="#DC2626" />
-                    <text x="0" y="-44" textAnchor="middle" fontSize="22" fontWeight="900" fill="#DC2626" stroke="#FFFFFF" strokeWidth="3.5" style={{ paintOrder: 'stroke fill' }}>
-                      쾅!! 있[ㄷ]다!!
-                    </text>
                   </g>
                 )}
               </g>
@@ -1123,9 +1068,6 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 {phase === 'action' && t >= 0.44 && t < 0.68 && (
                   <g transform={`translate(${ACTION_SPOT_X + 20}, ${GROUND_Y - 82})`}>
                     <ComicImpactBurstSvg scale={1.1} fill="#FDE047" stroke="#B91C1C" />
-                    <text x="0" y="-44" textAnchor="middle" fontSize="22" fontWeight="900" fill="#FDE047" stroke="#7F1D1D" strokeWidth="3.5" style={{ paintOrder: 'stroke fill' }}>
-                      번쩍!! [히읃]!!
-                    </text>
                   </g>
                 )}
               </g>

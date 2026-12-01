@@ -309,7 +309,7 @@ export const StepProgressHudSvg: React.FC<{
     { num: 1, short: '기본형' },
     { num: 2, short: '어미' },
     { num: 3, short: '다 추방' },
-    { num: 4, short: '깜빡!' },
+    { num: 4, short: '변화!' },
     { num: 5, short: '완성' },
   ];
 

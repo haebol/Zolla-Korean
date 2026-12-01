@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { getShortsStageAspectRatio, useShortsStudio } from '../context/ShortsStudioContext';
+import { useI18n } from '../context/I18nContext';
 import { RedShoesJollamanLogoSvg } from './RedShoesJollamanLogoSvg';
 
 interface JollamanStageFrameProps {
@@ -23,6 +24,10 @@ export const JollamanStageFrame: React.FC<JollamanStageFrameProps> = ({
     cameraZoom,
     cleanRecordMode,
     setCleanRecordMode,
+    learnerFullscreen,
+    exitLearnerFullscreen,
+    isPaused,
+    togglePause,
     activeMeta,
     stopAutoplay,
     viralHookEnabled,
@@ -40,10 +45,30 @@ export const JollamanStageFrame: React.FC<JollamanStageFrameProps> = ({
     setStageBgClass,
     triggerRangeReplay,
   } = useShortsStudio();
+  const { t } = useI18n();
 
   const [recordCountdown, setRecordCountdown] = useState<number>(0);
   const [tapOverlayVisible, setTapOverlayVisible] = useState<boolean>(false);
+  const [viewportSize, setViewportSize] = useState<{ w: number; h: number }>(() =>
+    typeof window !== 'undefined'
+      ? { w: window.innerWidth, h: window.innerHeight }
+      : { w: 1024, h: 768 }
+  );
   const tapHideTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!learnerFullscreen) return;
+    const syncViewport = () => {
+      setViewportSize({ w: window.innerWidth, h: window.innerHeight });
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+    };
+  }, [learnerFullscreen]);
 
   // Sync stageBgClass to studio context for accurate live PNG thumbnail captures
   useEffect(() => {
@@ -176,10 +201,14 @@ export const JollamanStageFrame: React.FC<JollamanStageFrameProps> = ({
     )
   ) : null;
 
+  const isLearnerLandscapeFs = !cleanRecordMode && learnerFullscreen && !shortsAspect;
+  const isMobilePortraitRotatedFs =
+    isLearnerLandscapeFs && viewportSize.w < viewportSize.h && viewportSize.w <= 768;
+
   const frameContent = shortsAspect ? (
     /* 9:16 VERTICAL SHORTS FRAME */
     <div
-      className={`relative mx-auto aspect-[9/16] overflow-hidden flex flex-col justify-between font-body select-none ${
+      className={`relative mx-auto aspect-[9/16] overflow-hidden gpu-accelerated flex flex-col justify-between font-body select-none ${
         isSimpleWhiteShorts ? 'bg-[#FFFFFF]' : 'bg-slate-950'
       } ${
         cleanRecordMode
@@ -467,8 +496,21 @@ export const JollamanStageFrame: React.FC<JollamanStageFrameProps> = ({
     /* STANDARD 16:9 WIDESCREEN STAGE (Matches 1000:562.5 SVG natively for seamless full-width 16:9!) */
     <div
       ref={stageContainerRef}
+      style={
+        isMobilePortraitRotatedFs
+          ? {
+              width: 'min(100dvh, calc(100vw * 16 / 9))',
+              transform: 'rotate(90deg)',
+              transformOrigin: 'center center',
+            }
+          : undefined
+      }
       className={`relative mx-auto aspect-video overflow-hidden ${stageBgClass} ${
         cleanRecordMode
+          ? 'w-[min(100vw,calc(100dvh*16/9))] rounded-none border-0'
+          : isMobilePortraitRotatedFs
+          ? 'shrink-0 rounded-none border-0'
+          : isLearnerLandscapeFs
           ? 'w-[min(100vw,calc(100dvh*16/9))] rounded-none border-0'
           : 'w-[min(100%,880px,calc(72dvh*16/9))] rounded-none border-2 border-[#141B29]'
       }`}
@@ -483,6 +525,54 @@ export const JollamanStageFrame: React.FC<JollamanStageFrameProps> = ({
             haebolclass
           </span>
           <RedShoesJollamanLogoSvg className="w-2.5 h-3.5 sm:w-3 sm:h-4 shrink-0" />
+        </div>
+      )}
+      {isLearnerLandscapeFs && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="absolute top-2.5 left-2.5 z-40 inline-flex items-center gap-1.5"
+        >
+          <button
+            type="button"
+            onClick={() => togglePause()}
+            title={isPaused ? t.stage.resumeTitle : t.stage.pauseTitle}
+            aria-label={isPaused ? t.stage.resumeTitle : t.stage.pauseTitle}
+            className="w-9 h-9 rounded-none bg-slate-900/75 hover:bg-slate-900 text-white border border-white/30 flex items-center justify-center cursor-pointer transition-colors"
+          >
+            {isPaused ? (
+              <svg viewBox="0 0 16 16" className="w-4 h-4 fill-current" aria-hidden="true">
+                <polygon points="4,2.5 13.5,8 4,13.5" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 16 16" className="w-4 h-4 fill-current" aria-hidden="true">
+                <rect x="3.5" y="3" width="3" height="10" />
+                <rect x="9.5" y="3" width="3" height="10" />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => exitLearnerFullscreen()}
+            title={t.stage.exitFullscreenTitle}
+            aria-label={t.stage.exitFullscreenTitle}
+            className="w-9 h-9 rounded-none bg-slate-900/75 hover:bg-[#DC2626] text-white border border-white/30 flex items-center justify-center cursor-pointer transition-colors"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="w-4 h-4"
+              aria-hidden="true"
+            >
+              <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+              <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+              <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+              <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+            </svg>
+          </button>
         </div>
       )}
       {introHookOverlay}
@@ -555,6 +645,19 @@ export const JollamanStageFrame: React.FC<JollamanStageFrameProps> = ({
             </button>
           </div>
         )}
+      </div>
+    );
+  }
+
+  if (isLearnerLandscapeFs) {
+    return (
+      <div
+        className="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-0 overflow-hidden select-none"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.stage.fullscreenTitle}
+      >
+        {frameContent}
       </div>
     );
   }

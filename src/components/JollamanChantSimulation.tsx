@@ -87,6 +87,8 @@ const CHANT_PRESET_MOBILE_LABELS: Partial<Record<ChantPresetId, string>> = {
   particles_tier3_chant: '조사3',
   daily_verbs_phrases: '6탄·회화',
   tense_honorific_chant: '7탄·패턴',
+  ga_expression_chant: '표현1',
+  expr2_chant: '표현2',
 };
 
 export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = ({
@@ -177,6 +179,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
   }, [setCameraZoom, setCameraPanOffset, shortsAspect]);
 
   const [showEditor, setShowEditor] = useState(false);
+  const [activeGroupFilter, setActiveGroupFilter] = useState<ChantHangulGroup | 'all'>('all');
 
   const activePresetOption = useMemo(
     () => CHANT_PRESET_OPTIONS.find((p) => p.id === presetId) ?? CHANT_PRESET_OPTIONS[0],
@@ -279,17 +282,18 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
   }, [stopAutoplay]);
 
   const startTransport = useCallback(
-    (startItemId?: string) => {
+    (startItemId?: string, overrideList?: ChantItem[]) => {
       const ctx = getChantAudioContext();
       if (ctx && ctx.state === 'suspended') {
         void ctx.resume();
       }
-      const list = playlistRef.current;
+      const list = overrideList ?? playlistRef.current;
       let startIdx = 0;
       if (startItemId) {
         const found = list.findIndex((it) => it.id === startItemId);
         if (found >= 0) startIdx = found;
       }
+      studio.setIsPaused(false);
       setCursor({
         itemPos: startIdx,
         repeatIdx: 0,
@@ -301,7 +305,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
       setIsPlaying(true);
       setAutoplayActive(true);
     },
-    [setAutoplayActive]
+    [setAutoplayActive, studio]
   );
 
   // When in minimal viewer mode, keep Chant preset & subgroup synced to the selected top-nav series
@@ -449,7 +453,15 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     setActiveMeta,
   ]);
 
-  // Precision Web Audio Lookahead Scheduler + Visual Groove Clock
+  // Immediately silence TTS / custom voice when user pauses playback
+  useEffect(() => {
+    if (isPlaying && isPaused) {
+      cancelChantTts();
+      stopCustomVoicePlayback();
+    }
+  }, [isPlaying, isPaused]);
+
+  // Precision Web Audio Lookahead Scheduler + Visual Groove Clock (pause-safe & zero-drift)
   useEffect(() => {
     let rafId = 0;
     let lastClock = performance.now();
@@ -477,6 +489,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     let phraseIdx = 0;
     let role: 'call' | 'response' = 'call';
     let lastBeatStartAudioTime = nextStepTime;
+    let pausedAtAudioTime: number | null = isPausedRef.current ? ctx.currentTime : null;
 
     interface ScheduledBeatEvent {
       audioTime: number;
@@ -523,9 +536,27 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     let cursorBeat = 0;
 
     const schedulerTick = () => {
-      if (isPausedRef.current || stoppedAtEnd) return;
       const currentCtx = getChantAudioContext();
       if (!currentCtx) return;
+
+      if (isPausedRef.current) {
+        if (pausedAtAudioTime === null) {
+          pausedAtAudioTime = currentCtx.currentTime;
+        }
+        return;
+      }
+
+      if (pausedAtAudioTime !== null) {
+        const pauseDelta = Math.max(0, currentCtx.currentTime - pausedAtAudioTime);
+        nextStepTime += pauseDelta;
+        lastBeatStartAudioTime += pauseDelta;
+        for (let i = 0; i < visualQueue.length; i++) {
+          visualQueue[i].audioTime += pauseDelta;
+        }
+        pausedAtAudioTime = null;
+      }
+
+      if (stoppedAtEnd) return;
 
       const list = playlistRef.current;
       if (list.length === 0) return;
@@ -533,7 +564,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
       const beatDur = 60 / effBpm;
       const stepDur = beatDur / 4;
 
-      if (nextStepTime < currentCtx.currentTime - 0.2) {
+      if (nextStepTime < currentCtx.currentTime - 0.25) {
         nextStepTime = currentCtx.currentTime + 0.04;
       }
 
@@ -591,10 +622,15 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     const visualLoop = (nowMs: number) => {
       const dt = (nowMs - lastClock) / 1000;
       lastClock = nowMs;
+
+      if (isPausedRef.current) {
+        rafId = requestAnimationFrame(visualLoop);
+        return;
+      }
+
       setAnimClock((t) => t + dt);
 
       const audioNow = ctx.currentTime;
-      const list = playlistRef.current;
 
       // Consume visual/speech cues right as audioTime arrives
       while (visualQueue.length > 0 && visualQueue[0].audioTime <= audioNow + 0.015) {
@@ -659,6 +695,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     playCutePop();
     stopTransport();
     setPresetId(nextPreset);
+    setActiveGroupFilter('all');
     const text = buildPresetText(nextPreset);
     setRawText(text);
     const parsed = parseChantLines(text, nextPreset);
@@ -675,6 +712,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     stopTransport();
     const parsed = parseChantLines(rawText);
     if (parsed.length === 0) return;
+    setActiveGroupFilter('all');
     setItems(parsed);
     setCheckedIds(parsed.map((i) => i.id));
     setCustomSelectedKeys(parsed.map((i) => i.id));
@@ -691,6 +729,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
         ? items.map((i) => i.id)
         : items.filter((i) => i.group === group).map((i) => i.id);
     if (nextIds.length === 0) return;
+    setActiveGroupFilter(group);
     setCheckedIds(nextIds);
     setCustomSelectedKeys(nextIds);
     setRangeMode(group === 'all' ? 'all' : 'custom');
@@ -700,6 +739,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
   const handleToggleItemCheck = (item: ChantItem) => {
     playCutePop();
     setActiveEditKey(item.id);
+    setActiveGroupFilter('all');
     setCheckedIds((prev) => {
       const next = prev.includes(item.id)
         ? prev.filter((k) => k !== item.id)
@@ -1160,8 +1200,51 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
           </div>
         </div>
 
+        {/* Compact Viewer Tempo & Beat Status Strip */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="font-mono-num font-bold text-slate-600 tabular-nums">
+              {Math.max(1, viewerItems.findIndex((it) => it.id === currentItem?.id) + 1)}/{viewerItems.length}
+            </span>
+            <span className="text-slate-300" aria-hidden="true">|</span>
+            <span className="font-bold text-slate-800">
+              {isPlaying
+                ? isPaused
+                  ? '일시정지'
+                  : cursor.role === 'call'
+                  ? '🔊 듣고 따라해요'
+                  : '🎤 따라 해봐요!'
+                : '글자 탭을 눌러 미리 듣거나 ▶ 전체감상을 시작하세요'}
+            </span>
+          </div>
+
+          <div className="inline-flex items-stretch border border-slate-300 divide-x divide-slate-300 bg-white">
+            {[
+              { label: '느리게', val: 86 },
+              { label: '보통', val: 100 },
+              { label: '빠르게', val: 115 },
+            ].map((sp) => (
+              <button
+                key={sp.label}
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setBpm(sp.val);
+                }}
+                className={`px-2 py-0.5 text-[11px] font-bold cursor-pointer transition-colors ${
+                  Math.abs(bpm - sp.val) <= 4
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {sp.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Clean Minimal Chant Stage */}
-        <div className="mt-6">
+        <div className="mt-2.5">
           <JollamanStageFrame stageBgClass="bg-slate-900">
             {currentItem && (
               <ChantStageScene
@@ -1317,8 +1400,8 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
           </div>
         </div>
 
-        {/* Beat + Melody Presets packed tightly */}
-        <div className="flex flex-wrap items-center gap-[2px] sm:gap-1 text-[10px] sm:text-[10.5px]">
+        {/* Beat + Melody Presets: 1-line horizontal swipe on mobile, wrapped on md+ */}
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 text-[10.5px] pb-0.5 md:pb-0">
           {BEAT_PRESETS.map((bp) => (
             <button
               key={bp.id}
@@ -1326,7 +1409,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                 playCutePop();
                 setBeatPreset(bp.id);
               }}
-              className={`px-1 sm:px-1.5 py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-1.5 py-1 md:py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 beatPreset === bp.id
                   ? 'bg-red-600 border-red-600 text-white'
                   : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
@@ -1343,7 +1426,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                 playCutePop();
                 setMelodyOverlay(mp.id);
               }}
-              className={`px-1 sm:px-1.5 py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-1.5 py-1 md:py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 melodyOverlay === mp.id
                   ? 'bg-slate-950 border-slate-950 text-white'
                   : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
@@ -1355,8 +1438,8 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
           ))}
         </div>
 
-        {/* Compact Format & Recording Strip (packed left-to-right, no gaps) */}
-        <div className="flex flex-wrap items-center gap-[2px] sm:gap-1 pt-0.5 border-t border-slate-200 text-[10px] sm:text-[10.5px]">
+        {/* Compact Format & Recording Strip (1-line horizontal swipe on mobile) */}
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 pt-1 border-t border-slate-200 text-[10.5px] pb-0.5 md:pb-0">
           <button
             onClick={() => handleSelectAspectFormat(false)}
             className={`px-1 sm:px-1.5 py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
@@ -1573,13 +1656,13 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
           </button>
         </div>
 
-        {/* Series Selector Buttons */}
-        <div className="flex flex-wrap items-center gap-[2px] sm:gap-0.5">
+        {/* Series Selector Buttons: 1-line horizontal swipe on mobile, wrapped on md+ */}
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 pb-0.5 md:pb-0">
           {CHANT_PRESET_OPTIONS.filter((p) => p.tier === 'sim_match').map((p) => (
             <button
               key={p.id}
               onClick={() => handleSelectPreset(p.id)}
-              className={`px-1 sm:px-1.5 py-0.5 rounded-none border text-[10px] sm:text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-1.5 py-1 md:py-0.5 rounded-none border text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 presetId === p.id
                   ? 'bg-slate-950 border-slate-950 text-white'
                   : 'bg-white border-slate-300 text-slate-800 hover:border-slate-900'
@@ -1593,7 +1676,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
             <button
               key={p.id}
               onClick={() => handleSelectPreset(p.id)}
-              className={`px-1 sm:px-1.5 py-0.5 rounded-none border text-[10px] sm:text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-1.5 py-1 md:py-0.5 rounded-none border text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 presetId === p.id
                   ? 'bg-red-600 border-red-600 text-white'
                   : 'bg-white border-slate-900 text-slate-900 hover:border-red-600 hover:text-red-600'
@@ -1605,19 +1688,26 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
           ))}
         </div>
 
-        {/* Sub-Group Filter */}
+        {/* Sub-Group Filter: 1-line horizontal swipe on mobile */}
         {activePresetOption.groups.length > 0 && items.some((i) => i.group !== 'custom') && (
-          <div className="flex flex-wrap items-center gap-[2px] sm:gap-1">
-            <span className="hidden sm:inline font-bold text-slate-500 mr-1">묶음:</span>
-            {activePresetOption.groups.map((g) => (
-              <button
-                key={g.id}
-                onClick={() => handleFilterHangulGroup(g.id)}
-                className="px-1 sm:px-2 py-0.5 rounded-none border border-slate-300 bg-white hover:border-slate-900 font-bold text-slate-800 cursor-pointer whitespace-nowrap shrink-0 text-[10px] sm:text-[11px]"
-              >
-                {g.label}
-              </button>
-            ))}
+          <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 pb-0.5 md:pb-0">
+            <span className="hidden sm:inline font-bold text-slate-500 mr-1 shrink-0">묶음:</span>
+            {activePresetOption.groups.map((g) => {
+              const isActiveGroup = activeGroupFilter === g.id;
+              return (
+                <button
+                  key={g.id}
+                  onClick={() => handleFilterHangulGroup(g.id)}
+                  className={`px-2 py-1 md:py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 text-[10.5px] sm:text-[11px] transition-colors ${
+                    isActiveGroup
+                      ? 'bg-slate-950 border-slate-950 text-white'
+                      : 'bg-white border-slate-300 text-slate-800 hover:border-slate-900'
+                  }`}
+                >
+                  {g.label}
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -1646,8 +1736,8 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
           </div>
         )}
 
-        {/* Checkbox Shooting Range Selector */}
-        <div className="grid grid-cols-5 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-0.5 sm:gap-1">
+        {/* Checkbox Shooting Range Selector: spacious 3-col on mobile to prevent mis-taps */}
+        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-1">
           {items.map((item) => {
             const checked = checkedIds.includes(item.id);
             const activeOnStage = currentItem?.id === item.id;
@@ -1656,7 +1746,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
             return (
               <div
                 key={item.id}
-                className={`flex items-center justify-between gap-0.5 sm:gap-1 px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-none border transition-colors ${
+                className={`flex items-center justify-between gap-1 px-1.5 py-1.5 sm:py-1 rounded-none border transition-colors ${
                   activeOnStage
                     ? 'bg-red-50 border-red-600 text-slate-950'
                     : checked
@@ -1664,7 +1754,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                     : 'bg-white border-slate-300 text-slate-500'
                 }`}
               >
-                <label className="flex items-center gap-0.5 sm:gap-1 cursor-pointer min-w-0 flex-1">
+                <label className="flex items-center gap-1 cursor-pointer min-w-0 flex-1">
                   <input
                     type="checkbox"
                     checked={checked}
@@ -1680,9 +1770,15 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                     playCutePop();
                     setActiveEditKey(item.id);
                     if (!checked) {
-                      handleToggleItemCheck(item);
+                      const nextIds = [...checkedIds, item.id];
+                      const nextPlaylist = items.filter((it) => nextIds.includes(it.id));
+                      setCheckedIds(nextIds);
+                      setCustomSelectedKeys(nextIds);
+                      setRangeMode(nextIds.length === items.length ? 'all' : 'custom');
+                      startTransport(item.id, nextPlaylist);
+                    } else {
+                      startTransport(item.id);
                     }
-                    startTransport(item.id);
                   }}
                   className="text-[9.5px] sm:text-[10px] font-bold text-red-600 hover:text-red-800 cursor-pointer shrink-0 px-0.5"
                   title={`${item.mainChar}부터 바로 재생`}

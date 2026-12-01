@@ -425,8 +425,8 @@ export const ShortsStudioToolbar: React.FC = () => {
 
   return (
     <div className="bg-[#FFFFFF] border sm:border-2 border-[#141B29] rounded-none p-0.5 sm:p-1 flex flex-col gap-0.5 sm:gap-1 font-body text-[#141B29]">
-      {/* Row 1: Ultra-compact Mode + Ratio(1:1, 4:3) + Simple + Safe + Hook + Preset (tightly packed, no gap) */}
-      <div className="flex flex-wrap items-center gap-[2px] sm:gap-1 text-[10px] sm:text-[10.5px]">
+      {/* Row 1: Ultra-compact Mode + Ratio(1:1, 4:3) + Simple + Safe + Hook + Preset (1-line swipe on mobile) */}
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1 text-[10.5px] pb-0.5 sm:pb-0">
         <button
           onClick={() => {
             playCutePop();
@@ -654,15 +654,15 @@ export const ShortsStudioToolbar: React.FC = () => {
       )}
 
       {/* Row 2: Streamlined 4-Tab Bar (compact, never clipped) */}
-      <div className="grid grid-cols-4 gap-0.5 sm:gap-1 pt-0.5 sm:pt-1 border-t border-slate-200">
+      <div className="grid grid-cols-4 gap-1 pt-1 border-t border-slate-200">
         <button
           onClick={() => {
             playCutePop();
             setOpenTab((cur) => (cur === 'controls' ? null : 'controls'));
           }}
-          className={`px-0.5 sm:px-1 py-0.5 rounded-none border text-[10.5px] sm:text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
+          className={`px-1 py-1 sm:py-0.5 rounded-none border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
             openTab === 'controls'
-              ? 'bg-[#DC2626] border-[#DC2626] text-white font-bold'
+              ? 'bg-[#DC2626] border-[#DC2626] text-white'
               : 'bg-[#FFFFFF] border-[#141B29] text-[#141B29] hover:bg-red-50'
           }`}
         >
@@ -674,9 +674,9 @@ export const ShortsStudioToolbar: React.FC = () => {
             playCutePop();
             setOpenTab((cur) => (cur === 'range' ? null : 'range'));
           }}
-          className={`font-mono-num px-0.5 sm:px-1 py-0.5 rounded-none border text-[10.5px] sm:text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
+          className={`font-mono-num px-1 py-1 sm:py-0.5 rounded-none border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
             openTab === 'range'
-              ? 'bg-[#DC2626] border-[#DC2626] text-white font-bold'
+              ? 'bg-[#DC2626] border-[#DC2626] text-white'
               : 'bg-[#FFFFFF] border-[#141B29] text-[#141B29] hover:bg-red-50'
           }`}
         >
@@ -688,14 +688,13 @@ export const ShortsStudioToolbar: React.FC = () => {
             playCutePop();
             setOpenTab((cur) => (cur === 'thumbnail' ? null : 'thumbnail'));
           }}
-          className={`px-0.5 sm:px-1 py-0.5 rounded-none border text-[10.5px] sm:text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
+          className={`px-1 py-1 sm:py-0.5 rounded-none border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
             openTab === 'thumbnail'
-              ? 'bg-[#DC2626] border-[#DC2626] text-white font-bold'
+              ? 'bg-[#DC2626] border-[#DC2626] text-white'
               : 'bg-[#FFFFFF] border-[#141B29] text-[#141B29] hover:bg-red-50'
           }`}
         >
-          <span className="sm:hidden">썸네</span>
-          <span className="hidden sm:inline">썸네일</span>
+          썸네일
         </button>
 
         <button
@@ -703,9 +702,9 @@ export const ShortsStudioToolbar: React.FC = () => {
             playCutePop();
             setOpenTab((cur) => (cur === 'export' ? null : 'export'));
           }}
-          className={`px-0.5 sm:px-1 py-0.5 rounded-none border text-[10.5px] sm:text-[11px] whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
+          className={`px-1 py-1 sm:py-0.5 rounded-none border text-[11px] font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors text-center ${
             openTab === 'export'
-              ? 'bg-[#DC2626] border-[#DC2626] text-white font-bold'
+              ? 'bg-[#DC2626] border-[#DC2626] text-white'
               : 'bg-[#FFFFFF] border-[#141B29] text-[#141B29] hover:bg-red-50'
           }`}
         >
@@ -813,18 +812,18 @@ export const ShortsStudioToolbar: React.FC = () => {
             </label>
           </div>
 
-          {/* Tight 5-col mobile / 9-col desktop Compact Toggles */}
-          <div className="grid grid-cols-5 lg:grid-cols-9 gap-0.5 sm:gap-1">
+          {/* 3-col mobile / 5-col sm / 9-col desktop Compact Toggles */}
+          <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-1">
             {[
-              { label: '하늘숨김', mLabel: '하늘', active: hideSkyTokens, toggle: () => setHideSkyTokens(!hideSkyTokens) },
-              { label: '훅자막', mLabel: '훅글', active: viralHookEnabled, toggle: () => setViralHookEnabled(!viralHookEnabled) },
-              { label: '말풍선', mLabel: '말풍', active: comicBubbleEnabled, toggle: () => setComicBubbleEnabled(!comicBubbleEnabled) },
-              { label: '숏컷', mLabel: '숏컷', active: quickCutMode, toggle: () => setQuickCutMode(!quickCutMode) },
-              { label: '무한루프', mLabel: '루프', active: infiniteLoop, toggle: () => setInfiniteLoop(!infiniteLoop) },
-              { label: '로마자', mLabel: '로마', active: globalRomanization, toggle: () => setGlobalRomanization(!globalRomanization) },
-              { label: '글로벌', mLabel: '글로', active: globalAudienceMode, toggle: () => setGlobalAudienceMode(!globalAudienceMode) },
-              { label: '하단설명', mLabel: '설명', active: showStepHud, toggle: () => setShowStepHud(!showStepHud) },
-              { label: '@로고', mLabel: '로고', active: channelWatermarkEnabled, toggle: () => setChannelWatermarkEnabled(!channelWatermarkEnabled) },
+              { label: '하늘숨김', mLabel: '하늘숨김', active: hideSkyTokens, toggle: () => setHideSkyTokens(!hideSkyTokens) },
+              { label: '훅자막', mLabel: '훅자막', active: viralHookEnabled, toggle: () => setViralHookEnabled(!viralHookEnabled) },
+              { label: '말풍선', mLabel: '말풍선', active: comicBubbleEnabled, toggle: () => setComicBubbleEnabled(!comicBubbleEnabled) },
+              { label: '숏컷', mLabel: '숏컷모드', active: quickCutMode, toggle: () => setQuickCutMode(!quickCutMode) },
+              { label: '무한루프', mLabel: '무한루프', active: infiniteLoop, toggle: () => setInfiniteLoop(!infiniteLoop) },
+              { label: '로마자', mLabel: '로마자', active: globalRomanization, toggle: () => setGlobalRomanization(!globalRomanization) },
+              { label: '글로벌', mLabel: '글로벌', active: globalAudienceMode, toggle: () => setGlobalAudienceMode(!globalAudienceMode) },
+              { label: '하단설명', mLabel: '하단설명', active: showStepHud, toggle: () => setShowStepHud(!showStepHud) },
+              { label: '@로고', mLabel: '@로고', active: channelWatermarkEnabled, toggle: () => setChannelWatermarkEnabled(!channelWatermarkEnabled) },
             ].map((item) => (
               <button
                 key={item.label}
@@ -832,7 +831,7 @@ export const ShortsStudioToolbar: React.FC = () => {
                   playCutePop();
                   item.toggle();
                 }}
-                className={`px-0.5 sm:px-1 py-0.5 rounded-none border text-[9.5px] sm:text-[10.5px] cursor-pointer whitespace-nowrap flex items-center justify-center gap-0.5 ${
+                className={`px-1 py-1 sm:py-0.5 rounded-none border text-[10.5px] cursor-pointer whitespace-nowrap flex items-center justify-center gap-0.5 ${
                   item.active
                     ? 'border-[#141B29] bg-[#FFFFFF] text-[#141B29]'
                     : 'border-slate-300 bg-[#FFFFFF] text-slate-500'
@@ -906,7 +905,7 @@ export const ShortsStudioToolbar: React.FC = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-0.5 sm:gap-1">
+          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-7 gap-1">
             {activeCatalog.map((item) => {
               const checked = selectedKeys.includes(item.key);
               return (
@@ -920,7 +919,7 @@ export const ShortsStudioToolbar: React.FC = () => {
                       setCustomSelectedKeys([item.key]);
                     }
                   }}
-                  className={`flex items-center gap-1 sm:gap-1.5 px-1 sm:px-2 py-0.5 sm:py-1 rounded-none border text-[10px] sm:text-xs cursor-pointer transition-colors ${
+                  className={`flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2 py-1 rounded-none border text-[11px] sm:text-xs cursor-pointer transition-colors ${
                     checked
                       ? 'bg-[#FFFFFF] border-[#DC2626] text-[#141B29]'
                       : 'bg-[#FFFFFF] border-slate-300 text-slate-600 hover:border-[#141B29]'
@@ -1419,7 +1418,7 @@ export const ShortsStudioToolbar: React.FC = () => {
               </div>
 
               {showLocalizedMeta && localizedMeta.length > 0 && (
-                <div className="grid grid-cols-2 md:grid-cols-2 gap-1 sm:gap-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                   {localizedMeta.map((loc) => (
                     <div
                       key={loc.lang.code}
@@ -1462,15 +1461,15 @@ export const ShortsStudioToolbar: React.FC = () => {
           </div>
         </div>
       )}
-      {/* Row 3: Compact 1-Line Audio + BGM 3-Step + Intuitive 1x1 Icon Playback & Record Controls */}
-      <div className="pt-0.5 sm:pt-1 border-t border-slate-200 flex items-center justify-between gap-0.5 sm:gap-1">
+      {/* Row 3: Compact 1-Line Audio + Live Status + Intuitive Playback & Record Controls */}
+      <div className="pt-1 border-t border-slate-200 flex items-center justify-between gap-1">
         <div className="flex items-center gap-1">
           <button
             onClick={() => {
               playCutePop();
               setKoreanSpeechEnabled(!koreanSpeechEnabled);
             }}
-            className={`w-7 h-7 flex items-center justify-center rounded-none border text-xs shrink-0 cursor-pointer transition-colors ${
+            className={`w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-none border text-xs shrink-0 cursor-pointer transition-colors ${
               koreanSpeechEnabled
                 ? 'border-[#141B29] bg-[#FFFFFF] text-[#141B29]'
                 : 'border-slate-300 bg-slate-100 text-slate-400'
@@ -1489,6 +1488,10 @@ export const ShortsStudioToolbar: React.FC = () => {
           />
         </div>
 
+        <span className="font-mono-num text-[10.5px] font-bold text-slate-500 truncate px-1">
+          {shortsAspect ? '9:16' : '16:9'} · {playbackSpeed.toFixed(1)}x · {timeline.totalDurationSec.toFixed(0)}s
+        </span>
+
         <div className="flex items-center gap-1">
           <button
             onClick={() => {
@@ -1496,7 +1499,7 @@ export const ShortsStudioToolbar: React.FC = () => {
               if (autoplayActive || introHookActive) stopAutoplay();
               else startAutoplay();
             }}
-            className={`w-7 h-7 flex items-center justify-center rounded-none border text-xs shrink-0 cursor-pointer transition-colors ${
+            className={`w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-none border text-xs shrink-0 cursor-pointer transition-colors ${
               autoplayActive || introHookActive
                 ? 'bg-[#DC2626] border-[#DC2626] text-white hover:bg-[#B91C1C]'
                 : 'bg-[#141B29] border-[#141B29] text-white hover:bg-[#1E293B]'
@@ -1512,7 +1515,7 @@ export const ShortsStudioToolbar: React.FC = () => {
               playCutePop();
               togglePause();
             }}
-            className={`w-7 h-7 flex items-center justify-center rounded-none border text-xs shrink-0 cursor-pointer transition-colors ${
+            className={`w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-none border text-xs shrink-0 cursor-pointer transition-colors ${
               isPaused
                 ? 'bg-[#DC2626] border-[#DC2626] text-white hover:bg-[#B91C1C]'
                 : 'bg-[#FFFFFF] border-[#141B29] text-[#141B29] hover:bg-slate-50'
@@ -1528,7 +1531,7 @@ export const ShortsStudioToolbar: React.FC = () => {
               playCutePop();
               setCleanRecordMode(true);
             }}
-            className="w-7 h-7 flex items-center justify-center rounded-none border border-[#141B29] bg-[#141B29] hover:bg-[#DC2626] hover:border-[#DC2626] text-[#EF4444] hover:text-white shrink-0 cursor-pointer transition-colors"
+            className="w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center rounded-none border border-[#141B29] bg-[#141B29] hover:bg-[#DC2626] hover:border-[#DC2626] text-[#EF4444] hover:text-white shrink-0 cursor-pointer transition-colors"
             title="무버튼 녹화"
             aria-label="무버튼 녹화"
           >

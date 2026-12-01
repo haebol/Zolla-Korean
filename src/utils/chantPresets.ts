@@ -40,6 +40,16 @@ export type ChantHangulGroup =
   | 'daily_phrase'
   | 'pattern_honorific'
   | 'pattern_count_day'
+  | 'ga_expression'
+  | 'meok_expression'
+  | 'ha_expression'
+  | 'bo_expression'
+  | 'jo_expression'
+  | 'manna_expr2'
+  | 'sa_expr2'
+  | 'ilk_expr2'
+  | 'mandeul_expr2'
+  | 'geot_expr2'
   | 'custom';
 
 export type ChantPresetId =
@@ -52,7 +62,9 @@ export type ChantPresetId =
   | 'particles_next_chant'
   | 'particles_tier3_chant'
   | 'daily_verbs_phrases'
-  | 'tense_honorific_chant';
+  | 'tense_honorific_chant'
+  | 'ga_expression_chant'
+  | 'expr2_chant';
 
 export interface ChantPresetOption {
   id: ChantPresetId;
@@ -192,6 +204,36 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
       { id: 'pattern_count_day', label: '숫자·요일 6' },
     ],
   },
+  {
+    id: 'ga_expression_chant',
+    tier: 'next_series',
+    seriesBadge: '시뮬 16 (표현)',
+    label: '🎬 표현 · 용언별 11종 변신 (55)',
+    titleForExport: '표현 · 가다·먹다·하다·보다·좋다 11종 리듬 챈트송 (시뮬 16)',
+    groups: [
+      { id: 'all', label: '전체 55' },
+      { id: 'ga_expression', label: '가다 (11)' },
+      { id: 'meok_expression', label: '먹다 (11)' },
+      { id: 'ha_expression', label: '하다 (11)' },
+      { id: 'bo_expression', label: '보다 (11)' },
+      { id: 'jo_expression', label: '좋다 (11)' },
+    ],
+  },
+  {
+    id: 'expr2_chant',
+    tier: 'next_series',
+    seriesBadge: '시뮬 17 (표현2)',
+    label: '🎬 표현 2 · 부정·가능·의무 (55)',
+    titleForExport: '표현 2 · 만나다·사다·읽다·만들다·걷다 11종 리듬 챈트송 (시뮬 17)',
+    groups: [
+      { id: 'all', label: '전체 55' },
+      { id: 'manna_expr2', label: '만나다 (11)' },
+      { id: 'sa_expr2', label: '사다 (11)' },
+      { id: 'ilk_expr2', label: '읽다 (11)' },
+      { id: 'mandeul_expr2', label: '만들다 (11)' },
+      { id: 'geot_expr2', label: '걷다 (11)' },
+    ],
+  },
 ];
 
 export interface ChantPhrase {
@@ -269,7 +311,7 @@ export const HANGUL_40_SEEDS: Hangul40Seed[] = [
 
   // Sim 4: Compound Vowels (11) — 1:1 with JollamanCompoundVowelSimulation (왜, 원!)
   { char: 'ㅐ', name: '애', sound: '애', word: '개구리', meaningWord: 'frog', meaningName: 'ae', group: 'compound', color: '#16A34A' },
-  { char: 'ㅒ', name: '얘', sound: '얘', word: '얘기', meaningWord: 'Story / Talk', meaningName: 'yae', group: 'compound', color: '#EC4899' },
+  { char: 'ㅒ', name: '얘', sound: '얘', word: '얘기', meaningWord: 'story / talk', meaningName: 'yae', group: 'compound', color: '#EC4899' },
   { char: 'ㅔ', name: '에', sound: '에', word: '게', meaningWord: 'crab', meaningName: 'e', group: 'compound', color: '#EF4444' },
   { char: 'ㅖ', name: '예', sound: '예', word: '계란', meaningWord: 'egg', meaningName: 'ye', group: 'compound', color: '#F59E0B' },
   { char: 'ㅘ', name: '와', sound: '와', word: '사과', meaningWord: 'apple', meaningName: 'wa', group: 'compound', color: '#DC2626' },
@@ -369,7 +411,7 @@ export const PHONOLOGY_SEEDS: ExtraChantSeed[] = [
   { char: '오다', line: '오다 | 오, 아, 와요 | vowel merge · come', meaning: 'vowel merge · come', group: 'regular', color: '#DB2777', sceneKey: 'ㅘ' },
   { char: '주다', line: '주다 | 주, 어, 줘요 | vowel merge · give', meaning: 'vowel merge · give', group: 'regular', color: '#9333EA', sceneKey: 'prop:🎁|줘요' },
   { char: '만들다', line: '만들다 | 만, 들, 만드세요 | ㄹ-drop · make', meaning: 'ㄹ-drop · make', group: 'regular', color: '#7C3AED', sceneKey: 'prop:🛠️|만드세요' },
-  { char: '하다', line: '하다 | 하, 다, 해요 | 하→해 · do', meaning: '하다→해요 · do', group: 'regular', color: '#EA580C', sceneKey: 'prop:⚡|해요' },
+  { char: '하다', line: '하다 | 하, 다, 해요 | 하다→해요 · do', meaning: '하다→해요 · do', group: 'regular', color: '#EA580C', sceneKey: 'prop:⚡|해요' },
 
   // Sim 10: 불규칙 (7종 — 춥다, 듣다, 짓다, 부르다, 파랗다, 푸르다, 푸다)
   { char: '춥다', line: '춥다 | 춥, 다, 추워요 | ㅂ-irreg · cold', meaning: 'ㅂ-irreg · cold', group: 'irregular', color: '#0284C7', sceneKey: 'prop:🥶|추워요' },
@@ -457,6 +499,142 @@ export const TENSE_HONORIFIC_SEEDS: ExtraChantSeed[] = [
   { char: '어제·오늘', line: '어제·오늘 | 어, 제, 어제 / 오, 늘, 내일 | yesterday·today·tomorrow', meaning: '어제·오늘·내일', group: 'pattern_count_day', color: '#9333EA', sceneKey: 'prop:⏳|오늘내일' },
 ];
 
+// Series 16 (NEW): 핵심 용언 5종 × 11 표현 (가다·먹다·하다·보다·좋다 = 55)
+export const GA_EXPRESSION_SEEDS: ExtraChantSeed[] = [
+  // 1. 가다 (11)
+  { char: '가요', line: '가요 | 가, 다, 가요! | Go (Present)', meaning: 'Go (Present)', group: 'ga_expression', color: '#059669', sceneKey: 'prop:🏫|가요' },
+  { char: '갔어요', line: '갔어요 | 갔, 어, 갔어요! | Went (Past)', meaning: 'Went (Past)', group: 'ga_expression', color: '#2563EB', sceneKey: '과거 았/었' },
+  { char: '갈 거예요', line: '갈 거예요 | 갈, 거, 갈 거예요! | Will go (Future)', meaning: 'Will go (Future)', group: 'ga_expression', color: '#7C3AED', sceneKey: '미래 ㄹ래요' },
+  { char: '가자', line: '가자 | 가, 자, 가자! | Let’s go!', meaning: "Let's go!", group: 'ga_expression', color: '#DC2626', sceneKey: 'prop:🚩|가자!' },
+  { char: '가세요', line: '가세요 | 가, 세, 가세요! | Please go', meaning: 'Please go (Polite)', group: 'ga_expression', color: '#0D9488', sceneKey: '-(으)세요' },
+  { char: '가고 싶어요', line: '가고 싶어요 | 가, 고, 가고 싶어요! | Want to go', meaning: 'Want to go', group: 'ga_expression', color: '#EC4899', sceneKey: '-고 싶다' },
+  { char: '가고 있어요', line: '가고 있어요 | 가, 고, 가고 있어요! | Am going now', meaning: 'Am going now', group: 'ga_expression', color: '#F97316', sceneKey: 'prop:🏃|가는중' },
+  { char: '가고', line: '가고 | 가, 고, 마트 가고! | Go and also', meaning: 'Go and also...', group: 'ga_expression', color: '#0284C7', sceneKey: 'prop:➕|가고' },
+  { char: '가면', line: '가면 | 가, 면, 서울 가면! | If you go', meaning: 'If (you) go', group: 'ga_expression', color: '#D97706', sceneKey: 'prop:🔀|가면' },
+  { char: '가서', line: '가서 | 가, 서, 카페 가서! | Go and there', meaning: 'Go & do there', group: 'ga_expression', color: '#16A34A', sceneKey: '마시다' },
+  { char: '가니까', line: '가니까 | 가, 니, 가니까! | Because I go', meaning: 'Because / When going', group: 'ga_expression', color: '#9333EA', sceneKey: 'prop:💡|가니까' },
+
+  // 2. 먹다 (11)
+  { char: '먹어요', line: '먹어요 | 먹, 어, 먹어요! | Eat (Present)', meaning: 'Eat (Present)', group: 'meok_expression', color: '#059669', sceneKey: 'prop:🍚|먹어요' },
+  { char: '먹었어요', line: '먹었어요 | 먹, 었, 먹었어요! | Ate (Past)', meaning: 'Ate (Past)', group: 'meok_expression', color: '#2563EB', sceneKey: 'prop:🍕|먹었어요' },
+  { char: '먹을 거예요', line: '먹을 거예요 | 먹, 을, 먹을 거예요! | Will eat (Future)', meaning: 'Will eat (Future)', group: 'meok_expression', color: '#7C3AED', sceneKey: 'prop:🍗|먹을거예요' },
+  { char: '먹자', line: '먹자 | 먹, 자, 먹자! | Let’s eat!', meaning: "Let's eat!", group: 'meok_expression', color: '#DC2626', sceneKey: 'prop:🍜|먹자!' },
+  { char: '드세요', line: '드세요 | 드, 세, 드세요! | Please eat (Polite)', meaning: 'Please eat (Honorific)', group: 'meok_expression', color: '#0D9488', sceneKey: 'prop:🙇|드세요' },
+  { char: '먹고 싶어요', line: '먹고 싶어요 | 먹, 고, 먹고 싶어요! | Want to eat', meaning: 'Want to eat', group: 'meok_expression', color: '#EC4899', sceneKey: 'prop:💭|먹고파' },
+  { char: '먹고 있어요', line: '먹고 있어요 | 먹, 고, 먹고 있어요! | Am eating now', meaning: 'Am eating now', group: 'meok_expression', color: '#F97316', sceneKey: 'prop:🍰|먹는중' },
+  { char: '먹고', line: '먹고 | 먹, 고, 피자 먹고! | Eat and also', meaning: 'Eat and also...', group: 'meok_expression', color: '#0284C7', sceneKey: 'prop:➕|먹고' },
+  { char: '먹으면', line: '먹으면 | 먹, 으, 먹으면! | If you eat', meaning: 'If (you) eat', group: 'meok_expression', color: '#D97706', sceneKey: 'prop:🔀|먹으면' },
+  { char: '먹어서', line: '먹어서 | 먹, 어, 먹어서! | Ate & so', meaning: 'Ate and so', group: 'meok_expression', color: '#16A34A', sceneKey: 'prop:➡️|먹어서' },
+  { char: '먹으니까', line: '먹으니까 | 먹, 으, 먹으니까! | Because I eat', meaning: 'Because / Since eating', group: 'meok_expression', color: '#9333EA', sceneKey: 'prop:💡|먹으니까' },
+
+  // 3. 하다 (11)
+  { char: '해요', line: '해요 | 하, 여, 해요! | Do (Present)', meaning: 'Do (Present)', group: 'ha_expression', color: '#059669', sceneKey: 'prop:📚|해요' },
+  { char: '했어요', line: '했어요 | 했, 어, 했어요! | Did (Past)', meaning: 'Did (Past)', group: 'ha_expression', color: '#2563EB', sceneKey: 'prop:🏅|했어요' },
+  { char: '할 거예요', line: '할 거예요 | 할, 거, 할 거예요! | Will do (Future)', meaning: 'Will do (Future)', group: 'ha_expression', color: '#7C3AED', sceneKey: 'prop:🚀|할거예요' },
+  { char: '하자', line: '하자 | 하, 자, 하자! | Let’s do!', meaning: "Let's do it!", group: 'ha_expression', color: '#DC2626', sceneKey: 'prop:🚩|하자!' },
+  { char: '하세요', line: '하세요 | 하, 세, 하세요! | Please do', meaning: 'Please do / Be well', group: 'ha_expression', color: '#0D9488', sceneKey: 'prop:🙇|하세요' },
+  { char: '하고 싶어요', line: '하고 싶어요 | 하, 고, 하고 싶어요! | Want to do', meaning: 'Want to do', group: 'ha_expression', color: '#EC4899', sceneKey: 'prop:💭|하고파' },
+  { char: '하고 있어요', line: '하고 있어요 | 하, 고, 하고 있어요! | Am doing now', meaning: 'Am doing now', group: 'ha_expression', color: '#F97316', sceneKey: 'prop:⚡|하는중' },
+  { char: '하고', line: '하고 | 하, 고, 공부 하고! | Do and also', meaning: 'Do and also...', group: 'ha_expression', color: '#0284C7', sceneKey: 'prop:➕|하고' },
+  { char: '하면', line: '하면 | 하, 면, 연습 하면! | If you do', meaning: 'If (you) do', group: 'ha_expression', color: '#D97706', sceneKey: 'prop:🔀|하면' },
+  { char: '해서', line: '해서 | 해, 서, 연습 해서! | Did & so', meaning: 'Did and so', group: 'ha_expression', color: '#16A34A', sceneKey: 'prop:➡️|해서' },
+  { char: '하니까', line: '하니까 | 하, 니, 하니까! | Because I do', meaning: 'Because / Doing it', group: 'ha_expression', color: '#9333EA', sceneKey: 'prop:💡|하니까' },
+
+  // 4. 보다 (11)
+  { char: '봐요', line: '봐요 | 보, 아, 봐요! | Watch (Present)', meaning: 'See / Watch (Present)', group: 'bo_expression', color: '#059669', sceneKey: 'prop:📺|봐요' },
+  { char: '봤어요', line: '봤어요 | 봤, 어, 봤어요! | Saw (Past)', meaning: 'Saw / Watched (Past)', group: 'bo_expression', color: '#2563EB', sceneKey: 'prop:🎇|봤어요' },
+  { char: '볼 거예요', line: '볼 거예요 | 볼, 거, 볼 거예요! | Will watch (Future)', meaning: 'Will watch (Future)', group: 'bo_expression', color: '#7C3AED', sceneKey: 'prop:🚀|볼거예요' },
+  { char: '보자', line: '보자 | 보, 자, 보자! | Let’s watch!', meaning: "Let's watch / See you!", group: 'bo_expression', color: '#DC2626', sceneKey: 'prop:🚩|보자!' },
+  { char: '보세요', line: '보세요 | 보, 세, 보세요! | Please look', meaning: 'Please look', group: 'bo_expression', color: '#0D9488', sceneKey: 'prop:🙇|보세요' },
+  { char: '보고 싶어요', line: '보고 싶어요 | 보, 고, 보고 싶어요! | Miss you / Want to see', meaning: 'Miss you / Want to see', group: 'bo_expression', color: '#EC4899', sceneKey: 'prop:💭|보고파' },
+  { char: '보고 있어요', line: '보고 있어요 | 보, 고, 보고 있어요! | Am watching now', meaning: 'Am watching now', group: 'bo_expression', color: '#F97316', sceneKey: 'prop:🎬|보는중' },
+  { char: '보고', line: '보고 | 보, 고, 영화 보고! | Watch and also', meaning: 'Watch and also...', group: 'bo_expression', color: '#0284C7', sceneKey: 'prop:➕|보고' },
+  { char: '보면', line: '보면 | 보, 면, 그림 보면! | If you see', meaning: 'If (you) see', group: 'bo_expression', color: '#D97706', sceneKey: 'prop:🔀|보면' },
+  { char: '봐서', line: '봐서 | 봐, 서, 반가 와요! | Glad to see', meaning: 'Saw and so', group: 'bo_expression', color: '#16A34A', sceneKey: 'prop:➡️|봐서' },
+  { char: '보니까', line: '보니까 | 보, 니, 보니까! | When I see', meaning: 'When I see in person', group: 'bo_expression', color: '#9333EA', sceneKey: 'prop:💡|보니까' },
+
+  // 5. 좋다 (11 - 형용사)
+  { char: '좋아요', line: '좋아요 | 조, 아, 좋아요! | Good (Present)', meaning: 'Good (Present)', group: 'jo_expression', color: '#059669', sceneKey: 'prop:👍|좋아요' },
+  { char: '좋았어요', line: '좋았어요 | 조, 아, 좋았어요! | Was good (Past)', meaning: 'Was good (Past)', group: 'jo_expression', color: '#2563EB', sceneKey: 'prop:⏮️|좋았어요' },
+  { char: '좋을 거예요', line: '좋을 거예요 | 조, 을, 좋을 거예요! | Will be good', meaning: 'Will be good (Guess)', group: 'jo_expression', color: '#7C3AED', sceneKey: 'prop:🚀|좋을거예요' },
+  { char: '좋네요', line: '좋네요 | 존, 네, 좋네요! | How nice!', meaning: 'Wow, how nice!', group: 'jo_expression', color: '#DC2626', sceneKey: 'prop:🌟|좋네요!' },
+  { char: '좋으세요?', line: '좋으세요? | 조, 으, 좋으세요?! | Are you well?', meaning: 'Is it good? (Polite)', group: 'jo_expression', color: '#0D9488', sceneKey: 'prop:🙇|좋으세요' },
+  { char: '좋아지고 싶어요', line: '좋아지고 싶어요 | 좋, 아, 좋아지고 싶어요! | Want to get better', meaning: 'Want to get better', group: 'jo_expression', color: '#EC4899', sceneKey: 'prop:💭|좋아지고파' },
+  { char: '좋아지고 있어요', line: '좋아지고 있어요 | 좋, 아, 좋아지고 있어요! | Getting better', meaning: 'Is getting better', group: 'jo_expression', color: '#F97316', sceneKey: 'prop:📈|좋아지는중' },
+  { char: '좋고', line: '좋고 | 조, 코, 좋고! | Good and also', meaning: 'Good and also...', group: 'jo_expression', color: '#0284C7', sceneKey: 'prop:➕|좋고[조코]' },
+  { char: '좋으면', line: '좋으면 | 조, 으, 좋으면! | If good', meaning: 'If (it is) good', group: 'jo_expression', color: '#D97706', sceneKey: 'prop:🔀|좋으면' },
+  { char: '좋아서', line: '좋아서 | 조, 아, 좋아서! | Because it is good', meaning: 'Because (it is) good', group: 'jo_expression', color: '#16A34A', sceneKey: 'prop:➡️|좋아서' },
+  { char: '좋으니까', line: '좋으니까 | 조, 으, 좋으니까! | Since it is good', meaning: 'Since it is good', group: 'jo_expression', color: '#9333EA', sceneKey: 'prop:💡|좋으니까' },
+];
+
+// Series 17 (NEW): 생활 표현 5대 대표 용언 × 11종 (만나다·사다·읽다·만들다·걷다 = 55)
+export const EXPR2_SEEDS: ExtraChantSeed[] = [
+  // 1. 만나다 (11)
+  { char: '안 만나요', line: '안 만나요 | 안, 만, 안 만나요! | Don’t meet', meaning: "Don't meet", group: 'manna_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안만나' },
+  { char: '못 만나요', line: '못 만나요 | 몬, 만, 못 만나요! | Can’t meet', meaning: "Can't meet", group: 'manna_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬만나' },
+  { char: '만나지 마세요', line: '만나지 마세요 | 만, 나, 만나지 마! | Please don’t meet', meaning: "Please don't meet", group: 'manna_expr2', color: '#DC2626', sceneKey: '-지 마' },
+  { char: '만날 수 있어요', line: '만날 수 있어요 | 만, 날, 만날 수 있어! | Can meet', meaning: 'Can meet', group: 'manna_expr2', color: '#059669', sceneKey: '할 수' },
+  { char: '만날 수 없어요', line: '만날 수 없어요 | 만, 날, 만날 수 없어! | Cannot meet', meaning: 'Cannot meet', group: 'manna_expr2', color: '#64748B', sceneKey: 'prop:🔒|불가' },
+  { char: '만나 보세요', line: '만나 보세요 | 만, 나, 만나 보세요! | Try meeting', meaning: 'Try meeting', group: 'manna_expr2', color: '#0284C7', sceneKey: 'prop:👀|만나봐' },
+  { char: '만나야 해요', line: '만나야 해요 | 만, 나, 만나야 해요! | Must meet', meaning: 'Must meet', group: 'manna_expr2', color: '#7C3AED', sceneKey: 'prop:📌|필수' },
+  { char: '만나도 돼요', line: '만나도 돼요 | 만, 나, 만나도 돼요! | May meet', meaning: 'May meet', group: 'manna_expr2', color: '#16A34A', sceneKey: 'prop:🙆|오케이' },
+  { char: '만날까요?', line: '만날까요? | 만, 날, 만날까요?! | Shall we meet?', meaning: 'Shall we meet?', group: 'manna_expr2', color: '#D97706', sceneKey: 'prop:❓|만날까?' },
+  { char: '만날래요', line: '만날래요 | 만, 날, 만날래요! | Wanna meet', meaning: 'Wanna meet', group: 'manna_expr2', color: '#EC4899', sceneKey: 'prop:🙋|만날래' },
+  { char: '만나는데', line: '만나는데 | 만, 나, 만나는데! | Meeting (Context)', meaning: "I'm meeting (so...)", group: 'manna_expr2', color: '#4F46E5', sceneKey: 'prop:💬|만나는데' },
+
+  // 2. 사다 (11)
+  { char: '안 사요', line: '안 사요 | 안, 사, 안 사요! | Don’t buy', meaning: "Don't buy", group: 'sa_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안사요' },
+  { char: '못 사요', line: '못 사요 | 몯, 싸, 못 사요! | Can’t buy', meaning: "Can't buy", group: 'sa_expr2', color: '#EA580C', sceneKey: 'prop:🚫|품절' },
+  { char: '사지 마세요', line: '사지 마세요 | 사, 지, 사지 마세요! | Please don’t buy', meaning: "Please don't buy", group: 'sa_expr2', color: '#DC2626', sceneKey: 'prop:🛑|금지' },
+  { char: '살 수 있어요', line: '살 수 있어요 | 살, 수, 살 수 있어요! | Can buy', meaning: 'Can buy', group: 'sa_expr2', color: '#059669', sceneKey: 'prop:💪|살수있어' },
+  { char: '살 수 없어요', line: '살 수 없어요 | 살, 수, 살 수 없어요! | Cannot buy', meaning: 'Cannot buy', group: 'sa_expr2', color: '#64748B', sceneKey: 'prop:🔒|매진' },
+  { char: '사 보세요', line: '사 보세요 | 사, 보, 사 보세요! | Try buying', meaning: 'Try buying', group: 'sa_expr2', color: '#0284C7', sceneKey: 'prop:🛍️|사봐요' },
+  { char: '사야 해요', line: '사야 해요 | 사, 야, 사야 해요! | Must buy', meaning: 'Must buy', group: 'sa_expr2', color: '#7C3AED', sceneKey: 'prop:📌|사야해' },
+  { char: '사도 돼요', line: '사도 돼요 | 사, 도, 사도 돼요! | May buy', meaning: 'May buy', group: 'sa_expr2', color: '#16A34A', sceneKey: 'prop:🙆|사도돼' },
+  { char: '살까요?', line: '살까요? | 살, 까, 살까요?! | Shall we buy?', meaning: 'Shall we buy?', group: 'sa_expr2', color: '#D97706', sceneKey: 'prop:❓|살까?' },
+  { char: '살래요', line: '살래요 | 살, 래, 살래요! | Wanna buy', meaning: 'Wanna buy', group: 'sa_expr2', color: '#EC4899', sceneKey: 'prop:🙋|살래요' },
+  { char: '사는데', line: '사는데 | 사, 는, 사는데! | Buying (Context)', meaning: "I'm buying (so...)", group: 'sa_expr2', color: '#4F46E5', sceneKey: 'prop:💬|사는데' },
+
+  // 3. 읽다 (11 · 겹받침 ㄺ)
+  { char: '안 읽어요', line: '안 읽어요 | 안, 일, 안 읽어요! | Don’t read', meaning: "Don't read [아닐거요]", group: 'ilk_expr2', color: '#E11D48', sceneKey: 'prop:🙅|아닐거요' },
+  { char: '못 읽어요', line: '못 읽어요 | 몬, 닐, 못 읽어요! | Can’t read', meaning: "Can't read [몬닐거요]", group: 'ilk_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬닐거요' },
+  { char: '읽지 마세요', line: '읽지 마세요 | 익, 찌, 읽지 마세요! | Please don’t read', meaning: "Don't read [익찌]", group: 'ilk_expr2', color: '#DC2626', sceneKey: 'prop:🛑|익찌마' },
+  { char: '읽을 수 있어요', line: '읽을 수 있어요 | 일, 글, 읽을 수 있어! | Can read', meaning: 'Can read [일글]', group: 'ilk_expr2', color: '#059669', sceneKey: 'prop:📖|한글술술' },
+  { char: '읽을 수 없어요', line: '읽을 수 없어요 | 일, 글, 읽을 수 없어! | Cannot read', meaning: 'Cannot read', group: 'ilk_expr2', color: '#64748B', sceneKey: 'prop:🔒|불가' },
+  { char: '읽어 보세요', line: '읽어 보세요 | 일, 거, 읽어 보세요! | Try reading', meaning: 'Try reading', group: 'ilk_expr2', color: '#0284C7', sceneKey: 'prop:👀|일거봐' },
+  { char: '읽어야 해요', line: '읽어야 해요 | 일, 거, 읽어야 해요! | Must read', meaning: 'Must read', group: 'ilk_expr2', color: '#7C3AED', sceneKey: 'prop:📌|필독' },
+  { char: '읽어도 돼요', line: '읽어도 돼요 | 일, 거, 읽어도 돼요! | May read', meaning: 'May read', group: 'ilk_expr2', color: '#16A34A', sceneKey: 'prop:🙆|읽어도돼' },
+  { char: '읽을까요?', line: '읽을까요? | 일, 글, 읽을까요?! | Shall we read?', meaning: 'Shall we read?', group: 'ilk_expr2', color: '#D97706', sceneKey: 'prop:❓|읽을까?' },
+  { char: '읽을래요', line: '읽을래요 | 일, 글, 읽을래요! | Wanna read', meaning: 'Wanna read', group: 'ilk_expr2', color: '#EC4899', sceneKey: 'prop:🙋|읽을래' },
+  { char: '읽는데', line: '읽는데 | 잉, 는, 읽는데! | Reading [잉는데]', meaning: 'Reading [잉는데]', group: 'ilk_expr2', color: '#4F46E5', sceneKey: 'prop:💬|잉는데' },
+
+  // 4. 만들다 (11 · ㄹ탈락)
+  { char: '안 만들어요', line: '안 만들어요 | 안, 만, 안 만들어요! | Don’t make', meaning: "Don't make", group: 'mandeul_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안만들어' },
+  { char: '못 만들어요', line: '못 만들어요 | 몬, 만, 못 만들어요! | Can’t make', meaning: "Can't make", group: 'mandeul_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬만들어' },
+  { char: '만들지 마세요', line: '만들지 마세요 | 만, 들, 만들지 마! | Please don’t make', meaning: "Please don't make", group: 'mandeul_expr2', color: '#DC2626', sceneKey: 'prop:🛑|금지' },
+  { char: '만들 수 있어요', line: '만들 수 있어요 | 만, 들, 만들 수 있어! | Can make', meaning: 'Can make (*을❌)', group: 'mandeul_expr2', color: '#059669', sceneKey: 'prop:🧁|만들수있어' },
+  { char: '만들 수 없어요', line: '만들 수 없어요 | 만, 들, 만들 수 없어! | Cannot make', meaning: 'Cannot make', group: 'mandeul_expr2', color: '#64748B', sceneKey: 'prop:🔒|불가' },
+  { char: '만들어 보세요', line: '만들어 보세요 | 만, 드, 만들어 봐! | Try making', meaning: 'Try making', group: 'mandeul_expr2', color: '#0284C7', sceneKey: 'prop:👀|만들어봐' },
+  { char: '만들어야 해요', line: '만들어야 해요 | 만, 드, 만들어야 해! | Must make', meaning: 'Must make', group: 'mandeul_expr2', color: '#7C3AED', sceneKey: 'prop:📌|만들어야' },
+  { char: '만들어도 돼요', line: '만들어도 돼요 | 만, 드, 만들어도 돼! | May make', meaning: 'May make', group: 'mandeul_expr2', color: '#16A34A', sceneKey: 'prop:🙆|만들어도' },
+  { char: '만들까요?', line: '만들까요? | 만, 들, 만들까요?! | Shall we make?', meaning: 'Shall we make?', group: 'mandeul_expr2', color: '#D97706', sceneKey: 'prop:❓|만들까?' },
+  { char: '만들래요', line: '만들래요 | 만, 들, 만들래요! | Wanna make', meaning: 'Wanna make', group: 'mandeul_expr2', color: '#EC4899', sceneKey: 'prop:🙋|만들래' },
+  { char: '만드는데', line: '만드는데 | 만, 드, 만드는데! | Making (ㄹ-drop!)', meaning: 'Making (ㄹ-drop!)', group: 'mandeul_expr2', color: '#4F46E5', sceneKey: 'prop:💬|만드는데' },
+
+  // 5. 걷다 (11 · ㄷ불규칙)
+  { char: '안 걸어요', line: '안 걸어요 | 안, 거, 안 걸어요! | Don’t walk (ㄷ→ㄹ)', meaning: "Don't walk (ㄷ→ㄹ)", group: 'geot_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안걸어요' },
+  { char: '못 걸어요', line: '못 걸어요 | 몬, 꺼, 못 걸어요! | Can’t walk', meaning: "Can't walk", group: 'geot_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬꺼러요' },
+  { char: '걷지 마세요', line: '걷지 마세요 | 걷, 찌, 걷지 마세요! | Keep ㄷ! Don’t walk', meaning: "Keep ㄷ! Don't walk", group: 'geot_expr2', color: '#DC2626', sceneKey: 'prop:🛑|걷찌마' },
+  { char: '걸을 수 있어요', line: '걸을 수 있어요 | 거, 를, 걸을 수 있어! | Can walk (ㄷ→ㄹ)', meaning: 'Can walk (ㄷ→ㄹ)', group: 'geot_expr2', color: '#059669', sceneKey: 'prop:🥾|걸을수있어' },
+  { char: '걸을 수 없어요', line: '걸을 수 없어요 | 거, 를, 걸을 수 없어! | Cannot walk', meaning: 'Cannot walk', group: 'geot_expr2', color: '#64748B', sceneKey: 'prop:🔒|불가' },
+  { char: '걸어 보세요', line: '걸어 보세요 | 거, 러, 걸어 보세요! | Try walking', meaning: 'Try walking (ㄷ→ㄹ)', group: 'geot_expr2', color: '#0284C7', sceneKey: 'prop:👀|걸어봐' },
+  { char: '걸어야 해요', line: '걸어야 해요 | 거, 러, 걸어야 해요! | Must walk', meaning: 'Must walk', group: 'geot_expr2', color: '#7C3AED', sceneKey: 'prop:📌|걸어야' },
+  { char: '걸어도 돼요', line: '걸어도 돼요 | 거, 러, 걸어도 돼요! | May walk', meaning: 'May walk', group: 'geot_expr2', color: '#16A34A', sceneKey: 'prop:🙆|걸어도돼' },
+  { char: '걸을까요?', line: '걸을까요? | 거, 를, 걸을까요?! | Shall we walk?', meaning: 'Shall we walk?', group: 'geot_expr2', color: '#D97706', sceneKey: 'prop:❓|걸을까?' },
+  { char: '걸을래요', line: '걸을래요 | 거, 를, 걸을래요! | Wanna walk', meaning: 'Wanna walk', group: 'geot_expr2', color: '#EC4899', sceneKey: 'prop:🙋|걸을래' },
+  { char: '걷는데', line: '걷는데 | 건, 는, 걷는데! | Keep ㄷ [건는데]', meaning: 'Walking [건는데]', group: 'geot_expr2', color: '#4F46E5', sceneKey: 'prop:💬|건는데' },
+];
+
 const HANGUL_SEED_BY_CHAR = new Map(HANGUL_40_SEEDS.map((s) => [s.char, s]));
 
 const SEEDS_BY_PRESET: Partial<Record<ChantPresetId, Map<string, ExtraChantSeed>>> = {
@@ -467,6 +645,8 @@ const SEEDS_BY_PRESET: Partial<Record<ChantPresetId, Map<string, ExtraChantSeed>
   particles_tier3_chant: new Map(PARTICLE_TIER3_SEEDS.map((s) => [s.char, s])),
   daily_verbs_phrases: new Map(DAILY_VERB_PHRASE_SEEDS.map((s) => [s.char, s])),
   tense_honorific_chant: new Map(TENSE_HONORIFIC_SEEDS.map((s) => [s.char, s])),
+  ga_expression_chant: new Map(GA_EXPRESSION_SEEDS.map((s) => [s.char, s])),
+  expr2_chant: new Map(EXPR2_SEEDS.map((s) => [s.char, s])),
 };
 
 const ALL_EXTRA_SEED_BY_CHAR = new Map<string, ExtraChantSeed>(
@@ -478,6 +658,8 @@ const ALL_EXTRA_SEED_BY_CHAR = new Map<string, ExtraChantSeed>(
     ...PARTICLE_TIER3_SEEDS,
     ...DAILY_VERB_PHRASE_SEEDS,
     ...TENSE_HONORIFIC_SEEDS,
+    ...GA_EXPRESSION_SEEDS,
+    ...EXPR2_SEEDS,
   ].map((s) => [s.char, s])
 );
 
@@ -491,6 +673,8 @@ export function buildPresetText(presetId: ChantPresetId): string {
   if (presetId === 'particles_tier3_chant') return PARTICLE_TIER3_SEEDS.map((s) => s.line).join('\n');
   if (presetId === 'daily_verbs_phrases') return DAILY_VERB_PHRASE_SEEDS.map((s) => s.line).join('\n');
   if (presetId === 'tense_honorific_chant') return TENSE_HONORIFIC_SEEDS.map((s) => s.line).join('\n');
+  if (presetId === 'ga_expression_chant') return GA_EXPRESSION_SEEDS.map((s) => s.line).join('\n');
+  if (presetId === 'expr2_chant') return EXPR2_SEEDS.map((s) => s.line).join('\n');
 
   return HANGUL_40_SEEDS.map((s) => {
     if (presetId === 'hangul40_names') {

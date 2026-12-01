@@ -570,6 +570,23 @@ export function cancelChantTts(): void {
   }
 }
 
+const JAMO_SPOKEN_NAMES: Record<string, string> = {
+  ㄱ: '기역',
+  ㄴ: '니은',
+  ㄷ: '디귿',
+  ㄹ: '리을',
+  ㅁ: '미음',
+  ㅂ: '비읍',
+  ㅅ: '시옷',
+  ㅇ: '이응',
+  ㅈ: '지읒',
+  ㅊ: '치읓',
+  ㅋ: '키읔',
+  ㅌ: '티읕',
+  ㅍ: '피읖',
+  ㅎ: '히읗',
+};
+
 /**
  * Speaks a crisp staccato token on Beats 1, 2, or 3 so it wraps cleanly inside beatDurationSec.
  */
@@ -581,10 +598,11 @@ export function speakChantBeatToken(
   if (!isKoreanSpeechEnabled() || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return;
   }
-  // Strip bracket/arrow notation (e.g. "[한구거]", "👏", "→") so Korean TTS reads pure syllables cleanly
+  // Strip bracket/arrow notation (e.g. "[한구거]", "👏", "→") and normalize brand/jamo tokens
   const clean = token
     .replace(/j-man/gi, '제이맨')
-    .replace(/[[\]()→<>]/g, ' ')
+    .replace(/받침\s*([ㄱ-ㅎ])/g, (_, j: string) => `받침 ${JAMO_SPOKEN_NAMES[j] ?? j}`)
+    .replace(/[[\]()→<>~·]/g, ' ')
     .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -597,11 +615,22 @@ export function speakChantBeatToken(
     const utt = new SpeechSynthesisUtterance(clean);
     utt.lang = 'ko-KR';
 
-    // Fit cleanly inside 1 beat slot (short fast punchy delivery)
+    // Fit cleanly inside 1 beat slot (scale faster for longer phrases so Beat 4 clap stays clean)
+    const compactLen = clean.replace(/\s+/g, '').length;
     const lengthFactor =
-      clean.length >= 4 ? 1.42 : clean.length === 3 ? 1.28 : clean.length === 2 ? 1.15 : 1.05;
-    const tempoFactor = Math.max(0.9, Math.min(1.65, 0.58 / Math.max(0.32, beatDurationSec)));
-    utt.rate = Math.max(0.95, Math.min(2.15, lengthFactor * tempoFactor));
+      compactLen >= 7
+        ? 1.75
+        : compactLen >= 5
+        ? 1.58
+        : compactLen >= 4
+        ? 1.42
+        : compactLen === 3
+        ? 1.28
+        : compactLen === 2
+        ? 1.15
+        : 1.05;
+    const tempoFactor = Math.max(0.9, Math.min(1.68, 0.58 / Math.max(0.32, beatDurationSec)));
+    utt.rate = Math.max(0.95, Math.min(2.35, lengthFactor * tempoFactor));
     // Subtle musical pitch rise on beats 1 -> 2 -> 3
     utt.pitch = beatIndex0to2 === 0 ? 1.02 : beatIndex0to2 === 1 ? 1.08 : 1.0;
 

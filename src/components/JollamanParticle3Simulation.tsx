@@ -28,7 +28,7 @@ import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
 
 type Particle3RuleKind = 'batchim' | 'meaning';
 
-interface Particle3Episode extends DecisionTheatrePrompt, Omit<ParticleTheaterEpisodeBase, 'id'> {
+export interface Particle3Episode extends DecisionTheatrePrompt, Omit<ParticleTheaterEpisodeBase, 'id'> {
   id:
     | 'ui-possessive'
     | 'irang-batchim'
@@ -63,7 +63,7 @@ interface Particle3Episode extends DecisionTheatrePrompt, Omit<ParticleTheaterEp
   breakdown: ParticleBreakdownConfig;
 }
 
-const PARTICLE3_EPISODES: Particle3Episode[] = [
+export const PARTICLE3_EPISODES: Particle3Episode[] = [
   {
     id: 'ui-possessive',
     epNum: 1,

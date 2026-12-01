@@ -18,6 +18,111 @@ const FINAL_CONSONANTS = [
   'k', 't', 'p', 't',
 ];
 
+const WORD_ROMAN_OVERRIDES: Record<string, string> = {
+  // Double batchim & Batchim 2 canonical / exception readings
+  여덟: 'yeo-deol',
+  밟다: 'bap-tta',
+  읽고: 'il-kko',
+  많아: 'ma-na',
+  많고: 'man-ko',
+  많다: 'man-ta',
+  많네: 'man-ne',
+  앉다: 'an-tta',
+  않다: 'an-ta',
+  짧다: 'jjal-tta',
+  외곬: 'oe-gol',
+  핥다: 'hal-tta',
+  싫어: 'si-reo',
+  싫다: 'sil-ta',
+  없다: 'eop-tta',
+  닭: 'dak',
+  굶다: 'gum-tta',
+  읊다: 'eup-tta',
+  부엌: 'bu-eok',
+  밖: 'bak',
+  밭: 'bat',
+  옷: 'ot',
+  있다: 'it-tta',
+  낮: 'nat',
+  꽃: 'kkot',
+  히읗: 'hi-eut',
+  숲: 'sup',
+  몫: 'mok',
+  // Phonology 1 & 2 & Addition
+  먹어: 'meo-geo',
+  앉아: 'an-ja',
+  축하: 'chu-ka',
+  좋다: 'jo-ta',
+  입학: 'i-pak',
+  잊히다: 'i-chi-da',
+  학교: 'hak-kkyo',
+  국밥: 'guk-ppap',
+  잡자: 'jap-jja',
+  신고: 'sin-kko',
+  갈등: 'gal-tteung',
+  '할 수': 'hal-ssu',
+  국물: 'gung-mul',
+  닫는다: 'dan-neun-da',
+  입니다: 'im-ni-da',
+  강릉: 'gang-neung',
+  연락: 'yeol-lak',
+  설날: 'seol-lal',
+  같이: 'ga-chi',
+  굳이: 'gu-ji',
+  좋아: 'jo-a',
+  넣어: 'neo-eo',
+  콧물: 'kon-mul',
+  촛불: 'cho-ppul',
+  깻잎: 'kkaen-nip',
+  한여름: 'han-nyeo-reum',
+  색연필: 'saeng-nyeon-pil',
+  서울역: 'seo-ul-lyeok',
+  // Regular, Irregular, Daily Life, K-Pattern, Particles
+  잡아요: 'ja-ba-yo',
+  먹어요: 'meo-geo-yo',
+  먹었어요: 'meo-geo-sseo-yo',
+  들어요: 'deu-reo-yo',
+  지어요: 'ji-eo-yo',
+  불러요: 'bul-leo-yo',
+  갈래요: 'gal-lae-yo',
+  빨라요: 'ppal-la-yo',
+  좋아해요: 'jo-a-hae-yo',
+  감사합니다: 'gam-sa-ham-ni-da',
+  괜찮아요: 'gwaen-cha-na-yo',
+  맛있어요: 'ma-si-sseo-yo',
+  싶어요: 'si-peo-yo',
+  앉으세요: 'an-jeu-se-yo',
+  받았어요: 'ba-da-sseo-yo',
+  집에: 'ji-be',
+  집으로: 'ji-beu-ro',
+  공원에서: 'gong-wo-ne-seo',
+  괴물이: 'goe-mu-ri',
+  괴물을: 'goe-mu-reul',
+  괴물아: 'goe-mu-ra',
+  수박이랑: 'su-ba-gi-rang',
+  거북이보다: 'geo-bu-gi-bo-da',
+  'J-man은': 'J-man-eun',
+  'J-man의': 'J-man-ui',
+  일요일: 'i-ryo-il',
+  안녕하세요: 'an-nyeong-ha-se-yo',
+  울지: 'ul-ji',
+  가지: 'ga-ji',
+  주세요: 'ju-se-yo',
+  마셔요: 'ma-syeo-yo',
+  하나: 'ha-na',
+  여섯: 'yeo-seot',
+  있어: 'i-sseo',
+  없어: 'eop-sseo',
+  좋: 'jo',
+  넣: 'neo',
+  있: 'it',
+  앉: 'an',
+  많: 'man',
+  밟: 'bap',
+  읽: 'ik',
+  없: 'eop',
+};
+
 const STANDALONE_JAMO_ROMAN: Record<string, string> = {
   ㄱ: 'g/k', ㄲ: 'kk', ㄴ: 'n', ㄷ: 'd/t', ㄸ: 'tt', ㄹ: 'r/l',
   ㅁ: 'm', ㅂ: 'b/p', ㅃ: 'pp', ㅅ: 's', ㅆ: 'ss', ㅇ: 'ng',
@@ -28,8 +133,43 @@ const STANDALONE_JAMO_ROMAN: Record<string, string> = {
   ㅚ: 'oe', ㅝ: 'wo', ㅞ: 'we', ㅟ: 'wi', ㅢ: 'ui',
   ㄳ: 'k', ㄵ: 'n', ㄶ: 'n', ㄺ: 'k', ㄻ: 'm', ㄼ: 'l',
   ㄽ: 'l', ㄾ: 'l', ㄿ: 'p', ㅀ: 'l', ㅄ: 'p',
-  여덟: 'yeo-deol', 밟다: 'bap-tta', 읽고: 'il-kko', 많아: 'ma-na', 많고: 'man-ko',
 };
+
+function romanizeToken(token: string): string {
+  const cleanTok = token.replace(/[.,!?~·"“”'‘’()]/g, '').trim();
+  if (!cleanTok) return '';
+  if (WORD_ROMAN_OVERRIDES[cleanTok]) return WORD_ROMAN_OVERRIDES[cleanTok];
+
+  const parts: string[] = [];
+  let idx = 0;
+  let prevFin = -1;
+  while (idx < cleanTok.length) {
+    if (cleanTok.slice(idx, idx + 5).toLowerCase() === 'j-man') {
+      parts.push('J-man');
+      prevFin = -1;
+      idx += 5;
+      continue;
+    }
+    const ch = cleanTok[idx];
+    const code = ch.charCodeAt(0);
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      const offset = code - 0xac00;
+      const ini = Math.floor(offset / (21 * 28));
+      const med = Math.floor((offset % (21 * 28)) / 28);
+      const fin = offset % 28;
+      // Revised Romanization: ㄹ + ㄹ liquidization is always 'll' (l-l), not 'l-r'
+      const iniRom = prevFin === 8 && ini === 5 ? 'l' : INITIAL_CONSONANTS[ini];
+      parts.push(`${iniRom}${MEDIAL_VOWELS[med]}${FINAL_CONSONANTS[fin]}`);
+      prevFin = fin;
+    } else if (STANDALONE_JAMO_ROMAN[ch]) {
+      parts.push(STANDALONE_JAMO_ROMAN[ch]);
+      prevFin = -1;
+    }
+    idx += 1;
+  }
+
+  return parts.join('-').replace(/^-|-$/g, '');
+}
 
 /**
  * Converts Hangul syllables or Jamo into clean Revised Romanization for global learners.
@@ -37,49 +177,43 @@ const STANDALONE_JAMO_ROMAN: Record<string, string> = {
 export function romanizeKorean(input: string): string {
   const cleaned = input.replace(/[[\]]/g, '').trim();
   if (!cleaned) return '';
+  if (WORD_ROMAN_OVERRIDES[cleaned]) return WORD_ROMAN_OVERRIDES[cleaned];
 
-  const parts: string[] = [];
-  let idx = 0;
-  while (idx < cleaned.length) {
-    if (cleaned.slice(idx, idx + 5).toLowerCase() === 'j-man') {
-      parts.push('J-man');
-      idx += 5;
-      continue;
-    }
-    const ch = cleaned[idx];
-    const code = ch.charCodeAt(0);
-    if (code >= 0xac00 && code <= 0xd7a3) {
-      const offset = code - 0xac00;
-      const ini = Math.floor(offset / (21 * 28));
-      const med = Math.floor((offset % (21 * 28)) / 28);
-      const fin = offset % 28;
-      parts.push(`${INITIAL_CONSONANTS[ini]}${MEDIAL_VOWELS[med]}${FINAL_CONSONANTS[fin]}`);
-    } else if (STANDALONE_JAMO_ROMAN[ch]) {
-      parts.push(STANDALONE_JAMO_ROMAN[ch]);
-    } else if (ch === ' ') {
-      parts.push(' ');
-    }
-    idx += 1;
-  }
-
-  return parts
-    .join('-')
-    .replace(/- -/g, ' ')
-    .replace(/^-|-$/g, '');
+  return cleaned
+    .split(/\s+/)
+    .map((tok) => romanizeToken(tok))
+    .filter(Boolean)
+    .join(' ');
 }
 
 const RULE_BADGE_EN: Record<string, string> = {
   // Series 8
   연음: 'Liaison',
   축약: 'Aspiration',
+  '거센소리(ㄱ+ㅎ)': 'Aspiration (ㄱ+ㅎ→ㅋ)',
+  '거센소리(ㅎ+ㄷ)': 'Aspiration (ㅎ+ㄷ→ㅌ)',
+  '거센소리(ㅂ+ㅎ)': 'Aspiration (ㅂ+ㅎ→ㅍ)',
+  '거센소리(ㅈ+ㅎ)': 'Aspiration (ㅈ+ㅎ→ㅊ)',
   'ㅡ탈락': "'ㅡ' Vowel Drop",
   'ㅏ탈락': "'ㅏ' Vowel Drop",
   모음축약: 'Vowel Contraction',
   된소리: 'Tensification',
+  '된소리(장애음)': 'Obstruent Tensification',
+  '된소리(어간 ㄴ/ㅁ)': 'Stem ㄴ/ㅁ Tensification',
+  '된소리(한자어 ㄹ)': 'Sino-Korean ㄹ Tensification',
+  '된소리(관형사형 ㄹ)': 'Determiner ㄹ Tensification',
   // Series 9
   비음화: 'Nasalization',
+  '비음화(ㄱ→ㅇ)': 'Nasalization (ㄱ→ㅇ)',
+  '비음화(ㄷ→ㄴ)': 'Nasalization (ㄷ→ㄴ)',
+  '비음화(ㅂ→ㅁ)': 'Nasalization (ㅂ→ㅁ)',
+  'ㄹ의 비음화': 'ㄹ-Nasalization (ㄹ→ㄴ)',
   유음화: 'Liquidization',
+  '유음화(ㄴ+ㄹ)': 'Liquidization (ㄴ+ㄹ→ㄹㄹ)',
+  '유음화(ㄹ+ㄴ)': 'Liquidization (ㄹ+ㄴ→ㄹㄹ)',
   구개음화: 'Palatalization',
+  '구개음화(ㅌ)': 'Palatalization (ㅌ→ㅊ)',
+  '구개음화(ㄷ)': 'Palatalization (ㄷ→ㅈ)',
   ㅎ탈락: "'ㅎ' Drop",
   'ㅎ탈락+연음': "'ㅎ' Drop + Liaison",
   // Series 10
@@ -91,14 +225,129 @@ const RULE_BADGE_EN: Record<string, string> = {
   ㅎ불규칙: 'ㅎ-Irregular',
   ㄹ탈락: 'ㄹ-Drop',
   여불규칙: '여-Irregular',
-  // Series 11
+  // Series 11 (Addition)
   사잇소리: 'Saitsori (Tensing)',
+  '사잇소리 비음화': 'Saitsori Nasalization',
+  '사잇소리 된소리': 'Saitsori Tensification',
+  '사잇소리+ㄴ첨가': 'Saitsori + ㄴ-Insertion',
   ㄴ첨가: 'ㄴ-Insertion',
+  'ㄴ첨가+비음화': 'ㄴ-Insertion + Nasalization',
+  'ㄴ첨가+유음화': 'ㄴ-Insertion + Liquidization',
   거라불규칙: '거라-Irregular',
   러불규칙: '러-Irregular',
   우불규칙: '우-Irregular',
   두음법칙: 'Initial Sound Law',
-  // Series 12: Korean Particles
+  // Series 17 (Regular Conjugation)
+  '모음조화(ㅏ/ㅗ)': 'Vowel Harmony (ㅏ/ㅗ→아요)',
+  '모음조화(ㅓ/ㅜ 등)': 'Vowel Harmony (Other→어요)',
+  '동모음(ㅏ) 탈락': 'Same Vowel ㅏ-Drop',
+  '동모음(ㅓ) 탈락': 'Same Vowel ㅓ-Drop',
+  'ㅡ탈락(ㅏ)': "'ㅡ' Drop (+아요)",
+  'ㅡ탈락(ㅓ)': "'ㅡ' Drop (+어요)",
+  '모음축약(ㅗ+ㅏ)': 'Vowel Merge (ㅗ+ㅏ→ㅘ)',
+  '모음축약(ㅜ+ㅓ)': 'Vowel Merge (ㅜ+ㅓ→ㅝ)',
+  '여(하다) 활용': '하다 → 해요 Rule',
+  // Series 18 (Korean Expressions across 9 predicates)
+  '현재·습관': 'Present / Everyday',
+  '현재·축약': 'Present (Contraction)',
+  '현재·받침O': 'Present (Final Cons. + -어요)',
+  '현재·탈락': 'Present (Vowel Drop)',
+  '현재·ㅎ묵음': 'Present (Silent ㅎ)',
+  '현재·ㅡ탈락': 'Present (ㅡ Drop)',
+  '여불규칙·현재': 'Present (여 Irregular)',
+  '과거·완료': 'Past Tense (-았/었어요)',
+  '과거·ㅡ탈락': 'Past Tense (ㅡ Drop)',
+  '미래·계획': 'Future Plan (-(으)ㄹ 거예요)',
+  '미래·예측': 'Future Prediction',
+  '미래·받침-을': 'Future (Final Cons. + -을)',
+  '미래·다짐': 'Future Promise',
+  '미래·추측': 'Future Guess',
+  '청유·함께': "Casual Let's (-자)",
+  '청유·약속': "Casual Let's / See you",
+  '청유·파이팅': "Casual Let's Do It!",
+  '형용사·감탄': 'Adjective Exclamation (-네요!)',
+  '존댓말·배웅': 'Polite Honorific (-세요)',
+  '존댓말·초대': 'Polite Welcome (-세요)',
+  '존댓말·권유': 'Polite Offer (-세요)',
+  '존댓말·추천': 'Polite Recommendation',
+  '존댓말·인사': 'Polite Greeting (-세요)',
+  '존댓말·안부': 'Polite Question (-으세요?)',
+  '존댓말·칭찬': 'Polite Compliment (-세요)',
+  '높임·특수어휘': 'Special Honorific Word',
+  '소망·희망': 'Want To (-고 싶어요)',
+  '소망·그리움': 'Want / Miss You (-고 싶어요)',
+  '형용사·소망': 'Want to Become (-아/어지고 싶어요)',
+  '현재·진행': 'Happening Now (-고 있어요)',
+  '형용사·변화진행': 'Getting... (-아/어지고 있어요)',
+  '나열·연결': 'And Also (-고)',
+  '나열·[조코]': 'And Also ([조코])',
+  '조건·가정': 'If (-(으)면)',
+  '조건·받침-으': 'If (Final Cons. + -으면)',
+  '순서·목적': 'Do & Then (-아/어서)',
+  '순서·이유': 'Sequence / Reason (-아/어서)',
+  '이유·순서': 'Reason / Sequence (-아/어서)',
+  '이유·결과': 'Reason / Result (-아/어서)',
+  '이유·감정': 'Reason / Feeling (-아/어서)',
+  '이유·ㅡ탈락': 'Reason (ㅡ Drop + -어서)',
+  '이유·발견': 'Because / Discovery (-(으)니까)',
+  '이유·추천': 'Since / Recommend (-(으)니까)',
+  '이유·감탄': 'Because / Admire (-니까)',
+  // Series 19 (Daily Expressions 2 across 9 predicates)
+  '의지 부정(안)': "Choice Negation (안 ~)",
+  '의지 부정·연음': "Negation + Liaison (안 ~)",
+  '의지 부정·ㅡ탈락': "Negation + 'ㅡ' Drop (안 ~)",
+  'ㄷ불규칙(안 걸어요)': 'ㄷ-Irregular Negation (안 걸어요)',
+  '짧은 부정(안)': 'Short Negation (안 ~)',
+  '능력 부정(못)': "Ability Negation (못 ~)",
+  '불가능(못)': "Can't (못 ~)",
+  '불가능(못 걸어요)': "Can't Walk (ㄷ→ㄹ)",
+  '긴 부정(형용사 못❌)': 'Adjective Negation (-지 않아요)',
+  '금지(-지 마세요)': "Prohibition (-지 마세요)",
+  '금지·[익찌]': "Prohibition ([익찌])",
+  '자음 앞 ㄷ유지!': 'Keep ㄷ Before Consonant',
+  '따뜻한 당부(-지 마세요)': "Warm Wish (-지 마세요)",
+  '가능(-(으)ㄹ 수)': 'Ability (-(으)ㄹ 수 있어요)',
+  '가능·받침-을': 'Ability (Cons. + -을 수)',
+  'ㄹ받침 함정(-ㄹ 수)': 'ㄹ-Stem Trap (만들 수)',
+  'ㄷ→ㄹ(-을 수 있어요)': 'ㄷ→ㄹ Ability (걸을 수)',
+  'ㄹ받침 가능': 'ㄹ-Stem Ability (놀 수)',
+  '가능성 추측(-ㄹ 수)': 'Possibility (-(으)ㄹ 수)',
+  '불가능(수 없어요)': "Cannot (-(으)ㄹ 수 없어요)",
+  '불가능(을 수 없)': "Cannot (-을 수 없어요)",
+  '불가능(걸을 수 없)': 'Cannot Walk (ㄷ→ㄹ)',
+  '강한 부인(-ㄹ 리 없어요)': "Can't Possibly (-ㄹ 리 없어요)",
+  '시도(-아 보세요)': 'Try Doing (-아 보세요)',
+  '시도(-어 보세요)': 'Try Doing (-어 보세요)',
+  '시도(-워 보세요)': 'Try Learning (ㅜ+ㅓ→ㅝ)',
+  '시도(걸어 보세요)': 'Try Walking (ㄷ→ㄹ)',
+  '추측(-아 보여요)': 'Looks Like (-아 보여요)',
+  '의무(-아야 해요)': 'Must / Have To (-아야 해요)',
+  '의무(-어야 해요)': 'Must / Have To (-어야 해요)',
+  '의무(-워야 해요)': 'Must Learn (ㅜ+ㅓ→ㅝ)',
+  '의무(걸어야 해요)': 'Must Walk (ㄷ→ㄹ)',
+  '당부·의무(아파야)': 'Must Stay Well',
+  '허락(-아도 돼요)': 'Permission (-아도 돼요)',
+  '허락(-어도 돼요)': 'Permission (-어도 돼요)',
+  '허락(-워도 돼요)': 'Permission (ㅜ+ㅓ→ㅝ)',
+  '허락(걸어도 돼요)': 'Okay to Walk (ㄷ→ㄹ)',
+  '양보(-아도 돼요)': 'Concession (-아도 돼요)',
+  '제안(-(으)ㄹ까요)': 'Suggestion (-(으)ㄹ까요?)',
+  '제안(-을까요?)': 'Suggestion (-을까요?)',
+  '제안(걸을까요?)': 'Shall We Walk? (ㄷ→ㄹ)',
+  'ㄹ탈락(-까요?)': 'ㄹ-Stem Suggestion (-ㄹ까요?)',
+  '걱정 질문(-ㄹ까요?)': 'Worried Question (-ㄹ까요?)',
+  '의지(-(으)ㄹ래요)': 'Intention (-(으)ㄹ래요)',
+  '의지(-을래요)': 'Intention (-을래요)',
+  '의지(-래요)': 'ㄹ-Stem Intention (-래요)',
+  '의지(걸을래요)': 'Intention to Walk (ㄷ→ㄹ)',
+  '소망(-고 싶어요)': 'Wish (-고 싶어요)',
+  '배경(-는데)': 'Background Context (-는데)',
+  '배경·[잉는데]': 'Context ([잉는데])',
+  'ㄴ앞 ㄹ탈락!(드는데)': 'ㄹ-Drop Before ㄴ (만드는데)',
+  'ㄴ앞 ㄹ탈락!(노는데)': 'ㄹ-Drop Before ㄴ (노는데)',
+  '자음 앞 ㄷ유지![건는데]': 'Keep ㄷ ([건는데])',
+  '형용사(-ㄴ데요!)': 'Adjective Context (-ㄴ데요)',
+  // Series 12 & 13: Korean Particles
   '주제 조사 은/는': 'Topic Particle (은/는)',
   '주격 조사 이/가': 'Subject Particle (이/가)',
   '목적격 조사 을/를': 'Object Particle (을/를)',
@@ -111,10 +360,54 @@ const RULE_BADGE_EN: Record<string, string> = {
   'ㄹ받침 함정 → 로!': 'ㄹ-Trap → 로!',
   '시간·거리 부터~까지': 'From ~ Until (부터~까지)',
   '추가 도 · 단독 만': 'Also(도) · Only(만)',
+  '📍 To Place · 에': 'To Place (에)',
+  '📍 To Place': 'To Place (에)',
+  '🏃 Action Place · 에서': 'Action Place (에서)',
+  '🏃 Action Place': 'Action Place (에서)',
+  '👤 To Person · 한테': 'To Someone (한테)',
+  '👤 To Person': 'To Someone (한테)',
+  '🔤 Vowel + 로': 'Vowel + 로',
+  '🔤 Vowel Ending': 'Vowel Ending',
+  '🧱 Batchim + 으로': 'Batchim + 으로',
+  '🧱 Batchim Rule': 'Batchim Rule',
+  '⚠️ ㄹ Batchim + 로': 'ㄹ-Batchim + 로!',
+  '⚠️ ㄹ Batchim Trap': 'ㄹ-Batchim Trap',
+  '⏱️ Start 부터 ~ End 까지': 'From(부터) ~ Until(까지)',
+  '⏱️ Start vs End': 'From ~ Until',
+  '➕ Also 도 · 🎯 Only 만': 'Also(도) · Only(만)',
+  '🎯 Only VIP': 'Only(만) VIP',
+  // Series 14 & 15: Daily Life & K-Pattern
   '필수 동사': 'Essential Korean Verb',
+  '필수 동사 (go)': 'Essential Verb (Go)',
+  '필수 동사 (come)': 'Essential Verb (Come)',
+  '필수 동사 (eat)': 'Essential Verb (Eat)',
+  '필수 동사 (drink)': 'Essential Verb (Drink)',
+  '필수 동사 (sleep)': 'Essential Verb (Sleep)',
+  '필수 동사 (watch)': 'Essential Verb (Watch)',
+  '필수 동사 (give)': 'Essential Verb (Give)',
+  '필수 동사 (like)': 'Essential Verb (Like)',
   '생존 회화': 'Survival Korean Phrase',
+  '생존 회화 (hello)': 'Survival Phrase (Hello)',
+  '생존 회화 (thanks)': 'Survival Phrase (Thanks)',
+  '생존 회화 (sorry)': 'Survival Phrase (Sorry)',
+  '생존 회화 (okay)': 'Survival Phrase (Okay)',
+  '생존 회화 (how much)': 'Survival Phrase (How much?)',
+  '생존 회화 (delicious)': 'Survival Phrase (Delicious)',
+  '생존 회화 (hungry)': 'Survival Phrase (Hungry)',
+  '생존 회화 (love)': 'Survival Phrase (Love)',
   '만능 K-패턴': 'Essential K-Pattern',
+  '만능 K-패턴 (과거)': 'K-Pattern · Past (았/었)',
+  '만능 K-패턴 (미래)': 'K-Pattern · Future (ㄹ래요)',
+  '만능 K-패턴 (희망)': 'K-Pattern · Want to (-고 싶다)',
+  '만능 K-패턴 (금지)': 'K-Pattern · Don’t (-지 마)',
+  '만능 K-패턴 (부정)': 'K-Pattern · Negation (안)',
+  '만능 K-패턴 (존댓말)': 'K-Pattern · Polite (-(으)세요)',
   '숫자·요일': 'Korean Numbers & Days',
+  '숫자·요일 (고유어)': 'Native Numbers (1~6)',
+  '숫자·요일 (한자어)': 'Sino Numbers (1~6)',
+  '숫자·요일 (주초)': 'Mon · Tue · Wed',
+  '숫자·요일 (주말)': 'Thu · Fri · Sat · Sun',
+  '숫자·요일 (시간)': 'Yesterday · Today · Tomorrow',
   // Batchim labels
   '[ㄱ] 대표음': 'Final [k] Sound',
   '[ㄴ] 대표음': 'Final [n] Sound',
@@ -213,6 +506,20 @@ export function buildViralHookCopy(
       tag: '📐 용언 규칙 활용 퀴즈',
       question: `‘${key}’ + 아요/어요 = 어떻게 말할까?`,
       enQuestion: `How to conjugate "${key}" politely?! 🤔`,
+    };
+  }
+  if (seriesNum === 18) {
+    return {
+      tag: '🎬 한국어 핵심 표현',
+      question: `표현 ‘${key}’, 언제 쓰는 말일까?`,
+      enQuestion: `When do Koreans say "${key}"?! 🤔`,
+    };
+  }
+  if (seriesNum === 19) {
+    return {
+      tag: '🚦 생활 필수 표현 2',
+      question: `표현 ‘${key}’, 언제 어떻게 말할까?`,
+      enQuestion: `How & when do Koreans say "${key}"?! 🤔`,
     };
   }
   if (seriesNum === 12) {
@@ -379,6 +686,18 @@ export function buildIntroHookDefaults(
         titleKo: '모음조화·축약·탈락 규칙 활용 1초 컷!',
         subtitle: 'Conjugate fast! ⚡',
       };
+    case 18:
+      return {
+        title: '1 Verb 가다\n11 Real Expressions! 🎬',
+        titleKo: '가다 하나로 끝내는 한국어 11대 핵심 표현!',
+        subtitle: 'Time · Mood · Logic! 🚀',
+      };
+    case 19:
+      return {
+        title: '안 vs 못 & ㄷ·ㄹ Traps!\n11 Daily Expressions 🚦',
+        titleKo: '안·못·금지·가능·의무 생활 표현 11종 1초 컷!',
+        subtitle: 'Negative · Ability · Social! 💥',
+      };
     case 99:
       return {
         title: 'Tap the Beat!\nSpeak Fast! 🥁',
@@ -451,7 +770,10 @@ function getRuleImpactLine(ruleBadge: string): string {
   if (ruleBadge.includes('탈락')) return '사라졌어!';
   if (ruleBadge.includes('연음')) return '내 자리야!';
   if (ruleBadge.includes('축약') && ruleBadge.includes('모음')) return '합체 완료!';
-  if (ruleBadge.includes('축약')) return '종이장 됐다!';
+  if (ruleBadge.includes('축약') || ruleBadge.includes('거센소리')) return '거센소리 펑!';
+  if (ruleBadge.includes('모음조화')) return '모음 짝꿍 착!';
+  if (ruleBadge.includes('동모음')) return '중복 모음 쏙!';
+  if (ruleBadge.includes('여(하다)')) return '하 → 해 변신!';
   if (ruleBadge.includes('된소리')) return '쌍자음 변신!';
   if (ruleBadge.includes('비음화')) return '콧소리 킁킁!';
   if (ruleBadge.includes('유음화')) return '혀가 흐물~';
@@ -480,6 +802,16 @@ function getRuleImpactLine(ruleBadge: string): string {
   if (ruleBadge.includes('생존 회화')) return '진짜 한국어 1초 컷!';
   if (ruleBadge.includes('K-패턴')) return '치트키 발동!';
   if (ruleBadge.includes('숫자·요일')) return '1초 만에 세기!';
+  if (ruleBadge.includes('의지 부정') || ruleBadge.includes('짧은 부정')) return '노노! 안 해!';
+  if (ruleBadge.includes('능력 부정') || ruleBadge.includes('불가능') || ruleBadge.includes('긴 부정')) return '어쩔 수 없어!';
+  if (ruleBadge.includes('금지') || ruleBadge.includes('당부')) return '스톱! 하지 마!';
+  if (ruleBadge.includes('가능')) return '오예! 할 수 있어!';
+  if (ruleBadge.includes('시도') || ruleBadge.includes('추측')) return '한번 해 볼까?';
+  if (ruleBadge.includes('의무')) return '필수! 꼭 해야 해!';
+  if (ruleBadge.includes('허락') || ruleBadge.includes('양보')) return '오케이! 괜찮아!';
+  if (ruleBadge.includes('제안') || ruleBadge.includes('질문')) return '우리 같이 할래?';
+  if (ruleBadge.includes('의지') || ruleBadge.includes('소망')) return '내 마음대로!';
+  if (ruleBadge.includes('배경') || ruleBadge.includes('형용사(-ㄴ데요')) return '상황 설명 중!';
   return '변신 성공!';
 }
 

@@ -9,6 +9,7 @@ import {
 } from '../hooks/useParticleTheaterEngine';
 import { useShortsStudio } from '../context/ShortsStudioContext';
 import { useAdminCatalog } from '../context/AdminCatalogContext';
+import { useI18n } from '../context/I18nContext';
 
 interface ParticleTheaterShellProps<T extends ParticleTheaterEpisodeBase> {
   title: string;
@@ -70,6 +71,7 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
 }: ParticleTheaterShellProps<T>) {
   const shorts = useShortsStudio();
   const { currentViewSeriesId, getOrderedItems } = useAdminCatalog();
+  const { t } = useI18n();
   const orderedEpisodeEntries = React.useMemo(
     () =>
       getOrderedItems(
@@ -83,21 +85,21 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
   const showHeader = !isSimpleWhite || !shorts.studioOpen;
 
   return (
-    <div className="w-full max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto flex flex-col select-none font-body">
+    <div className="w-full max-w-[1200px] mx-auto flex flex-col select-none font-body">
       {/* Row 3 Unified Stage Header */}
       {showHeader && (
-        <div className="pt-3 pb-2.5 border-b-[1.5px] border-slate-900 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2 gap-x-2.5 lg:gap-x-3.5">
-          <div className="w-full flex items-center justify-between gap-2 md:contents">
-            <div className="flex items-baseline gap-1.5 min-w-0 md:order-1 md:shrink-0">
-              <h1 className="font-game text-[17px] sm:text-xl text-slate-900 tracking-tight whitespace-nowrap truncate font-normal">
+        <div className="pt-4 pb-3 border-b-2 border-slate-900 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2.5 gap-x-3 lg:gap-x-4">
+          <div className="w-full flex items-center justify-between gap-1.5 sm:gap-2 md:contents">
+            <div className="flex items-baseline gap-1 sm:gap-1.5 min-w-0 md:order-1 md:shrink-0">
+              <h1 className="font-game text-xl sm:text-2xl text-slate-900 tracking-tight whitespace-nowrap truncate font-normal">
                 {title}
               </h1>
-              <span className="font-game text-sm sm:text-base text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
+              <span className="font-game text-base sm:text-lg text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
                 ({episodes.length})
               </span>
             </div>
 
-            <div className="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 md:order-3">
+            <div className="flex items-center justify-end gap-1 sm:gap-2 shrink-0 md:order-3">
               <BgmCompactButton
                 enabled={audioEnabled && bgmEnabled}
                 volumeLevel={shorts.bgmVolumeLevel}
@@ -110,6 +112,39 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
                 }}
               />
 
+              {!shorts.shortsAspect && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playCutePop();
+                    shorts.toggleLearnerFullscreen();
+                  }}
+                  title={shorts.learnerFullscreen ? t.stage.exitFullscreenTitle : t.stage.fullscreenTitle}
+                  aria-label={shorts.learnerFullscreen ? t.stage.exitFullscreenTitle : t.stage.fullscreenTitle}
+                  className={`w-7 h-7 flex items-center justify-center border border-slate-900 transition-colors shrink-0 cursor-pointer ${
+                    shorts.learnerFullscreen
+                      ? 'bg-rose-50 text-[#DC2626]'
+                      : 'bg-white text-slate-800 hover:bg-slate-50'
+                  }`}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="w-3.5 h-3.5"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 8V3h5" />
+                    <path d="M21 8V3h-5" />
+                    <path d="M3 16v5h5" />
+                    <path d="M21 16v5h-5" />
+                  </svg>
+                </button>
+              )}
+
               <div className="inline-flex items-stretch border border-slate-900 bg-white divide-x divide-slate-900 shrink-0">
                 <button
                   onClick={
@@ -117,18 +152,18 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
                       ? onStopAutoplay
                       : onStartAutoplay
                   }
-                  title={shorts.autoplayActive || shorts.introHookActive ? '전체감상 정지' : '전체감상'}
+                  title={shorts.autoplayActive || shorts.introHookActive ? t.stage.stopAllTitle : t.stage.playAllTitle}
                   aria-label={
-                    shorts.autoplayActive || shorts.introHookActive ? '전체감상 정지' : '전체감상'
+                    shorts.autoplayActive || shorts.introHookActive ? t.stage.stopAllTitle : t.stage.playAllTitle
                   }
-                  className={`h-6 px-1.5 sm:px-2 flex items-center justify-center text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-7 px-2 sm:px-3 flex items-center justify-center text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     shorts.autoplayActive || shorts.introHookActive
-                      ? 'bg-[#111111] text-white'
+                      ? 'bg-rose-50 text-[#DC2626]'
                       : 'bg-white text-slate-800 hover:bg-slate-50'
                   }`}
                 >
                   <span>
-                    {shorts.autoplayActive || shorts.introHookActive ? '⏹ 정지' : '▶ 전체감상'}
+                    {shorts.autoplayActive || shorts.introHookActive ? t.stage.stopAllButton : t.stage.playAllButton}
                   </span>
                 </button>
 
@@ -139,19 +174,19 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
                   }}
                   title={shorts.isPaused ? '계속 감상' : '일시정지'}
                   aria-label={shorts.isPaused ? '계속 감상' : '일시정지'}
-                  className={`h-6 w-6 px-0 flex items-center justify-center text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-7 w-7 px-0 flex items-center justify-center text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     shorts.isPaused
-                      ? 'bg-[#111111] text-white'
+                      ? 'bg-rose-50 text-[#DC2626]'
                       : 'bg-white text-slate-800 hover:bg-slate-50'
                   }`}
                 >
                   <span className="flex items-center justify-center" aria-hidden="true">
                     {shorts.isPaused ? (
-                      <svg viewBox="0 0 16 16" className="w-3 h-3 fill-current">
+                      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current">
                         <polygon points="4,2.5 13.5,8 4,13.5" />
                       </svg>
                     ) : (
-                      <svg viewBox="0 0 16 16" className="w-3 h-3 fill-current">
+                      <svg viewBox="0 0 16 16" className="w-3.5 h-3.5 fill-current">
                         <rect x="3.5" y="3" width="3" height="10" />
                         <rect x="9.5" y="3" width="3" height="10" />
                       </svg>
@@ -163,7 +198,7 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
           </div>
 
           <div
-            className="w-full md:w-auto md:flex-1 md:min-w-0 md:order-2 md:pl-3 lg:pl-5 md:pr-2 flex flex-wrap items-center justify-start gap-x-1.5 sm:gap-x-3 md:gap-x-1.5 lg:gap-x-3 gap-y-1 text-[11.5px] sm:text-[12.5px] md:text-[12px] lg:text-[13px] font-bold"
+            className="w-full md:w-auto md:flex-1 md:min-w-0 md:order-2 md:pl-3 lg:pl-5 md:pr-2 flex flex-wrap items-center justify-start gap-x-2 sm:gap-x-3.5 md:gap-x-2 lg:gap-x-3.5 gap-y-1 text-[12.5px] sm:text-[14px] md:text-[13px] lg:text-[15px] font-bold"
             role="tablist"
             aria-label="조사 에피소드 선택"
           >

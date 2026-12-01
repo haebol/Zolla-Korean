@@ -52,6 +52,12 @@ const JollamanParticleExtSimulation = lazy(() =>
 const JollamanParticle3Simulation = lazy(() =>
   import('./JollamanParticle3Simulation').then((m) => ({ default: m.JollamanParticle3Simulation }))
 );
+const JollamanExpressionSimulation = lazy(() =>
+  import('./JollamanExpressionSimulation').then((m) => ({ default: m.JollamanExpressionSimulation }))
+);
+const JollamanExpression2Simulation = lazy(() =>
+  import('./JollamanExpression2Simulation').then((m) => ({ default: m.JollamanExpression2Simulation }))
+);
 const JollamanChantSimulation = lazy(() =>
   import('./JollamanChantSimulation').then((m) => ({ default: m.JollamanChantSimulation }))
 );
@@ -83,6 +89,7 @@ interface JollamanArcadeHubProps {
   onExitAdmin: () => void;
   onLockTeacher: () => void;
   audioEnabled: boolean;
+  onOpenConsonantWorksheet?: () => void;
 }
 
 const CATEGORY_IDS: Exclude<MainCategory, 'all'>[] = [
@@ -127,6 +134,10 @@ const renderSimulationForSeries = (seriesId: SeriesId, audioEnabled: boolean) =>
       return <JollamanParticleExtSimulation audioEnabled={audioEnabled} />;
     case 'particle3':
       return <JollamanParticle3Simulation audioEnabled={audioEnabled} />;
+    case 'expressions':
+      return <JollamanExpressionSimulation audioEnabled={audioEnabled} />;
+    case 'expressions2':
+      return <JollamanExpression2Simulation audioEnabled={audioEnabled} />;
   }
 };
 
@@ -141,6 +152,7 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
   onExitAdmin,
   onLockTeacher,
   audioEnabled,
+  onOpenConsonantWorksheet,
 }) => {
   const { orderedSeries, setCurrentViewSeriesId } = useAdminCatalog();
   const { t } = useI18n();
@@ -179,6 +191,7 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
         renderChantStudio={(audioOn) => (
           <JollamanChantSimulation mode="studio" audioEnabled={audioOn} />
         )}
+        onOpenConsonantWorksheet={onOpenConsonantWorksheet}
       />
     );
   }
@@ -189,11 +202,11 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
 
   // Public Twin-App View: Row 2 Category Bar + Unit Buttons
   return (
-    <div className="w-full max-w-[min(100%,968px,calc(72dvh*16/9+88px))] mx-auto flex flex-col font-body">
-      <div className="pb-3 border-b border-slate-200 space-y-2">
+    <div className="w-full max-w-[1200px] mx-auto flex flex-col font-body">
+      <div className="pb-4 border-b border-slate-200 space-y-3">
         {/* Row 2 Top Text Line: 전체 / 자음모음 받침 음운변동 조사회화 */}
         <nav
-          className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-5 lg:gap-x-6 text-[11px] sm:text-[13px] font-bold tracking-tight md:overflow-visible"
+          className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-xs sm:text-sm font-bold tracking-tight md:overflow-visible"
           aria-label={t.hub.categoryAriaLabel}
         >
           <button
@@ -242,7 +255,7 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
 
         {/* Row 2 Bottom Unit Selection Buttons */}
         <div
-          className="flex flex-wrap items-center gap-1 sm:gap-1.5"
+          className="flex flex-wrap items-center gap-1.5 sm:gap-2"
           role="tablist"
           aria-label={t.hub.seriesAriaLabel}
         >
@@ -261,10 +274,10 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
                   playCutePop();
                   onSelectSeries(series.id);
                 }}
-                className={`px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`px-2 sm:px-3 py-1 sm:py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#111111] text-white border-[1.5px] border-[#111111]'
-                    : 'bg-white text-slate-800 border-[1.5px] border-slate-800 hover:bg-slate-100'
+                    ? 'bg-[#DC2626] text-white border-2 border-slate-900'
+                    : 'bg-white text-slate-800 border-2 border-slate-900 hover:bg-slate-50'
                 }`}
               >
                 <span className="sm:hidden">{mobileLabel}</span>

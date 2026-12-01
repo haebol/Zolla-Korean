@@ -122,6 +122,10 @@ export interface ShortsStudioContextValue {
   setHideSkyTokens: (v: boolean) => void;
   cleanRecordMode: boolean;
   setCleanRecordMode: (v: boolean) => void;
+  learnerFullscreen: boolean;
+  enterLearnerFullscreen: () => void;
+  exitLearnerFullscreen: () => void;
+  toggleLearnerFullscreen: () => void;
   playbackSpeed: number;
   setPlaybackSpeed: (v: number) => void;
   aftermathHoldSec: number;
@@ -229,6 +233,8 @@ export const ShortsStudioProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [cameraPanOffset, setCameraPanOffset] = useState(0);
   const [hideSkyTokens, setHideSkyTokens] = useState(false);
   const [cleanRecordMode, setCleanRecordMode] = useState(false);
+  const [learnerFullscreen, setLearnerFullscreen] = useState(false);
+  const nativeFsActiveRef = useRef(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1.0);
   const [aftermathHoldSec, setAftermathHoldSec] = useState(1.3);
   const [revealHoldSec, setRevealHoldSec] = useState(1.8);
@@ -497,6 +503,100 @@ export const ShortsStudioProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setRevealHoldSec(1.8);
   }, []);
 
+  const enterLearnerFullscreen = useCallback(() => {
+    setLearnerFullscreen(true);
+    try {
+      const targetEl = document.documentElement;
+      const reqFs =
+        targetEl.requestFullscreen ||
+        (targetEl as HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void })
+          .webkitRequestFullscreen;
+      const lockLandscape = () => {
+        try {
+          const orientation = window.screen?.orientation as
+            | (ScreenOrientation & { lock?: (orientation: string) => Promise<void> })
+            | undefined;
+          orientation?.lock?.('landscape')?.catch(() => {});
+        } catch {
+          // Ignore unsupported orientation lock
+        }
+      };
+      if (reqFs && !document.fullscreenElement) {
+        const res = reqFs.call(targetEl);
+        if (res && typeof (res as Promise<void>).then === 'function') {
+          (res as Promise<void>)
+            .then(() => {
+              nativeFsActiveRef.current = true;
+              lockLandscape();
+            })
+            .catch(() => {});
+        } else {
+          nativeFsActiveRef.current = Boolean(document.fullscreenElement);
+          lockLandscape();
+        }
+      } else {
+        lockLandscape();
+      }
+    } catch {
+      // CSS fixed inset-0 overlay remains active as fallback
+    }
+  }, []);
+
+  const exitLearnerFullscreen = useCallback(() => {
+    setLearnerFullscreen(false);
+    nativeFsActiveRef.current = false;
+    try {
+      const orientation = window.screen?.orientation as
+        | (ScreenOrientation & { unlock?: () => void })
+        | undefined;
+      orientation?.unlock?.();
+    } catch {
+      // Ignore unsupported orientation unlock
+    }
+    try {
+      if (document.fullscreenElement) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    } catch {
+      // Ignore fullscreen exit errors
+    }
+  }, []);
+
+  const toggleLearnerFullscreen = useCallback(() => {
+    if (learnerFullscreen) {
+      exitLearnerFullscreen();
+    } else {
+      enterLearnerFullscreen();
+    }
+  }, [learnerFullscreen, enterLearnerFullscreen, exitLearnerFullscreen]);
+
+  // Sync exit when user leaves native fullscreen (e.g., Android back button / swipe)
+  useEffect(() => {
+    if (!learnerFullscreen) return;
+    const onFsChange = () => {
+      if (!document.fullscreenElement && nativeFsActiveRef.current) {
+        nativeFsActiveRef.current = false;
+        setLearnerFullscreen(false);
+        try {
+          (window.screen?.orientation as (ScreenOrientation & { unlock?: () => void }) | undefined)?.unlock?.();
+        } catch {
+          // Ignore
+        }
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        exitLearnerFullscreen();
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [learnerFullscreen, exitLearnerFullscreen]);
+
   // ESC exits clean recording fullscreen mode
   useEffect(() => {
     if (!cleanRecordMode) return;
@@ -550,6 +650,10 @@ export const ShortsStudioProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setHideSkyTokens,
         cleanRecordMode,
         setCleanRecordMode,
+        learnerFullscreen,
+        enterLearnerFullscreen,
+        exitLearnerFullscreen,
+        toggleLearnerFullscreen,
         playbackSpeed,
         setPlaybackSpeed,
         aftermathHoldSec,
