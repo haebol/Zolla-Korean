@@ -471,11 +471,11 @@ const AppContent: React.FC = () => {
             ) : authGateState === 'cf_env_missing' ? (
               <div className="w-full max-w-[400px] bg-white border-2 border-slate-900 p-6 flex flex-col gap-3">
                 <h2 className="font-game text-xl text-slate-900 font-normal">
-                  Cloudflare Pages 비밀번호 설정 필요
+                  Cloudflare 비밀번호 설정 필요
                 </h2>
                 <p className="text-xs text-slate-700 leading-relaxed">
-                  Cloudflare Pages 대시보드의{' '}
-                  <strong className="text-slate-900">Settings → Variables and Secrets</strong>에{' '}
+                  Cloudflare 대시보드의{' '}
+                  <strong className="text-slate-900">설정 → 변수 및 비밀</strong>에{' '}
                   <code className="px-1 bg-slate-100 border border-slate-300 font-bold">
                     ADMIN_PASSCODE
                   </code>{' '}
