@@ -638,12 +638,30 @@ export function speakConsonantChantPhrase(beats: string[], beatDurationSec: numb
     const utt = new SpeechSynthesisUtterance(phraseText);
     utt.lang = 'ko-KR';
 
-    // Fit naturally inside the Call bar (~2.85 beats) at an intelligible Korean rate
+    // Match double-consonant (speakChantBeatToken) tempo & length scaling while fitting inside the 3-beat Call bar
+    const beat3Len = (parts[parts.length - 1] ?? '').replace(/\s+/g, '').length;
+    const lengthFactor =
+      beat3Len >= 7
+        ? 1.75
+        : beat3Len >= 5
+        ? 1.58
+        : beat3Len >= 4
+        ? 1.42
+        : beat3Len === 3
+        ? 1.28
+        : beat3Len === 2
+        ? 1.15
+        : 1.05;
+    const tempoFactor = Math.max(0.9, Math.min(1.68, 0.58 / Math.max(0.32, beatDurationSec)));
+    const beatMatchedRate = Math.max(0.95, Math.min(2.35, lengthFactor * tempoFactor));
+
     const compactSyllables = parts.join('').replace(/\s+/g, '').length;
     const commaPauseSec = Math.max(0, parts.length - 1) * 0.21;
     const estimatedNaturalSec = compactSyllables * 0.175 + commaPauseSec;
     const targetBudgetSec = Math.max(0.95, beatDurationSec * 2.85);
-    utt.rate = Math.max(0.98, Math.min(1.52, estimatedNaturalSec / targetBudgetSec));
+    const budgetFloorRate = estimatedNaturalSec / targetBudgetSec;
+
+    utt.rate = Math.max(0.98, Math.min(2.35, Math.max(beatMatchedRate, budgetFloorRate)));
     utt.pitch = 1.04;
 
     const voice = findBestKoreanVoice();

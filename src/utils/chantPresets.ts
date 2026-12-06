@@ -934,6 +934,9 @@ export function buildPresetText(presetId: ChantPresetId): string {
     if (presetId === 'hangul40_words') {
       return `${s.char} | ${s.sound}, ${s.sound}, ${s.word} | ${s.meaningWord}`;
     }
+    if (s.group === 'vowel' || s.group === 'compound') {
+      return `${s.char} | ${s.sound}, ${s.sound}, ${s.word} | ${s.meaningWord}`;
+    }
     return `${s.char} | ${s.sound}, ${s.sound}, ${s.name} / ${s.sound}, ${s.sound}, ${s.word} | ${s.meaningWord}`;
   }).join('\n');
 }
