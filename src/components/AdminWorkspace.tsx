@@ -1,5 +1,6 @@
-import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cancelKoreanSpeech, playCutePop } from '../utils/audio';
+import { startMathMarioBgm, stopMathMarioBgm } from '../utils/mathMarioBgm';
 import {
   isSeriesPublic,
   MainCategory,
@@ -132,7 +133,25 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [backupMsg, setBackupMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [resetArmed, setResetArmed] = useState(false);
+  const [marioBgmPlaying, setMarioBgmPlaying] = useState(false);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      stopMathMarioBgm();
+    };
+  }, []);
+
+  const handleToggleMarioBgm = () => {
+    playCutePop();
+    if (marioBgmPlaying) {
+      stopMathMarioBgm();
+      setMarioBgmPlaying(false);
+    } else {
+      startMathMarioBgm(0.22);
+      setMarioBgmPlaying(true);
+    }
+  };
 
   const standaloneUrl = getStandaloneAppUrl();
 
@@ -374,6 +393,20 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
 
           {/* Mobile compact action icon buttons on Row 1 */}
           <div className="flex md:hidden items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleMarioBgm}
+              title={marioBgmPlaying ? '마리오풍 BGM 정지' : '제이맨수학용 마리오풍 BGM 미리듣기'}
+              aria-label="마리오풍 BGM 미리듣기"
+              className={`h-7 px-2 text-[11px] font-bold border-2 cursor-pointer transition-colors whitespace-nowrap inline-flex items-center justify-center ${
+                marioBgmPlaying
+                  ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                  : 'bg-white border-slate-900 text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              {marioBgmPlaying ? '⏹BGM' : '🎮BGM'}
+            </button>
+
             <a
               href={standaloneUrl}
               target="_blank"
@@ -489,6 +522,20 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               <span className="hidden sm:inline">블로그 작성</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={handleToggleMarioBgm}
+            title={marioBgmPlaying ? '마리오풍 BGM 정지' : '제이맨수학용 마리오풍 8비트 BGM 미리듣기'}
+            className={`hidden md:inline-flex px-2.5 py-1.5 text-xs font-bold border-2 cursor-pointer transition-colors whitespace-nowrap items-center gap-1 ${
+              marioBgmPlaying
+                ? 'bg-[#DC2626] border-[#DC2626] text-white hover:bg-[#B91C1C]'
+                : 'bg-white border-slate-900 text-slate-900 hover:bg-slate-50'
+            }`}
+          >
+            <span aria-hidden="true">{marioBgmPlaying ? '⏹' : '🎮'}</span>
+            <span>{marioBgmPlaying ? 'BGM 정지' : '마리오BGM'}</span>
+          </button>
 
           <a
             href={standaloneUrl}
