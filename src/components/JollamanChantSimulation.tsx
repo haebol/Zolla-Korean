@@ -17,6 +17,7 @@ import {
   scheduleChantStepAudio,
   setChantMasterVolume,
   speakChantBeatToken,
+  speakConsonantChantPhrase,
   stopCustomVoicePlayback,
   trimRecordedAudioBuffer,
 } from '../utils/chantAudioEngine';
@@ -76,24 +77,6 @@ const MELODY_PRESETS: { id: MelodyOverlayId; label: string; mLabel: string }[] =
   { id: 'carol', label: '🎄 캐롤풍', mLabel: '🎄캐롤' },
 ];
 
-const CHANT_PRESET_MOBILE_LABELS: Partial<Record<ChantPresetId, string>> = {
-  hangul40_combo: '1탄·2단',
-  hangul40_names: '1탄·이름',
-  hangul40_words: '1탄·단어',
-  batchim_chant: '2탄·받침',
-  phonology_chant: '3탄·변동',
-  particles_chant: '4탄·조사',
-  particles_next_chant: '5탄·확장',
-  particles_tier3_chant: '조사3',
-  daily_verbs_phrases: '6탄·회화',
-  tense_honorific_chant: '7탄·패턴',
-  ga_expression_chant: '표현1',
-  expr2_chant: '표현2',
-  expr3_chant: '표현3',
-  expr4_chant: '표현4',
-  expr5_chant: '표현5',
-};
-
 export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = ({
   audioEnabled,
   mode = 'studio',
@@ -110,7 +93,9 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     startAutoplay,
     stopAutoplay,
     isPaused,
+    togglePause,
     infiniteLoop,
+    setInfiniteLoop,
     introHookEnabled,
     introHookActive,
     rangeMode,
@@ -132,6 +117,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     aftermathHoldSec,
     revealHoldSec,
     globalRomanization,
+    setGlobalRomanization,
     globalAudienceMode,
     setGlobalAudienceMode,
     titlePatternIndex,
@@ -164,7 +150,6 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     rhythmMuted,
     setRhythmMuted,
     repeats,
-    setRepeats,
     activeEditKey,
     setActiveEditKey,
     customVoices,
@@ -207,6 +192,10 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
   const [micError, setMicError] = useState<string | null>(null);
   const [formatBusy, setFormatBusy] = useState<'shorts' | 'main' | null>(null);
   const [formatSavedHint, setFormatSavedHint] = useState<string | null>(null);
+  const [showUploadPanel, setShowUploadPanel] = useState<boolean>(false);
+  const [showTrackDrawer, setShowTrackDrawer] = useState<boolean>(false);
+  const [showMobileTools, setShowMobileTools] = useState<boolean>(false);
+  const [copiedUploadKey, setCopiedUploadKey] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recChunksRef = useRef<Blob[]>([]);
   const recTimersRef = useRef<number[]>([]);
@@ -621,12 +610,14 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     schedulerTick();
 
     const firedEvents = new Set<ScheduledBeatEvent>();
+    const preTriggeredSpeech = new Set<ScheduledBeatEvent>();
 
     const visualLoop = (nowMs: number) => {
       const dt = (nowMs - lastClock) / 1000;
       lastClock = nowMs;
 
       if (isPausedRef.current) {
+        preTriggeredSpeech.clear();
         rafId = requestAnimationFrame(visualLoop);
         return;
       }
@@ -634,6 +625,26 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
       setAnimClock((t) => t + dt);
 
       const audioNow = ctx.currentTime;
+
+      // For basic consonants, warm-start the cohesive Call phrase ~110ms before Beat 0
+      // so Web Speech startup latency never clips Beat 1 ("그") while music timing stays untouched.
+      for (let i = 0; i < visualQueue.length; i++) {
+        const upcoming = visualQueue[i];
+        if (upcoming.audioTime > audioNow + 0.11) break;
+        if (
+          upcoming.cursor.role === 'call' &&
+          upcoming.cursor.beatInBar === 0 &&
+          upcoming.item.group === 'consonant' &&
+          !customVoicesRef.current[upcoming.item.id] &&
+          !preTriggeredSpeech.has(upcoming)
+        ) {
+          preTriggeredSpeech.add(upcoming);
+          const ph = upcoming.item.phrases[upcoming.cursor.phraseIdx] ?? upcoming.item.phrases[0];
+          if (ph) {
+            speakConsonantChantPhrase(ph.beats, upcoming.beatDur);
+          }
+        }
+      }
 
       // Consume visual/speech cues right as audioTime arrives
       while (visualQueue.length > 0 && visualQueue[0].audioTime <= audioNow + 0.015) {
@@ -654,6 +665,15 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
             } else if (ev.cursor.beatInBar === 3) {
               stopCustomVoicePlayback();
             }
+          } else if (ev.item.group === 'consonant') {
+            if (ev.cursor.beatInBar === 0 && !preTriggeredSpeech.has(ev)) {
+              preTriggeredSpeech.add(ev);
+              const ph = ev.item.phrases[ev.cursor.phraseIdx] ?? ev.item.phrases[0];
+              if (ph) {
+                speakConsonantChantPhrase(ph.beats, ev.beatDur);
+              }
+            }
+            // Do not cancel mid-phrase or at Beat 4 for basic consonants so the 3-beat phrase finishes crisply
           } else {
             if (ev.cursor.beatInBar < 3) {
               const ph = ev.item.phrases[ev.cursor.phraseIdx] ?? ev.item.phrases[0];
@@ -662,6 +682,13 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
               // Beat 4: Silence TTS cleanly so Clap "짝!" pops!
               cancelChantTts();
             }
+          }
+        } else if (ev.item.group === 'consonant') {
+          if (ev.cursor.beatInBar === 0) {
+            stopCustomVoicePlayback();
+          } else if (ev.cursor.beatInBar === 2) {
+            // Safety cleanup well before next Call bar without clipping trailing syllables
+            cancelChantTts();
           }
         } else if (ev.cursor.beatInBar === 0) {
           cancelChantTts();
@@ -752,6 +779,165 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
       setRangeMode(finalNext.length === 1 ? 'single' : finalNext.length === items.length ? 'all' : 'custom');
       return finalNext;
     });
+  };
+
+  // Studio Creator Ergonomic Controls: Prev/Next Item, Quick Batch Slice, Copy & Voice Audition
+  const curPlaylistIndex = Math.max(
+    0,
+    playlistItems.findIndex((it) => it.id === currentItem?.id)
+  );
+
+  const handleStepPlaylist = (delta: -1 | 1) => {
+    if (playlistItems.length === 0) return;
+    playCutePop();
+    const nextIdx = (curPlaylistIndex + delta + playlistItems.length) % playlistItems.length;
+    const target = playlistItems[nextIdx];
+    if (!target) return;
+    setActiveEditKey(target.id);
+    if (isPlaying) {
+      startTransport(target.id);
+    } else {
+      setCursor({
+        itemPos: nextIdx,
+        repeatIdx: 0,
+        phraseIdx: 0,
+        role: 'call',
+        beatInBar: 0,
+      });
+    }
+  };
+
+  const batchPool = useMemo(() => {
+    if (activeGroupFilter === 'all') return items;
+    const grouped = items.filter((i) => i.group === activeGroupFilter);
+    return grouped.length > 0 ? grouped : items;
+  }, [items, activeGroupFilter]);
+
+  const handleSelectAllInPool = () => {
+    playCutePop();
+    stopTransport();
+    const nextIds = batchPool.map((i) => i.id);
+    if (nextIds.length === 0) return;
+    setCheckedIds(nextIds);
+    setCustomSelectedKeys(nextIds);
+    setRangeMode(nextIds.length === items.length ? 'all' : 'custom');
+    setActiveEditKey(nextIds[0]);
+  };
+
+  const handleSelectCurrentOnly = () => {
+    if (!currentItem) return;
+    playCutePop();
+    stopTransport();
+    setCheckedIds([currentItem.id]);
+    setCustomSelectedKeys([currentItem.id]);
+    setRangeMode('single');
+    setActiveEditKey(currentItem.id);
+  };
+
+  const handleCycleFiveBatch = () => {
+    if (batchPool.length <= 5) {
+      handleSelectAllInPool();
+      return;
+    }
+    playCutePop();
+    stopTransport();
+    const firstCheckedIdx = batchPool.findIndex((i) => checkedIds.includes(i.id));
+    const isAlreadySmallSlice = checkedIds.length <= 5 && checkedIds.length < batchPool.length;
+    const startIdx =
+      isAlreadySmallSlice && firstCheckedIdx >= 0
+        ? firstCheckedIdx + 5 >= batchPool.length
+          ? 0
+          : firstCheckedIdx + 5
+        : 0;
+    const slice = batchPool.slice(startIdx, startIdx + 5).map((i) => i.id);
+    if (slice.length === 0) return;
+    setCheckedIds(slice);
+    setCustomSelectedKeys(slice);
+    setRangeMode('custom');
+    setActiveEditKey(slice[0]);
+    setCursor({
+      itemPos: 0,
+      repeatIdx: 0,
+      phraseIdx: 0,
+      role: 'call',
+      beatInBar: 0,
+    });
+  };
+
+  const handlePreviewCurrentVoice = () => {
+    playCutePop();
+    if (!currentItem) return;
+    const buf = customVoices[currentItem.id];
+    if (buf) {
+      const ctx = getChantAudioContext();
+      if (ctx) playCustomVoiceCallBuffer(buf, ctx.currentTime + 0.03, (60 / effectiveBpm) * 3);
+      return;
+    }
+    const ph = currentItem.phrases[cursor.phraseIdx] ?? currentItem.phrases[0];
+    if (!ph) return;
+    if (currentItem.group === 'consonant') {
+      speakConsonantChantPhrase(ph.beats, 60 / effectiveBpm);
+    } else {
+      speakChantBeatToken(ph.beats.join(', '), 0.65, 0);
+    }
+  };
+
+  const uploadPreviewPkg = useMemo(() => {
+    if (!showUploadPanel) return null;
+    const selectedSet = new Set(playlistItems.map((it) => it.id));
+    const selectedCatalog = activeCatalog.filter((c) => selectedSet.has(c.key));
+    const timeline = buildSpeedSyncedTimeline(selectedCatalog, {
+      seriesNum: 99,
+      playbackSpeed,
+      quickCutMode: false,
+      aftermathHoldSec,
+      revealHoldSec,
+      chantMeta,
+    });
+    return buildYouTubeUploadPackage(
+      99,
+      activePresetOption.titleForExport,
+      timeline,
+      getStandaloneAppUrl(),
+      titlePatternIndex
+    );
+  }, [
+    showUploadPanel,
+    playlistItems,
+    activeCatalog,
+    playbackSpeed,
+    aftermathHoldSec,
+    revealHoldSec,
+    chantMeta,
+    activePresetOption.titleForExport,
+    titlePatternIndex,
+  ]);
+
+  const handleCopyUploadField = (fieldKey: string, text: string) => {
+    playCutePop();
+    const done = () => {
+      setCopiedUploadKey(fieldKey);
+      window.setTimeout(() => setCopiedUploadKey((cur) => (cur === fieldKey ? null : cur)), 1600);
+    };
+    const fallbackCopy = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        done();
+      } finally {
+        document.body.removeChild(ta);
+      }
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+    } else {
+      fallbackCopy();
+    }
   };
 
   // Record 1-Line Custom Voice Overdub synced to BPM guide!
@@ -1002,7 +1188,11 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
             } else {
               const ph = it.phrases[0];
               if (ph) {
-                speakChantBeatToken(ph.beats[2] || it.mainChar, 0.45, 0);
+                if (it.group === 'consonant') {
+                  speakConsonantChantPhrase(ph.beats, 0.6);
+                } else {
+                  speakChantBeatToken(ph.beats[2] || it.mainChar, 0.45, 0);
+                }
               }
             }
           }}
@@ -1276,43 +1466,14 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
   }
 
   return (
-    <div className="w-full max-w-[1160px] mx-auto flex flex-col gap-0.5 sm:gap-1 select-none font-body text-[#141B29]">
-      {/* 1. Ultra-Compact Transport & Rhythm Control Deck */}
-      <div className="bg-[#FFFFFF] border-b border-[#141B29] pb-0.5 sm:pb-1 flex flex-col gap-0.5 sm:gap-1">
+    <div className="w-full max-w-[1200px] mx-auto flex flex-col gap-2 sm:gap-3 select-none font-body text-[#0F172A]">
+      {/* Mobile Ultra-Compact Zero-Scroll Chant Strip (< 640px) */}
+      <div className="sm:hidden bg-white border-2 border-[#0F172A] p-1.5 flex flex-col gap-1.5">
+        {/* Mobile Row 1: Essential Transport + 9:16 + Clean Record + Tools Toggle */}
         <div className="flex items-center justify-between gap-1">
-          <div className="flex items-baseline gap-1 sm:gap-1.5 min-w-0">
-            <h2 className="font-game text-[14px] sm:text-[17px] tracking-tight text-[#141B29] whitespace-nowrap font-normal">
-              챈트송
-            </h2>
-            <div className="font-mono-num flex items-center gap-0.5 sm:gap-1 text-[10px] sm:text-[11px] font-bold text-slate-500 truncate">
-              <span className="text-[#DC2626]">{bpm}BPM</span>
-              {Math.abs(playbackSpeed - 1) > 0.02 && (
-                <span className="text-[#DC2626]">({Math.round(effectiveBpm)})</span>
-              )}
-              <span>· {playlistItems.length}곡 · {totalEstimatedSec.toFixed(0)}s</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+          <div className="flex items-center gap-1">
             <button
-              onClick={() => {
-                playCutePop();
-                setRhythmMuted((m) => !m);
-              }}
-              className={`px-1 sm:px-1.5 h-6 rounded-none border text-[10px] sm:text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors flex items-center gap-0.5 ${
-                !effectiveMuted
-                  ? 'border-[#141B29] bg-[#FFFFFF] text-[#141B29]'
-                  : 'border-slate-300 bg-[#FFFFFF] text-slate-400'
-              }`}
-              title="비트 음소거 토글"
-            >
-              <span className={!effectiveMuted ? 'text-[#DC2626]' : 'text-slate-400'}>
-                {!effectiveMuted ? '☑' : '☐'}
-              </span>
-              <span>비트</span>
-            </button>
-
-            <button
+              type="button"
               onClick={() => {
                 playCutePop();
                 if (isPlaying || introHookActive) {
@@ -1327,215 +1488,992 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                   }
                 }
               }}
-              className={`w-7 h-6 flex items-center justify-center rounded-none border text-xs text-white cursor-pointer shrink-0 transition-colors ${
+              className={`h-8 px-2.5 flex items-center justify-center gap-1 rounded-none border text-[11px] font-black cursor-pointer whitespace-nowrap shrink-0 ${
                 isPlaying || introHookActive
-                  ? 'bg-[#DC2626] border-[#DC2626] hover:bg-[#B91C1C]'
-                  : 'bg-[#141B29] border-[#141B29] hover:bg-[#1E293B]'
+                  ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                  : 'bg-[#0F172A] border-[#0F172A] text-white'
               }`}
-              title={isPlaying || introHookActive ? '챈트 정지' : '챈트송 시작'}
-              aria-label={isPlaying || introHookActive ? '챈트 정지' : '챈트송 시작'}
             >
-              {isPlaying || introHookActive ? '⏹' : '▶'}
+              <span aria-hidden="true">{isPlaying || introHookActive ? '⏹' : '▶'}</span>
+              <span>{isPlaying || introHookActive ? '정지' : '재생'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                togglePause();
+              }}
+              disabled={!isPlaying}
+              className={`h-8 w-8 flex items-center justify-center rounded-none border text-[11px] font-bold shrink-0 ${
+                !isPlaying
+                  ? 'border-slate-200 bg-slate-50 text-slate-300'
+                  : isPaused
+                  ? 'border-[#DC2626] bg-[#DC2626] text-white cursor-pointer'
+                  : 'border-[#0F172A] bg-white text-[#0F172A] cursor-pointer'
+              }`}
+              aria-label={isPaused ? '계속' : '일시정지'}
+            >
+              {isPaused ? '▶' : '⏸'}
+            </button>
+
+            <div className="inline-flex items-stretch border border-[#0F172A] divide-x divide-[#0F172A] shrink-0">
+              <button
+                type="button"
+                onClick={() => handleStepPlaylist(-1)}
+                className="h-8 w-7 flex items-center justify-center bg-white text-[#0F172A] text-[11px] font-bold cursor-pointer"
+                aria-label="이전 곡"
+              >
+                ⏮
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStepPlaylist(1)}
+                className="h-8 w-7 flex items-center justify-center bg-white text-[#0F172A] text-[11px] font-bold cursor-pointer"
+                aria-label="다음 곡"
+              >
+                ⏭
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => handleSelectAspectFormat(!shortsAspect)}
+              className={`h-8 px-2 rounded-none border font-mono-num text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                shortsAspect
+                  ? 'bg-[#DC2626] border-[#DC2626] text-white'
+                  : 'bg-[#0F172A] border-[#0F172A] text-white'
+              }`}
+              title="9:16 쇼츠 / 16:9 본편 전환"
+            >
+              {shortsAspect ? '9:16' : '16:9'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleLaunchFormatRecord(shortsAspect)}
+              className="h-8 px-2 rounded-none border border-[#DC2626] bg-white text-[#DC2626] text-[11px] font-black cursor-pointer whitespace-nowrap shrink-0"
+              title="무버튼 녹화 시작"
+            >
+              🎥녹화
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setShowMobileTools((v) => !v);
+              }}
+              aria-expanded={showMobileTools}
+              className={`h-8 px-2 rounded-none border text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                showMobileTools
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                  : 'border-slate-300 bg-slate-50 text-[#0F172A]'
+              }`}
+              title="템포·비트·내보내기 도구 열기"
+            >
+              ⚙{showMobileTools ? '▲' : '▼'}
             </button>
           </div>
         </div>
 
-        {/* Sliders & Repeats in 1 compact row on both mobile and desktop */}
-        <div className="grid grid-cols-12 gap-0.5 sm:gap-1 text-[10px] sm:text-[11px]">
-          <label className="col-span-5 flex items-center gap-0.5 sm:gap-1 bg-white border border-slate-300 rounded-none px-1 sm:px-1.5 py-0.5 font-bold text-slate-800 min-w-0">
-            <span className="whitespace-nowrap shrink-0">
-              <span className="sm:hidden">속</span>
-              <span className="hidden sm:inline">템포</span>
-            </span>
-            <input
-              type="range"
-              min={85}
-              max={125}
-              step={1}
-              value={bpm}
-              onChange={(e) => setBpm(parseInt(e.target.value, 10))}
-              className="flex-1 min-w-0 accent-red-600 cursor-pointer"
-            />
-            <span className="tabular-nums font-bold text-red-600 w-7 sm:w-9 text-right shrink-0">
-              {bpm}
-            </span>
-          </label>
+        {/* Mobile Row 2: Series + Group + Track Picker + 5-Cut */}
+        <div className="flex items-center gap-1">
+          <select
+            value={presetId}
+            onChange={(e) => handleSelectPreset(e.target.value as ChantPresetId)}
+            aria-label="챈트 시리즈 선택"
+            className="h-8 px-1.5 border border-[#0F172A] bg-white text-[11px] font-bold text-[#0F172A] rounded-none cursor-pointer focus:outline-none flex-1 min-w-0 truncate"
+          >
+            <optgroup label="기존 시뮬 1:1 매칭">
+              {CHANT_PRESET_OPTIONS.filter((p) => p.tier === 'sim_match').map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="확장 커리큘럼">
+              {CHANT_PRESET_OPTIONS.filter((p) => p.tier === 'next_series').map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
 
-          <label className="col-span-4 md:col-span-5 flex items-center gap-0.5 sm:gap-1 bg-white border border-slate-300 rounded-none px-1 sm:px-1.5 py-0.5 font-bold text-slate-800 min-w-0">
-            <span className="whitespace-nowrap shrink-0">
-              <span className="sm:hidden">음</span>
-              <span className="hidden sm:inline">볼륨</span>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              step={5}
-              value={Math.round(rhythmVolume * 100)}
-              onChange={(e) => setRhythmVolume(parseInt(e.target.value, 10) / 100)}
-              className="flex-1 min-w-0 accent-red-600 cursor-pointer"
-            />
-            <span className="tabular-nums font-bold text-slate-900 w-7 sm:w-8 text-right shrink-0">
-              {Math.round(rhythmVolume * 100)}<span className="hidden sm:inline">%</span>
-            </span>
-          </label>
+          {activePresetOption.groups.length > 0 && items.some((i) => i.group !== 'custom') && (
+            <select
+              value={activeGroupFilter}
+              onChange={(e) =>
+                handleFilterHangulGroup(e.target.value as ChantHangulGroup | 'all')
+              }
+              aria-label="세부 묶음 선택"
+              className="h-8 px-1 border border-slate-300 bg-white text-[11px] font-bold text-[#0F172A] rounded-none cursor-pointer focus:outline-none max-w-[78px] shrink-0"
+            >
+              {activePresetOption.groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.label}
+                </option>
+              ))}
+            </select>
+          )}
 
-          <div className="col-span-3 md:col-span-2 flex items-center justify-between gap-0.5 sm:gap-1 bg-white border border-slate-300 rounded-none px-1 sm:px-1.5 py-0.5">
-            <span className="hidden sm:inline font-bold text-slate-800 whitespace-nowrap">반복</span>
-            <div className="flex items-center gap-0.5 w-full sm:w-auto justify-center">
-              {([1, 2] as const).map((cnt) => (
+          <button
+            type="button"
+            onClick={() => {
+              playCutePop();
+              setShowTrackDrawer((v) => !v);
+            }}
+            className={`h-8 px-2 rounded-none border text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+              showTrackDrawer
+                ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                : 'border-[#0F172A] bg-white text-[#0F172A]'
+            }`}
+          >
+            곡({playlistItems.length})
+          </button>
+
+          {batchPool.length > 5 && (
+            <button
+              type="button"
+              onClick={handleCycleFiveBatch}
+              className="h-8 px-2 rounded-none border border-[#DC2626] bg-rose-50 text-[#DC2626] text-[11px] font-bold cursor-pointer whitespace-nowrap shrink-0"
+            >
+              ✂5컷
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Collapsible Tools Drawer */}
+        {showMobileTools && (
+          <div className="pt-1.5 border-t border-slate-200 flex flex-col gap-1.5 text-[11px]">
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => void handleSeparateFormatSave(shortsAspect ? 'shorts' : 'main')}
+                disabled={formatBusy !== null}
+                className="h-7 px-2 rounded-none border border-[#0F172A] bg-[#0F172A] text-white font-bold cursor-pointer disabled:opacity-60"
+              >
+                {formatBusy ? '저장...' : '⬇패키지'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setShowUploadPanel((v) => !v);
+                }}
+                className={`h-7 px-2 rounded-none border font-bold cursor-pointer ${
+                  showUploadPanel ? 'bg-[#0F172A] border-[#0F172A] text-white' : 'bg-white border-slate-300 text-[#0F172A]'
+                }`}
+              >
+                📋문구·자막
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setInfiniteLoop(!infiniteLoop);
+                }}
+                className={`h-7 px-2 rounded-none border font-bold cursor-pointer ${
+                  infiniteLoop ? 'bg-[#0F172A] border-[#0F172A] text-white' : 'bg-white border-slate-300 text-slate-600'
+                }`}
+              >
+                🔁루프
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setCameraZoom(cameraZoom >= 0.95 ? 0.8 : 1.0);
+                }}
+                className="h-7 px-2 rounded-none border border-slate-300 bg-white font-mono-num font-bold text-[#0F172A] cursor-pointer"
+              >
+                줌 {cameraZoom.toFixed(1)}x
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setShortsSafeZoneGuide(!shortsSafeZoneGuide);
+                }}
+                className={`h-7 px-2 rounded-none border font-bold cursor-pointer ${
+                  shortsSafeZoneGuide ? 'border-[#DC2626] bg-rose-50 text-[#DC2626]' : 'border-slate-300 bg-white text-slate-700'
+                }`}
+              >
+                안전
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  const next = !globalAudienceMode;
+                  setGlobalAudienceMode(next);
+                  setGlobalRomanization(next);
+                }}
+                className={`h-7 px-2 rounded-none border font-bold cursor-pointer ${
+                  globalAudienceMode ? 'bg-[#0F172A] border-[#0F172A] text-white' : 'bg-white border-slate-300 text-slate-700'
+                }`}
+              >
+                글로벌EN
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1">
+              {[90, 100, 115].map((val) => (
                 <button
-                  key={cnt}
+                  key={val}
+                  type="button"
                   onClick={() => {
                     playCutePop();
-                    setRepeats(cnt);
+                    setBpm(val);
                   }}
-                  className={`px-1 sm:px-1.5 py-0 rounded-none border text-[10px] sm:text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 tabular-nums flex-1 sm:flex-initial text-center ${
-                    repeats === cnt
-                      ? 'bg-red-600 border-red-600 text-white'
-                      : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
+                  className={`h-7 px-2 rounded-none border font-mono-num font-bold cursor-pointer ${
+                    Math.abs(bpm - val) <= 3 ? 'bg-[#0F172A] border-[#0F172A] text-white' : 'bg-white border-slate-300 text-slate-700'
                   }`}
                 >
-                  ×{cnt}
+                  {val}
+                </button>
+              ))}
+              <label className="flex-1 min-w-[110px] flex items-center gap-1.5 bg-slate-50 border border-slate-300 px-2 py-0.5 font-bold">
+                <span>BPM</span>
+                <input
+                  type="range"
+                  min={85}
+                  max={125}
+                  step={1}
+                  value={bpm}
+                  onChange={(e) => setBpm(parseInt(e.target.value, 10))}
+                  className="flex-1 min-w-0 accent-[#DC2626]"
+                />
+                <span className="font-mono-num text-[#DC2626]">{bpm}</span>
+              </label>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setRhythmMuted((m) => !m);
+                }}
+                className={`h-7 px-2 rounded-none border font-bold cursor-pointer ${
+                  !effectiveMuted ? 'border-[#0F172A] bg-white text-[#0F172A]' : 'border-slate-300 bg-slate-100 text-slate-400'
+                }`}
+              >
+                {!effectiveMuted ? '🔊비트' : '🔇끔'}
+              </button>
+              {BEAT_PRESETS.map((bp) => (
+                <button
+                  key={bp.id}
+                  type="button"
+                  onClick={() => {
+                    playCutePop();
+                    setBeatPreset(bp.id);
+                  }}
+                  className={`h-7 px-2 rounded-none border font-bold cursor-pointer ${
+                    beatPreset === bp.id ? 'bg-[#DC2626] border-[#DC2626] text-white' : 'bg-white border-slate-300 text-slate-700'
+                  }`}
+                >
+                  {bp.mLabel}
+                </button>
+              ))}
+              <select
+                value={melodyOverlay}
+                onChange={(e) => {
+                  playCutePop();
+                  setMelodyOverlay(e.target.value as MelodyOverlayId);
+                }}
+                aria-label="배경 멜로디 선택"
+                className="h-7 px-1.5 border border-[#0F172A] bg-white text-[11px] font-bold text-[#0F172A] rounded-none"
+              >
+                {MELODY_PRESETS.map((mp) => (
+                  <option key={mp.id} value={mp.id}>
+                    {mp.mLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
+
+        {formatSavedHint && <p className="text-[11px] font-bold text-[#DC2626]">{formatSavedHint}</p>}
+      </div>
+
+      {/* 1. Desktop Creator Studio Command Deck (>= 640px) */}
+      <div className="hidden sm:flex bg-white border-2 border-[#0F172A] p-3.5 flex-col gap-2.5">
+        {/* Row 1: Primary Transport on FAR LEFT + Clean Readout + Format/Record/Export on RIGHT */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          {/* Left-Anchored Primary Transport Controls */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                if (isPlaying || introHookActive) {
+                  stopTransport();
+                } else {
+                  const ctx = getChantAudioContext();
+                  if (ctx && ctx.state === 'suspended') void ctx.resume();
+                  if (introHookEnabled && (shortsAspect || studioOpen)) {
+                    startAutoplay();
+                  } else {
+                    startTransport();
+                  }
+                }
+              }}
+              className={`h-10 px-4 sm:px-5 flex items-center justify-center gap-1.5 rounded-none border-2 text-xs sm:text-sm font-black cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                isPlaying || introHookActive
+                  ? 'bg-[#DC2626] border-[#DC2626] text-white hover:bg-[#B91C1C]'
+                  : 'bg-[#0F172A] border-[#0F172A] text-white hover:bg-[#1E293B]'
+              }`}
+              title={isPlaying || introHookActive ? '챈트 정지' : '챈트송 재생'}
+            >
+              <span aria-hidden="true">{isPlaying || introHookActive ? '⏹' : '▶'}</span>
+              <span>{isPlaying || introHookActive ? '정지' : '재생'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                togglePause();
+              }}
+              disabled={!isPlaying}
+              className={`h-10 px-3 flex items-center justify-center gap-1 rounded-none border-2 text-xs font-bold whitespace-nowrap shrink-0 transition-colors ${
+                !isPlaying
+                  ? 'border-slate-200 bg-slate-50 text-slate-300 cursor-not-allowed'
+                  : isPaused
+                  ? 'border-[#DC2626] bg-[#DC2626] text-white cursor-pointer'
+                  : 'border-[#0F172A] bg-white text-[#0F172A] hover:bg-slate-50 cursor-pointer'
+              }`}
+              title={isPaused ? '이어서 재생' : '일시정지'}
+            >
+              <span aria-hidden="true">{isPaused ? '▶' : '⏸'}</span>
+              <span className="hidden sm:inline">{isPaused ? '계속' : '일시정지'}</span>
+            </button>
+
+            <div className="inline-flex items-stretch border-2 border-[#0F172A] divide-x divide-[#0F172A] shrink-0">
+              <button
+                type="button"
+                onClick={() => handleStepPlaylist(-1)}
+                className="h-9 w-9 sm:w-10 flex items-center justify-center bg-white hover:bg-slate-100 text-[#0F172A] text-xs sm:text-sm font-bold cursor-pointer"
+                title="이전 곡으로 이동"
+                aria-label="이전 곡"
+              >
+                ⏮
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStepPlaylist(1)}
+                className="h-9 w-9 sm:w-10 flex items-center justify-center bg-white hover:bg-slate-100 text-[#0F172A] text-xs sm:text-sm font-bold cursor-pointer"
+                title="다음 곡으로 이동"
+                aria-label="다음 곡"
+              >
+                ⏭
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setInfiniteLoop(!infiniteLoop);
+              }}
+              className={`h-10 px-2.5 sm:px-3 flex items-center justify-center gap-1 rounded-none border-2 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                infiniteLoop
+                  ? 'border-[#0F172A] bg-slate-900 text-white'
+                  : 'border-slate-300 bg-white text-slate-600 hover:border-[#0F172A]'
+              }`}
+              title="끝까지 가면 처음부터 무한 반복"
+            >
+              <span aria-hidden="true">🔁</span>
+              <span>루프</span>
+            </button>
+
+            {/* Unboxed Tabular Readout */}
+            <div className="font-mono-num tabular-nums flex items-center gap-1.5 pl-1 text-xs sm:text-sm font-bold text-slate-600 whitespace-nowrap">
+              <span className="text-[#DC2626]">{bpm} BPM</span>
+              <span aria-hidden="true">·</span>
+              <span>{playlistItems.length}곡</span>
+              <span aria-hidden="true">·</span>
+              <span>{totalEstimatedSec.toFixed(0)}s</span>
+              {currentItem && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="text-[#0F172A]">
+                    {currentItem.mainChar} ({curPlaylistIndex + 1}/{playlistItems.length})
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Right-Anchored Creator Format, Record & Export Actions */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+            <div
+              className="inline-flex items-stretch border-2 border-[#0F172A] divide-x divide-[#0F172A] shrink-0"
+              role="group"
+              aria-label="영상 비율 선택"
+            >
+              <button
+                type="button"
+                onClick={() => handleSelectAspectFormat(true)}
+                className={`h-9 px-2.5 sm:px-3 text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                  shortsAspect
+                    ? 'bg-[#DC2626] text-white'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                9:16 쇼츠
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectAspectFormat(false)}
+                className={`h-9 px-2.5 sm:px-3 text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                  !shortsAspect
+                    ? 'bg-[#0F172A] text-white'
+                    : 'bg-white text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                16:9 본편
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleLaunchFormatRecord(shortsAspect)}
+              className="h-10 px-3 sm:px-3.5 rounded-none border-2 border-[#DC2626] bg-white hover:bg-rose-50 text-[#DC2626] text-xs sm:text-sm font-black cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              title={`현재 화면 비율(${shortsAspect ? '9:16 쇼츠' : '16:9 본편'}) 그대로 무버튼 녹화 시작`}
+            >
+              🎥 무버튼 녹화
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleSeparateFormatSave(shortsAspect ? 'shorts' : 'main')}
+              disabled={formatBusy !== null}
+              className="h-10 px-3 sm:px-3.5 rounded-none border-2 border-[#0F172A] bg-[#0F172A] hover:bg-slate-800 disabled:opacity-60 text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              title={`현재 선택(${shortsAspect ? '9:16 쇼츠' : '16:9 본편'}) 썸네일 PNG + 8개국어 자막 ZIP 저장`}
+            >
+              {formatBusy ? '저장 중...' : `⬇ ${shortsAspect ? '쇼츠' : '본편'} 패키지`}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setShowUploadPanel((v) => !v);
+              }}
+              className={`h-10 px-2.5 sm:px-3 rounded-none border-2 text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                showUploadPanel
+                  ? 'border-[#0F172A] bg-slate-900 text-white'
+                  : 'border-slate-300 bg-white text-slate-800 hover:border-[#0F172A]'
+              }`}
+              title="유튜브 제목·챕터·고정댓글·태그 1클릭 복사 열기"
+            >
+              📋 업로드 문구
+            </button>
+          </div>
+        </div>
+
+        {/* Row 2: Moved UP — Series / Group / Track Dropdowns + Stage Framing */}
+        <div className="pt-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <label className="flex items-center gap-1.5 min-w-0">
+              <span className="font-bold text-slate-600 whitespace-nowrap shrink-0">시리즈</span>
+              <select
+                value={presetId}
+                onChange={(e) => handleSelectPreset(e.target.value as ChantPresetId)}
+                aria-label="챈트 시리즈 선택"
+                className="h-9 px-2.5 border border-[#0F172A] bg-white text-xs font-bold text-[#0F172A] rounded-none cursor-pointer focus:outline-none max-w-[210px] sm:max-w-[250px] truncate"
+              >
+                <optgroup label="기존 시뮬 1:1 매칭">
+                  {CHANT_PRESET_OPTIONS.filter((p) => p.tier === 'sim_match').map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="확장 커리큘럼">
+                  {CHANT_PRESET_OPTIONS.filter((p) => p.tier === 'next_series').map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+
+            {activePresetOption.groups.length > 0 && items.some((i) => i.group !== 'custom') && (
+              <label className="flex items-center gap-1.5 min-w-0">
+                <span className="font-bold text-slate-600 whitespace-nowrap shrink-0 hidden sm:inline">
+                  묶음
+                </span>
+                <select
+                  value={activeGroupFilter}
+                  onChange={(e) =>
+                    handleFilterHangulGroup(e.target.value as ChantHangulGroup | 'all')
+                  }
+                  aria-label="세부 묶음 선택"
+                  className="h-9 px-2.5 border border-slate-300 hover:border-[#0F172A] bg-white text-xs font-bold text-[#0F172A] rounded-none cursor-pointer focus:outline-none"
+                >
+                  {activePresetOption.groups.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setShowTrackDrawer((v) => !v);
+              }}
+              aria-expanded={showTrackDrawer}
+              className={`h-9 px-3 rounded-none border text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                showTrackDrawer
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                  : 'border-[#0F172A] bg-white text-[#0F172A] hover:bg-slate-50'
+              }`}
+            >
+              곡 선택 ({playlistItems.length}/{items.length}) {showTrackDrawer ? '▲' : '▼'}
+            </button>
+
+            {batchPool.length > 5 && (
+              <button
+                type="button"
+                onClick={handleCycleFiveBatch}
+                className="h-9 px-2.5 rounded-none border border-[#DC2626] bg-rose-50 hover:bg-[#DC2626] hover:text-white text-[#DC2626] text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                title="쇼츠 촬영용으로 5개씩 구간을 넘기며 선택합니다"
+              >
+                ✂ 5개 쇼츠 컷
+              </button>
+            )}
+          </div>
+
+          {/* Framing Overlays */}
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setCameraZoom(cameraZoom >= 0.95 ? 0.8 : 1.0);
+              }}
+              className="h-9 font-mono-num tabular-nums px-2.5 rounded-none border border-slate-300 bg-white hover:border-[#0F172A] text-xs font-bold text-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+              title="카메라 줌 전환 (0.8x 전체뷰 / 1.0x 확대)"
+            >
+              줌 {cameraZoom.toFixed(1)}x
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                const next = !shortsSafeZoneGuide;
+                if (next && !shortsAspect) {
+                  setShortsAspect(true);
+                  setCameraZoom(0.8);
+                  setCameraPanOffset(0);
+                }
+                setShortsSafeZoneGuide(next);
+              }}
+              className={`h-9 px-2.5 rounded-none border text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                shortsSafeZoneGuide
+                  ? 'border-[#DC2626] bg-rose-50 text-[#DC2626]'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-[#0F172A]'
+              }`}
+              title="유튜브 쇼츠 UI 가림 안전영역 미리보기"
+            >
+              안전영역
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                const next = !globalAudienceMode;
+                setGlobalAudienceMode(next);
+                setGlobalRomanization(next);
+              }}
+              className={`h-9 px-2.5 rounded-none border text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 ${
+                globalAudienceMode
+                  ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-[#0F172A]'
+              }`}
+              title="글로벌 시청자용 로마자 및 영문 가이드 표시"
+            >
+              글로벌 EN
+            </button>
+          </div>
+        </div>
+
+        {/* Row 3: Tempo, Sound Mix, Beat & Melody Dropdown */}
+        <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          {/* Tempo Slider + Quick Presets + Repeats */}
+          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+            <div className="inline-flex items-stretch border border-slate-300 divide-x divide-slate-300 shrink-0">
+              {[
+                { label: '90', val: 90 },
+                { label: '100', val: 100 },
+                { label: '115', val: 115 },
+              ].map((preset) => (
+                <button
+                  key={preset.val}
+                  type="button"
+                  onClick={() => {
+                    playCutePop();
+                    setBpm(preset.val);
+                  }}
+                  className={`font-mono-num tabular-nums px-2 py-1 text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                    Math.abs(bpm - preset.val) <= 3
+                      ? 'bg-[#0F172A] text-white'
+                      : 'bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {preset.label}
                 </button>
               ))}
             </div>
+
+            <label className="flex-1 min-w-[130px] max-w-[220px] flex items-center gap-2 bg-slate-50 border border-slate-300 px-2.5 py-1 font-bold text-slate-800">
+              <span className="whitespace-nowrap shrink-0">템포</span>
+              <input
+                type="range"
+                min={85}
+                max={125}
+                step={1}
+                value={bpm}
+                onChange={(e) => setBpm(parseInt(e.target.value, 10))}
+                className="flex-1 min-w-0 accent-[#DC2626] cursor-pointer"
+              />
+              <span className="font-mono-num tabular-nums font-bold text-[#DC2626] w-8 text-right shrink-0">
+                {bpm}
+              </span>
+            </label>
+
+            </div>
+
+          {/* Beat Mix + Beat Presets + Melody Dropdown */}
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                playCutePop();
+                setRhythmMuted((m) => !m);
+              }}
+              className={`px-2.5 py-1 rounded-none border text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+                !effectiveMuted
+                  ? 'border-[#0F172A] bg-white text-[#0F172A]'
+                  : 'border-slate-300 bg-slate-100 text-slate-400'
+              }`}
+              title="리듬 비트 음소거 토글"
+            >
+              {!effectiveMuted ? '🔊 비트' : '🔇 음소거'}
+            </button>
+
+            <label className="w-[115px] flex items-center gap-1.5 bg-slate-50 border border-slate-300 px-2 py-1 text-xs font-bold text-slate-800 shrink-0">
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={5}
+                value={Math.round(rhythmVolume * 100)}
+                onChange={(e) => setRhythmVolume(parseInt(e.target.value, 10) / 100)}
+                aria-label="리듬 볼륨"
+                className="flex-1 min-w-0 accent-[#DC2626] cursor-pointer"
+              />
+              <span className="font-mono-num tabular-nums w-8 text-right shrink-0">
+                {Math.round(rhythmVolume * 100)}%
+              </span>
+            </label>
+
+            <div className="inline-flex items-stretch border border-slate-300 divide-x divide-slate-300 shrink-0">
+              {BEAT_PRESETS.map((bp) => (
+                <button
+                  key={bp.id}
+                  type="button"
+                  onClick={() => {
+                    playCutePop();
+                    setBeatPreset(bp.id);
+                  }}
+                  className={`px-2 py-1 text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                    beatPreset === bp.id
+                      ? 'bg-[#DC2626] text-white'
+                      : 'bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="sm:hidden">{bp.mLabel}</span>
+                  <span className="hidden sm:inline">{bp.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <select
+              value={melodyOverlay}
+              onChange={(e) => {
+                playCutePop();
+                setMelodyOverlay(e.target.value as MelodyOverlayId);
+              }}
+              aria-label="배경 멜로디 선택"
+              className="h-7 px-2 border border-[#0F172A] bg-white text-xs font-bold text-[#0F172A] rounded-none cursor-pointer focus:outline-none"
+            >
+              {MELODY_PRESETS.map((mp) => (
+                <option key={mp.id} value={mp.id}>
+                  {mp.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 
-        {/* Beat + Melody Presets: 1-line horizontal swipe on mobile, wrapped on md+ */}
-        <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 text-[10.5px] pb-0.5 md:pb-0">
-          {BEAT_PRESETS.map((bp) => (
-            <button
-              key={bp.id}
-              onClick={() => {
-                playCutePop();
-                setBeatPreset(bp.id);
-              }}
-              className={`px-1.5 py-1 md:py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                beatPreset === bp.id
-                  ? 'bg-red-600 border-red-600 text-white'
-                  : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
-              }`}
-            >
-              <span className="sm:hidden">{bp.mLabel}</span>
-              <span className="hidden sm:inline">{bp.label}</span>
-            </button>
-          ))}
-          {MELODY_PRESETS.map((mp) => (
-            <button
-              key={mp.id}
-              onClick={() => {
-                playCutePop();
-                setMelodyOverlay(mp.id);
-              }}
-              className={`px-1.5 py-1 md:py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                melodyOverlay === mp.id
-                  ? 'bg-slate-950 border-slate-950 text-white'
-                  : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
-              }`}
-            >
-              <span className="sm:hidden">{mp.mLabel}</span>
-              <span className="hidden sm:inline">{mp.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Compact Format & Recording Strip (1-line horizontal swipe on mobile) */}
-        <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 pt-1 border-t border-slate-200 text-[10.5px] pb-0.5 md:pb-0">
-          <button
-            onClick={() => handleSelectAspectFormat(false)}
-            className={`px-1 sm:px-1.5 py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-              !shortsAspect
-                ? 'bg-slate-950 border-slate-950 text-white'
-                : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
-            }`}
-          >
-            16:9
-          </button>
-          <button
-            onClick={() => handleSelectAspectFormat(true)}
-            className={`px-1 sm:px-1.5 py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-              shortsAspect
-                ? 'bg-red-600 border-red-600 text-white'
-                : 'bg-white border-slate-300 text-slate-700 hover:border-slate-900'
-            }`}
-          >
-            9:16
-          </button>
-          <button
-            onClick={() => {
-              playCutePop();
-              const next = !shortsSafeZoneGuide;
-              if (next && !shortsAspect) {
-                setShortsAspect(true);
-                setCameraZoom(0.8);
-                setCameraPanOffset(0);
-              }
-              setShortsSafeZoneGuide(next);
-            }}
-            className={`px-1 py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-0.5 ${
-              shortsSafeZoneGuide
-                ? 'border-slate-900 bg-white text-slate-950'
-                : 'border-slate-300 bg-white text-slate-600'
-            }`}
-          >
-            <span className={shortsSafeZoneGuide ? 'text-red-600' : 'text-slate-400'}>
-              {shortsSafeZoneGuide ? '☑' : '☐'}
-            </span>
-            <span>안전</span>
-          </button>
-          <button
-            onClick={() => {
-              playCutePop();
-              setGlobalAudienceMode(!globalAudienceMode);
-            }}
-            className={`px-1 py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-0.5 ${
-              globalAudienceMode
-                ? 'border-slate-900 bg-white text-slate-950'
-                : 'border-slate-300 bg-white text-slate-600'
-            }`}
-          >
-            <span className={globalAudienceMode ? 'text-red-600' : 'text-slate-400'}>
-              {globalAudienceMode ? '☑' : '☐'}
-            </span>
-            <span className="sm:hidden">글로</span>
-            <span className="hidden sm:inline">글로벌</span>
-          </button>
-          <button
-            onClick={() => handleLaunchFormatRecord(true)}
-            className="px-1 sm:px-1.5 py-0.5 rounded-none border border-slate-900 bg-white hover:bg-slate-50 text-slate-900 font-bold cursor-pointer whitespace-nowrap shrink-0"
-            title="9:16 쇼츠 무버튼 촬영"
-          >
-            쇼츠●
-          </button>
-          <button
-            onClick={() => handleLaunchFormatRecord(false)}
-            className="px-1 sm:px-1.5 py-0.5 rounded-none border border-slate-300 bg-white hover:border-slate-900 text-slate-800 font-bold cursor-pointer whitespace-nowrap shrink-0"
-            title="16:9 본편 무버튼 촬영"
-          >
-            본편●
-          </button>
-          <button
-            onClick={() => void handleSeparateFormatSave('shorts')}
-            disabled={formatBusy !== null}
-            className="px-1 sm:px-1.5 py-0.5 rounded-none bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-bold cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {formatBusy === 'shorts' ? '...' : '⬇쇼츠'}
-          </button>
-          <button
-            onClick={() => void handleSeparateFormatSave('main')}
-            disabled={formatBusy !== null}
-            className="px-1 sm:px-1.5 py-0.5 rounded-none bg-slate-950 hover:bg-slate-800 disabled:opacity-60 text-white font-bold cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {formatBusy === 'main' ? '...' : '⬇본편'}
-          </button>
-        </div>
-
         {formatSavedHint && (
-          <p className="text-[10px] sm:text-[10.5px] font-bold text-red-600">{formatSavedHint}</p>
+          <p className="text-xs font-bold text-[#DC2626]">{formatSavedHint}</p>
         )}
       </div>
+
+      {/* Collapsible Top Track Picker & Lyrics Drawer (Above Stage, closed by default) */}
+      {showTrackDrawer && (
+        <div className="bg-white border-2 border-[#0F172A] p-3 flex flex-col gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-baseline gap-2">
+              <span className="font-black text-sm text-[#0F172A]">
+                곡 선택 &amp; 구간 편집
+              </span>
+              <span className="font-mono-num tabular-nums text-xs font-bold text-[#DC2626]">
+                ({playlistItems.length}/{items.length}곡 선택)
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleSelectAllInPool}
+                className="px-2.5 py-1 rounded-none border border-slate-300 bg-white hover:border-[#0F172A] text-slate-800 font-bold cursor-pointer whitespace-nowrap"
+              >
+                전체 선택
+              </button>
+              <button
+                type="button"
+                onClick={handleSelectCurrentOnly}
+                className="px-2.5 py-1 rounded-none border border-slate-300 bg-white hover:border-[#0F172A] text-slate-800 font-bold cursor-pointer whitespace-nowrap"
+              >
+                현재 1곡만
+              </button>
+              {batchPool.length > 5 && (
+                <button
+                  type="button"
+                  onClick={handleCycleFiveBatch}
+                  className="px-2.5 py-1 rounded-none border border-[#DC2626] bg-rose-50 hover:bg-[#DC2626] hover:text-white text-[#DC2626] font-bold cursor-pointer whitespace-nowrap transition-colors"
+                >
+                  ✂ 5개씩 쇼츠 컷
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setShowEditor((v) => !v);
+                }}
+                className={`px-2.5 py-1 rounded-none border font-bold cursor-pointer whitespace-nowrap ${
+                  showEditor
+                    ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                    : 'border-[#0F172A] bg-white hover:bg-slate-50 text-[#0F172A]'
+                }`}
+              >
+                {showEditor ? '가사 닫기 ▲' : '가사 편집 ▼'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setShowTrackDrawer(false);
+                }}
+                className="px-2.5 py-1 rounded-none border border-slate-300 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer whitespace-nowrap"
+              >
+                닫기 ✕
+              </button>
+            </div>
+          </div>
+
+          {showEditor && (
+            <div className="bg-slate-50 border border-slate-300 p-2.5 flex flex-col gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-bold text-slate-700 text-xs">
+                  형식: <code className="bg-white px-1.5 py-0.5 border border-slate-300">글자 | 1,2,3박 | 뜻</code>
+                </p>
+                <button
+                  type="button"
+                  onClick={handleApplyCustomText}
+                  className="px-3 py-1 rounded-none bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  ✓ 가사 적용
+                </button>
+              </div>
+              <textarea
+                value={rawText}
+                onChange={(e) => setRawText(e.target.value)}
+                rows={4}
+                spellCheck={false}
+                className="w-full rounded-none border border-slate-300 bg-white p-2 font-mono text-xs text-slate-950 leading-relaxed focus:border-[#0F172A] focus:outline-none"
+                placeholder={'가다 | 가다, 가다, 가요 | go\n먹다 | 먹다, 먹다, 먹어요 | eat'}
+              />
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5 max-h-[240px] overflow-y-auto pr-0.5">
+            {items.map((item) => {
+              const checked = checkedIds.includes(item.id);
+              const activeOnStage = currentItem?.id === item.id;
+              const hasRec = Boolean(customVoices[item.id]);
+
+              return (
+                <div
+                  key={item.id}
+                  className={`flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-none border transition-colors ${
+                    activeOnStage
+                      ? 'bg-rose-50 border-[#DC2626] text-slate-950'
+                      : checked
+                      ? 'bg-white border-[#0F172A] text-slate-950'
+                      : 'bg-slate-50 border-slate-200 text-slate-400'
+                  }`}
+                >
+                  <label className="flex items-center gap-1.5 cursor-pointer min-w-0 flex-1">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => handleToggleItemCheck(item)}
+                      className="w-4 h-4 accent-[#DC2626] cursor-pointer shrink-0"
+                    />
+                    <span className="font-bold text-xs truncate">{item.mainChar}</span>
+                    {hasRec && (
+                      <span className="text-[10px] font-bold text-[#DC2626]" title="내 녹음 있음">
+                        🎙
+                      </span>
+                    )}
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playCutePop();
+                      setActiveEditKey(item.id);
+                      if (!checked) {
+                        const nextIds = [...checkedIds, item.id];
+                        const nextPlaylist = items.filter((it) => nextIds.includes(it.id));
+                        setCheckedIds(nextIds);
+                        setCustomSelectedKeys(nextIds);
+                        setRangeMode(nextIds.length === items.length ? 'all' : 'custom');
+                        startTransport(item.id, nextPlaylist);
+                      } else {
+                        startTransport(item.id);
+                      }
+                    }}
+                    className="w-6 h-6 flex items-center justify-center border border-slate-200 hover:border-[#DC2626] hover:bg-[#DC2626] hover:text-white text-[11px] font-bold text-[#DC2626] cursor-pointer shrink-0 transition-colors"
+                    title={`${item.mainChar}부터 바로 재생`}
+                  >
+                    ▶
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Optional Collapsible YouTube Upload Copy Panel */}
+      {showUploadPanel && uploadPreviewPkg && (
+        <div className="bg-slate-50 border-2 border-[#0F172A] p-3 flex flex-col gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-black text-sm text-[#0F172A]">
+              유튜브 업로드 복사용 ({shortsAspect ? '9:16 쇼츠' : '16:9 본편'} · {playlistItems.length}곡 기준)
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                handleCopyUploadField('all-txt', formatFullUploadPackageTxt(uploadPreviewPkg))
+              }
+              className="px-3 py-1 bg-[#0F172A] hover:bg-slate-800 text-white font-bold cursor-pointer whitespace-nowrap"
+            >
+              {copiedUploadKey === 'all-txt' ? '✓ 전체 복사됨' : '전체 문구 1클릭 복사'}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="bg-white border border-slate-300 p-2 flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-600">추천 제목 (1순위)</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyUploadField('title', uploadPreviewPkg.titles[0] || '')}
+                  className="px-2 py-0.5 border border-slate-300 hover:border-[#0F172A] font-bold cursor-pointer"
+                >
+                  {copiedUploadKey === 'title' ? '✓ 복사됨' : '복사'}
+                </button>
+              </div>
+              <p className="font-bold text-[#0F172A] select-all break-words">
+                {uploadPreviewPkg.titles[0]}
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-300 p-2 flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-600">고정 댓글</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopyUploadField('comment', uploadPreviewPkg.pinnedComment || '')
+                  }
+                  className="px-2 py-0.5 border border-slate-300 hover:border-[#0F172A] font-bold cursor-pointer"
+                >
+                  {copiedUploadKey === 'comment' ? '✓ 복사됨' : '복사'}
+                </button>
+              </div>
+              <p className="text-slate-800 select-all line-clamp-2 break-words">
+                {uploadPreviewPkg.pinnedComment}
+              </p>
+            </div>
+
+            <div className="bg-white border border-slate-300 p-2 flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-600">설명란 + 챕터 타임스탬프</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopyUploadField('desc', uploadPreviewPkg.chaptersDescription || '')
+                  }
+                  className="px-2 py-0.5 border border-slate-300 hover:border-[#0F172A] font-bold cursor-pointer"
+                >
+                  {copiedUploadKey === 'desc' ? '✓ 복사됨' : '복사'}
+                </button>
+              </div>
+              <pre className="text-[11px] font-sans text-slate-700 whitespace-pre-wrap max-h-24 overflow-y-auto">
+                {uploadPreviewPkg.chaptersDescription}
+              </pre>
+            </div>
+
+            <div className="bg-white border border-slate-300 p-2 flex flex-col gap-1">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-600">태그</span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyUploadField('tags', uploadPreviewPkg.tags || '')}
+                  className="px-2 py-0.5 border border-slate-300 hover:border-[#0F172A] font-bold cursor-pointer"
+                >
+                  {copiedUploadKey === 'tags' ? '✓ 복사됨' : '복사'}
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-700 select-all line-clamp-3 break-words">
+                {uploadPreviewPkg.tags}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 2. Interactive Stage */}
       <JollamanStageFrame stageBgClass="bg-slate-900">
@@ -1561,238 +2499,81 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
         )}
       </JollamanStageFrame>
 
-      {/* 3. Selected Word Custom Voice Overdub Bar */}
+      {/* 3. Compact Active Item Voice Audition & Mic Overdub Bar */}
       {currentItem && activePhrase && (
-        <div className="bg-[#FFFFFF] border border-[#141B29] rounded-none p-0.5 sm:p-1 flex flex-wrap items-center justify-between gap-0.5 sm:gap-1 text-[10px] sm:text-[11px]">
-          <div className="flex flex-wrap items-center gap-0.5 sm:gap-1 min-w-0">
-            <span className="font-game text-xs sm:text-sm text-[#141B29]">{currentItem.mainChar}</span>
+        <div className="bg-white border-2 border-[#0F172A] px-2 sm:px-3 py-1.5 sm:py-2 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-sm">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="font-game text-sm sm:text-lg text-[#0F172A]">{currentItem.mainChar}</span>
             <span className="text-slate-300" aria-hidden="true">|</span>
-            <span className="text-[#141B29] truncate">
+            <span className="font-bold text-[#0F172A] truncate">
               {activePhrase.beats[0]} · {activePhrase.beats[1]} · {activePhrase.beats[2]} · 짝
             </span>
-            <span className="hidden sm:inline text-slate-300" aria-hidden="true">|</span>
-            <span className="hidden sm:inline text-[#DC2626]">{CHANT_COMEDY_SET_NAMES[activeComedySetId]}</span>
+            <span className="hidden sm:inline text-slate-300" aria-hidden="true">·</span>
+            <span className="hidden sm:inline font-bold text-[#DC2626]">
+              {CHANT_COMEDY_SET_NAMES[activeComedySetId]}
+            </span>
             {recordingStatus !== 'idle' && (
-              <span className="font-mono-num font-bold text-[#DC2626]">
+              <span className="font-mono-num font-black text-[#DC2626]">
                 {recordingStatus === 'counting'
-                  ? '●준비'
-                  : `●녹(${recGuideBeat < 3 ? `${recGuideBeat + 1}` : '쉼'})`}
+                  ? '● 준비...'
+                  : `● 녹음 중 (${recGuideBeat < 3 ? `${recGuideBeat + 1}박` : '4박 쉼'})`}
               </span>
             )}
-            {micError && <span className="text-[#DC2626]">{micError}</span>}
+            {micError && <span className="text-xs font-bold text-[#DC2626]">{micError}</span>}
           </div>
 
-          <div className="flex flex-wrap items-center gap-0.5 sm:gap-1 shrink-0">
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 shrink-0">
             <button
+              type="button"
+              onClick={handlePreviewCurrentVoice}
+              className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none border border-[#0F172A] bg-white hover:bg-slate-100 text-[#0F172A] text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+              title="현재 글자 음성만 1회 미리듣기"
+            >
+              <span className="sm:hidden">🔊미리듣기</span>
+              <span className="hidden sm:inline">🔊 음성 미리듣기</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => void handleRecordCustomVoice()}
               disabled={recordingStatus !== 'idle'}
-              className={`px-1 sm:px-1.5 py-0.5 rounded-none border text-[10px] sm:text-[11px] cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none border text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
                 recordingStatus !== 'idle'
                   ? 'bg-[#DC2626] border-[#DC2626] text-white'
-                  : 'bg-[#FFFFFF] border-[#DC2626] text-[#DC2626] hover:bg-red-50'
+                  : 'bg-white border-[#DC2626] text-[#DC2626] hover:bg-rose-50'
               }`}
             >
-              {recordingStatus !== 'idle' ? (
-                <>
-                  <span className="sm:hidden">녹음중</span>
-                  <span className="hidden sm:inline">녹음 중...</span>
-                </>
-              ) : hasCustomVoice ? (
-                <>
-                  <span className="sm:hidden">재녹</span>
-                  <span className="hidden sm:inline">재녹음</span>
-                </>
-              ) : '●녹음'}
+              {recordingStatus !== 'idle'
+                ? '녹음 중...'
+                : hasCustomVoice
+                ? '🎙 재녹음'
+                : (
+                  <>
+                    <span className="sm:hidden">🎙녹음</span>
+                    <span className="hidden sm:inline">🎙 내 목소리 녹음</span>
+                  </>
+                )}
             </button>
 
             {hasCustomVoice && (
-              <>
-                <button
-                  onClick={() => {
-                    playCutePop();
-                    const buf = customVoices[currentItem.id];
-                    if (buf) {
-                      const ctx = getChantAudioContext();
-                      if (ctx) playCustomVoiceCallBuffer(buf, ctx.currentTime + 0.03, (60 / effectiveBpm) * 3);
-                    }
-                  }}
-                  className="px-1 sm:px-1.5 py-0.5 rounded-none border border-[#141B29] bg-[#FFFFFF] hover:bg-slate-50 text-[#141B29] cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  ▶
-                </button>
-                <button
-                  onClick={() => {
-                    playCutePop();
-                    setCustomVoices((prev) => {
-                      const copy = { ...prev };
-                      delete copy[currentItem.id];
-                      return copy;
-                    });
-                  }}
-                  className="px-1 sm:px-1.5 py-0.5 rounded-none border border-slate-300 bg-[#FFFFFF] hover:border-[#141B29] text-slate-600 cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  TTS
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  setCustomVoices((prev) => {
+                    const copy = { ...prev };
+                    delete copy[currentItem.id];
+                    return copy;
+                  });
+                }}
+                className="px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-none border border-slate-300 bg-white hover:border-[#0F172A] text-slate-700 text-[11px] sm:text-xs font-bold cursor-pointer whitespace-nowrap shrink-0"
+              >
+                TTS 복귀
+              </button>
             )}
           </div>
         </div>
       )}
-
-      {/* 4. Universal Chant List Picker & Custom Text Line Editor */}
-      <div className="bg-[#FFFFFF] border border-[#141B29] rounded-none p-0.5 sm:p-1 flex flex-col gap-0.5 sm:gap-1 text-[10px] sm:text-[11px]">
-        <div className="flex items-center justify-between gap-1">
-          <span className="font-game text-[12px] sm:text-[13px] text-[#141B29] whitespace-nowrap font-normal">
-            <span className="sm:hidden">시리즈</span>
-            <span className="hidden sm:inline">챈트 시리즈</span>{' '}
-            <span className="font-mono-num text-[10px] sm:text-[11px] font-bold text-[#DC2626]">({items.length})</span>
-          </span>
-          <button
-            onClick={() => {
-              playCutePop();
-              setShowEditor((v) => !v);
-            }}
-            className="px-1 sm:px-1.5 py-0.5 rounded-none border border-[#141B29] bg-[#FFFFFF] hover:bg-slate-50 text-[#141B29] cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span className="sm:hidden">{showEditor ? '편집▲' : '편집▼'}</span>
-            <span className="hidden sm:inline">{showEditor ? '편집 ▲' : '텍스트 편집 ▼'}</span>
-          </button>
-        </div>
-
-        {/* Series Selector Buttons: 1-line horizontal swipe on mobile, wrapped on md+ */}
-        <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 pb-0.5 md:pb-0">
-          {CHANT_PRESET_OPTIONS.filter((p) => p.tier === 'sim_match').map((p) => (
-            <button
-              key={p.id}
-              onClick={() => handleSelectPreset(p.id)}
-              className={`px-1.5 py-1 md:py-0.5 rounded-none border text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                presetId === p.id
-                  ? 'bg-slate-950 border-slate-950 text-white'
-                  : 'bg-white border-slate-300 text-slate-800 hover:border-slate-900'
-              }`}
-            >
-              <span className="sm:hidden">{CHANT_PRESET_MOBILE_LABELS[p.id] ?? p.label}</span>
-              <span className="hidden sm:inline">{p.label}</span>
-            </button>
-          ))}
-          {CHANT_PRESET_OPTIONS.filter((p) => p.tier === 'next_series').map((p) => (
-            <button
-              key={p.id}
-              onClick={() => handleSelectPreset(p.id)}
-              className={`px-1.5 py-1 md:py-0.5 rounded-none border text-[10.5px] font-bold cursor-pointer whitespace-nowrap shrink-0 transition-colors ${
-                presetId === p.id
-                  ? 'bg-red-600 border-red-600 text-white'
-                  : 'bg-white border-slate-900 text-slate-900 hover:border-red-600 hover:text-red-600'
-              }`}
-            >
-              <span className="sm:hidden">{CHANT_PRESET_MOBILE_LABELS[p.id] ?? p.label}</span>
-              <span className="hidden sm:inline">{p.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Sub-Group Filter: 1-line horizontal swipe on mobile */}
-        {activePresetOption.groups.length > 0 && items.some((i) => i.group !== 'custom') && (
-          <div className="flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap items-center gap-1 pb-0.5 md:pb-0">
-            <span className="hidden sm:inline font-bold text-slate-500 mr-1 shrink-0">묶음:</span>
-            {activePresetOption.groups.map((g) => {
-              const isActiveGroup = activeGroupFilter === g.id;
-              return (
-                <button
-                  key={g.id}
-                  onClick={() => handleFilterHangulGroup(g.id)}
-                  className={`px-2 py-1 md:py-0.5 rounded-none border font-bold cursor-pointer whitespace-nowrap shrink-0 text-[10.5px] sm:text-[11px] transition-colors ${
-                    isActiveGroup
-                      ? 'bg-slate-950 border-slate-950 text-white'
-                      : 'bg-white border-slate-300 text-slate-800 hover:border-slate-900'
-                  }`}
-                >
-                  {g.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Collapsible Custom Chant Textarea */}
-        {showEditor && (
-          <div className="bg-slate-50 border border-slate-300 rounded-none p-1 sm:p-2 flex flex-col gap-1 sm:gap-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-1 sm:gap-2">
-              <p className="font-bold text-slate-700 text-[10px] sm:text-[11px]">
-                형식: <code className="bg-white px-1 border border-slate-300">글자 | 1,2,3박 | 뜻</code>
-              </p>
-              <button
-                onClick={handleApplyCustomText}
-                className="px-2 sm:px-3 py-0.5 sm:py-1 rounded-none bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer whitespace-nowrap shrink-0"
-              >
-                ✓적용
-              </button>
-            </div>
-            <textarea
-              value={rawText}
-              onChange={(e) => setRawText(e.target.value)}
-              rows={4}
-              spellCheck={false}
-              className="w-full rounded-none border border-slate-300 bg-white p-1.5 sm:p-2 font-mono text-[11px] sm:text-xs text-slate-950 leading-relaxed focus:border-slate-900 focus:outline-none"
-              placeholder={'가다 | 가다, 가다, 가요 | go\n먹다 | 먹다, 먹다, 먹어요 | eat'}
-            />
-          </div>
-        )}
-
-        {/* Checkbox Shooting Range Selector: spacious 3-col on mobile to prevent mis-taps */}
-        <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-8 lg:grid-cols-10 gap-1">
-          {items.map((item) => {
-            const checked = checkedIds.includes(item.id);
-            const activeOnStage = currentItem?.id === item.id;
-            const hasRec = Boolean(customVoices[item.id]);
-
-            return (
-              <div
-                key={item.id}
-                className={`flex items-center justify-between gap-1 px-1.5 py-1.5 sm:py-1 rounded-none border transition-colors ${
-                  activeOnStage
-                    ? 'bg-red-50 border-red-600 text-slate-950'
-                    : checked
-                    ? 'bg-white border-slate-900 text-slate-950'
-                    : 'bg-white border-slate-300 text-slate-500'
-                }`}
-              >
-                <label className="flex items-center gap-1 cursor-pointer min-w-0 flex-1">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => handleToggleItemCheck(item)}
-                    className="accent-red-600 cursor-pointer shrink-0"
-                  />
-                  <span className="font-bold truncate">{item.mainChar}</span>
-                  {hasRec && <span aria-label="녹음 있음">●</span>}
-                </label>
-
-                <button
-                  onClick={() => {
-                    playCutePop();
-                    setActiveEditKey(item.id);
-                    if (!checked) {
-                      const nextIds = [...checkedIds, item.id];
-                      const nextPlaylist = items.filter((it) => nextIds.includes(it.id));
-                      setCheckedIds(nextIds);
-                      setCustomSelectedKeys(nextIds);
-                      setRangeMode(nextIds.length === items.length ? 'all' : 'custom');
-                      startTransport(item.id, nextPlaylist);
-                    } else {
-                      startTransport(item.id);
-                    }
-                  }}
-                  className="text-[9.5px] sm:text-[10px] font-bold text-red-600 hover:text-red-800 cursor-pointer shrink-0 px-0.5"
-                  title={`${item.mainChar}부터 바로 재생`}
-                >
-                  ▶
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 };

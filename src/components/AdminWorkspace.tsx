@@ -27,7 +27,12 @@ interface AdminWorkspaceProps {
   audioEnabled: boolean;
   renderSimulationForSeries: (seriesId: SeriesId, audioEnabled: boolean) => React.ReactNode;
   renderChantViewer: (seriesId: SeriesId, audioEnabled: boolean) => React.ReactNode;
-  renderShortsStudioToolbar: () => React.ReactNode;
+  renderShortsStudioToolbar: (unitControls?: {
+    activeSeries: SeriesId;
+    orderedSeries: ReturnType<typeof useAdminCatalog>['orderedSeries'];
+    categoryLabels: Record<MainCategory, string>;
+    onSelectUnit: (seriesId: SeriesId, category: Exclude<MainCategory, 'all'>) => void;
+  }) => React.ReactNode;
   renderChantStudio: (audioEnabled: boolean) => React.ReactNode;
   onOpenConsonantWorksheet?: () => void;
   adminToken?: string | null;
@@ -116,7 +121,6 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [expandMobileUnits, setExpandMobileUnits] = useState(false);
   const [expandMobileItems, setExpandMobileItems] = useState(false);
-  const [expandMobileShortsUnits, setExpandMobileShortsUnits] = useState(false);
 
   // Inline password & backup settings state
   const [curPw, setCurPw] = useState('');
@@ -1391,53 +1395,14 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
         /* Existing Teacher Studios (Shorts Studio / Chant Studio) */
         <div className="flex-1 w-full max-w-[1280px] mx-auto px-2.5 sm:px-6 py-2.5 sm:py-4 flex flex-col gap-2 sm:gap-3">
           {teacherSubTab === 'shorts' ? (
-            <div className="flex flex-col gap-1.5 sm:gap-2">
-              <div className="flex items-start gap-1.5">
-                <div
-                  className={`flex-1 min-w-0 flex items-center gap-1 sm:gap-2 ${
-                    expandMobileShortsUnits
-                      ? 'flex-wrap'
-                      : 'flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap'
-                  }`}
-                  role="tablist"
-                  aria-label="쇼츠 스튜디오 단원 선택"
-                >
-                  {orderedSeries.map((series) => {
-                    const active = activeSeries === series.id;
-                    return (
-                      <button
-                        key={series.id}
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => handleSelectUnit(series.id, series.category)}
-                        className={`py-1 px-2 sm:py-1.5 sm:px-3 text-xs font-bold rounded-none border-2 border-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          active
-                            ? 'bg-[#DC2626] text-white'
-                            : 'bg-white text-slate-800 hover:bg-slate-50'
-                        }`}
-                      >
-                        <span className="sm:hidden">{series.mobileLabel}</span>
-                        <span className="hidden sm:inline">{series.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    playCutePop();
-                    setExpandMobileShortsUnits((v) => !v);
-                  }}
-                  aria-expanded={expandMobileShortsUnits}
-                  title={expandMobileShortsUnits ? '단원 한 줄로 접기' : '단원 전체 펼치기'}
-                  className="md:hidden px-2 py-1 text-[11px] font-bold border-2 border-slate-300 bg-slate-50 text-slate-700 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {expandMobileShortsUnits ? '접기▲' : '전체▼'}
-                </button>
-              </div>
-
+            <div className="flex flex-col gap-2">
               <Suspense fallback={<StageFallback />}>
-                {renderShortsStudioToolbar()}
+                {renderShortsStudioToolbar({
+                  activeSeries,
+                  orderedSeries,
+                  categoryLabels: CATEGORY_LABELS,
+                  onSelectUnit: handleSelectUnit,
+                })}
                 {renderSimulationForSeries(activeSeries, audioEnabled)}
               </Suspense>
             </div>

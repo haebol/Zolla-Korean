@@ -261,7 +261,7 @@ export const ShortsStudioProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [activeMeta, setActiveMeta] = useState<ShortsActiveMeta>(DEFAULT_META);
   const [chantMeta, setChantMeta] = useState<ChantStudioMeta>({
     bpm: 100,
-    repeats: 2,
+    repeats: 1,
     phraseByKey: {},
   });
 

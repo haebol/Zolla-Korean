@@ -211,7 +211,9 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
             audioEnabled={audioOn}
           />
         )}
-        renderShortsStudioToolbar={() => <ShortsStudioToolbar />}
+        renderShortsStudioToolbar={(unitControls) => (
+          <ShortsStudioToolbar unitControls={unitControls} />
+        )}
         renderChantStudio={(audioOn) => (
           <JollamanChantSimulation mode="studio" audioEnabled={audioOn} />
         )}

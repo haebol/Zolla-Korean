@@ -556,11 +556,19 @@ export function scheduleChantStepAudio(params: {
   scheduleMelodyOverlayStep(ctx, dest, params.melody, params.globalStep, params.time, params.stepDur);
 }
 
+let activeChantGenId = 0;
+let pendingChantTtsTimer: number | null = null;
+
 /**
  * Cancels any pending staccato Chant TTS cleanly (especially before Beat 4 Rest!)
  */
 export function cancelChantTts(): void {
   try {
+    activeChantGenId += 1;
+    if (pendingChantTtsTimer !== null && typeof window !== 'undefined') {
+      window.clearTimeout(pendingChantTtsTimer);
+      pendingChantTtsTimer = null;
+    }
     activeChantUtterance = null;
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -587,6 +595,84 @@ const JAMO_SPOKEN_NAMES: Record<string, string> = {
   ㅎ: '히읗',
 };
 
+function normalizeChantSpeechText(token: string): string {
+  return token
+    .replace(/j-man/gi, '제이맨')
+    .replace(/받침\s*([ㄱ-ㅎ])/g, (_, j: string) => `받침 ${JAMO_SPOKEN_NAMES[j] ?? j}`)
+    .replace(/[[\]()→<>~·]/g, ' ')
+    .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Speaks a cohesive 3-beat basic-consonant phrase (e.g. "그, 그, 기역") as a single
+ * uninterrupted utterance so 1-syllable sounds and Beat 3 words are never clipped by
+ * mid-bar cancel() resets while keeping the music BPM completely unchanged.
+ */
+export function speakConsonantChantPhrase(beats: string[], beatDurationSec: number): void {
+  if (!isKoreanSpeechEnabled() || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    return;
+  }
+  const parts = beats.map((b) => normalizeChantSpeechText(b)).filter(Boolean);
+  if (parts.length === 0) return;
+
+  const phraseText = parts.join(', ');
+
+  try {
+    const synth = window.speechSynthesis;
+    if (synth.paused) synth.resume();
+
+    activeChantGenId += 1;
+    const genId = activeChantGenId;
+    if (pendingChantTtsTimer !== null) {
+      window.clearTimeout(pendingChantTtsTimer);
+      pendingChantTtsTimer = null;
+    }
+
+    const wasBusy = synth.speaking || synth.pending || activeChantUtterance !== null;
+    if (wasBusy) {
+      synth.cancel();
+    }
+
+    const utt = new SpeechSynthesisUtterance(phraseText);
+    utt.lang = 'ko-KR';
+
+    // Fit naturally inside the Call bar (~2.85 beats) at an intelligible Korean rate
+    const compactSyllables = parts.join('').replace(/\s+/g, '').length;
+    const commaPauseSec = Math.max(0, parts.length - 1) * 0.21;
+    const estimatedNaturalSec = compactSyllables * 0.175 + commaPauseSec;
+    const targetBudgetSec = Math.max(0.95, beatDurationSec * 2.85);
+    utt.rate = Math.max(0.98, Math.min(1.52, estimatedNaturalSec / targetBudgetSec));
+    utt.pitch = 1.04;
+
+    const voice = findBestKoreanVoice();
+    if (voice) utt.voice = voice;
+
+    const dispatch = () => {
+      pendingChantTtsTimer = null;
+      if (genId !== activeChantGenId || !isKoreanSpeechEnabled()) return;
+      activeChantUtterance = utt;
+      utt.onend = () => {
+        if (activeChantUtterance === utt) activeChantUtterance = null;
+      };
+      utt.onerror = () => {
+        if (activeChantUtterance === utt) activeChantUtterance = null;
+      };
+      synth.speak(utt);
+    };
+
+    if (wasBusy) {
+      // Brief pause after cancel() avoids Chrome dropping the next utterance
+      pendingChantTtsTimer = window.setTimeout(dispatch, 45);
+    } else {
+      dispatch();
+    }
+  } catch {
+    // ignore TTS errors
+  }
+}
+
 /**
  * Speaks a crisp staccato token on Beats 1, 2, or 3 so it wraps cleanly inside beatDurationSec.
  */
@@ -598,17 +684,15 @@ export function speakChantBeatToken(
   if (!isKoreanSpeechEnabled() || typeof window === 'undefined' || !('speechSynthesis' in window)) {
     return;
   }
-  // Strip bracket/arrow notation (e.g. "[한구거]", "👏", "→") and normalize brand/jamo tokens
-  const clean = token
-    .replace(/j-man/gi, '제이맨')
-    .replace(/받침\s*([ㄱ-ㅎ])/g, (_, j: string) => `받침 ${JAMO_SPOKEN_NAMES[j] ?? j}`)
-    .replace(/[[\]()→<>~·]/g, ' ')
-    .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const clean = normalizeChantSpeechText(token);
   if (!clean) return;
 
   try {
+    activeChantGenId += 1;
+    if (pendingChantTtsTimer !== null) {
+      window.clearTimeout(pendingChantTtsTimer);
+      pendingChantTtsTimer = null;
+    }
     if (window.speechSynthesis.paused) window.speechSynthesis.resume();
     window.speechSynthesis.cancel();
 

@@ -27,8 +27,7 @@ export interface ChantStudioContextValue {
   setRhythmVolume: React.Dispatch<React.SetStateAction<number>>;
   rhythmMuted: boolean;
   setRhythmMuted: React.Dispatch<React.SetStateAction<boolean>>;
-  repeats: 1 | 2;
-  setRepeats: React.Dispatch<React.SetStateAction<1 | 2>>;
+  repeats: 1;
   activeEditKey: string;
   setActiveEditKey: React.Dispatch<React.SetStateAction<string>>;
   customVoices: Record<string, AudioBuffer>;
@@ -55,7 +54,7 @@ export const ChantStudioProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [melodyOverlay, setMelodyOverlay] = useState<MelodyOverlayId>('none');
   const [rhythmVolume, setRhythmVolume] = useState<number>(0.75);
   const [rhythmMuted, setRhythmMuted] = useState<boolean>(false);
-  const [repeats, setRepeats] = useState<1 | 2>(2);
+  const repeats: 1 = 1;
   const [activeEditKey, setActiveEditKey] = useState<string>(
     INITIAL_CONSONANT_IDS[0] ?? INITIAL_ITEMS[0]?.id ?? 'ㄱ'
   );
@@ -103,7 +102,6 @@ export const ChantStudioProvider: React.FC<{ children: React.ReactNode }> = ({ c
         rhythmMuted,
         setRhythmMuted,
         repeats,
-        setRepeats,
         activeEditKey,
         setActiveEditKey,
         customVoices,

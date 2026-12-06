@@ -63,7 +63,7 @@ export function buildSpeedSyncedTimeline(
 
   if (params.seriesNum === 99) {
     const bpm = params.chantMeta?.bpm ?? 100;
-    const repeats = params.chantMeta?.repeats ?? 2;
+    const repeats = params.chantMeta?.repeats ?? 1;
     const effectiveBpm = Math.max(40, bpm * speed);
     const barSec = (60 / effectiveBpm) * 4;
 
@@ -478,7 +478,7 @@ export function generateSrtForLanguage(
   let seq = 1;
 
   if (seriesNum === 99) {
-    const repeats = chantMeta?.repeats ?? 2;
+    const repeats = chantMeta?.repeats ?? 1;
     for (const seg of timeline.segments) {
       const meta = chantMeta?.phraseByKey[seg.item.key];
       const phrases = meta?.phrases?.length
