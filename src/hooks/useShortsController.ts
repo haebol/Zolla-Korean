@@ -226,9 +226,13 @@ export function useShortsController<T>({
   const pronTarget = extractPronunciationTarget(currentKey, currentLabel, selectedItem);
   const romanized = romanizeKorean(pronTarget);
   const englishBadge = translateBadgeToEnglish(currentBadge);
+  const isFinalSyncedStage1 = seriesNum >= 1 && seriesNum <= 4;
   const isSimpleWhiteSeries2 = shortsAspect && studio.simpleWhiteShorts;
   const comicBubbleText =
-    shortsAspect && comicBubbleEnabled && !(isSimpleWhiteSeries2 && phase === 'aftermath')
+    !isFinalSyncedStage1 &&
+    shortsAspect &&
+    comicBubbleEnabled &&
+    !(isSimpleWhiteSeries2 && phase === 'aftermath')
       ? buildComicBubbleLine(selectedItem, phase, actionT)
       : '';
   const isHookWindow =

@@ -792,6 +792,7 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
       getTokenText={(item) => item.char}
       onSelectItem={handleConsonantClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={540}
       walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedConsonant.char} · ${selectedConsonant.name} [${selectedConsonant.soundCue}] · ${selectedConsonant.triggerWord} (${localizedMeaning})`}

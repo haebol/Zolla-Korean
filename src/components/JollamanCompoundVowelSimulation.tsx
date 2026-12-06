@@ -663,6 +663,7 @@ export const JollamanCompoundVowelSimulation: React.FC<JollamanCompoundVowelSimu
       getTokenText={(item) => item.char}
       onSelectItem={handleVowelClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={540}
       walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedVowel.char} · ${selectedVowel.sound} · ${selectedVowel.triggerWord} (${compoundMeaning})`}

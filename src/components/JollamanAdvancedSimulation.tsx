@@ -379,6 +379,7 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
       getTokenText={(item) => item.char}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={540}
       walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedItem.char} · ${selectedItem.sound} · ${selectedItem.triggerWord}`}
