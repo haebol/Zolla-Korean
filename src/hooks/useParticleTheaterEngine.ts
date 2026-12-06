@@ -579,7 +579,14 @@ export function useParticleTheaterEngine<T extends ParticleTheaterEpisodeBase>({
           }
           break;
         case 'wrongAction':
-          enterBeat('lesson', ep, true);
+          if (seq.includes('lesson')) {
+            enterBeat('lesson', ep, true);
+          } else if (autoplayRef.current) {
+            chosenSideRef.current = ep.correctSide;
+            enterBeat('rightPrimary', ep, true);
+          } else {
+            enterBeat('decision', ep, false);
+          }
           break;
         case 'lesson':
           if (autoplayRef.current) {

@@ -1,9 +1,9 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { JollamanArcadeHub } from './components/JollamanArcadeHub';
 import { ShortsStudioProvider, useShortsStudio } from './context/ShortsStudioContext';
 import { ChantStudioProvider } from './context/ChantStudioContext';
 import { AdminCatalogProvider, useAdminCatalog } from './context/AdminCatalogContext';
-import { notifyUserBgmActivity, playCutePop } from './utils/audio';
+import { cancelKoreanSpeech, notifyUserBgmActivity, playCutePop } from './utils/audio';
 import { RedShoesJollamanLogoSvg } from './components/RedShoesJollamanLogoSvg';
 import { I18nProvider, useI18n } from './context/I18nContext';
 import { LanguageDropdown } from './components/LanguageDropdown';
@@ -86,6 +86,21 @@ const Expression2WorksheetView = lazy(() =>
     default: m.Expression2WorksheetView,
   }))
 );
+const Expression3WorksheetView = lazy(() =>
+  import('./components/Expression3WorksheetView').then((m) => ({
+    default: m.Expression3WorksheetView,
+  }))
+);
+const Expression4WorksheetView = lazy(() =>
+  import('./components/Expression4WorksheetView').then((m) => ({
+    default: m.Expression4WorksheetView,
+  }))
+);
+const Expression5WorksheetView = lazy(() =>
+  import('./components/Expression5WorksheetView').then((m) => ({
+    default: m.Expression5WorksheetView,
+  }))
+);
 import {
   AppMode,
   isCategoryPublic,
@@ -97,12 +112,45 @@ import {
 
 type AdminAuthGateState = 'idle' | 'loading' | 'unconfigured' | 'cf_env_missing' | 'locked' | 'error';
 
+const ADMIN_TAB_MODE_STORAGE_KEY = 'jman_admin_tab_mode_v1';
+
+function readStoredAdminTabMode(): boolean {
+  try {
+    return window.sessionStorage.getItem(ADMIN_TAB_MODE_STORAGE_KEY) === 'teacher';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredAdminTabMode(isTeacher: boolean): void {
+  try {
+    if (isTeacher) {
+      window.sessionStorage.setItem(ADMIN_TAB_MODE_STORAGE_KEY, 'teacher');
+    } else {
+      window.sessionStorage.removeItem(ADMIN_TAB_MODE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 const AppContent: React.FC = () => {
-  const [appMode, setAppMode] = useState<AppMode>('theater');
+  const [appMode, setAppMode] = useState<AppMode>(() =>
+    readStoredAdminTabMode() ? 'teacher' : 'theater'
+  );
   const [activeCategory, setActiveCategory] = useState<MainCategory>('jamo');
   const [activeSeries, setActiveSeries] = useState<SeriesId>('consonants');
+  const [stageWalkKey, setStageWalkKey] = useState<number>(0);
   const [teacherSubTab, setTeacherSubTab] = useState<TeacherSubTab>('admin');
-  const [adminToken, setAdminToken] = useState<string | null>(null);
+  const [adminToken, setAdminTokenState] = useState<string | null>(null);
+  const [adminAuthenticated, setAdminAuthenticated] = useState<boolean>(false);
+  const setAdminToken = useCallback((token: string | null) => {
+    setAdminTokenState(token);
+    setAdminAuthenticated(Boolean(token));
+    if (!token) {
+      writeStoredAdminTabMode(false);
+    }
+  }, []);
   const [authEnvManaged, setAuthEnvManaged] = useState<boolean>(false);
   const [authGateState, setAuthGateState] = useState<AdminAuthGateState>('idle');
   const [authSubmitting, setAuthSubmitting] = useState<boolean>(false);
@@ -111,17 +159,24 @@ const AppContent: React.FC = () => {
   const [pwInput, setPwInput] = useState('');
   const [claimConfirmInput, setClaimConfirmInput] = useState('');
   const [pwError, setPwError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showChangePanel, setShowChangePanel] = useState(false);
+  const [changeCurPw, setChangeCurPw] = useState('');
+  const [changeNewPw, setChangeNewPw] = useState('');
+  const [changeConfirmPw, setChangeConfirmPw] = useState('');
+  const [changeMsg, setChangeMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const pwInputRef = useRef<HTMLInputElement | null>(null);
   const lastBrandTapRef = useRef<number>(0);
   const singleClickTimerRef = useRef<number | null>(null);
 
-  const { setStudioOpen, setShortsAspect, setCleanRecordMode, setRangeMode } = useShortsStudio();
+  const { setStudioOpen, setShortsAspect, setCleanRecordMode, setRangeMode, stopAutoplay } =
+    useShortsStudio();
   const { orderedSeries } = useAdminCatalog();
   const { lang, t } = useI18n();
 
-  // Keep ShortsStudioContext synced cleanly: studio mode active only inside Shorts/Chant studios (not 3-col preview)
+  // Keep ShortsStudioContext synced cleanly: studio mode active only inside Shorts/Chant studios (not 3-col preview or blog)
   useEffect(() => {
-    if (appMode === 'teacher' && teacherSubTab !== 'admin') {
+    if (appMode === 'teacher' && (teacherSubTab === 'shorts' || teacherSubTab === 'chantStudio')) {
       setStudioOpen(true);
     } else {
       setStudioOpen(false);
@@ -156,11 +211,12 @@ const AppContent: React.FC = () => {
     if (appMode !== 'teacher') return;
     let cancelled = false;
     const syncAuthStatus = async () => {
-      if (!adminToken) {
+      if (!adminAuthenticated && !adminToken) {
         setAuthGateState('loading');
       }
       try {
         const res = await fetch('/api/admin/auth/status', {
+          credentials: 'same-origin',
           headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : undefined,
         });
         if (!res.ok) throw new Error('status_failed');
@@ -172,12 +228,14 @@ const AppContent: React.FC = () => {
         };
         if (cancelled) return;
         setAuthEnvManaged(Boolean(data.envManaged));
-        if (data.authenticated && adminToken) {
+        if (data.authenticated) {
+          setAdminAuthenticated(true);
           setAuthGateState('idle');
           return;
         }
-        if (adminToken && !data.authenticated) {
-          setAdminToken(null);
+        setAdminAuthenticated(false);
+        if (adminToken) {
+          setAdminTokenState(null);
         }
         if (data.cfManagedNotice) {
           setAuthGateState('cf_env_missing');
@@ -196,7 +254,7 @@ const AppContent: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [appMode, adminToken]);
+  }, [appMode, adminToken, adminAuthenticated]);
 
   useEffect(() => {
     const onUserActivity = () => {
@@ -213,19 +271,36 @@ const AppContent: React.FC = () => {
     };
   }, []);
 
-  const handleSelectCategory = (cat: MainCategory) => {
+  const handleSelectSeries = (id: SeriesId) => {
+    cancelKoreanSpeech();
+    stopAutoplay();
+    setActiveSeries(id);
+    setStageWalkKey((k) => k + 1);
+  };
+
+  const handleSelectCategory = (cat: MainCategory, autoSelectFirst = true) => {
     if (appMode !== 'teacher' && !isCategoryPublic(cat)) return;
     playCutePop();
+    cancelKoreanSpeech();
+    stopAutoplay();
     setActiveCategory(cat);
     const inCategory =
       cat === 'all' ? orderedSeries : orderedSeries.filter((s) => s.category === cat);
-    const currentInCat = inCategory.find((s) => s.id === activeSeries);
-    if (!currentInCat || (appMode !== 'teacher' && !isSeriesPublic(activeSeries))) {
-      const firstAvailable =
-        appMode === 'teacher'
-          ? inCategory[0]
-          : inCategory.find((s) => isSeriesPublic(s.id)) ?? inCategory[0];
-      if (firstAvailable) setActiveSeries(firstAvailable.id);
+    const firstAvailable =
+      appMode === 'teacher'
+        ? inCategory[0]
+        : inCategory.find((s) => isSeriesPublic(s.id)) ?? inCategory[0];
+    if (cat !== 'all' && autoSelectFirst) {
+      if (firstAvailable) {
+        setActiveSeries(firstAvailable.id);
+      }
+      setStageWalkKey((k) => k + 1);
+    } else if (autoSelectFirst) {
+      const currentInCat = inCategory.find((s) => s.id === activeSeries);
+      if (!currentInCat || (appMode !== 'teacher' && !isSeriesPublic(activeSeries))) {
+        if (firstAvailable) setActiveSeries(firstAvailable.id);
+      }
+      setStageWalkKey((k) => k + 1);
     }
   };
 
@@ -240,7 +315,19 @@ const AppContent: React.FC = () => {
     setPwInput('');
     setClaimConfirmInput('');
     setPwError('');
+    setShowPassword(false);
+    setShowChangePanel(false);
+    setChangeCurPw('');
+    setChangeNewPw('');
+    setChangeConfirmPw('');
+    setChangeMsg(null);
     setTeacherSubTab('admin');
+    setRangeMode('all');
+    if (activeCategory === 'all') {
+      setActiveCategory('jamo');
+    }
+    setStageWalkKey((k) => k + 1);
+    writeStoredAdminTabMode(true);
     setAppMode('teacher');
   };
 
@@ -251,12 +338,16 @@ const AppContent: React.FC = () => {
       setActiveCategory('jamo');
     }
     if (!isSeriesPublic(activeSeries)) {
-      const firstPublic = orderedSeries.find((s) => isSeriesPublic(s.id));
+      const firstPublic =
+        orderedSeries.find((s) => s.id === 'consonants' && isSeriesPublic(s.id)) ??
+        orderedSeries.find((s) => isSeriesPublic(s.id));
       if (firstPublic) {
         setActiveSeries(firstPublic.id);
         setActiveCategory(firstPublic.category);
       }
     }
+    setStageWalkKey((k) => k + 1);
+    writeStoredAdminTabMode(false);
     setAppMode('theater');
   };
 
@@ -281,7 +372,7 @@ const AppContent: React.FC = () => {
       singleClickTimerRef.current = null;
       lastBrandTapRef.current = 0;
       window.location.reload();
-    }, 240);
+    }, 360);
   };
 
   const handleBrandDoubleClick = () => {
@@ -308,6 +399,7 @@ const AppContent: React.FC = () => {
     try {
       const res = await fetch('/api/admin/auth/login', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: trimmed }),
       });
@@ -355,6 +447,7 @@ const AppContent: React.FC = () => {
     try {
       const res = await fetch('/api/admin/auth/claim', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passcode: next }),
       });
@@ -382,20 +475,111 @@ const AppContent: React.FC = () => {
     }
   };
 
+  const handleInlineChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (authSubmitting) return;
+    if (authEnvManaged) {
+      setChangeMsg({
+        type: 'err',
+        text: 'ADMIN_PASSCODE 비밀 설정이 적용 중입니다. AI Studio Settings → Secrets에서 변경해 주세요.',
+      });
+      return;
+    }
+
+    const cur = changeCurPw.trim();
+    const next = changeNewPw.trim();
+    const conf = changeConfirmPw.trim();
+
+    if (!cur) {
+      setChangeMsg({ type: 'err', text: '현재 비밀번호를 입력해 주세요.' });
+      return;
+    }
+    if (next.length < 4 || next.length > 64) {
+      setChangeMsg({ type: 'err', text: '새 비밀번호는 4자 이상 64자 이하로 입력해 주세요.' });
+      return;
+    }
+    if (next !== conf) {
+      setChangeMsg({ type: 'err', text: '새 비밀번호 확인이 일치하지 않습니다.' });
+      return;
+    }
+
+    setAuthSubmitting(true);
+    setChangeMsg(null);
+    try {
+      const loginRes = await fetch('/api/admin/auth/login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: cur }),
+      });
+      const loginData = (await loginRes.json()) as {
+        token?: string;
+        envManaged?: boolean;
+        error?: string;
+      };
+      if (!loginRes.ok || !loginData.token) {
+        setChangeMsg({ type: 'err', text: loginData.error || '현재 비밀번호가 일치하지 않습니다.' });
+        return;
+      }
+
+      const changeRes = await fetch('/api/admin/auth/change-password', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${loginData.token}`,
+        },
+        body: JSON.stringify({ currentPasscode: cur, newPasscode: next }),
+      });
+      const changeData = (await changeRes.json()) as {
+        token?: string;
+        envManaged?: boolean;
+        error?: string;
+      };
+      if (!changeRes.ok || !changeData.token) {
+        setChangeMsg({ type: 'err', text: changeData.error || '새 비밀번호 저장에 실패했습니다.' });
+        return;
+      }
+
+      playCutePop();
+      setAuthEnvManaged(Boolean(changeData.envManaged));
+      setAdminToken(changeData.token);
+      setAuthGateState('idle');
+      setShowChangePanel(false);
+      setChangeCurPw('');
+      setChangeNewPw('');
+      setChangeConfirmPw('');
+      setChangeMsg(null);
+      setPwInput('');
+      setPwError('');
+    } catch {
+      setChangeMsg({ type: 'err', text: '서버와 통신하지 못했습니다. 잠시 후 다시 시도해 주세요.' });
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
   const handleLockTeacher = () => {
     const tokenToRevoke = adminToken;
     setAdminToken(null);
+    setAdminAuthenticated(false);
     setAuthGateState('locked');
     setPwInput('');
     setClaimConfirmInput('');
     setPwError('');
+    setShowPassword(false);
+    setShowChangePanel(false);
+    setChangeCurPw('');
+    setChangeNewPw('');
+    setChangeConfirmPw('');
+    setChangeMsg(null);
+    writeStoredAdminTabMode(false);
     setAppMode('theater');
-    if (tokenToRevoke) {
-      void fetch('/api/admin/auth/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${tokenToRevoke}` },
-      }).catch(() => {});
-    }
+    void fetch('/api/admin/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: tokenToRevoke ? { Authorization: `Bearer ${tokenToRevoke}` } : undefined,
+    }).catch(() => {});
   };
 
   if (openWorksheetSeries !== null) {
@@ -436,6 +620,12 @@ const AppContent: React.FC = () => {
           <ExpressionWorksheetView onClose={() => setOpenWorksheetSeries(null)} />
         ) : openWorksheetSeries === 'expressions2' ? (
           <Expression2WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'expressions3' ? (
+          <Expression3WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'expressions4' ? (
+          <Expression4WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
+        ) : openWorksheetSeries === 'expressions5' ? (
+          <Expression5WorksheetView onClose={() => setOpenWorksheetSeries(null)} />
         ) : (
           <ParticleWorksheetView
             initialUnit={openWorksheetSeries}
@@ -448,7 +638,7 @@ const AppContent: React.FC = () => {
 
   // Full-Screen Admin Mode (Popup removed -> full browser width 3-column Admin workspace)
   if (appMode === 'teacher') {
-    if (!adminToken) {
+    if (!adminAuthenticated && !adminToken) {
       return (
         <div className="min-h-screen w-full bg-white text-slate-900 flex flex-col font-body">
           <header className="bg-white border-b-2 border-slate-900 px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -496,32 +686,43 @@ const AppContent: React.FC = () => {
                 onSubmit={handleClaimInitialPassword}
                 className="w-full max-w-[380px] bg-white border-2 border-slate-900 p-6 flex flex-col gap-3"
               >
-                <h2 className="font-game text-xl text-slate-900 font-normal">
-                  최초 관리자 비밀번호 설정
-                </h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-game text-xl text-slate-900 font-normal">
+                    최초 관리자 비밀번호 설정
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="px-2 py-1 text-[11px] font-bold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  >
+                    {showPassword ? '🙈 숨기기' : '👁️ 입력 보기'}
+                  </button>
+                </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   보안을 위해 기본 비밀번호(1234/0000)는 제거되었습니다. 지금 설정한 비밀번호가
                   서버에 고정 저장되며, 이후 모든 컴퓨터·기기에서 이 비밀번호로만 열립니다.
                 </p>
                 <input
                   ref={pwInputRef}
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={pwInput}
                   onChange={(e) => {
                     setPwInput(e.target.value);
                     if (pwError) setPwError('');
                   }}
                   placeholder="새 비밀번호 (4자 이상)"
+                  autoComplete="new-password"
                   className="w-full px-3 py-2 text-sm border-2 border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
                 />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   value={claimConfirmInput}
                   onChange={(e) => {
                     setClaimConfirmInput(e.target.value);
                     if (pwError) setPwError('');
                   }}
                   placeholder="새 비밀번호 확인"
+                  autoComplete="new-password"
                   className="w-full px-3 py-2 text-sm border-2 border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
                 />
                 {pwError && (
@@ -547,47 +748,170 @@ const AppContent: React.FC = () => {
                 </div>
               </form>
             ) : (
-              <form
-                onSubmit={handleSubmitPassword}
-                className="w-full max-w-[360px] bg-white border-2 border-slate-900 p-6 flex flex-col gap-3"
-              >
-                <h2 className="font-game text-xl text-slate-900 font-normal">관리자 잠금 해제</h2>
-                <p className="text-xs text-slate-600">
-                  서버에 저장된 관리자 비밀번호를 입력하면 모든 기기에서 관리자 화면으로 이동합니다.
-                </p>
-                <input
-                  ref={pwInputRef}
-                  type="password"
-                  value={pwInput}
-                  onChange={(e) => {
-                    setPwInput(e.target.value);
-                    if (pwError) setPwError('');
-                  }}
-                  placeholder="비밀번호 입력"
-                  className="w-full px-3 py-2 text-sm border-2 border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
-                />
-                {pwError && (
-                  <p className="text-xs font-bold text-[#DC2626]" role="alert">
-                    {pwError}
+              <div className="w-full max-w-[390px] bg-white border-2 border-slate-900 p-6 flex flex-col gap-3">
+                <form onSubmit={handleSubmitPassword} className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-game text-xl text-slate-900 font-normal">관리자 잠금 해제</h2>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="px-2 py-1 text-[11px] font-bold border border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    >
+                      {showPassword ? '🙈 숨기기' : '👁️ 입력 보기'}
+                    </button>
+                  </div>
+                  <p className="text-xs text-slate-600">
+                    서버에 저장된 관리자 비밀번호를 입력하면 모든 기기에서 관리자 화면으로 이동합니다.
                   </p>
+                  <input
+                    ref={pwInputRef}
+                    type={showPassword ? 'text' : 'password'}
+                    value={pwInput}
+                    onChange={(e) => {
+                      setPwInput(e.target.value);
+                      if (pwError) setPwError('');
+                    }}
+                    placeholder="비밀번호 입력"
+                    autoComplete="current-password"
+                    className="w-full px-3 py-2 text-sm border-2 border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                  />
+                  {pwError && (
+                    <p className="text-xs font-bold text-[#DC2626]" role="alert">
+                      {pwError}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowChangePanel((v) => !v);
+                        setChangeMsg(null);
+                      }}
+                      className="text-xs font-bold text-slate-600 underline underline-offset-2 hover:text-slate-900 cursor-pointer"
+                    >
+                      {showChangePanel ? '비밀번호 변경 닫기' : '비밀번호 변경 / 재설정'}
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleExitToLearner}
+                        className="px-3.5 py-1.5 text-xs font-bold border-2 border-slate-900 bg-white text-slate-900 hover:bg-slate-50 cursor-pointer"
+                      >
+                        학습자 화면
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={authSubmitting}
+                        className="px-4 py-1.5 text-xs font-bold bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white border-2 border-slate-900 cursor-pointer"
+                      >
+                        {authSubmitting ? '확인 중...' : '확인'}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+
+                {showChangePanel && (
+                  <div className="pt-3 border-t border-slate-200 flex flex-col gap-2.5">
+                    {authEnvManaged ? (
+                      <div className="bg-amber-50 border border-amber-300 p-3 text-xs text-slate-800 space-y-1.5 leading-relaxed">
+                        <div className="font-bold text-amber-900">
+                          🔐 현재 서버 비밀 설정(ADMIN_PASSCODE)이 적용되어 있습니다
+                        </div>
+                        <p>
+                          비밀번호를 잘못 입력했거나 바꾸려면 아래 위치에서{' '}
+                          <code className="px-1 bg-white border border-amber-300 font-bold">
+                            ADMIN_PASSCODE
+                          </code>{' '}
+                          값을 수정해 주세요.
+                        </p>
+                        <ul className="list-disc pl-4 space-y-0.5 text-[11px] text-slate-700">
+                          <li>
+                            <strong>AI Studio</strong>: 우측 상단 ⚙️ <strong>Settings → Secrets</strong>
+                          </li>
+                          <li>
+                            <strong>Cloudflare Pages</strong>: <strong>설정 → 변수 및 비밀</strong>
+                          </li>
+                        </ul>
+                        <p className="text-[11px] text-slate-600">
+                          ※ AI Studio에서{' '}
+                          <code className="px-1 bg-white border border-slate-300">ADMIN_PASSCODE</code>{' '}
+                          항목을 비우면 앱 화면 안에서 직접 비밀번호를 설정·변경할 수 있습니다.
+                        </p>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleInlineChangePassword} className="flex flex-col gap-2 bg-slate-50 border border-slate-300 p-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-slate-900">
+                            비밀번호 변경 후 바로 열기
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((v) => !v)}
+                            className="text-[11px] font-bold text-slate-600 hover:text-slate-900 cursor-pointer"
+                          >
+                            {showPassword ? '🙈 숨기기' : '👁️ 보기'}
+                          </button>
+                        </div>
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={changeCurPw}
+                          onChange={(e) => {
+                            setChangeCurPw(e.target.value);
+                            if (changeMsg) setChangeMsg(null);
+                          }}
+                          placeholder="현재 비밀번호"
+                          autoComplete="current-password"
+                          className="w-full px-2.5 py-1.5 text-xs border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                        />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={changeNewPw}
+                          onChange={(e) => {
+                            setChangeNewPw(e.target.value);
+                            if (changeMsg) setChangeMsg(null);
+                          }}
+                          placeholder="새 비밀번호 (4자 이상)"
+                          autoComplete="new-password"
+                          className="w-full px-2.5 py-1.5 text-xs border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                        />
+                        <input
+                          type={showPassword ? 'text' : 'password'}
+                          value={changeConfirmPw}
+                          onChange={(e) => {
+                            setChangeConfirmPw(e.target.value);
+                            if (changeMsg) setChangeMsg(null);
+                          }}
+                          placeholder="새 비밀번호 확인"
+                          autoComplete="new-password"
+                          className="w-full px-2.5 py-1.5 text-xs border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
+                        />
+                        {changeMsg && (
+                          <p
+                            className={`text-[11px] font-bold ${
+                              changeMsg.type === 'ok' ? 'text-emerald-700' : 'text-[#DC2626]'
+                            }`}
+                            role="alert"
+                          >
+                            {changeMsg.text}
+                          </p>
+                        )}
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span className="text-[10.5px] text-slate-500 leading-tight">
+                            기존 비번을 잊었다면 Secrets에 ADMIN_PASSCODE를 등록해 재설정하세요.
+                          </span>
+                          <button
+                            type="submit"
+                            disabled={authSubmitting}
+                            className="shrink-0 px-3 py-1.5 text-xs font-bold bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white cursor-pointer"
+                          >
+                            {authSubmitting ? '변경 중...' : '변경 후 열기'}
+                          </button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
                 )}
-                <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleExitToLearner}
-                    className="px-3.5 py-1.5 text-xs font-bold border-2 border-slate-900 bg-white text-slate-900 hover:bg-slate-50 cursor-pointer"
-                  >
-                    학습자 화면
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={authSubmitting}
-                    className="px-4 py-1.5 text-xs font-bold bg-[#DC2626] hover:bg-[#B91C1C] disabled:opacity-60 text-white border-2 border-slate-900 cursor-pointer"
-                  >
-                    {authSubmitting ? '확인 중...' : '확인'}
-                  </button>
-                </div>
-              </form>
+              </div>
             )}
           </div>
         </div>
@@ -599,7 +923,8 @@ const AppContent: React.FC = () => {
         appMode="teacher"
         category={activeCategory}
         activeSeries={activeSeries}
-        onSelectSeries={setActiveSeries}
+        stageWalkKey={stageWalkKey}
+        onSelectSeries={handleSelectSeries}
         onSelectCategory={handleSelectCategory}
         teacherSubTab={teacherSubTab}
         onSelectTeacherSubTab={setTeacherSubTab}
@@ -694,7 +1019,8 @@ const AppContent: React.FC = () => {
             appMode={appMode}
             category={activeCategory}
             activeSeries={activeSeries}
-            onSelectSeries={setActiveSeries}
+            stageWalkKey={stageWalkKey}
+            onSelectSeries={handleSelectSeries}
             onSelectCategory={handleSelectCategory}
             teacherSubTab={teacherSubTab}
             onSelectTeacherSubTab={setTeacherSubTab}

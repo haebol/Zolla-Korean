@@ -270,7 +270,7 @@ export const Phonology1WorksheetView: React.FC<Phonology1WorksheetViewProps> = (
   return (
     <div className="min-h-screen w-full bg-slate-100 print:bg-white text-slate-900 font-body pb-12 print:pb-0">
       <WorksheetTopControls
-        title="8. J-발음맨 1 컬러 학습지"
+        title="8. J-발음맨 (연음·거센·된소리) 컬러 학습지"
         pageBadge="5쪽 · 연음·거센소리·된소리"
         subtitle="글자·단어를 누르면 원어민 발음으로 변화 결과를 들려줘요!"
         showRomanization={showRomanization}
@@ -284,7 +284,7 @@ export const Phonology1WorksheetView: React.FC<Phonology1WorksheetViewProps> = (
         {/* PAGE 1: COVER + 6 CARDS (연음 2 + 거센소리 4) */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-2 print:gap-1.5">
           <WorksheetCoverHeader
-            title="8. J-발음맨 1 · 3 Core Korean Sound Laws!"
+            title="8. J-발음맨 (연음·거센·된소리) · 3 Core Korean Sound Laws!"
             subtitle="연음(Liaison) · 거센소리(ㅎ+ㄱㄷㅂㅈ) · 된소리(Tensification) 12가지 핵심 배틀!"
             gradientClass="from-sky-50 via-orange-50 to-indigo-50"
             hpLabel="Voice Power:"

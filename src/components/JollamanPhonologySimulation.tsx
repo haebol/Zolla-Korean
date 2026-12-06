@@ -264,7 +264,7 @@ export const JollamanPhonologySimulation: React.FC<JollamanPhonologySimulationPr
     handleItemClick,
   } = useJollamanStageEngine<PhonologyItem, PhonologyKey>({
     seriesNum: 8,
-    seriesTitle: '8. J-발음맨 1 (연음·거센·된)',
+    seriesTitle: '8. J-발음맨 (연음·거센·된소리)',
     items: PHONOLOGY_ITEMS,
     audioEnabled,
     bgmTrack: 'latin',
@@ -600,7 +600,7 @@ export const JollamanPhonologySimulation: React.FC<JollamanPhonologySimulationPr
   return (
     <JollamanStageShell
       icon="🪄"
-      title="8. J-발음맨 1 (연음·거센·된)"
+      title="8. J-발음맨 (연음·거센·된소리)"
       accentButtonClass="bg-fuchsia-600 hover:bg-fuchsia-700"
       stageBgClass="bg-sky-50"
       ariaLabel="J-man 8 발음 규칙 1탄 2D 시뮬레이션 무대"

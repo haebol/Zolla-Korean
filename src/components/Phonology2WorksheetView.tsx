@@ -249,7 +249,7 @@ export const Phonology2WorksheetView: React.FC<Phonology2WorksheetViewProps> = (
   return (
     <div className="min-h-screen w-full bg-slate-100 print:bg-white text-slate-900 font-body pb-12 print:pb-0">
       <WorksheetTopControls
-        title="9. J-발음맨 2 컬러 학습지"
+        title="9. J-발음맨 (비음·유음·구개·ㅎ) 컬러 학습지"
         pageBadge="5쪽 · 비음화·유음화·구개음화·ㅎ탈락"
         subtitle="감사합니다[감사함니다], 같이[가치]! 원어민처럼 부드럽게 말하는 비법!"
         showRomanization={showRomanization}
@@ -263,7 +263,7 @@ export const Phonology2WorksheetView: React.FC<Phonology2WorksheetViewProps> = (
         {/* PAGE 1: COVER + 6 CARDS (비음화 4 + 유음화 2) */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-2 print:gap-1.5">
           <WorksheetCoverHeader
-            title="9. J-발음맨 2 · Smooth Native Sound Secrets!"
+            title="9. J-발음맨 (비음·유음·구개·ㅎ) · Smooth Native Sound Secrets!"
             subtitle="비음화(국물→궁물) · 유음화(연락→열락) · 구개음화(같이→가치) · ㅎ탈락(좋아→조아)!"
             gradientClass="from-teal-50 via-sky-50 to-purple-50"
             hpLabel="Smoothness:"

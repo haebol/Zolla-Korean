@@ -42,7 +42,7 @@ export interface ActionStepHelpers {
 }
 
 export interface UseJollamanStageEngineOptions<T, K extends string> {
-  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 17 | 18 | 19;
+  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 17 | 18 | 19 | 20 | 21 | 22;
   seriesTitle: string;
   items: T[];
   audioEnabled?: boolean;
@@ -68,6 +68,9 @@ export interface UseJollamanStageEngineOptions<T, K extends string> {
   onStartAction?: (item: T, audioEnabled: boolean, speed: number) => void;
   onActionProgress?: (item: T, t: number, helpers: ActionStepHelpers) => void;
   onAftermathStart?: (item: T, audioEnabled: boolean) => void;
+  deferAutoplayStart?: boolean;
+  onBeforeAutoplayStart?: () => boolean;
+  speakRate?: number;
 }
 
 export function useJollamanStageEngine<T, K extends string = string>({
@@ -97,6 +100,9 @@ export function useJollamanStageEngine<T, K extends string = string>({
   onStartAction,
   onActionProgress,
   onAftermathStart,
+  deferAutoplayStart,
+  onBeforeAutoplayStart,
+  speakRate = 0.92,
 }: UseJollamanStageEngineOptions<T, K>) {
   const studio = useShortsStudio();
   const [phase, setPhase] = useState<SimPhaseLike>('walking');
@@ -138,6 +144,8 @@ export function useJollamanStageEngine<T, K extends string = string>({
   pausedRef.current = isPaused;
   const bgmEnabledRef = useRef<boolean>(bgmEnabled);
   bgmEnabledRef.current = bgmEnabled;
+  const speakRateRef = useRef<number>(speakRate);
+  speakRateRef.current = speakRate;
 
   // Always hold latest callbacks cleanly without re-creating RAF loop
   const cbRef = useRef({
@@ -285,6 +293,8 @@ export function useJollamanStageEngine<T, K extends string = string>({
     getActionDuration,
     onSelectItem: handleItemClick,
     onResetToWalking: resetToWalking,
+    deferAutoplayStart,
+    onBeforeAutoplayStart,
   });
 
   const { playbackSpeedRef, aftermathHoldRef } = shorts;
@@ -306,7 +316,7 @@ export function useJollamanStageEngine<T, K extends string = string>({
       dismissTimer = window.setTimeout(() => {
         if (cancelled) return;
         resetToWalking();
-      }, 1000);
+      }, 750);
     };
 
     const unsubSpeech = isKoreanSpeechActive()
@@ -316,11 +326,16 @@ export function useJollamanStageEngine<T, K extends string = string>({
           return () => {};
         })();
 
-    safetyTimer = window.setTimeout(() => {
-      if (!cancelled) {
-        resetToWalking();
+    const startedAt = Date.now();
+    const checkSafetyDismiss = () => {
+      if (cancelled) return;
+      if (isKoreanSpeechActive() && Date.now() - startedAt < 16000) {
+        safetyTimer = window.setTimeout(checkSafetyDismiss, 500);
+        return;
       }
-    }, 9000);
+      resetToWalking();
+    };
+    safetyTimer = window.setTimeout(checkSafetyDismiss, 9500);
 
     return () => {
       cancelled = true;
@@ -332,6 +347,7 @@ export function useJollamanStageEngine<T, K extends string = string>({
 
   useEffect(() => {
     let rafId: number;
+    let lastRenderAt = 0;
 
     const tick = (now: number) => {
       const anim = animRef.current;
@@ -434,7 +450,7 @@ export function useJollamanStageEngine<T, K extends string = string>({
 
           if (audioRef.current) {
             playSuccessChime();
-            speakKorean(cbRef.current.getSpeakText(cur), 0.92, 1.0, undefined, true, {
+            speakKorean(cbRef.current.getSpeakText(cur), speakRateRef.current, 1.0, undefined, true, {
               allowAiVoice: seriesNum === 1,
             });
           }
@@ -443,7 +459,10 @@ export function useJollamanStageEngine<T, K extends string = string>({
         anim.phaseElapsed += dt;
       }
 
-      setFrameTick((v) => (v + 1) % 100000);
+      if (phaseRef.current !== currentPhase || now - lastRenderAt >= 28) {
+        lastRenderAt = now;
+        setFrameTick((v) => (v + 1) % 100000);
+      }
       rafId = requestAnimationFrame(tick);
     };
 

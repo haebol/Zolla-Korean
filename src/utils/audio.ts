@@ -834,9 +834,11 @@ export type KoreanVoicePreset = 'device' | 'Kore' | 'Zephyr' | 'Puck';
 
 let cachedKoreanVoice: SpeechSynthesisVoice | null = null;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
+let queuedUtterances: SpeechSynthesisUtterance[] = [];
 let speechInFlight = false;
 let speechSafetyTimer: number | null = null;
 let speechPauseTimer: number | null = null;
+let speechStartDelayTimer: number | null = null;
 let koreanSpeechEnabled = true;
 let activeVoicePreset: KoreanVoicePreset = 'device';
 let lastTtsError: string | null = null;
@@ -906,6 +908,10 @@ function notifySpeechComplete(): void {
     window.clearTimeout(speechPauseTimer);
     speechPauseTimer = null;
   }
+  if (speechStartDelayTimer !== null) {
+    window.clearTimeout(speechStartDelayTimer);
+    speechStartDelayTimer = null;
+  }
   speechInFlight = false;
   const listeners = Array.from(speechCompleteListeners);
   speechCompleteListeners.clear();
@@ -965,7 +971,12 @@ export function cancelKoreanSpeech(): void {
     window.clearTimeout(speechPauseTimer);
     speechPauseTimer = null;
   }
+  if (speechStartDelayTimer !== null) {
+    window.clearTimeout(speechStartDelayTimer);
+    speechStartDelayTimer = null;
+  }
   resetAiPlaybackState();
+  queuedUtterances = [];
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
@@ -1272,7 +1283,10 @@ function speakSequenceWithDeviceTts(
 
   try {
     if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    if (interrupt && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    queuedUtterances = [];
+    const hasTrackedSpeech = activeUtterance !== null || speechInFlight;
+    const hadActiveSpeech = interrupt && hasTrackedSpeech;
+    if (hadActiveSpeech) {
       window.speechSynthesis.cancel();
     }
     if (speechSafetyTimer !== null) {
@@ -1282,6 +1296,10 @@ function speakSequenceWithDeviceTts(
     if (speechPauseTimer !== null) {
       window.clearTimeout(speechPauseTimer);
       speechPauseTimer = null;
+    }
+    if (speechStartDelayTimer !== null) {
+      window.clearTimeout(speechStartDelayTimer);
+      speechStartDelayTimer = null;
     }
 
     const earlierHasTense = chunks.slice(0, -1).some((c) => hasTenseChoseong(c.text));
@@ -1359,17 +1377,30 @@ function speakSequenceWithDeviceTts(
       utterance.onend = advance;
       utterance.onerror = advance;
 
-      const maxWaitMs = Math.max(1700, Math.round((chunk.text.length * 260) / Math.max(0.5, utterance.rate)) + 1000);
-      speechSafetyTimer = window.setTimeout(() => {
-        if (activeUtterance === utterance) {
-          advance();
+      const startedAt = Date.now();
+      const baseWaitMs = Math.max(2800, Math.round((chunk.text.length * 360) / Math.max(0.5, utterance.rate)) + 2000);
+      const hardCeilingMs = baseWaitMs + 6000;
+      const checkWatchdog = () => {
+        if (activeUtterance !== utterance || genId !== speechGenId) return;
+        if (window.speechSynthesis.speaking && Date.now() - startedAt < hardCeilingMs) {
+          speechSafetyTimer = window.setTimeout(checkWatchdog, 500);
+          return;
         }
-      }, maxWaitMs);
+        advance();
+      };
+      speechSafetyTimer = window.setTimeout(checkWatchdog, baseWaitMs);
 
       window.speechSynthesis.speak(utterance);
     };
 
-    runChunk(0);
+    if (hadActiveSpeech) {
+      speechStartDelayTimer = window.setTimeout(() => {
+        speechStartDelayTimer = null;
+        runChunk(0);
+      }, 50);
+    } else {
+      runChunk(0);
+    }
   } catch {
     notifySpeechComplete();
     onEnd?.();
@@ -1391,12 +1422,19 @@ function speakWithDeviceTts(
 
   try {
     if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-    if (interrupt && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    queuedUtterances = [];
+    const hasTrackedSpeech = activeUtterance !== null || speechInFlight;
+    const hadActiveSpeech = interrupt && hasTrackedSpeech;
+    if (hadActiveSpeech) {
       window.speechSynthesis.cancel();
     }
     if (speechSafetyTimer !== null) {
       window.clearTimeout(speechSafetyTimer);
       speechSafetyTimer = null;
+    }
+    if (speechStartDelayTimer !== null) {
+      window.clearTimeout(speechStartDelayTimer);
+      speechStartDelayTimer = null;
     }
 
     const spokenText = normalizeKoreanTtsText(text);
@@ -1426,15 +1464,34 @@ function speakWithDeviceTts(
     utterance.onend = cleanup;
     utterance.onerror = cleanup;
 
-    // Watchdog so autoplay never hangs if browser TTS silently drops an utterance
-    const maxWaitMs = Math.max(2600, Math.round((text.length * 260) / Math.max(0.5, rate)) + 1200);
-    speechSafetyTimer = window.setTimeout(() => {
-      if (activeUtterance === utterance) {
-        cleanup();
+    const dispatchUtterance = () => {
+      speechStartDelayTimer = null;
+      if (activeUtterance !== utterance || !koreanSpeechEnabled) {
+        return;
       }
-    }, maxWaitMs);
+      // Watchdog so autoplay never hangs if browser TTS silently drops an utterance,
+      // while never interrupting speech that is still actively speaking.
+      const startedAt = Date.now();
+      const baseWaitMs = Math.max(4200, Math.round((spokenText.length * 360) / Math.max(0.5, rate)) + 2400);
+      const hardCeilingMs = baseWaitMs + 7000;
+      const checkWatchdog = () => {
+        if (activeUtterance !== utterance) return;
+        if (window.speechSynthesis.speaking && Date.now() - startedAt < hardCeilingMs) {
+          speechSafetyTimer = window.setTimeout(checkWatchdog, 500);
+          return;
+        }
+        cleanup();
+      };
+      speechSafetyTimer = window.setTimeout(checkWatchdog, baseWaitMs);
 
-    window.speechSynthesis.speak(utterance);
+      window.speechSynthesis.speak(utterance);
+    };
+
+    if (hadActiveSpeech) {
+      speechStartDelayTimer = window.setTimeout(dispatchUtterance, 50);
+    } else {
+      dispatchUtterance();
+    }
   } catch {
     notifySpeechComplete();
     onEnd?.();
@@ -1618,7 +1675,7 @@ export function speakKorean(
       notifySpeechComplete();
       onEnd?.();
     }
-  }, 8500);
+  }, 12000);
 
   void fetchOrLoadAiSpeechBuffer(aiSpokenText, chosenVoice)
     .then((buffer) => {
@@ -1639,6 +1696,192 @@ export function speakKorean(
         speakWithDeviceTts(spokenText, rate, pitch, onEnd, interrupt);
       }
     });
+}
+
+export interface QueuedKoreanItem {
+  text: string;
+  rate?: number;
+  pitch?: number;
+  onStart?: () => void;
+  onEnd?: () => void;
+}
+
+/**
+ * Pre-queues multiple Korean utterances natively in `window.speechSynthesis`
+ * so consecutive phrases transition instantaneously without cold-start IPC gaps
+ * or truncated syllables.
+ */
+export function speakKoreanQueue(
+  items: QueuedKoreanItem[],
+  onQueueComplete?: () => void,
+  interrupt: boolean = true
+): void {
+  const validItems = items.filter((it) => it.text.trim().length > 0);
+  if (!koreanSpeechEnabled || typeof window === 'undefined' || !('speechSynthesis' in window) || validItems.length === 0) {
+    onQueueComplete?.();
+    return;
+  }
+
+  try {
+    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    const hasTrackedSpeech =
+      activeUtterance !== null ||
+      queuedUtterances.length > 0 ||
+      speechInFlight ||
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending;
+    const hadActiveSpeech = interrupt && hasTrackedSpeech;
+
+    if (interrupt) {
+      speechGenId += 1;
+      resetAiPlaybackState();
+      if (speechSafetyTimer !== null) {
+        window.clearTimeout(speechSafetyTimer);
+        speechSafetyTimer = null;
+      }
+      if (speechPauseTimer !== null) {
+        window.clearTimeout(speechPauseTimer);
+        speechPauseTimer = null;
+      }
+      if (speechStartDelayTimer !== null) {
+        window.clearTimeout(speechStartDelayTimer);
+        speechStartDelayTimer = null;
+      }
+      queuedUtterances = [];
+      activeUtterance = null;
+      if (hadActiveSpeech) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    const myGenId = speechGenId;
+    speechInFlight = true;
+
+    const bestVoice = findBestKoreanVoice();
+    if (bestVoice) {
+      cachedKoreanVoice = bestVoice;
+    }
+
+    const utterances: SpeechSynthesisUtterance[] = [];
+    const startedFlags = new Array<boolean>(validItems.length).fill(false);
+    const endedFlags = new Array<boolean>(validItems.length).fill(false);
+    let queueFinished = false;
+
+    const finishQueue = () => {
+      if (queueFinished) return;
+      queueFinished = true;
+      if (myGenId === speechGenId) {
+        queuedUtterances = [];
+        activeUtterance = null;
+        notifySpeechComplete();
+      }
+      onQueueComplete?.();
+    };
+
+    const scheduleItemWatchdog = (idx: number, u: SpeechSynthesisUtterance) => {
+      if (speechSafetyTimer !== null) {
+        window.clearTimeout(speechSafetyTimer);
+        speechSafetyTimer = null;
+      }
+      const itemText = validItems[idx]?.text ?? '';
+      const estMs = Math.max(2200, Math.round((itemText.length * 320) / Math.max(0.5, u.rate)) + 1600);
+      const startedAt = Date.now();
+      const checkWatchdog = () => {
+        if (myGenId !== speechGenId || queueFinished || !koreanSpeechEnabled) return;
+        if (window.speechSynthesis.speaking && Date.now() - startedAt < estMs + 4500) {
+          speechSafetyTimer = window.setTimeout(checkWatchdog, 450);
+          return;
+        }
+        // If engine stalled cleanly without firing onend, gracefully complete remaining hooks
+        for (let j = idx; j < validItems.length; j += 1) {
+          if (!startedFlags[j]) {
+            startedFlags[j] = true;
+            validItems[j].onStart?.();
+          }
+          if (!endedFlags[j]) {
+            endedFlags[j] = true;
+            validItems[j].onEnd?.();
+          }
+        }
+        finishQueue();
+      };
+      speechSafetyTimer = window.setTimeout(checkWatchdog, estMs);
+    };
+
+    validItems.forEach((item, idx) => {
+      const spoken = normalizeKoreanTtsText(stripPauseDelimitersForAi(item.text));
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = 'ko-KR';
+      u.rate = item.rate ?? 1.42;
+      u.pitch = item.pitch ?? 1.04;
+      if (bestVoice) {
+        u.voice = bestVoice;
+      } else if (cachedKoreanVoice) {
+        u.voice = cachedKoreanVoice;
+      }
+
+      u.onstart = () => {
+        if (myGenId !== speechGenId || !koreanSpeechEnabled || queueFinished) return;
+        activeUtterance = u;
+        for (let j = 0; j < idx; j += 1) {
+          if (!startedFlags[j]) {
+            startedFlags[j] = true;
+            validItems[j].onStart?.();
+          }
+          if (!endedFlags[j]) {
+            endedFlags[j] = true;
+            validItems[j].onEnd?.();
+          }
+        }
+        if (!startedFlags[idx]) {
+          startedFlags[idx] = true;
+          item.onStart?.();
+        }
+        scheduleItemWatchdog(idx, u);
+      };
+
+      const handleDone = () => {
+        if (myGenId !== speechGenId || !koreanSpeechEnabled || queueFinished) return;
+        if (!startedFlags[idx]) {
+          startedFlags[idx] = true;
+          item.onStart?.();
+        }
+        if (!endedFlags[idx]) {
+          endedFlags[idx] = true;
+          item.onEnd?.();
+        }
+        if (idx === validItems.length - 1) {
+          finishQueue();
+        }
+      };
+
+      u.onend = handleDone;
+      u.onerror = handleDone;
+      utterances.push(u);
+    });
+
+    queuedUtterances = utterances;
+
+    const dispatchAll = () => {
+      speechStartDelayTimer = null;
+      if (myGenId !== speechGenId || !koreanSpeechEnabled || queueFinished) return;
+      scheduleItemWatchdog(0, utterances[0]);
+      utterances.forEach((u) => {
+        window.speechSynthesis.speak(u);
+      });
+    };
+
+    if (hadActiveSpeech) {
+      speechStartDelayTimer = window.setTimeout(dispatchAll, 35);
+    } else {
+      dispatchAll();
+    }
+  } catch {
+    queuedUtterances = [];
+    activeUtterance = null;
+    notifySpeechComplete();
+    onQueueComplete?.();
+  }
 }
 
 /**
@@ -2470,6 +2713,45 @@ export function playAdditionSfx(
 }
 
 export type BgmTrackId = 'retro2d' | 'memeShorts' | 'chillLounge' | 'latin' | 'carol';
+
+export const BGM_ROTATION_ORDER: readonly BgmTrackId[] = [
+  'chillLounge',
+  'retro2d',
+  'memeShorts',
+  'latin',
+  'carol',
+] as const;
+
+export const BGM_TRACK_LABELS: Record<
+  BgmTrackId,
+  { badge: string; title: string }
+> = {
+  chillLounge: {
+    badge: '🎵 힐링 BGM 켜짐',
+    title: '따뜻한 로파이 힐링 배경음악 켜기/끄기',
+  },
+  retro2d: {
+    badge: '🎵 레트로 BGM 켜짐',
+    title: '아날로그 2D 레트로 게임 배경음악 켜기/끄기',
+  },
+  memeShorts: {
+    badge: '🎵 쇼츠 BGM 켜짐',
+    title: '코믹 유튜브 쇼츠 리듬 배경음악 켜기/끄기',
+  },
+  latin: {
+    badge: '🎵 라틴 BGM 켜짐',
+    title: '경쾌한 라틴 리듬 배경음악 켜기/끄기',
+  },
+  carol: {
+    badge: '🎵 캐롤 BGM 켜짐',
+    title: '포근한 멜로디 캐롤 배경음악 켜기/끄기',
+  },
+};
+
+export function getRotatedBgmTrack(seriesIndex: number): BgmTrackId {
+  const safeIdx = Math.abs(Math.trunc(seriesIndex)) % BGM_ROTATION_ORDER.length;
+  return BGM_ROTATION_ORDER[safeIdx];
+}
 
 const NOTE_FREQ: Record<string, number> = {
   D2: 73.42, E2: 82.41, F2: 87.31, 'F#2': 92.5, G2: 98.0, 'G#2': 103.83, A2: 110.0, B2: 123.47,

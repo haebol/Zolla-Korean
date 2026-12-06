@@ -1,11 +1,13 @@
 import React, { useRef } from 'react';
 import {
+  BGM_TRACK_LABELS,
   playCartoonImpact,
   playCartoonSplat,
   playAdditionSfx,
   playIrregularSfx,
   playIrregularStepSfx,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
 import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
@@ -208,7 +210,7 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
     seriesTitle: '12. J-활용맨 2 (불규칙 7종)',
     items: IRREGULAR_ITEMS,
     audioEnabled,
-    bgmTrack: 'chillLounge',
+    bgmTrack: getBgmTrackForSeries('irregular'),
     initialWalkX: 180,
     leftEdgeX: LEFT_EDGE_X,
     rightEdgeX: RIGHT_EDGE_X,
@@ -454,13 +456,13 @@ export const JollamanIrregularSimulation: React.FC<JollamanIrregularSimulationPr
       walkTime={anim.walkTime}
       shorts={shorts}
       bgmConfig={{
-        track: 'chillLounge',
+        track: getBgmTrackForSeries('irregular'),
         enabled: bgmEnabled,
         audioEnabled,
         onToggle: () => setBgmEnabled((v) => !v),
         activeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100',
-        activeLabel: '🎵 힐링 BGM 켜짐',
-        title: '따뜻한 로파이 힐링 배경음악 켜기/끄기',
+        activeLabel: BGM_TRACK_LABELS[getBgmTrackForSeries('irregular')].badge,
+        title: BGM_TRACK_LABELS[getBgmTrackForSeries('irregular')].title,
       }}
       items={IRREGULAR_ITEMS}
       selectedItem={selectedItem}

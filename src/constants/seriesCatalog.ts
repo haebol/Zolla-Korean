@@ -1,4 +1,5 @@
 import { ChantHangulGroup, ChantPresetId } from '../utils/chantPresets';
+import { BgmTrackId, getRotatedBgmTrack } from '../utils/audio';
 
 export type MainCategory =
   | 'all'
@@ -6,9 +7,10 @@ export type MainCategory =
   | 'batchim'
   | 'phonology'
   | 'morphology'
-  | 'particles';
+  | 'particles'
+  | 'expressions';
 export type AppMode = 'theater' | 'chant' | 'teacher';
-export type TeacherSubTab = 'admin' | 'shorts' | 'chantStudio';
+export type TeacherSubTab = 'admin' | 'shorts' | 'chantStudio' | 'blog';
 
 export type SeriesId =
   | 'consonants'
@@ -28,7 +30,10 @@ export type SeriesId =
   | 'particleExt'
   | 'particle3'
   | 'expressions'
-  | 'expressions2';
+  | 'expressions2'
+  | 'expressions3'
+  | 'expressions4'
+  | 'expressions5';
 
 export interface SeriesMeta {
   id: SeriesId;
@@ -39,15 +44,20 @@ export interface SeriesMeta {
   chantTitle: string;
   chantPresetId: ChantPresetId;
   chantGroup: ChantHangulGroup | 'all';
+  bgmTrack: BgmTrackId;
 }
 
-export const SERIES_CATALOG: SeriesMeta[] = [
+type SeriesCatalogInput = Omit<SeriesMeta, 'bgmTrack'> & {
+  bgmTrack?: BgmTrackId;
+};
+
+const SERIES_CATALOG_BASE: SeriesCatalogInput[] = [
   {
     id: 'consonants',
     category: 'jamo',
     label: '기본자음',
     mobileLabel: '자음',
-    theaterTitle: '1. J-자음맨',
+    theaterTitle: '1. J-자음맨 (기본자음)',
     chantTitle: '1. 기본자음 챈트송',
     chantPresetId: 'hangul40_combo',
     chantGroup: 'consonant',
@@ -57,7 +67,7 @@ export const SERIES_CATALOG: SeriesMeta[] = [
     category: 'jamo',
     label: '기본모음',
     mobileLabel: '모음',
-    theaterTitle: '2. J-모음맨',
+    theaterTitle: '2. J-모음맨 (기본모음)',
     chantTitle: '2. 기본모음 챈트송',
     chantPresetId: 'hangul40_combo',
     chantGroup: 'vowel',
@@ -67,7 +77,7 @@ export const SERIES_CATALOG: SeriesMeta[] = [
     category: 'jamo',
     label: '쌍자음',
     mobileLabel: '쌍자음',
-    theaterTitle: '3. J-쌍자음맨',
+    theaterTitle: '3. J-쌍자음맨 (된소리)',
     chantTitle: '3. 쌍자음 챈트송',
     chantPresetId: 'hangul40_combo',
     chantGroup: 'double',
@@ -77,7 +87,7 @@ export const SERIES_CATALOG: SeriesMeta[] = [
     category: 'jamo',
     label: '복합모음',
     mobileLabel: '복합',
-    theaterTitle: '4. J-복합모음맨',
+    theaterTitle: '4. J-복합모음맨 (이중모음)',
     chantTitle: '4. 복합모음 챈트송',
     chantPresetId: 'hangul40_combo',
     chantGroup: 'compound',
@@ -85,70 +95,70 @@ export const SERIES_CATALOG: SeriesMeta[] = [
   {
     id: 'batchim',
     category: 'batchim',
-    label: '받침 1',
-    mobileLabel: '받침1',
-    theaterTitle: '5. J-받침맨 1',
-    chantTitle: '5. 받침 1 챈트송',
+    label: '대표받침 7종',
+    mobileLabel: '대표7종',
+    theaterTitle: '5. J-받침맨 (대표받침 7종)',
+    chantTitle: '5. 대표받침 7종 챈트송',
     chantPresetId: 'batchim_chant',
     chantGroup: 'batchim1',
   },
   {
     id: 'batchim2',
     category: 'batchim',
-    label: '받침 2',
-    mobileLabel: '받침2',
-    theaterTitle: '6. J-받침맨 2',
-    chantTitle: '6. 받침 2 챈트송',
+    label: '끝소리 변신',
+    mobileLabel: '끝소리',
+    theaterTitle: '6. J-받침맨 (끝소리 3대장 변신)',
+    chantTitle: '6. 끝소리 변신 챈트송',
     chantPresetId: 'batchim_chant',
     chantGroup: 'batchim2',
   },
   {
     id: 'doubleBatchim1',
     category: 'batchim',
-    label: '겹자음 1',
-    mobileLabel: '겹자음1',
-    theaterTitle: '7-1. J-겹자음맨 1',
-    chantTitle: '7-1. 겹자음 1 챈트송',
+    label: '앞소리 겹받침',
+    mobileLabel: '앞겹받침',
+    theaterTitle: '7-1. J-겹자음맨 (앞소리 겹받침)',
+    chantTitle: '7-1. 앞소리 겹받침 챈트송',
     chantPresetId: 'batchim_chant',
     chantGroup: 'double_front',
   },
   {
     id: 'doubleBatchim2',
     category: 'batchim',
-    label: '겹자음 2',
-    mobileLabel: '겹자음2',
-    theaterTitle: '7-2. J-겹자음맨 2',
-    chantTitle: '7-2. 겹자음 2 챈트송',
+    label: '뒷소리 겹받침',
+    mobileLabel: '뒷겹받침',
+    theaterTitle: '7-2. J-겹자음맨 (뒷소리 겹받침)',
     chantPresetId: 'batchim_chant',
+    chantTitle: '7-2. 뒷소리 겹받침 챈트송',
     chantGroup: 'double_back',
   },
   {
     id: 'phonology',
     category: 'phonology',
-    label: '발음 1',
-    mobileLabel: '발음1',
-    theaterTitle: '8. J-발음맨 1 (연음·거센·된)',
-    chantTitle: '8. 음운변동 1 챈트송',
+    label: '연음·거센·된소리',
+    mobileLabel: '연음·경음',
+    theaterTitle: '8. J-발음맨 (연음·거센·된소리)',
+    chantTitle: '8. 연음·거센·된소리 챈트송',
     chantPresetId: 'phonology_chant',
     chantGroup: 'phonology1',
   },
   {
     id: 'phonology2',
     category: 'phonology',
-    label: '발음 2',
-    mobileLabel: '발음2',
-    theaterTitle: '9. J-발음맨 2 (비음·유음·구개·ㅎ)',
-    chantTitle: '9. 음운변동 2 챈트송',
+    label: '비음·유음·구개음',
+    mobileLabel: '비음·구개',
+    theaterTitle: '9. J-발음맨 (비음·유음·구개·ㅎ)',
+    chantTitle: '9. 비음·유음·구개음 챈트송',
     chantPresetId: 'phonology_chant',
     chantGroup: 'phonology2',
   },
   {
     id: 'addition',
     category: 'phonology',
-    label: '발음 3 (첨가)',
-    mobileLabel: '첨가',
-    theaterTitle: '10. J-발음맨 3 (사잇소리·ㄴ첨가)',
-    chantTitle: '10. 첨가·사잇소리 챈트송',
+    label: '사잇소리·ㄴ첨가',
+    mobileLabel: '사잇·첨가',
+    theaterTitle: '10. J-발음맨 (사잇소리·ㄴ첨가)',
+    chantTitle: '10. 사잇소리·ㄴ첨가 챈트송',
     chantPresetId: 'phonology_chant',
     chantGroup: 'addition',
   },
@@ -157,7 +167,7 @@ export const SERIES_CATALOG: SeriesMeta[] = [
     category: 'morphology',
     label: '규칙활용',
     mobileLabel: '규칙',
-    theaterTitle: '11. J-활용맨 1 (규칙 활용)',
+    theaterTitle: '11. J-활용맨 (규칙 활용)',
     chantTitle: '11. 규칙 활용 챈트송',
     chantPresetId: 'phonology_chant',
     chantGroup: 'regular',
@@ -165,9 +175,9 @@ export const SERIES_CATALOG: SeriesMeta[] = [
   {
     id: 'irregular',
     category: 'morphology',
-    label: '불규칙',
+    label: '불규칙활용',
     mobileLabel: '불규칙',
-    theaterTitle: '12. J-활용맨 2 (불규칙 활용)',
+    theaterTitle: '12. J-활용맨 (불규칙 활용)',
     chantTitle: '12. 불규칙 활용 챈트송',
     chantPresetId: 'phonology_chant',
     chantGroup: 'irregular',
@@ -175,54 +185,89 @@ export const SERIES_CATALOG: SeriesMeta[] = [
   {
     id: 'particleV2',
     category: 'particles',
-    label: '조사 1',
-    mobileLabel: '조사1',
-    theaterTitle: '13. J-조사맨 1 (은·이·을·와)',
-    chantTitle: '13. 조사 1 챈트송',
+    label: '은·이·을·와 기본조사',
+    mobileLabel: '은·이·을·와',
+    theaterTitle: '13. J-조사맨 (은·이·을·와)',
+    chantTitle: '13. 은·이·을·와 기본조사 챈트송',
     chantPresetId: 'particles_chant',
     chantGroup: 'all',
   },
   {
     id: 'particleExt',
     category: 'particles',
-    label: '조사 2',
-    mobileLabel: '조사2',
-    theaterTitle: '14. J-조사맨 2 (에·에서·로)',
-    chantTitle: '14. 조사 2 챈트송',
+    label: '에·에서·로 장소방향',
+    mobileLabel: '에·에서·로',
+    theaterTitle: '14. J-조사맨 (에·에서·로)',
+    chantTitle: '14. 에·에서·로 장소방향 챈트송',
     chantPresetId: 'particles_next_chant',
     chantGroup: 'all',
   },
   {
     id: 'particle3',
     category: 'particles',
-    label: '조사 3',
-    mobileLabel: '조사3',
-    theaterTitle: '15. J-조사맨 3 (의·랑·보다)',
-    chantTitle: '15. 조사 3 챈트송',
+    label: '의·랑·보다 비교범위',
+    mobileLabel: '의·랑·보다',
+    theaterTitle: '15. J-조사맨 (의·랑·보다)',
+    chantTitle: '15. 의·랑·보다 비교범위 챈트송',
     chantPresetId: 'particles_tier3_chant',
     chantGroup: 'all',
   },
   {
     id: 'expressions',
-    category: 'morphology',
-    label: '표현 (용언 9종)',
-    mobileLabel: '표현',
-    theaterTitle: '16. J-표현맨 (용언 9종)',
-    chantTitle: '16. 용언 표현 11종 챈트송',
+    category: 'expressions',
+    label: '시제·의향 표현',
+    mobileLabel: '시제·의향',
+    theaterTitle: '16. J-표현맨 (시제·의향 표현)',
+    chantTitle: '16. 시제·의향 표현 10종 챈트송',
     chantPresetId: 'ga_expression_chant',
     chantGroup: 'ga_expression',
   },
   {
     id: 'expressions2',
-    category: 'morphology',
-    label: '표현 2 (생활 9종)',
-    mobileLabel: '표현2',
-    theaterTitle: '17. J-표현맨 2 (생활 표현 9종)',
-    chantTitle: '17. 생활 표현 11종 챈트송',
+    category: 'expressions',
+    label: '부정·가능 표현',
+    mobileLabel: '부정·가능',
+    theaterTitle: '17. J-표현맨 (부정·가능 표현)',
+    chantTitle: '17. 부정·가능 표현 10종 챈트송',
     chantPresetId: 'expr2_chant',
     chantGroup: 'manna_expr2',
   },
+  {
+    id: 'expressions3',
+    category: 'expressions',
+    label: '요청·감정 표현',
+    mobileLabel: '요청·감정',
+    theaterTitle: '18. J-표현맨 (요청·감정 표현)',
+    chantTitle: '18. 요청·감정 표현 10종 챈트송',
+    chantPresetId: 'expr3_chant',
+    chantGroup: 'ju_expr3',
+  },
+  {
+    id: 'expressions4',
+    category: 'expressions',
+    label: '연결표현',
+    mobileLabel: '연결표현',
+    theaterTitle: '19. J-표현맨 (연결표현)',
+    chantTitle: '19. 연결표현 10종 챈트송',
+    chantPresetId: 'expr4_chant',
+    chantGroup: 'ut_expr4',
+  },
+  {
+    id: 'expressions5',
+    category: 'expressions',
+    label: '추측·변화 표현',
+    mobileLabel: '추측·변화',
+    theaterTitle: '20. J-표현맨 (추측·변화 표현)',
+    chantTitle: '20. 추측·변화 표현 10종 챈트송',
+    chantPresetId: 'expr5_chant',
+    chantGroup: 'al_expr5',
+  },
 ];
+
+export const SERIES_CATALOG: SeriesMeta[] = SERIES_CATALOG_BASE.map((entry, idx) => ({
+  ...entry,
+  bgmTrack: entry.bgmTrack ?? getRotatedBgmTrack(idx),
+}));
 
 export const PUBLIC_CATEGORIES: ReadonlySet<MainCategory> = new Set<MainCategory>([
   'all',
@@ -246,6 +291,10 @@ export function isSeriesPublic(id: SeriesId): boolean {
 
 export function getSeriesById(id: SeriesId): SeriesMeta {
   return SERIES_CATALOG.find((s) => s.id === id) ?? SERIES_CATALOG[0];
+}
+
+export function getBgmTrackForSeries(id: SeriesId): BgmTrackId {
+  return getSeriesById(id).bgmTrack;
 }
 
 export function getSeriesByCategory(category: MainCategory): SeriesMeta[] {

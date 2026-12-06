@@ -197,7 +197,7 @@ export const AdditionWorksheetView: React.FC<AdditionWorksheetViewProps> = ({ on
   return (
     <div className="min-h-screen w-full bg-slate-100 print:bg-white text-slate-900 font-body pb-12 print:pb-0">
       <WorksheetTopControls
-        title="10. J-발음맨 3 (사잇소리·ㄴ첨가) 컬러 학습지"
+        title="10. J-발음맨 (사잇소리·ㄴ첨가) 컬러 학습지"
         pageBadge="4쪽 · 첨가 규칙 6종"
         subtitle="콧물[콘물], 깻잎[깬닙], 서울역[서울력]! 숨은 ㄴ을 찾아보세요!"
         showRomanization={showRomanization}
@@ -211,7 +211,7 @@ export const AdditionWorksheetView: React.FC<AdditionWorksheetViewProps> = ({ on
         {/* PAGE 1: COVER + ALL 6 CARDS (3x2) */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-2 print:gap-1.5">
           <WorksheetCoverHeader
-            title="10. J-발음맨 3 · Saitsori (ㅅ Bridge) & Hidden ㄴ Addition!"
+            title="10. J-발음맨 (사잇소리·ㄴ첨가) · Saitsori (ㅅ Bridge) & Hidden ㄴ!"
             subtitle="합성어가 되면 갑자기 [ㄴ]이 튀어나오거나 뒤 글자가 세지는 사잇소리·ㄴ첨가 마법 6종!"
             gradientClass="from-rose-50 via-amber-50 to-sky-50"
             hpLabel="Hidden ㄴ:"

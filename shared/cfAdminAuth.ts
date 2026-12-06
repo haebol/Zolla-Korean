@@ -11,7 +11,8 @@ interface AdminTokenPayload {
   epoch: string;
 }
 
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+const ADMIN_SESSION_COOKIE_NAME = 'jman_admin_session';
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 const LOGIN_WINDOW_MS = 1000 * 60 * 5; // 5 minutes
 const MAX_LOGIN_FAILURES = 8;
 
@@ -19,14 +20,70 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const loginFailuresByIp = new Map<string, { count: number; resetAt: number }>();
 
-function jsonResponse(body: unknown, status = 200): Response {
+function jsonResponse(body: unknown, status = 200, setCookieHeader?: string): Response {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  };
+  if (setCookieHeader) {
+    headers['Set-Cookie'] = setCookieHeader;
+  }
   return new Response(JSON.stringify(body), {
     status,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-    },
+    headers,
   });
+}
+
+function buildAdminSessionCookie(request: Request, token: string, maxAgeSeconds: number): string {
+  const url = new URL(request.url);
+  const proto = (request.headers.get('x-forwarded-proto') || '').toLowerCase();
+  const isHttps = url.protocol === 'https:' || proto.includes('https');
+  const parts = [
+    `${ADMIN_SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    `Max-Age=${maxAgeSeconds}`,
+    'HttpOnly',
+    isHttps ? 'Secure; SameSite=None; Partitioned' : 'SameSite=Lax',
+  ];
+  return parts.join('; ');
+}
+
+function extractSessionToken(request: Request): { token: string | null; viaCookie: boolean } {
+  const authHeader = request.headers.get('Authorization');
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return { token: authHeader.slice(7).trim(), viaCookie: false };
+  }
+  const cookieHeader = request.headers.get('Cookie');
+  if (!cookieHeader) return { token: null, viaCookie: false };
+  for (const part of cookieHeader.split(';')) {
+    const eqIdx = part.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = part.slice(0, eqIdx).trim();
+    if (key !== ADMIN_SESSION_COOKIE_NAME) continue;
+    const raw = part.slice(eqIdx + 1).trim();
+    try {
+      return { token: decodeURIComponent(raw), viaCookie: true };
+    } catch {
+      return { token: raw, viaCookie: true };
+    }
+  }
+  return { token: null, viaCookie: false };
+}
+
+function isSameOriginMutation(request: Request): boolean {
+  const expectedHost =
+    (request.headers.get('x-forwarded-host') || request.headers.get('host') || new URL(request.url).host)
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+  if (!expectedHost) return false;
+  const originHeader = request.headers.get('Origin') || request.headers.get('Referer');
+  if (!originHeader) return false;
+  try {
+    return new URL(originHeader).host.toLowerCase() === expectedHost;
+  } catch {
+    return false;
+  }
 }
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -108,14 +165,13 @@ async function issueToken(env: CfAdminAuthEnv, envPasscode: string): Promise<str
   return `${encodedPayload}.${encodedSig}`;
 }
 
-async function verifyBearerToken(
+async function verifyRequestToken(
   request: Request,
   env: CfAdminAuthEnv,
   envPasscode: string
 ): Promise<AdminTokenPayload | null> {
-  const authHeader = request.headers.get('Authorization');
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7).trim();
+  const { token } = extractSessionToken(request);
+  if (!token) return null;
   const dotIdx = token.indexOf('.');
   if (dotIdx <= 0) return null;
 
@@ -189,7 +245,7 @@ export async function handleCfAdminAuthRequest(
   if (request.method === 'GET' && action === 'status') {
     const configured = Boolean(envPasscode);
     const authenticated = configured
-      ? Boolean(await verifyBearerToken(request, env, envPasscode))
+      ? Boolean(await verifyRequestToken(request, env, envPasscode))
       : false;
 
     return jsonResponse({
@@ -202,7 +258,11 @@ export async function handleCfAdminAuthRequest(
 
   if (request.method === 'POST') {
     if (action === 'logout') {
-      return jsonResponse({ ok: true });
+      const { viaCookie } = extractSessionToken(request);
+      if (viaCookie && !isSameOriginMutation(request)) {
+        return jsonResponse({ error: '허용되지 않은 요청 출처입니다.' }, 403);
+      }
+      return jsonResponse({ ok: true }, 200, buildAdminSessionCookie(request, '', 0));
     }
 
     if (action === 'claim' || action === 'change-password') {
@@ -267,7 +327,8 @@ export async function handleCfAdminAuthRequest(
 
       loginFailuresByIp.delete(clientIp);
       const token = await issueToken(env, envPasscode);
-      return jsonResponse({ token, envManaged: true });
+      const setCookie = buildAdminSessionCookie(request, token, Math.floor(TOKEN_TTL_MS / 1000));
+      return jsonResponse({ token, envManaged: true }, 200, setCookie);
     }
   }
 

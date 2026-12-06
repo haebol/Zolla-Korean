@@ -10,8 +10,9 @@ const __dirname = path.dirname(__filename);
 
 const AUTH_DATA_DIR = path.resolve(__dirname, '.data');
 const AUTH_STORE_PATH = path.resolve(AUTH_DATA_DIR, 'admin-auth.json');
-const RUNTIME_SESSION_SECRET = crypto.randomBytes(32);
-const TOKEN_TTL_MS = 1000 * 60 * 60 * 12; // 12 hours
+const SESSION_SECRET_PATH = path.resolve(AUTH_DATA_DIR, 'session-secret.key');
+const ADMIN_SESSION_COOKIE_NAME = 'jman_admin_session';
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 const LOGIN_WINDOW_MS = 1000 * 60 * 5; // 5 minutes
 const MAX_LOGIN_FAILURES = 8;
 
@@ -33,10 +34,51 @@ interface AdminTokenPayload {
 const revokedTokenJtis = new Set<string>();
 const loginFailuresByIp = new Map<string, { count: number; resetAt: number }>();
 let claimInProgress = false;
+let cachedSessionSecret: string | Buffer | null = null;
+
+function resolveSafeSessionSecretPath(): string {
+  const resolved = path.resolve(SESSION_SECRET_PATH);
+  if (!resolved.startsWith(AUTH_DATA_DIR + path.sep)) {
+    throw new Error('Invalid session secret path');
+  }
+  return resolved;
+}
 
 function getSessionSecret(): string | Buffer {
   const envSecret = process.env.ADMIN_SESSION_SECRET?.trim();
-  return envSecret && envSecret.length >= 16 ? envSecret : RUNTIME_SESSION_SECRET;
+  if (envSecret && envSecret.length >= 16) return envSecret;
+
+  const envCode = getEnvAdminPasscode();
+  if (envCode) {
+    return crypto.createHash('sha256').update(`haebol-node-session-v1:${envCode}`).digest();
+  }
+
+  if (cachedSessionSecret) return cachedSessionSecret;
+
+  try {
+    const secretPath = resolveSafeSessionSecretPath();
+    if (fs.existsSync(secretPath)) {
+      const existing = fs.readFileSync(secretPath, 'utf8').trim();
+      if (existing.length >= 32) {
+        cachedSessionSecret = existing;
+        return existing;
+      }
+    }
+    fs.mkdirSync(AUTH_DATA_DIR, { recursive: true, mode: 0o700 });
+    const generated = crypto.randomBytes(32).toString('hex');
+    const tmpPath = path.resolve(AUTH_DATA_DIR, `session-secret.${crypto.randomUUID()}.tmp`);
+    if (!tmpPath.startsWith(AUTH_DATA_DIR + path.sep)) {
+      throw new Error('Invalid session temp path');
+    }
+    fs.writeFileSync(tmpPath, generated, { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(tmpPath, secretPath);
+    cachedSessionSecret = generated;
+    return generated;
+  } catch {
+    const fallback = crypto.randomBytes(32);
+    cachedSessionSecret = fallback;
+    return fallback;
+  }
 }
 
 function getEnvAdminPasscode(): string {
@@ -135,9 +177,57 @@ function issueAdminToken(epoch: string): string {
   return `${encoded}.${sig}`;
 }
 
-function verifyAdminToken(authHeader: string | undefined): AdminTokenPayload | null {
-  if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
-  const token = authHeader.slice(7).trim();
+function parseCookies(cookieHeader: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!cookieHeader) return out;
+  for (const part of cookieHeader.split(';')) {
+    const eqIdx = part.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = part.slice(0, eqIdx).trim();
+    const val = part.slice(eqIdx + 1).trim();
+    if (!key) continue;
+    try {
+      out[key] = decodeURIComponent(val);
+    } catch {
+      out[key] = val;
+    }
+  }
+  return out;
+}
+
+function isSecureCookieRequest(req: express.Request): boolean {
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  return Boolean(req.secure || forwardedProto === 'https');
+}
+
+function setAdminSessionCookie(req: express.Request, res: express.Response, token: string): void {
+  const maxAge = Math.floor(TOKEN_TTL_MS / 1000);
+  const parts = [
+    `${ADMIN_SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    `Max-Age=${maxAge}`,
+    'HttpOnly',
+    isSecureCookieRequest(req) ? 'Secure; SameSite=None; Partitioned' : 'SameSite=Lax',
+  ];
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function clearAdminSessionCookie(req: express.Request, res: express.Response): void {
+  const parts = [
+    `${ADMIN_SESSION_COOKIE_NAME}=`,
+    'Path=/',
+    'Max-Age=0',
+    'HttpOnly',
+    isSecureCookieRequest(req) ? 'Secure; SameSite=None; Partitioned' : 'SameSite=Lax',
+  ];
+  res.setHeader('Set-Cookie', parts.join('; '));
+}
+
+function verifyAdminRawToken(token: string | undefined): AdminTokenPayload | null {
+  if (!token) return null;
   const dotIdx = token.indexOf('.');
   if (dotIdx <= 0) return null;
   const encoded = token.slice(0, dotIdx);
@@ -164,6 +254,39 @@ function verifyAdminToken(authHeader: string | undefined): AdminTokenPayload | n
     return parsed as AdminTokenPayload;
   } catch {
     return null;
+  }
+}
+
+function extractAdminTokenFromRequest(req: express.Request): {
+  token: string | undefined;
+  viaCookie: boolean;
+} {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return { token: authHeader.slice(7).trim(), viaCookie: false };
+  }
+  const cookies = parseCookies(req.headers.cookie);
+  return { token: cookies[ADMIN_SESSION_COOKIE_NAME], viaCookie: true };
+}
+
+function verifyAdminToken(req: express.Request): AdminTokenPayload | null {
+  const { token } = extractAdminTokenFromRequest(req);
+  return verifyAdminRawToken(token);
+}
+
+function isSameOriginMutation(req: express.Request): boolean {
+  const expectedHost =
+    String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+  if (!expectedHost) return false;
+  const originHeader = req.headers.origin || req.headers.referer;
+  if (!originHeader || typeof originHeader !== 'string') return false;
+  try {
+    return new URL(originHeader).host.toLowerCase() === expectedHost;
+  } catch {
+    return false;
   }
 }
 
@@ -222,9 +345,10 @@ async function startServer() {
   app.use(express.json({ limit: '64kb' }));
 
   app.get('/api/admin/auth/status', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const envManaged = Boolean(getEnvAdminPasscode());
     const configured = envManaged || Boolean(readStoredAdminCredential());
-    const session = configured ? verifyAdminToken(req.headers.authorization) : null;
+    const session = configured ? verifyAdminToken(req) : null;
     return res.json({
       configured,
       envManaged,
@@ -250,6 +374,7 @@ async function startServer() {
       }
       writeStoredAdminCredential(rawPasscode);
       const token = issueAdminToken(getCurrentAuthEpoch());
+      setAdminSessionCookie(req, res, token);
       return res.json({ token, envManaged: false });
     } catch {
       return res.status(500).json({ error: '관리자 비밀번호 저장 중 오류가 발생했습니다.' });
@@ -288,11 +413,16 @@ async function startServer() {
 
     clearLoginFailures(clientIp);
     const token = issueAdminToken(getCurrentAuthEpoch());
+    setAdminSessionCookie(req, res, token);
     return res.json({ token, envManaged });
   });
 
   app.post('/api/admin/auth/change-password', (req, res) => {
-    const session = verifyAdminToken(req.headers.authorization);
+    const { token, viaCookie } = extractAdminTokenFromRequest(req);
+    if (viaCookie && !isSameOriginMutation(req)) {
+      return res.status(403).json({ error: '허용되지 않은 요청 출처입니다.', code: 'FORBIDDEN' });
+    }
+    const session = verifyAdminRawToken(token);
     if (!session) {
       return res.status(401).json({
         error: '관리자 인증이 만료되었습니다. 다시 잠금 해제해 주세요.',
@@ -323,6 +453,7 @@ async function startServer() {
       revokedTokenJtis.add(session.jti);
       writeStoredAdminCredential(newPasscode);
       const nextToken = issueAdminToken(getCurrentAuthEpoch());
+      setAdminSessionCookie(req, res, nextToken);
       return res.json({ token: nextToken, envManaged: false });
     } catch {
       return res.status(500).json({ error: '새 비밀번호 저장 중 오류가 발생했습니다.' });
@@ -330,10 +461,15 @@ async function startServer() {
   });
 
   app.post('/api/admin/auth/logout', (req, res) => {
-    const session = verifyAdminToken(req.headers.authorization);
+    const { token, viaCookie } = extractAdminTokenFromRequest(req);
+    if (viaCookie && !isSameOriginMutation(req)) {
+      return res.status(403).json({ error: '허용되지 않은 요청 출처입니다.', code: 'FORBIDDEN' });
+    }
+    const session = verifyAdminRawToken(token);
     if (session) {
       revokedTokenJtis.add(session.jti);
     }
+    clearAdminSessionCookie(req, res);
     return res.json({ ok: true });
   });
 

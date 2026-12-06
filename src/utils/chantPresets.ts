@@ -50,6 +50,21 @@ export type ChantHangulGroup =
   | 'ilk_expr2'
   | 'mandeul_expr2'
   | 'geot_expr2'
+  | 'ju_expr3'
+  | 'bat_expr3'
+  | 'yeol_expr3'
+  | 'deut_expr3'
+  | 'dop_expr3'
+  | 'ut_expr4'
+  | 'ul_expr4'
+  | 'gochi_expr4'
+  | 'keu_expr4'
+  | 'chup_expr4'
+  | 'al_expr5'
+  | 'jjik_expr5'
+  | 'jit_expr5'
+  | 'ppareu_expr5'
+  | 'swip_expr5'
   | 'custom';
 
 export type ChantPresetId =
@@ -64,7 +79,10 @@ export type ChantPresetId =
   | 'daily_verbs_phrases'
   | 'tense_honorific_chant'
   | 'ga_expression_chant'
-  | 'expr2_chant';
+  | 'expr2_chant'
+  | 'expr3_chant'
+  | 'expr4_chant'
+  | 'expr5_chant';
 
 export interface ChantPresetOption {
   id: ChantPresetId;
@@ -127,10 +145,10 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
     titleForExport: '2탄 · 받침·겹받침 31종 챈트송 (시뮬 5~7 1:1)',
     groups: [
       { id: 'all', label: '전체 31' },
-      { id: 'batchim1', label: '받침1 (7)' },
-      { id: 'batchim2', label: '받침2 (9)' },
-      { id: 'double_front', label: '겹자음1 (8)' },
-      { id: 'double_back', label: '겹자음2 (7)' },
+      { id: 'batchim1', label: '대표받침 7종 (7)' },
+      { id: 'batchim2', label: '끝소리 변신 (9)' },
+      { id: 'double_front', label: '앞소리 겹받침 (8)' },
+      { id: 'double_back', label: '뒷소리 겹받침 (7)' },
     ],
   },
   {
@@ -141,9 +159,9 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
     titleForExport: '3탄 · 발음변동·용언활용 45종 챈트송 (시뮬 8~12 1:1)',
     groups: [
       { id: 'all', label: '전체 45' },
-      { id: 'phonology1', label: '발음1 (12)' },
-      { id: 'phonology2', label: '발음2 (10)' },
-      { id: 'addition', label: '발음3·첨가 (6)' },
+      { id: 'phonology1', label: '연음·거센·된소리 (12)' },
+      { id: 'phonology2', label: '비음·유음·구개음 (10)' },
+      { id: 'addition', label: '사잇소리·ㄴ첨가 (6)' },
       { id: 'regular', label: '규칙활용 (10)' },
       { id: 'irregular', label: '불규칙 (7)' },
     ],
@@ -151,21 +169,21 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
   {
     id: 'particles_chant',
     tier: 'sim_match',
-    seriesBadge: '시뮬 12',
-    label: '⚔️ 4탄 · J-조사맨 (4부작)',
-    titleForExport: '4탄 · J-조사맨 4부작 챈트송 (은·이·을·와 1:1)',
+    seriesBadge: '시뮬 13',
+    label: '⚔️ 기본조사 · 은·이·을·와 (4부작)',
+    titleForExport: '은·이·을·와 기본조사 4부작 챈트송 (1:1)',
     groups: [
       { id: 'all', label: '전체 4부작' },
     ],
   },
 
-  // === PART 2: Matched 1:1 with Jollaman Sim 13~15 ===
+  // === PART 2: Matched 1:1 with Jollaman Sim 14~19 ===
   {
     id: 'particles_next_chant',
     tier: 'next_series',
-    seriesBadge: '시뮬 13 (5탄)',
-    label: '🧭 5탄 · 확장 조사 (8)',
-    titleForExport: '5탄 · 장소·방향·시간 확장 조사 리듬 챈트송 (시뮬 13 1:1)',
+    seriesBadge: '시뮬 14',
+    label: '🧭 장소방향 · 에·에서·로 (8)',
+    titleForExport: '에·에서·로 장소·방향·시간 조사 리듬 챈트송 (1:1)',
     groups: [
       { id: 'all', label: '전체 8' },
     ],
@@ -173,9 +191,9 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
   {
     id: 'particles_tier3_chant',
     tier: 'next_series',
-    seriesBadge: '시뮬 16 (조사3)',
-    label: '🔥 조사 3 · 심화 필수 (8)',
-    titleForExport: '조사 3 · 소유·비교·비유·호격 필수 조사 리듬 챈트송 (시뮬 16 1:1)',
+    seriesBadge: '시뮬 15',
+    label: '🔥 비교범위 · 의·랑·보다 (8)',
+    titleForExport: '의·랑·보다 소유·비교·비유 조사 리듬 챈트송 (1:1)',
     groups: [
       { id: 'all', label: '전체 8' },
     ],
@@ -207,31 +225,76 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
   {
     id: 'ga_expression_chant',
     tier: 'next_series',
-    seriesBadge: '시뮬 16 (표현)',
-    label: '🎬 표현 · 용언별 11종 변신 (55)',
-    titleForExport: '표현 · 가다·먹다·하다·보다·좋다 11종 리듬 챈트송 (시뮬 16)',
+    seriesBadge: '시뮬 16',
+    label: '🎬 시제·의향 표현 (50)',
+    titleForExport: '시제·의향 표현 · 가다·먹다·하다·보다·좋다 10종 리듬 챈트송',
     groups: [
-      { id: 'all', label: '전체 55' },
-      { id: 'ga_expression', label: '가다 (11)' },
-      { id: 'meok_expression', label: '먹다 (11)' },
-      { id: 'ha_expression', label: '하다 (11)' },
-      { id: 'bo_expression', label: '보다 (11)' },
-      { id: 'jo_expression', label: '좋다 (11)' },
+      { id: 'all', label: '전체 50' },
+      { id: 'ga_expression', label: '가다 (10)' },
+      { id: 'meok_expression', label: '먹다 (10)' },
+      { id: 'ha_expression', label: '하다 (10)' },
+      { id: 'bo_expression', label: '보다 (10)' },
+      { id: 'jo_expression', label: '좋다 (10)' },
     ],
   },
   {
     id: 'expr2_chant',
     tier: 'next_series',
-    seriesBadge: '시뮬 17 (표현2)',
-    label: '🎬 표현 2 · 부정·가능·의무 (55)',
-    titleForExport: '표현 2 · 만나다·사다·읽다·만들다·걷다 11종 리듬 챈트송 (시뮬 17)',
+    seriesBadge: '시뮬 17',
+    label: '🎬 부정·가능 표현 (50)',
+    titleForExport: '부정·가능 표현 · 만나다·사다·읽다·만들다·걷다 10종 리듬 챈트송',
     groups: [
-      { id: 'all', label: '전체 55' },
-      { id: 'manna_expr2', label: '만나다 (11)' },
-      { id: 'sa_expr2', label: '사다 (11)' },
-      { id: 'ilk_expr2', label: '읽다 (11)' },
-      { id: 'mandeul_expr2', label: '만들다 (11)' },
-      { id: 'geot_expr2', label: '걷다 (11)' },
+      { id: 'all', label: '전체 50' },
+      { id: 'manna_expr2', label: '만나다 (10)' },
+      { id: 'sa_expr2', label: '사다 (10)' },
+      { id: 'ilk_expr2', label: '읽다 (10)' },
+      { id: 'mandeul_expr2', label: '만들다 (10)' },
+      { id: 'geot_expr2', label: '걷다 (10)' },
+    ],
+  },
+  {
+    id: 'expr3_chant',
+    tier: 'next_series',
+    seriesBadge: '시뮬 18',
+    label: '🎬 요청·감정 표현 (50)',
+    titleForExport: '요청·감정 표현 · 주다·받다·열다·듣다·돕다 10종 리듬 챈트송',
+    groups: [
+      { id: 'all', label: '전체 50' },
+      { id: 'ju_expr3', label: '주다 (10)' },
+      { id: 'bat_expr3', label: '받다 (10)' },
+      { id: 'yeol_expr3', label: '열다 (10)' },
+      { id: 'deut_expr3', label: '듣다 (10)' },
+      { id: 'dop_expr3', label: '돕다 (10)' },
+    ],
+  },
+  {
+    id: 'expr4_chant',
+    tier: 'next_series',
+    seriesBadge: '시뮬 19',
+    label: '🔗 연결표현 · 문장 잇기 (50)',
+    titleForExport: '연결표현 · 웃다·울다·고치다·크다·춥다 새 어미 10종 챈트송',
+    groups: [
+      { id: 'all', label: '전체 50' },
+      { id: 'ut_expr4', label: '웃다 (10)' },
+      { id: 'ul_expr4', label: '울다 (10)' },
+      { id: 'gochi_expr4', label: '고치다 (10)' },
+      { id: 'keu_expr4', label: '크다 (10)' },
+      { id: 'chup_expr4', label: '춥다 (10)' },
+    ],
+  },
+  {
+    id: 'expr5_chant',
+    tier: 'next_series',
+    seriesBadge: '시뮬 20',
+    label: '🤖 추측·변화·비교 표현 (50)',
+    titleForExport: '추측·변화·비교 · 알다·찍다·짓다·빠르다·쉽다 10종 챈트송',
+    groups: [
+      { id: 'all', label: '전체 50' },
+      { id: 'al_expr5', label: '알다 (10)' },
+      { id: 'jjik_expr5', label: '찍다 (10)' },
+      { id: 'jit_expr5', label: '짓다 (10)' },
+      { id: 'ppareu_expr5', label: '빠르다 (10)' },
+      { id: 'swip_expr5', label: '쉽다 (10)' },
     ],
   },
 ];
@@ -499,9 +562,9 @@ export const TENSE_HONORIFIC_SEEDS: ExtraChantSeed[] = [
   { char: '어제·오늘', line: '어제·오늘 | 어, 제, 어제 / 오, 늘, 내일 | yesterday·today·tomorrow', meaning: '어제·오늘·내일', group: 'pattern_count_day', color: '#9333EA', sceneKey: 'prop:⏳|오늘내일' },
 ];
 
-// Series 16 (NEW): 핵심 용언 5종 × 11 표현 (가다·먹다·하다·보다·좋다 = 55)
+// Series 16 (NEW): 핵심 용언 5종 × 10 표현 (가다·먹다·하다·보다·좋다 = 50)
 export const GA_EXPRESSION_SEEDS: ExtraChantSeed[] = [
-  // 1. 가다 (11)
+  // 1. 가다 (10)
   { char: '가요', line: '가요 | 가, 다, 가요! | Go (Present)', meaning: 'Go (Present)', group: 'ga_expression', color: '#059669', sceneKey: 'prop:🏫|가요' },
   { char: '갔어요', line: '갔어요 | 갔, 어, 갔어요! | Went (Past)', meaning: 'Went (Past)', group: 'ga_expression', color: '#2563EB', sceneKey: '과거 았/었' },
   { char: '갈 거예요', line: '갈 거예요 | 갈, 거, 갈 거예요! | Will go (Future)', meaning: 'Will go (Future)', group: 'ga_expression', color: '#7C3AED', sceneKey: '미래 ㄹ래요' },
@@ -509,12 +572,11 @@ export const GA_EXPRESSION_SEEDS: ExtraChantSeed[] = [
   { char: '가세요', line: '가세요 | 가, 세, 가세요! | Please go', meaning: 'Please go (Polite)', group: 'ga_expression', color: '#0D9488', sceneKey: '-(으)세요' },
   { char: '가고 싶어요', line: '가고 싶어요 | 가, 고, 가고 싶어요! | Want to go', meaning: 'Want to go', group: 'ga_expression', color: '#EC4899', sceneKey: '-고 싶다' },
   { char: '가고 있어요', line: '가고 있어요 | 가, 고, 가고 있어요! | Am going now', meaning: 'Am going now', group: 'ga_expression', color: '#F97316', sceneKey: 'prop:🏃|가는중' },
-  { char: '가고', line: '가고 | 가, 고, 마트 가고! | Go and also', meaning: 'Go and also...', group: 'ga_expression', color: '#0284C7', sceneKey: 'prop:➕|가고' },
   { char: '가면', line: '가면 | 가, 면, 서울 가면! | If you go', meaning: 'If (you) go', group: 'ga_expression', color: '#D97706', sceneKey: 'prop:🔀|가면' },
   { char: '가서', line: '가서 | 가, 서, 카페 가서! | Go and there', meaning: 'Go & do there', group: 'ga_expression', color: '#16A34A', sceneKey: '마시다' },
   { char: '가니까', line: '가니까 | 가, 니, 가니까! | Because I go', meaning: 'Because / When going', group: 'ga_expression', color: '#9333EA', sceneKey: 'prop:💡|가니까' },
 
-  // 2. 먹다 (11)
+  // 2. 먹다 (10)
   { char: '먹어요', line: '먹어요 | 먹, 어, 먹어요! | Eat (Present)', meaning: 'Eat (Present)', group: 'meok_expression', color: '#059669', sceneKey: 'prop:🍚|먹어요' },
   { char: '먹었어요', line: '먹었어요 | 먹, 었, 먹었어요! | Ate (Past)', meaning: 'Ate (Past)', group: 'meok_expression', color: '#2563EB', sceneKey: 'prop:🍕|먹었어요' },
   { char: '먹을 거예요', line: '먹을 거예요 | 먹, 을, 먹을 거예요! | Will eat (Future)', meaning: 'Will eat (Future)', group: 'meok_expression', color: '#7C3AED', sceneKey: 'prop:🍗|먹을거예요' },
@@ -522,12 +584,11 @@ export const GA_EXPRESSION_SEEDS: ExtraChantSeed[] = [
   { char: '드세요', line: '드세요 | 드, 세, 드세요! | Please eat (Polite)', meaning: 'Please eat (Honorific)', group: 'meok_expression', color: '#0D9488', sceneKey: 'prop:🙇|드세요' },
   { char: '먹고 싶어요', line: '먹고 싶어요 | 먹, 고, 먹고 싶어요! | Want to eat', meaning: 'Want to eat', group: 'meok_expression', color: '#EC4899', sceneKey: 'prop:💭|먹고파' },
   { char: '먹고 있어요', line: '먹고 있어요 | 먹, 고, 먹고 있어요! | Am eating now', meaning: 'Am eating now', group: 'meok_expression', color: '#F97316', sceneKey: 'prop:🍰|먹는중' },
-  { char: '먹고', line: '먹고 | 먹, 고, 피자 먹고! | Eat and also', meaning: 'Eat and also...', group: 'meok_expression', color: '#0284C7', sceneKey: 'prop:➕|먹고' },
   { char: '먹으면', line: '먹으면 | 먹, 으, 먹으면! | If you eat', meaning: 'If (you) eat', group: 'meok_expression', color: '#D97706', sceneKey: 'prop:🔀|먹으면' },
   { char: '먹어서', line: '먹어서 | 먹, 어, 먹어서! | Ate & so', meaning: 'Ate and so', group: 'meok_expression', color: '#16A34A', sceneKey: 'prop:➡️|먹어서' },
   { char: '먹으니까', line: '먹으니까 | 먹, 으, 먹으니까! | Because I eat', meaning: 'Because / Since eating', group: 'meok_expression', color: '#9333EA', sceneKey: 'prop:💡|먹으니까' },
 
-  // 3. 하다 (11)
+  // 3. 하다 (10)
   { char: '해요', line: '해요 | 하, 여, 해요! | Do (Present)', meaning: 'Do (Present)', group: 'ha_expression', color: '#059669', sceneKey: 'prop:📚|해요' },
   { char: '했어요', line: '했어요 | 했, 어, 했어요! | Did (Past)', meaning: 'Did (Past)', group: 'ha_expression', color: '#2563EB', sceneKey: 'prop:🏅|했어요' },
   { char: '할 거예요', line: '할 거예요 | 할, 거, 할 거예요! | Will do (Future)', meaning: 'Will do (Future)', group: 'ha_expression', color: '#7C3AED', sceneKey: 'prop:🚀|할거예요' },
@@ -535,12 +596,11 @@ export const GA_EXPRESSION_SEEDS: ExtraChantSeed[] = [
   { char: '하세요', line: '하세요 | 하, 세, 하세요! | Please do', meaning: 'Please do / Be well', group: 'ha_expression', color: '#0D9488', sceneKey: 'prop:🙇|하세요' },
   { char: '하고 싶어요', line: '하고 싶어요 | 하, 고, 하고 싶어요! | Want to do', meaning: 'Want to do', group: 'ha_expression', color: '#EC4899', sceneKey: 'prop:💭|하고파' },
   { char: '하고 있어요', line: '하고 있어요 | 하, 고, 하고 있어요! | Am doing now', meaning: 'Am doing now', group: 'ha_expression', color: '#F97316', sceneKey: 'prop:⚡|하는중' },
-  { char: '하고', line: '하고 | 하, 고, 공부 하고! | Do and also', meaning: 'Do and also...', group: 'ha_expression', color: '#0284C7', sceneKey: 'prop:➕|하고' },
   { char: '하면', line: '하면 | 하, 면, 연습 하면! | If you do', meaning: 'If (you) do', group: 'ha_expression', color: '#D97706', sceneKey: 'prop:🔀|하면' },
   { char: '해서', line: '해서 | 해, 서, 연습 해서! | Did & so', meaning: 'Did and so', group: 'ha_expression', color: '#16A34A', sceneKey: 'prop:➡️|해서' },
   { char: '하니까', line: '하니까 | 하, 니, 하니까! | Because I do', meaning: 'Because / Doing it', group: 'ha_expression', color: '#9333EA', sceneKey: 'prop:💡|하니까' },
 
-  // 4. 보다 (11)
+  // 4. 보다 (10)
   { char: '봐요', line: '봐요 | 보, 아, 봐요! | Watch (Present)', meaning: 'See / Watch (Present)', group: 'bo_expression', color: '#059669', sceneKey: 'prop:📺|봐요' },
   { char: '봤어요', line: '봤어요 | 봤, 어, 봤어요! | Saw (Past)', meaning: 'Saw / Watched (Past)', group: 'bo_expression', color: '#2563EB', sceneKey: 'prop:🎇|봤어요' },
   { char: '볼 거예요', line: '볼 거예요 | 볼, 거, 볼 거예요! | Will watch (Future)', meaning: 'Will watch (Future)', group: 'bo_expression', color: '#7C3AED', sceneKey: 'prop:🚀|볼거예요' },
@@ -548,28 +608,26 @@ export const GA_EXPRESSION_SEEDS: ExtraChantSeed[] = [
   { char: '보세요', line: '보세요 | 보, 세, 보세요! | Please look', meaning: 'Please look', group: 'bo_expression', color: '#0D9488', sceneKey: 'prop:🙇|보세요' },
   { char: '보고 싶어요', line: '보고 싶어요 | 보, 고, 보고 싶어요! | Miss you / Want to see', meaning: 'Miss you / Want to see', group: 'bo_expression', color: '#EC4899', sceneKey: 'prop:💭|보고파' },
   { char: '보고 있어요', line: '보고 있어요 | 보, 고, 보고 있어요! | Am watching now', meaning: 'Am watching now', group: 'bo_expression', color: '#F97316', sceneKey: 'prop:🎬|보는중' },
-  { char: '보고', line: '보고 | 보, 고, 영화 보고! | Watch and also', meaning: 'Watch and also...', group: 'bo_expression', color: '#0284C7', sceneKey: 'prop:➕|보고' },
   { char: '보면', line: '보면 | 보, 면, 그림 보면! | If you see', meaning: 'If (you) see', group: 'bo_expression', color: '#D97706', sceneKey: 'prop:🔀|보면' },
   { char: '봐서', line: '봐서 | 봐, 서, 반가 와요! | Glad to see', meaning: 'Saw and so', group: 'bo_expression', color: '#16A34A', sceneKey: 'prop:➡️|봐서' },
   { char: '보니까', line: '보니까 | 보, 니, 보니까! | When I see', meaning: 'When I see in person', group: 'bo_expression', color: '#9333EA', sceneKey: 'prop:💡|보니까' },
 
-  // 5. 좋다 (11 - 형용사)
+  // 5. 좋다 (10 - 형용사)
   { char: '좋아요', line: '좋아요 | 조, 아, 좋아요! | Good (Present)', meaning: 'Good (Present)', group: 'jo_expression', color: '#059669', sceneKey: 'prop:👍|좋아요' },
   { char: '좋았어요', line: '좋았어요 | 조, 아, 좋았어요! | Was good (Past)', meaning: 'Was good (Past)', group: 'jo_expression', color: '#2563EB', sceneKey: 'prop:⏮️|좋았어요' },
   { char: '좋을 거예요', line: '좋을 거예요 | 조, 을, 좋을 거예요! | Will be good', meaning: 'Will be good (Guess)', group: 'jo_expression', color: '#7C3AED', sceneKey: 'prop:🚀|좋을거예요' },
-  { char: '좋네요', line: '좋네요 | 존, 네, 좋네요! | How nice!', meaning: 'Wow, how nice!', group: 'jo_expression', color: '#DC2626', sceneKey: 'prop:🌟|좋네요!' },
+  { char: '좋은가요?', line: '좋은가요? | 조, 은, 좋은가요?! | Is it good?', meaning: 'Is it good? (Soft Q)', group: 'jo_expression', color: '#DC2626', sceneKey: 'prop:🌟|좋은가요?' },
   { char: '좋으세요?', line: '좋으세요? | 조, 으, 좋으세요?! | Are you well?', meaning: 'Is it good? (Polite)', group: 'jo_expression', color: '#0D9488', sceneKey: 'prop:🙇|좋으세요' },
   { char: '좋아지고 싶어요', line: '좋아지고 싶어요 | 좋, 아, 좋아지고 싶어요! | Want to get better', meaning: 'Want to get better', group: 'jo_expression', color: '#EC4899', sceneKey: 'prop:💭|좋아지고파' },
   { char: '좋아지고 있어요', line: '좋아지고 있어요 | 좋, 아, 좋아지고 있어요! | Getting better', meaning: 'Is getting better', group: 'jo_expression', color: '#F97316', sceneKey: 'prop:📈|좋아지는중' },
-  { char: '좋고', line: '좋고 | 조, 코, 좋고! | Good and also', meaning: 'Good and also...', group: 'jo_expression', color: '#0284C7', sceneKey: 'prop:➕|좋고[조코]' },
   { char: '좋으면', line: '좋으면 | 조, 으, 좋으면! | If good', meaning: 'If (it is) good', group: 'jo_expression', color: '#D97706', sceneKey: 'prop:🔀|좋으면' },
   { char: '좋아서', line: '좋아서 | 조, 아, 좋아서! | Because it is good', meaning: 'Because (it is) good', group: 'jo_expression', color: '#16A34A', sceneKey: 'prop:➡️|좋아서' },
   { char: '좋으니까', line: '좋으니까 | 조, 으, 좋으니까! | Since it is good', meaning: 'Since it is good', group: 'jo_expression', color: '#9333EA', sceneKey: 'prop:💡|좋으니까' },
 ];
 
-// Series 17 (NEW): 생활 표현 5대 대표 용언 × 11종 (만나다·사다·읽다·만들다·걷다 = 55)
+// Series 17 (NEW): 생활 표현 5대 대표 용언 × 10종 (만나다·사다·읽다·만들다·걷다 = 50)
 export const EXPR2_SEEDS: ExtraChantSeed[] = [
-  // 1. 만나다 (11)
+  // 1. 만나다 (10)
   { char: '안 만나요', line: '안 만나요 | 안, 만, 안 만나요! | Don’t meet', meaning: "Don't meet", group: 'manna_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안만나' },
   { char: '못 만나요', line: '못 만나요 | 몬, 만, 못 만나요! | Can’t meet', meaning: "Can't meet", group: 'manna_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬만나' },
   { char: '만나지 마세요', line: '만나지 마세요 | 만, 나, 만나지 마! | Please don’t meet', meaning: "Please don't meet", group: 'manna_expr2', color: '#DC2626', sceneKey: '-지 마' },
@@ -579,10 +637,9 @@ export const EXPR2_SEEDS: ExtraChantSeed[] = [
   { char: '만나야 해요', line: '만나야 해요 | 만, 나, 만나야 해요! | Must meet', meaning: 'Must meet', group: 'manna_expr2', color: '#7C3AED', sceneKey: 'prop:📌|필수' },
   { char: '만나도 돼요', line: '만나도 돼요 | 만, 나, 만나도 돼요! | May meet', meaning: 'May meet', group: 'manna_expr2', color: '#16A34A', sceneKey: 'prop:🙆|오케이' },
   { char: '만날까요?', line: '만날까요? | 만, 날, 만날까요?! | Shall we meet?', meaning: 'Shall we meet?', group: 'manna_expr2', color: '#D97706', sceneKey: 'prop:❓|만날까?' },
-  { char: '만날래요', line: '만날래요 | 만, 날, 만날래요! | Wanna meet', meaning: 'Wanna meet', group: 'manna_expr2', color: '#EC4899', sceneKey: 'prop:🙋|만날래' },
   { char: '만나는데', line: '만나는데 | 만, 나, 만나는데! | Meeting (Context)', meaning: "I'm meeting (so...)", group: 'manna_expr2', color: '#4F46E5', sceneKey: 'prop:💬|만나는데' },
 
-  // 2. 사다 (11)
+  // 2. 사다 (10)
   { char: '안 사요', line: '안 사요 | 안, 사, 안 사요! | Don’t buy', meaning: "Don't buy", group: 'sa_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안사요' },
   { char: '못 사요', line: '못 사요 | 몯, 싸, 못 사요! | Can’t buy', meaning: "Can't buy", group: 'sa_expr2', color: '#EA580C', sceneKey: 'prop:🚫|품절' },
   { char: '사지 마세요', line: '사지 마세요 | 사, 지, 사지 마세요! | Please don’t buy', meaning: "Please don't buy", group: 'sa_expr2', color: '#DC2626', sceneKey: 'prop:🛑|금지' },
@@ -592,10 +649,9 @@ export const EXPR2_SEEDS: ExtraChantSeed[] = [
   { char: '사야 해요', line: '사야 해요 | 사, 야, 사야 해요! | Must buy', meaning: 'Must buy', group: 'sa_expr2', color: '#7C3AED', sceneKey: 'prop:📌|사야해' },
   { char: '사도 돼요', line: '사도 돼요 | 사, 도, 사도 돼요! | May buy', meaning: 'May buy', group: 'sa_expr2', color: '#16A34A', sceneKey: 'prop:🙆|사도돼' },
   { char: '살까요?', line: '살까요? | 살, 까, 살까요?! | Shall we buy?', meaning: 'Shall we buy?', group: 'sa_expr2', color: '#D97706', sceneKey: 'prop:❓|살까?' },
-  { char: '살래요', line: '살래요 | 살, 래, 살래요! | Wanna buy', meaning: 'Wanna buy', group: 'sa_expr2', color: '#EC4899', sceneKey: 'prop:🙋|살래요' },
   { char: '사는데', line: '사는데 | 사, 는, 사는데! | Buying (Context)', meaning: "I'm buying (so...)", group: 'sa_expr2', color: '#4F46E5', sceneKey: 'prop:💬|사는데' },
 
-  // 3. 읽다 (11 · 겹받침 ㄺ)
+  // 3. 읽다 (10 · 겹받침 ㄺ)
   { char: '안 읽어요', line: '안 읽어요 | 안, 일, 안 읽어요! | Don’t read', meaning: "Don't read [아닐거요]", group: 'ilk_expr2', color: '#E11D48', sceneKey: 'prop:🙅|아닐거요' },
   { char: '못 읽어요', line: '못 읽어요 | 몬, 닐, 못 읽어요! | Can’t read', meaning: "Can't read [몬닐거요]", group: 'ilk_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬닐거요' },
   { char: '읽지 마세요', line: '읽지 마세요 | 익, 찌, 읽지 마세요! | Please don’t read', meaning: "Don't read [익찌]", group: 'ilk_expr2', color: '#DC2626', sceneKey: 'prop:🛑|익찌마' },
@@ -605,10 +661,9 @@ export const EXPR2_SEEDS: ExtraChantSeed[] = [
   { char: '읽어야 해요', line: '읽어야 해요 | 일, 거, 읽어야 해요! | Must read', meaning: 'Must read', group: 'ilk_expr2', color: '#7C3AED', sceneKey: 'prop:📌|필독' },
   { char: '읽어도 돼요', line: '읽어도 돼요 | 일, 거, 읽어도 돼요! | May read', meaning: 'May read', group: 'ilk_expr2', color: '#16A34A', sceneKey: 'prop:🙆|읽어도돼' },
   { char: '읽을까요?', line: '읽을까요? | 일, 글, 읽을까요?! | Shall we read?', meaning: 'Shall we read?', group: 'ilk_expr2', color: '#D97706', sceneKey: 'prop:❓|읽을까?' },
-  { char: '읽을래요', line: '읽을래요 | 일, 글, 읽을래요! | Wanna read', meaning: 'Wanna read', group: 'ilk_expr2', color: '#EC4899', sceneKey: 'prop:🙋|읽을래' },
   { char: '읽는데', line: '읽는데 | 잉, 는, 읽는데! | Reading [잉는데]', meaning: 'Reading [잉는데]', group: 'ilk_expr2', color: '#4F46E5', sceneKey: 'prop:💬|잉는데' },
 
-  // 4. 만들다 (11 · ㄹ탈락)
+  // 4. 만들다 (10 · ㄹ탈락)
   { char: '안 만들어요', line: '안 만들어요 | 안, 만, 안 만들어요! | Don’t make', meaning: "Don't make", group: 'mandeul_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안만들어' },
   { char: '못 만들어요', line: '못 만들어요 | 몬, 만, 못 만들어요! | Can’t make', meaning: "Can't make", group: 'mandeul_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬만들어' },
   { char: '만들지 마세요', line: '만들지 마세요 | 만, 들, 만들지 마! | Please don’t make', meaning: "Please don't make", group: 'mandeul_expr2', color: '#DC2626', sceneKey: 'prop:🛑|금지' },
@@ -618,10 +673,9 @@ export const EXPR2_SEEDS: ExtraChantSeed[] = [
   { char: '만들어야 해요', line: '만들어야 해요 | 만, 드, 만들어야 해! | Must make', meaning: 'Must make', group: 'mandeul_expr2', color: '#7C3AED', sceneKey: 'prop:📌|만들어야' },
   { char: '만들어도 돼요', line: '만들어도 돼요 | 만, 드, 만들어도 돼! | May make', meaning: 'May make', group: 'mandeul_expr2', color: '#16A34A', sceneKey: 'prop:🙆|만들어도' },
   { char: '만들까요?', line: '만들까요? | 만, 들, 만들까요?! | Shall we make?', meaning: 'Shall we make?', group: 'mandeul_expr2', color: '#D97706', sceneKey: 'prop:❓|만들까?' },
-  { char: '만들래요', line: '만들래요 | 만, 들, 만들래요! | Wanna make', meaning: 'Wanna make', group: 'mandeul_expr2', color: '#EC4899', sceneKey: 'prop:🙋|만들래' },
   { char: '만드는데', line: '만드는데 | 만, 드, 만드는데! | Making (ㄹ-drop!)', meaning: 'Making (ㄹ-drop!)', group: 'mandeul_expr2', color: '#4F46E5', sceneKey: 'prop:💬|만드는데' },
 
-  // 5. 걷다 (11 · ㄷ불규칙)
+  // 5. 걷다 (10 · ㄷ불규칙)
   { char: '안 걸어요', line: '안 걸어요 | 안, 거, 안 걸어요! | Don’t walk (ㄷ→ㄹ)', meaning: "Don't walk (ㄷ→ㄹ)", group: 'geot_expr2', color: '#E11D48', sceneKey: 'prop:🙅|안걸어요' },
   { char: '못 걸어요', line: '못 걸어요 | 몬, 꺼, 못 걸어요! | Can’t walk', meaning: "Can't walk", group: 'geot_expr2', color: '#EA580C', sceneKey: 'prop:🚫|몬꺼러요' },
   { char: '걷지 마세요', line: '걷지 마세요 | 걷, 찌, 걷지 마세요! | Keep ㄷ! Don’t walk', meaning: "Keep ㄷ! Don't walk", group: 'geot_expr2', color: '#DC2626', sceneKey: 'prop:🛑|걷찌마' },
@@ -631,8 +685,196 @@ export const EXPR2_SEEDS: ExtraChantSeed[] = [
   { char: '걸어야 해요', line: '걸어야 해요 | 거, 러, 걸어야 해요! | Must walk', meaning: 'Must walk', group: 'geot_expr2', color: '#7C3AED', sceneKey: 'prop:📌|걸어야' },
   { char: '걸어도 돼요', line: '걸어도 돼요 | 거, 러, 걸어도 돼요! | May walk', meaning: 'May walk', group: 'geot_expr2', color: '#16A34A', sceneKey: 'prop:🙆|걸어도돼' },
   { char: '걸을까요?', line: '걸을까요? | 거, 를, 걸을까요?! | Shall we walk?', meaning: 'Shall we walk?', group: 'geot_expr2', color: '#D97706', sceneKey: 'prop:❓|걸을까?' },
-  { char: '걸을래요', line: '걸을래요 | 거, 를, 걸을래요! | Wanna walk', meaning: 'Wanna walk', group: 'geot_expr2', color: '#EC4899', sceneKey: 'prop:🙋|걸을래' },
   { char: '걷는데', line: '걷는데 | 건, 는, 걷는데! | Keep ㄷ [건는데]', meaning: 'Walking [건는데]', group: 'geot_expr2', color: '#4F46E5', sceneKey: 'prop:💬|건는데' },
+];
+
+// Series 18 (NEW): 회화·감정 5대 대표 동사 × 10종 (주다·받다·열다·듣다·돕다 = 50)
+export const EXPR3_SEEDS: ExtraChantSeed[] = [
+  // 1. 주다 (10)
+  { char: '주세요', line: '주세요 | 물, 좀, 주세요! | Please give', meaning: 'Please give me', group: 'ju_expr3', color: '#E11D48', sceneKey: 'prop:🙏|주세요' },
+  { char: '줄게요', line: '줄게요 | 내, 일, 줄게요! | I’ll give', meaning: "I'll give [줄께요]", group: 'ju_expr3', color: '#059669', sceneKey: 'prop:🤙|줄께요' },
+  { char: '주려고 해요', line: '주려고 해요 | 선, 물, 주려고 해! | Plan to give', meaning: 'Plan to give', group: 'ju_expr3', color: '#0284C7', sceneKey: 'prop:🎯|주려고' },
+  { char: '주기 전에', line: '주기 전에 | 주, 기, 주기 전에! | Before giving', meaning: 'Before giving', group: 'ju_expr3', color: '#D97706', sceneKey: 'prop:⏪|주기전에' },
+  { char: '준 후에', line: '준 후에 | 준, 후, 준 후에! | After giving', meaning: 'After giving', group: 'ju_expr3', color: '#7C3AED', sceneKey: 'prop:⏩|준후에' },
+  { char: '준 적 있어요', line: '준 적 있어요 | 준, 적, 준 적 있어! | Have given', meaning: 'Have given before', group: 'ju_expr3', color: '#0D9488', sceneKey: 'prop:🏆|준적있어' },
+  { char: '주면서', line: '주면서 | 주, 면, 주면서! | While giving', meaning: 'While giving', group: 'ju_expr3', color: '#2563EB', sceneKey: 'prop:🔄|주면서' },
+  { char: '줘 버렸어요', line: '줘 버렸어요 | 다, 줘, 줘 버렸어! | Gave away!', meaning: 'Gave it away!', group: 'ju_expr3', color: '#EA580C', sceneKey: 'prop:💥|줘버렸어' },
+  { char: '주네요!', line: '주네요! | 많, 이, 주네요! | Wow, gives!', meaning: 'Oh, they give!', group: 'ju_expr3', color: '#EC4899', sceneKey: 'prop:😲|주네요!' },
+  { char: '주기로 했어요', line: '주기로 했어요 | 주, 기, 주기로 했어! | Decided to give', meaning: 'Decided to give', group: 'ju_expr3', color: '#16A34A', sceneKey: 'prop:📅|주기로!' },
+
+  // 2. 받다 (10 · 규칙 ㄷ)
+  { char: '받아 주세요', line: '받아 주세요 | 선, 물, 받아 주세요! | Please accept', meaning: 'Please accept [바다]', group: 'bat_expr3', color: '#E11D48', sceneKey: 'prop:🙏|바다주세요' },
+  { char: '받을게요', line: '받을게요 | 제, 가, 받을게요! | I’ll get (ㄷ규칙)', meaning: "I'll receive [바들께요]", group: 'bat_expr3', color: '#059669', sceneKey: 'prop:🤙|바들께요' },
+  { char: '받으려고 해요', line: '받으려고 해요 | 상, 을, 받으려고 해! | Plan to get', meaning: 'Plan to receive', group: 'bat_expr3', color: '#0284C7', sceneKey: 'prop:🎯|받으려고' },
+  { char: '받기 전에', line: '받기 전에 | 받, 끼, 받기 전에! | Before getting', meaning: 'Before receiving', group: 'bat_expr3', color: '#D97706', sceneKey: 'prop:⏪|받끼저네' },
+  { char: '받은 후에', line: '받은 후에 | 바, 든, 받은 후에! | After getting', meaning: 'After receiving', group: 'bat_expr3', color: '#7C3AED', sceneKey: 'prop:⏩|바든후에' },
+  { char: '받은 적 있어요', line: '받은 적 있어요 | 바, 든, 받은 적 있어! | Have received', meaning: 'Have received before', group: 'bat_expr3', color: '#0D9488', sceneKey: 'prop:🏆|받은적' },
+  { char: '받으면서', line: '받으면서 | 바, 드, 받으면서! | While getting', meaning: 'While receiving', group: 'bat_expr3', color: '#2563EB', sceneKey: 'prop:🔄|받으면서' },
+  { char: '받아 버렸어요', line: '받아 버렸어요 | 그, 냥, 받아 버렸어! | Ended up taking!', meaning: 'Ended up accepting!', group: 'bat_expr3', color: '#EA580C', sceneKey: 'prop:💥|받아버림' },
+  { char: '받네요!', line: '받네요! | 반, 네, 받네요! | Wow [반네요]', meaning: 'Receiving [반네요]!', group: 'bat_expr3', color: '#EC4899', sceneKey: 'prop:😲|반네요!' },
+  { char: '받기로 했어요', line: '받기로 했어요 | 받, 기, 받기로 했어! | Scheduled to get', meaning: 'Decided to receive', group: 'bat_expr3', color: '#16A34A', sceneKey: 'prop:📅|받기로!' },
+
+  // 3. 열다 (10 · ㄹ탈락)
+  { char: '열어 주세요', line: '열어 주세요 | 창, 문, 열어 주세요! | Please open', meaning: 'Please open [여러]', group: 'yeol_expr3', color: '#E11D48', sceneKey: 'prop:🙏|열어주세요' },
+  { char: '열게요', line: '열게요 | 제, 가, 문 열게요! | *열을❌ 열게요⭕', meaning: "I'll open (*열을❌)", group: 'yeol_expr3', color: '#059669', sceneKey: 'prop:🤙|열께요' },
+  { char: '열려고 해요', line: '열려고 해요 | 카, 페, 열려고 해! | Plan to open', meaning: 'Plan to open', group: 'yeol_expr3', color: '#0284C7', sceneKey: 'prop:🎯|열려고' },
+  { char: '열기 전에', line: '열기 전에 | 열, 기, 열기 전에! | Before opening', meaning: 'Before opening', group: 'yeol_expr3', color: '#D97706', sceneKey: 'prop:⏪|열기전에' },
+  { char: '연 후에', line: '연 후에 | 연, 후, 연 후에! | ㄹ-drop! After open', meaning: 'After opening (ㄹ-drop!)', group: 'yeol_expr3', color: '#7C3AED', sceneKey: 'prop:⏩|연후에' },
+  { char: '연 적 있어요', line: '연 적 있어요 | 파, 티, 연 적 있어! | Have hosted', meaning: 'Have opened/hosted', group: 'yeol_expr3', color: '#0D9488', sceneKey: 'prop:🏆|연적있어' },
+  { char: '열면서', line: '열면서 | 열, 면, 열면서! | While opening', meaning: 'While opening', group: 'yeol_expr3', color: '#2563EB', sceneKey: 'prop:🔄|열면서' },
+  { char: '열어 버렸어요', line: '열어 버렸어요 | 몰, 래, 열어 버렸어! | Opened it!', meaning: 'Ended up opening!', group: 'yeol_expr3', color: '#EA580C', sceneKey: 'prop:💥|열어버림' },
+  { char: '여네요!', line: '여네요! | 여, 네, 여네요! | ㄹ-drop! Opens!', meaning: 'Oh, it opens (ㄹ-drop)!', group: 'yeol_expr3', color: '#EC4899', sceneKey: 'prop:😲|여네요!' },
+  { char: '열기로 했어요', line: '열기로 했어요 | 축, 제, 열기로 했어! | Decided to hold', meaning: 'Decided to open', group: 'yeol_expr3', color: '#16A34A', sceneKey: 'prop:📅|열기로!' },
+
+  // 4. 듣다 (10 · ㄷ불규칙)
+  { char: '들어 주세요', line: '들어 주세요 | 드, 러, 들어 주세요! | ㄷ→ㄹ! Please listen', meaning: 'Please listen (ㄷ→ㄹ)', group: 'deut_expr3', color: '#E11D48', sceneKey: 'prop:🙏|들어주세요' },
+  { char: '들을게요', line: '들을게요 | 꼭, 들, 들을게요! | ㄷ→ㄹ! I’ll listen', meaning: "I'll listen (ㄷ→ㄹ)", group: 'deut_expr3', color: '#059669', sceneKey: 'prop:🤙|들을께요' },
+  { char: '들으려고 해요', line: '들으려고 해요 | 수, 업, 들으려고 해! | Plan to take class', meaning: 'Plan to listen (ㄷ→ㄹ)', group: 'deut_expr3', color: '#0284C7', sceneKey: 'prop:🎯|들으려고' },
+  { char: '듣기 전에', line: '듣기 전에 | 듣, 끼, 듣기 전에! | Keep ㄷ! Before', meaning: 'Before listening (Keep ㄷ)', group: 'deut_expr3', color: '#D97706', sceneKey: 'prop:⏪|듣끼저네' },
+  { char: '들은 후에', line: '들은 후에 | 드, 른, 들은 후에! | ㄷ→ㄹ! After', meaning: 'After listening (ㄷ→ㄹ)', group: 'deut_expr3', color: '#7C3AED', sceneKey: 'prop:⏩|들은후에' },
+  { char: '들은 적 있어요', line: '들은 적 있어요 | 드, 른, 들은 적 있어! | Have heard (ㄷ→ㄹ)', meaning: 'Have heard before', group: 'deut_expr3', color: '#0D9488', sceneKey: 'prop:🏆|들은적' },
+  { char: '들으면서', line: '들으면서 | 음, 악, 들으면서! | While listening', meaning: 'While listening (ㄷ→ㄹ)', group: 'deut_expr3', color: '#2563EB', sceneKey: 'prop:🔄|들으면서' },
+  { char: '들어 버렸어요', line: '들어 버렸어요 | 스, 포, 들어 버렸어! | Heard spoiler!', meaning: 'Accidentally heard!', group: 'deut_expr3', color: '#EA580C', sceneKey: 'prop:💥|들어버림' },
+  { char: '듣네요!', line: '듣네요! | 든, 네, 듣네요! | Keep ㄷ [든네요]!', meaning: 'Listens well [든네요]', group: 'deut_expr3', color: '#EC4899', sceneKey: 'prop:😲|든네요!' },
+  { char: '듣기로 했어요', line: '듣기로 했어요 | 강, 의, 듣기로 했어! | Keep ㄷ! Decided', meaning: 'Decided to take class', group: 'deut_expr3', color: '#16A34A', sceneKey: 'prop:📅|듣기로!' },
+
+  // 5. 돕다 (10 · ㅂ불규칙 오/우)
+  { char: '도와주세요', line: '도와주세요 | 도, 와, 도와주세요! | ㅂ→오! Please help!', meaning: 'Please help! (*도워❌)', group: 'dop_expr3', color: '#E11D48', sceneKey: 'prop:🆘|도와주세요' },
+  { char: '도울게요', line: '도울게요 | 제, 가, 도울게요! | ㅂ→우! I’ll help', meaning: "I'll help (ㅂ→우)", group: 'dop_expr3', color: '#059669', sceneKey: 'prop:🤙|도울께요' },
+  { char: '도우려고 해요', line: '도우려고 해요 | 친, 구, 도우려고 해! | Plan to help', meaning: 'Plan to help (ㅂ→우)', group: 'dop_expr3', color: '#0284C7', sceneKey: 'prop:🎯|도우려고' },
+  { char: '돕기 전에', line: '돕기 전에 | 돕, 끼, 돕기 전에! | Keep ㅂ! Before', meaning: 'Before helping', group: 'dop_expr3', color: '#D97706', sceneKey: 'prop:⏪|돕끼저네' },
+  { char: '도운 후에', line: '도운 후에 | 도, 운, 도운 후에! | ㅂ→우! After', meaning: 'After helping (ㅂ→우)', group: 'dop_expr3', color: '#7C3AED', sceneKey: 'prop:⏩|도운후에' },
+  { char: '도운 적 있어요', line: '도운 적 있어요 | 도, 운, 도운 적 있어! | Have helped', meaning: 'Have helped before', group: 'dop_expr3', color: '#0D9488', sceneKey: 'prop:🏆|도운적' },
+  { char: '도우면서', line: '도우면서 | 서, 로, 도우면서! | While helping', meaning: 'While helping (ㅂ→우)', group: 'dop_expr3', color: '#2563EB', sceneKey: 'prop:🔄|도우면서' },
+  { char: '도와 버렸어요', line: '도와 버렸어요 | 결, 국, 도와 버렸어! | Ended up helping!', meaning: 'Ended up helping!', group: 'dop_expr3', color: '#EA580C', sceneKey: 'prop:💥|도와버림' },
+  { char: '돕네요!', line: '돕네요! | 돔, 네, 돕네요! | Keep ㅂ [돔네요]!', meaning: 'Helps well [돔네요]', group: 'dop_expr3', color: '#EC4899', sceneKey: 'prop:😲|돔네요!' },
+  { char: '돕기로 했어요', line: '돕기로 했어요 | 봉, 사, 돕기로 했어! | Keep ㅂ! Decided', meaning: 'Decided to help', group: 'dop_expr3', color: '#16A34A', sceneKey: 'prop:📅|돕기로!' },
+];
+
+// Series 19 (NEW): 연결어미·종결어미·전성어미 5대 대표 용언 × 10종 (웃다·울다·고치다·크다·춥다 = 50)
+export const EXPR4_SEEDS: ExtraChantSeed[] = [
+  // 1. 웃다 (10 · 규칙 ㅅ받침)
+  { char: '웃지만', line: '웃지만 | 속, 은, 떨, 웃지만! | Laughs, but', meaning: 'Laughs, but [욷찌만]', group: 'ut_expr4', color: '#E11D48', sceneKey: 'prop:⚖️|욷찌만' },
+  { char: '웃거나', line: '웃거나 | 기, 쁘, 면, 웃거나! | Laugh or', meaning: 'Laugh or [욷꺼나]', group: 'ut_expr4', color: '#0284C7', sceneKey: 'prop:🔀|욷꺼나' },
+  { char: '웃다가', line: '웃다가 | 배, 아, 파, 웃다가! | Laughed, then', meaning: 'Was laughing, then', group: 'ut_expr4', color: '#D97706', sceneKey: 'prop:🔄|욷따가' },
+  { char: '웃습니다', line: '웃습니다 | 환, 하, 게, 웃습니다! | Smiles (formal)', meaning: 'Smiles politely [욷씀니다]', group: 'ut_expr4', color: '#4F46E5', sceneKey: 'prop:🎙️|욷씀니다' },
+  { char: '웃거든요', line: '웃거든요 | 귀, 여, 워, 웃거든요! | Cuz they laugh', meaning: 'Because they smile', group: 'ut_expr4', color: '#7C3AED', sceneKey: 'prop:💡|욷꺼든뇨' },
+  { char: '웃잖아요', line: '웃잖아요 | 저, 친, 구, 웃잖아요! | Look, smiling!', meaning: 'Look, smiling! [욷짜나요]', group: 'ut_expr4', color: '#EC4899', sceneKey: 'prop:🤝|욷짜나요' },
+  { char: '웃겠어요', line: '웃겠어요 | 선, 물, 보, 웃겠어요! | Will surely smile', meaning: 'Will surely smile', group: 'ut_expr4', color: '#0D9488', sceneKey: 'prop:🔮|욷께써요' },
+  { char: '웃기', line: '웃기 | 거, 울, 보, 웃기 연습! | Smiling (noun)', meaning: 'Smiling (noun form)', group: 'ut_expr4', color: '#EA580C', sceneKey: 'prop:📦|웃끼연습' },
+  { char: '웃는', line: '웃는 | 귀, 여, 운, 웃는 인형! | Smiling doll', meaning: 'Smiling (doll)', group: 'ut_expr4', color: '#2563EB', sceneKey: 'prop:🧸|웃는인형' },
+  { char: '웃게', line: '웃게 | 모, 두, 를, 웃게 해요! | Make laugh', meaning: 'Make someone laugh', group: 'ut_expr4', color: '#16A34A', sceneKey: 'prop:✨|모두웃게' },
+
+  // 2. 울다 (10 · ㄹ탈락)
+  { char: '울지만', line: '울지만 | 지, 금, 은, 울지만! | Cries, but', meaning: 'Cries, but', group: 'ul_expr4', color: '#E11D48', sceneKey: 'prop:⚖️|울지만!' },
+  { char: '울거나', line: '울거나 | 보, 채, 거, 울거나! | Cry or', meaning: 'Cry or', group: 'ul_expr4', color: '#0284C7', sceneKey: 'prop:🔀|울거나!' },
+  { char: '울다가', line: '울다가 | 사, 탕, 받, 울다가! | Cried, then', meaning: 'Was crying, then', group: 'ul_expr4', color: '#D97706', sceneKey: 'prop:🔄|울다가!' },
+  { char: '웁니다', line: '웁니다 | ㄹ, 탈, 락, 웁니다! | Cries (*울습니다❌)', meaning: 'Cries (ㄹ-drop formal)', group: 'ul_expr4', color: '#4F46E5', sceneKey: 'prop:🎙️|웁니다!' },
+  { char: '울거든요', line: '울거든요 | 양, 파, 매, 울거든요! | Cuz it makes cry', meaning: 'Because eyes sting', group: 'ul_expr4', color: '#7C3AED', sceneKey: 'prop:💡|울꺼든뇨' },
+  { char: '울잖아요', line: '울잖아요 | 동, 생, 이, 울잖아요! | Look, crying!', meaning: 'Look, crying!', group: 'ul_expr4', color: '#EC4899', sceneKey: 'prop:🤝|울짜나요' },
+  { char: '울겠어요', line: '울겠어요 | 감, 동, 이, 울겠어요! | Everyone might cry', meaning: 'Will likely cry', group: 'ul_expr4', color: '#0D9488', sceneKey: 'prop:🔮|울게써요' },
+  { char: '울기', line: '울기 | 영, 화, 보, 울기 쉬움! | Crying (noun)', meaning: 'Crying (noun form)', group: 'ul_expr4', color: '#EA580C', sceneKey: 'prop:📦|울기쉬움' },
+  { char: '우는', line: '우는 | 배, 고, 파, 우는 아기! | Crying baby (ㄹ-drop)', meaning: 'Crying (baby, ㄹ-drop)', group: 'ul_expr4', color: '#2563EB', sceneKey: 'prop:👶|우는아기' },
+  { char: '울게', line: '울게 | 편, 지, 가, 울게 했어! | Make someone cry', meaning: 'Make someone cry', group: 'ul_expr4', color: '#16A34A', sceneKey: 'prop:✨|감동울게' },
+
+  // 3. 고치다 (10 · 모음 어간)
+  { char: '고치지만', line: '고치지만 | 부, 품, 없, 고치지만! | Fixes, but', meaning: 'Fixes it, but...', group: 'gochi_expr4', color: '#E11D48', sceneKey: 'prop:⚖️|고치지만' },
+  { char: '고치거나', line: '고치거나 | 자, 전, 거, 고치거나! | Fix or', meaning: 'Fix or...', group: 'gochi_expr4', color: '#0284C7', sceneKey: 'prop:🔀|고치거나' },
+  { char: '고치다가', line: '고치다가 | 나, 사, 찾, 고치다가! | While fixing, then', meaning: 'While fixing, then', group: 'gochi_expr4', color: '#D97706', sceneKey: 'prop:🔄|고치다가' },
+  { char: '고칩니다', line: '고칩니다 | 척, 척, 척, 고칩니다! | Repairs (formal)', meaning: 'Repairs [고침니다]', group: 'gochi_expr4', color: '#4F46E5', sceneKey: 'prop:🎙️|고침니다' },
+  { char: '고치거든요', line: '고치거든요 | 의, 자, 도, 고치거든요! | Cuz he fixes well', meaning: 'Because he fixes it', group: 'gochi_expr4', color: '#7C3AED', sceneKey: 'prop:💡|고치거든요' },
+  { char: '고치잖아요', line: '고치잖아요 | 우, 산, 도, 고치잖아요! | You know he fixes!', meaning: 'You know they fix!', group: 'gochi_expr4', color: '#EC4899', sceneKey: 'prop:🤝|고치잖아요' },
+  { char: '고치겠어요', line: '고치겠어요 | 습, 관, 꼭, 고치겠어요! | Will fix habit', meaning: 'Will fix / break habit', group: 'gochi_expr4', color: '#0D9488', sceneKey: 'prop:🔮|고치게써요' },
+  { char: '고치기', line: '고치기 | 설, 명, 서, 고치기 쉬워! | Fixing (noun)', meaning: 'Fixing (noun form)', group: 'gochi_expr4', color: '#EA580C', sceneKey: 'prop:📦|고치기쉬워' },
+  { char: '고치는', line: '고치는 | 로, 봇, 척, 고치는 박사! | Who fixes', meaning: 'Fixing (doctor/pro)', group: 'gochi_expr4', color: '#2563EB', sceneKey: 'prop:🔧|고치는박사' },
+  { char: '고치게', line: '고치게 | 스, 스, 로, 고치게 해! | Let them fix', meaning: 'So they fix it', group: 'gochi_expr4', color: '#16A34A', sceneKey: 'prop:✨|고치게해' },
+
+  // 4. 크다 (10 · 형용사 ㅡ어간)
+  { char: '크지만', line: '크지만 | 덩, 치, 는, 크지만! | Big, but', meaning: 'Big, but...', group: 'keu_expr4', color: '#E11D48', sceneKey: 'prop:⚖️|크지만!' },
+  { char: '크거나', line: '크거나 | 너, 무, 확, 크거나! | Big or', meaning: 'Big or...', group: 'keu_expr4', color: '#0284C7', sceneKey: 'prop:🔀|크거나!' },
+  { char: '크다가', line: '크다가 | 소, 리, 가, 크다가! | Was big, then', meaning: 'Was big, then...', group: 'keu_expr4', color: '#D97706', sceneKey: 'prop:🔄|크다가!' },
+  { char: '큽니다', line: '큽니다 | 수, 박, 이, 큽니다! | Is big (formal)', meaning: 'Is big [큼니다]', group: 'keu_expr4', color: '#4F46E5', sceneKey: 'prop:🎙️|큼니다!' },
+  { char: '크거든요', line: '크거든요 | 상, 자, 가, 크거든요! | Cuz it is big', meaning: 'Because it is big', group: 'keu_expr4', color: '#7C3AED', sceneKey: 'prop:💡|크거든요' },
+  { char: '크잖아요', line: '크잖아요 | 운, 동, 장, 크잖아요! | So big, see!', meaning: "It's huge, isn't it!", group: 'keu_expr4', color: '#EC4899', sceneKey: 'prop:🤝|크잖아요' },
+  { char: '크겠어요', line: '크겠어요 | 내, 발, 엔, 크겠어요! | Must be too big', meaning: 'Must be too big', group: 'keu_expr4', color: '#0D9488', sceneKey: 'prop:🔮|크게써요' },
+  { char: '크기', line: '크기 | 모, 자, 와, 옷 크기! | Size (noun)', meaning: 'Size (noun form)', group: 'keu_expr4', color: '#EA580C', sceneKey: 'prop:📦|사이즈크기' },
+  { char: '큰', line: '큰 | 코, 가, 긴, 큰 코끼리! | Big elephant', meaning: 'Big (elephant)', group: 'keu_expr4', color: '#2563EB', sceneKey: 'prop:🐘|큰코끼리' },
+  { char: '크게', line: '크게 | 목, 소, 리, 크게 웃자! | Loudly / big (adv)', meaning: 'Loudly / in a big way', group: 'keu_expr4', color: '#16A34A', sceneKey: 'prop:✨|크게웃자' },
+
+  // 5. 춥다 (10 · 형용사 ㅂ불규칙)
+  { char: '춥지만', line: '춥지만 | 밖, 은, 춥, 춥지만! | Cold, but (Keep ㅂ)', meaning: 'Cold, but [춥찌만]', group: 'chup_expr4', color: '#E11D48', sceneKey: 'prop:⚖️|춥찌만!' },
+  { char: '춥거나', line: '춥거나 | 바, 람, 불, 춥거나! | Cold or (Keep ㅂ)', meaning: 'Cold or [춥꺼나]', group: 'chup_expr4', color: '#0284C7', sceneKey: 'prop:🔀|춥꺼나!' },
+  { char: '춥다가', line: '춥다가 | 아, 침, 엔, 춥다가! | Was cold, then', meaning: 'Was cold, then', group: 'chup_expr4', color: '#D97706', sceneKey: 'prop:🔄|춥따가!' },
+  { char: '춥습니다', line: '춥습니다 | 영, 하, 로, 춥습니다! | Is cold (formal)', meaning: 'Is cold [춥씀니다]', group: 'chup_expr4', color: '#4F46E5', sceneKey: 'prop:🎙️|춥씀니다' },
+  { char: '춥거든요', line: '춥거든요 | 밤, 바, 람, 춥거든요! | Cuz it gets cold', meaning: 'Because it gets cold', group: 'chup_expr4', color: '#7C3AED', sceneKey: 'prop:💡|춥꺼든뇨' },
+  { char: '춥잖아요', line: '춥잖아요 | 문, 닫, 아, 춥잖아요! | It is cold, see!', meaning: "It's cold, you know!", group: 'chup_expr4', color: '#EC4899', sceneKey: 'prop:🤝|춥짜나요' },
+  { char: '춥겠어요', line: '춥겠어요 | 반, 팔, 은, 춥겠어요! | Must be freezing!', meaning: 'Must be freezing!', group: 'chup_expr4', color: '#0D9488', sceneKey: 'prop:🔮|춥께써요' },
+  { char: '춥기', line: '춥기 | 산, 정, 상, 춥기 쉬워! | Being cold (noun)', meaning: 'Being cold (noun)', group: 'chup_expr4', color: '#EA580C', sceneKey: 'prop:📦|춥끼쉬워' },
+  { char: '추운', line: '추운 | ㅂ, →, 우, 추운 겨울! | Cold winter (ㅂ→우)', meaning: 'Cold (winter, ㅂ→우)', group: 'chup_expr4', color: '#2563EB', sceneKey: 'prop:❄️|추운겨울' },
+  { char: '춥게', line: '춥게 | 얇, 은, 옷, 춥게 입지 마! | Coldly (adverb)', meaning: 'Coldly / lightly dressed', group: 'chup_expr4', color: '#16A34A', sceneKey: 'prop:✨|춥께입지마' },
+];
+
+// Series 20 (NEW): 추측·시간이유·변화비교 5대 대표 용언 × 10종 (알다·찍다·짓다·빠르다·쉽다 = 50)
+export const EXPR5_SEEDS: ExtraChantSeed[] = [
+  // 1. 알다 (10 · ㄹ탈락)
+  { char: '아는 것 같아요', line: '아는 것 같아요 | 친, 구, 가, 아는 것 같아요! | Think (they) know', meaning: 'I think (they) know', group: 'al_expr5', color: '#0284C7', sceneKey: 'prop:💭|아는것같아' },
+  { char: '아나 봐요', line: '아나 봐요 | 비, 밀, 을, 아나 봐요! | Looks like knows', meaning: 'Looks like (they) know', group: 'al_expr5', color: '#7C3AED', sceneKey: 'prop:🔎|아나봐요!' },
+  { char: '알지 몰라요', line: '알지 몰라요 | 내, 일, 은, 알지 몰라요! | Might know', meaning: 'Might know [알찌]', group: 'al_expr5', color: '#EC4899', sceneKey: 'prop:🎲|알찌몰라요' },
+  { char: '알 때', line: '알 때 | 정, 답, 을, 알 때 짜릿해! | When knowing', meaning: 'When (you) know', group: 'al_expr5', color: '#D97706', sceneKey: 'prop:⏰|답을알때!' },
+  { char: '알기 때문에', line: '알기 때문에 | 잘, 알, 기, 때문에 쉬워요! | Because I know', meaning: 'Because (I) know', group: 'al_expr5', color: '#DC2626', sceneKey: 'prop:📌|알기때무네' },
+  { char: '알기도 해요', line: '알기도 해요 | 가, 끔, 은, 알기도 해요! | Also know', meaning: 'Also know sometimes', group: 'al_expr5', color: '#059669', sceneKey: 'prop:➕|알기도해요' },
+  { char: '알기만 해요', line: '알기만 해요 | 이, 름, 만, 알기만 해요! | Only know', meaning: 'Only know (name)', group: 'al_expr5', color: '#EA580C', sceneKey: 'prop:🎯|알기만해요' },
+  { char: '알게 돼요', line: '알게 돼요 | 자, 주, 보, 알게 돼요! | Come to know', meaning: 'Come to know', group: 'al_expr5', color: '#2563EB', sceneKey: 'prop:🦋|알게돼요!' },
+  { char: '알수록', line: '알수록 | 한, 글, 은, 알수록 재밌어! | The more know', meaning: 'The more (you) know', group: 'al_expr5', color: '#0D9488', sceneKey: 'prop:📈|알쑤록꿀잼' },
+  { char: '아는 편이에요', line: '아는 편이에요 | 노, 래, 를, 아는 편이에요! | Tend to know', meaning: 'Pretty knowledgeable', group: 'al_expr5', color: '#4F46E5', sceneKey: 'prop:⚖️|아는펴니에요' },
+
+  // 2. 찍다 (10 · 규칙 ㄱ받침)
+  { char: '찍는 것 같아요', line: '찍는 것 같아요 | 사, 진, 을, 찍는 것 같아요! | Think shoots', meaning: 'I think (they) shoot', group: 'jjik_expr5', color: '#0284C7', sceneKey: 'prop:💭|찡는걷까타' },
+  { char: '찍나 봐요', line: '찍나 봐요 | 찰, 칵, 찰, 찍나 봐요! | Must be shooting', meaning: 'Looks like shooting', group: 'jjik_expr5', color: '#7C3AED', sceneKey: 'prop:🔎|찡나봐요!' },
+  { char: '찍을지 몰라요', line: '찍을지 몰라요 | 영, 상, 도, 찍을지 몰라요! | Might shoot', meaning: 'Might take a photo', group: 'jjik_expr5', color: '#EC4899', sceneKey: 'prop:🎲|찌글찌몰라' },
+  { char: '찍을 때', line: '찍을 때 | 사, 진, 찍, 을 때 웃어요! | When shooting', meaning: 'When taking a photo', group: 'jjik_expr5', color: '#D97706', sceneKey: 'prop:⏰|찌글때스마일' },
+  { char: '찍기 때문에', line: '찍기 때문에 | 찍, 기, 때, 문에 조용해! | Because filming', meaning: 'Because (we) film', group: 'jjik_expr5', color: '#DC2626', sceneKey: 'prop:📌|찍끼때무네' },
+  { char: '찍기도 해요', line: '찍기도 해요 | 가, 끔, 셀, 카 찍기도 해요! | Also shoot', meaning: 'Also take selfies', group: 'jjik_expr5', color: '#059669', sceneKey: 'prop:➕|찍끼도해요' },
+  { char: '찍기만 해요', line: '찍기만 해요 | 먹, 지, 않, 고 찍기만 해! | Only shoots', meaning: 'Only keeps shooting', group: 'jjik_expr5', color: '#EA580C', sceneKey: 'prop:🎯|찍끼만해요' },
+  { char: '찍게 돼요', line: '찍게 돼요 | 예, 쁘, 면, 계속 찍게 돼! | End up shooting', meaning: 'End up taking photos', group: 'jjik_expr5', color: '#2563EB', sceneKey: 'prop:🦋|찍께돼요!' },
+  { char: '찍을수록', line: '찍을수록 | 사, 진, 은, 찍을수록 늘어! | The more shoot', meaning: 'The more (you) shoot', group: 'jjik_expr5', color: '#0D9488', sceneKey: 'prop:📈|찌글쑤록!' },
+  { char: '찍는 편이에요', line: '찍는 편이에요 | 자, 주, 찍, 는 편이에요! | Often shoot', meaning: 'Tend to shoot often', group: 'jjik_expr5', color: '#4F46E5', sceneKey: 'prop:⚖️|찡는펴니에요' },
+
+  // 3. 짓다 (10 · ㅅ불규칙)
+  { char: '짓는 것 같아요', line: '짓는 것 같아요 | 새, 집, 을, 짓는 것 같아요! | Think builds', meaning: 'I think (they) build', group: 'jit_expr5', color: '#0284C7', sceneKey: 'prop:💭|진는걷까타' },
+  { char: '짓나 봐요', line: '짓나 봐요 | 구, 수, 해, 밥을 짓나 봐! | Must cook rice', meaning: 'Looks like cooking', group: 'jit_expr5', color: '#7C3AED', sceneKey: 'prop:🔎|진나봐요!' },
+  { char: '지을지 몰라요', line: '지을지 몰라요 | ㅅ, 탈, 락, 지을지 몰라요! | Might build', meaning: 'Might build (ㅅ-drop)', group: 'jit_expr5', color: '#EC4899', sceneKey: 'prop:🎲|지을찌몰라' },
+  { char: '지을 때', line: '지을 때 | 집, 지, 을, 때 튼튼히! | When building', meaning: 'When building (ㅅ-drop)', group: 'jit_expr5', color: '#D97706', sceneKey: 'prop:⏰|지을때튼튼' },
+  { char: '짓기 때문에', line: '짓기 때문에 | 잘, 짓, 기, 때문에 좋아! | Cuz we make', meaning: 'Because (we) build', group: 'jit_expr5', color: '#DC2626', sceneKey: 'prop:📌|짇끼때무네' },
+  { char: '짓기도 해요', line: '짓기도 해요 | 가, 끔, 시, 를 짓기도 해! | Also compose', meaning: 'Also compose poems', group: 'jit_expr5', color: '#059669', sceneKey: 'prop:➕|짇끼도해요' },
+  { char: '짓기만 해요', line: '짓기만 해요 | 표, 정, 만, 짓기만 해요! | Only makes face', meaning: 'Only makes faces', group: 'jit_expr5', color: '#EA580C', sceneKey: 'prop:🎯|짇끼만해요' },
+  { char: '짓게 돼요', line: '짓게 돼요 | 기, 쁘, 면, 미소 짓게 돼! | Come to smile', meaning: 'Come to smile', group: 'jit_expr5', color: '#2563EB', sceneKey: 'prop:🦋|짇께돼요!' },
+  { char: '지을수록', line: '지을수록 | 별, 명, 은, 지을수록 재밌어! | More build', meaning: 'The more (you) name', group: 'jit_expr5', color: '#0D9488', sceneKey: 'prop:📈|지을쑤록!' },
+  { char: '짓는 편이에요', line: '짓는 편이에요 | 이, 름, 을, 잘 짓는 편! | Good at naming', meaning: 'Good at naming', group: 'jit_expr5', color: '#4F46E5', sceneKey: 'prop:⚖️|진는펴니에요' },
+
+  // 4. 빠르다 (10 · 르불규칙)
+  { char: '빠른 것 같아요', line: '빠른 것 같아요 | 기, 차, 가, 빠른 것 같아요! | Seems fast', meaning: 'Seems fast / early', group: 'ppareu_expr5', color: '#0284C7', sceneKey: 'prop:💭|빠른걷까타' },
+  { char: '빠른가 봐요', line: '빠른가 봐요 | 벌, 써, 오, 니 빠른가 봐! | Must be fast', meaning: 'Must be fast', group: 'ppareu_expr5', color: '#7C3AED', sceneKey: 'prop:🔎|빠른가봐요' },
+  { char: '빠를지 몰라요', line: '빠를지 몰라요 | 전, 철, 이, 빠를지 몰라! | Might be fast', meaning: 'Might be faster', group: 'ppareu_expr5', color: '#EC4899', sceneKey: 'prop:🎲|빠를찌몰라' },
+  { char: '빠를 때', line: '빠를 때 | 속, 도, 가, 빠를 때 조심! | When fast', meaning: 'When (it is) fast', group: 'ppareu_expr5', color: '#D97706', sceneKey: 'prop:⏰|빠를때조심' },
+  { char: '빠르기 때문에', line: '빠르기 때문에 | 빠, 르, 기, 때문에 편해! | Because fast', meaning: 'Because (it is) fast', group: 'ppareu_expr5', color: '#DC2626', sceneKey: 'prop:📌|빠르기때문' },
+  { char: '빠르기도 해요', line: '빠르기도 해요 | 친, 절, 하고 빠르기도 해! | Also fast', meaning: 'Is also fast', group: 'ppareu_expr5', color: '#059669', sceneKey: 'prop:➕|빠르기도해' },
+  { char: '빠르기만 해요', line: '빠르기만 해요 | 내, 용, 없, 이 빠르기만! | Only fast', meaning: 'Is only fast', group: 'ppareu_expr5', color: '#EA580C', sceneKey: 'prop:🎯|빠르기만해' },
+  { char: '빨라져요', line: '빨라져요 | 르, →, ㄹㄹ, 빨라져요! | Gets faster', meaning: 'Becomes faster (르-irreg)', group: 'ppareu_expr5', color: '#2563EB', sceneKey: 'prop:⚡|빨라져요!' },
+  { char: '빠를수록', line: '빠를수록 | 답, 장, 은, 빠를수록 좋아! | Faster better', meaning: 'The faster, the better', group: 'ppareu_expr5', color: '#0D9488', sceneKey: 'prop:📈|빠를쑤록!' },
+  { char: '빠른 편이에요', line: '빠른 편이에요 | 걸, 음, 이, 빠른 편이에요! | Quite fast', meaning: 'On the fast side', group: 'ppareu_expr5', color: '#4F46E5', sceneKey: 'prop:⚖️|빠른펴니에요' },
+
+  // 5. 쉽다 (10 · ㅂ불규칙)
+  { char: '쉬운 것 같아요', line: '쉬운 것 같아요 | ㅂ, →, 우, 쉬운 것 같아! | Seems easy', meaning: 'Seems easy (ㅂ→우)', group: 'swip_expr5', color: '#0284C7', sceneKey: 'prop:💭|쉬운걷까타' },
+  { char: '쉬운가 봐요', line: '쉬운가 봐요 | 퍼, 즐, 이, 쉬운가 봐요! | Must be easy', meaning: 'Must be easy (ㅂ→우)', group: 'swip_expr5', color: '#7C3AED', sceneKey: 'prop:🔎|쉬운가봐요' },
+  { char: '쉬울지 몰라요', line: '쉬울지 몰라요 | 의, 외, 로, 쉬울지 몰라! | Might be easy', meaning: 'Might be easy (ㅂ→우)', group: 'swip_expr5', color: '#EC4899', sceneKey: 'prop:🎲|쉬울찌몰라' },
+  { char: '쉬울 때', line: '쉬울 때 | 쉬, 울, 때, 빨리 끝내요! | When easy', meaning: 'When easy (ㅂ→우)', group: 'swip_expr5', color: '#D97706', sceneKey: 'prop:⏰|쉬울때빨리' },
+  { char: '쉽기 때문에', line: '쉽기 때문에 | 쉽, 기, 때, 문에 재밌어! | Because easy', meaning: 'Because easy (keep ㅂ)', group: 'swip_expr5', color: '#DC2626', sceneKey: 'prop:📌|쉽끼때무네' },
+  { char: '쉽기도 해요', line: '쉽기도 해요 | 한, 글, 은, 꽤 쉽기도 해! | Also easy', meaning: 'Is also easy', group: 'swip_expr5', color: '#059669', sceneKey: 'prop:➕|쉽끼도해요' },
+  { char: '쉽기만 해요', line: '쉽기만 해요 | 내, 용, 이, 너무 쉽기만! | Only easy', meaning: 'Is just plain easy', group: 'swip_expr5', color: '#EA580C', sceneKey: 'prop:🎯|쉽끼만해요' },
+  { char: '쉬워져요', line: '쉬워져요 | 자, 주, 쓰, 면 쉬워져요! | Gets easier', meaning: 'Becomes easier (ㅂ→워)', group: 'swip_expr5', color: '#2563EB', sceneKey: 'prop:🦋|쉬워져요!' },
+  { char: '쉬울수록', line: '쉬울수록 | 규, 칙, 은, 쉬울수록 좋아! | Easier better', meaning: 'The easier, the better', group: 'swip_expr5', color: '#0D9488', sceneKey: 'prop:📈|쉬울쑤록!' },
+  { char: '쉬운 편이에요', line: '쉬운 편이에요 | 시, 험, 이, 쉬운 편이에요! | Quite easy', meaning: 'On the easy side', group: 'swip_expr5', color: '#4F46E5', sceneKey: 'prop:⚖️|쉬운펴니에요' },
 ];
 
 const HANGUL_SEED_BY_CHAR = new Map(HANGUL_40_SEEDS.map((s) => [s.char, s]));
@@ -647,6 +889,9 @@ const SEEDS_BY_PRESET: Partial<Record<ChantPresetId, Map<string, ExtraChantSeed>
   tense_honorific_chant: new Map(TENSE_HONORIFIC_SEEDS.map((s) => [s.char, s])),
   ga_expression_chant: new Map(GA_EXPRESSION_SEEDS.map((s) => [s.char, s])),
   expr2_chant: new Map(EXPR2_SEEDS.map((s) => [s.char, s])),
+  expr3_chant: new Map(EXPR3_SEEDS.map((s) => [s.char, s])),
+  expr4_chant: new Map(EXPR4_SEEDS.map((s) => [s.char, s])),
+  expr5_chant: new Map(EXPR5_SEEDS.map((s) => [s.char, s])),
 };
 
 const ALL_EXTRA_SEED_BY_CHAR = new Map<string, ExtraChantSeed>(
@@ -660,6 +905,9 @@ const ALL_EXTRA_SEED_BY_CHAR = new Map<string, ExtraChantSeed>(
     ...TENSE_HONORIFIC_SEEDS,
     ...GA_EXPRESSION_SEEDS,
     ...EXPR2_SEEDS,
+    ...EXPR3_SEEDS,
+    ...EXPR4_SEEDS,
+    ...EXPR5_SEEDS,
   ].map((s) => [s.char, s])
 );
 
@@ -675,6 +923,9 @@ export function buildPresetText(presetId: ChantPresetId): string {
   if (presetId === 'tense_honorific_chant') return TENSE_HONORIFIC_SEEDS.map((s) => s.line).join('\n');
   if (presetId === 'ga_expression_chant') return GA_EXPRESSION_SEEDS.map((s) => s.line).join('\n');
   if (presetId === 'expr2_chant') return EXPR2_SEEDS.map((s) => s.line).join('\n');
+  if (presetId === 'expr3_chant') return EXPR3_SEEDS.map((s) => s.line).join('\n');
+  if (presetId === 'expr4_chant') return EXPR4_SEEDS.map((s) => s.line).join('\n');
+  if (presetId === 'expr5_chant') return EXPR5_SEEDS.map((s) => s.line).join('\n');
 
   return HANGUL_40_SEEDS.map((s) => {
     if (presetId === 'hangul40_names') {

@@ -236,7 +236,7 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
     handleItemClick,
   } = useJollamanStageEngine<Phonology2Item, Phonology2Key>({
     seriesNum: 9,
-    seriesTitle: '9. J-발음맨 2 (비음·유음·구개·ㅎ)',
+    seriesTitle: '9. J-발음맨 (비음·유음·구개·ㅎ)',
     items: PHONOLOGY2_ITEMS,
     audioEnabled,
     bgmTrack: 'carol',
@@ -606,7 +606,7 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
   return (
     <JollamanStageShell
       icon="🧪"
-      title="9. J-발음맨 2 (비음·유음·구개·ㅎ)"
+      title="9. J-발음맨 (비음·유음·구개·ㅎ)"
       accentButtonClass="bg-teal-600 hover:bg-teal-700"
       stageBgClass="bg-teal-50"
       ariaLabel="J-man 9 발음 규칙 2탄 2D 시뮬레이션 무대"

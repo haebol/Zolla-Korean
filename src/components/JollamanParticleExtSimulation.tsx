@@ -10,6 +10,7 @@ import {
   playTrainHorn,
   speakKorean,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
@@ -472,10 +473,10 @@ export const JollamanParticleExtSimulation: React.FC<JollamanParticleExtSimulati
     getCameraViewBox,
   } = useParticleTheaterEngine<ParticleExtItem>({
     seriesNum: 13,
-    seriesTitle: '13. J-확장조사맨 (인생극장 8종)',
+    seriesTitle: '14. J-조사맨 (에·에서·로)',
     episodes: PARTICLE_EXT_ITEMS,
     audioEnabled,
-    bgmTrack: 'memeShorts',
+    bgmTrack: getBgmTrackForSeries('particleExt'),
     resolveDuration: 1.05,
     getWrongDuration: () => 2.75,
     lessonDuration: 2.35,
@@ -787,7 +788,7 @@ export const JollamanParticleExtSimulation: React.FC<JollamanParticleExtSimulati
 
   return (
     <ParticleTheaterShell
-      title="13. J-확장조사맨"
+      title="14. J-조사맨 (에·에서·로)"
       ariaLabel={`J-확장조사맨 ${episode.title} 인생극장 무대`}
       stageBgClass={stageBgClass}
       cameraViewBox={getCameraViewBox(500)}
@@ -797,7 +798,7 @@ export const JollamanParticleExtSimulation: React.FC<JollamanParticleExtSimulati
       clearedEpisodes={clearedEpisodes}
       beat={beat}
       audioEnabled={audioEnabled}
-      bgmTrack="memeShorts"
+      bgmTrack={getBgmTrackForSeries('particleExt')}
       bgmEnabled={bgmEnabled}
       onToggleBgm={() => setBgmEnabled((prev) => !prev)}
       onSelectEpisode={handleSelectEpisode}

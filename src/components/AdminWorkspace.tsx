@@ -1,5 +1,5 @@
-import React, { Suspense, useMemo, useRef, useState } from 'react';
-import { playCutePop } from '../utils/audio';
+import React, { lazy, Suspense, useMemo, useRef, useState } from 'react';
+import { cancelKoreanSpeech, playCutePop } from '../utils/audio';
 import {
   isSeriesPublic,
   MainCategory,
@@ -10,10 +10,16 @@ import { useAdminCatalog } from '../context/AdminCatalogContext';
 import { useShortsStudio } from '../context/ShortsStudioContext';
 import { getStandaloneAppUrl } from '../utils/appUrl';
 
+const AdminBlogStudio = lazy(() =>
+  import('./AdminBlogStudio').then((m) => ({ default: m.AdminBlogStudio }))
+);
+
 interface AdminWorkspaceProps {
+  activeCategory: MainCategory;
   activeSeries: SeriesId;
+  stageWalkKey?: number;
   onSelectSeries: (id: SeriesId) => void;
-  onSelectCategory: (cat: MainCategory) => void;
+  onSelectCategory: (cat: MainCategory, autoSelectFirst?: boolean) => void;
   teacherSubTab: TeacherSubTab;
   onSelectTeacherSubTab: (tab: TeacherSubTab) => void;
   onExitToLearner: () => void;
@@ -36,6 +42,7 @@ const CATEGORY_LABELS: Record<MainCategory, string> = {
   phonology: '음운변동',
   morphology: '용언활용',
   particles: '조사',
+  expressions: '한국어 표현',
 };
 
 const CATEGORY_FILTER_OPTIONS: { id: MainCategory; label: string }[] = [
@@ -45,6 +52,7 @@ const CATEGORY_FILTER_OPTIONS: { id: MainCategory; label: string }[] = [
   { id: 'phonology', label: '음운변동' },
   { id: 'morphology', label: '용언활용' },
   { id: 'particles', label: '조사' },
+  { id: 'expressions', label: '한국어 표현' },
 ];
 
 const StageFallback: React.FC = () => (
@@ -54,7 +62,9 @@ const StageFallback: React.FC = () => (
 );
 
 export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
+  activeCategory,
   activeSeries,
+  stageWalkKey = 0,
   onSelectSeries,
   onSelectCategory,
   teacherSubTab,
@@ -91,10 +101,13 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
     setCustomSelectedKeys,
     rangeMode,
     setRangeMode,
+    stopAutoplay,
   } = useShortsStudio();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [catFilter, setCatFilter] = useState<MainCategory>('all');
+  const [catFilter, setCatFilter] = useState<MainCategory>(
+    activeCategory === 'all' ? 'jamo' : activeCategory
+  );
   const [itemSearch, setItemSearch] = useState('');
   const [previewMode, setPreviewMode] = useState<'theater' | 'chant'>('theater');
   const [adminViewMode, setAdminViewMode] = useState<'preview' | 'audit'>('preview');
@@ -109,6 +122,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
   const [curPw, setCurPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
+  const [showPwFields, setShowPwFields] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
   const [pwMsg, setPwMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -181,9 +195,14 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
 
   const handleSelectUnit = (seriesId: SeriesId, category: Exclude<MainCategory, 'all'>) => {
     playCutePop();
+    cancelKoreanSpeech();
+    stopAutoplay();
     setRangeMode('all');
     setCustomSelectedKeys([]);
-    onSelectCategory(category);
+    if (catFilter !== 'all' && catFilter !== category) {
+      setCatFilter(category);
+    }
+    onSelectCategory(category, false);
     onSelectSeries(seriesId);
     setItemSearch('');
   };
@@ -199,8 +218,11 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
 
   const handleShowAllItemsInUnit = () => {
     playCutePop();
+    cancelKoreanSpeech();
+    stopAutoplay();
     setRangeMode('all');
     setCustomSelectedKeys([]);
+    onSelectSeries(activeSeries);
   };
 
   const handleCopyStandaloneUrl = async () => {
@@ -224,34 +246,31 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
       });
       return;
     }
-    if (!adminToken) {
-      setPwMsg({ type: 'err', text: '인증 세션이 만료되었습니다. 다시 로그인해 주세요.' });
-      return;
-    }
     const currentVal = curPw.trim();
     const next = newPw.trim();
     if (!currentVal) {
-      setPwMsg({ type: 'err', text: '현재 비밀번호를 입력해 주세요.' });
+      setPwMsg({ type: 'err', text: '현재 비밀번호를 먼저 입력해 주세요.' });
       return;
     }
-    if (next.length < 4) {
-      setPwMsg({ type: 'err', text: '새 비밀번호는 4자 이상으로 입력해 주세요.' });
+    if (next.length < 4 || next.length > 64) {
+      setPwMsg({ type: 'err', text: '새 비밀번호는 4자 이상 64자 이하로 입력해 주세요.' });
       return;
     }
     if (next !== confirmPw.trim()) {
-      setPwMsg({ type: 'err', text: '새 비밀번호 확인이 일치하지 않습니다.' });
+      setPwMsg({ type: 'err', text: '새 비밀번호와 확인 비밀번호가 일치하지 않습니다.' });
       return;
     }
-
     setPwSaving(true);
     setPwMsg(null);
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (adminToken) {
+        headers.Authorization = `Bearer ${adminToken}`;
+      }
       const res = await fetch('/api/admin/auth/change-password', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminToken}`,
-        },
+        credentials: 'same-origin',
+        headers,
         body: JSON.stringify({ currentPasscode: currentVal, newPasscode: next }),
       });
       const data = (await res.json()) as { token?: string; error?: string; code?: string };
@@ -394,7 +413,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
         {/* Row 2 (Mobile: full-width 3-segment tabs) / Desktop: Tabs + Action Buttons */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <div
-            className="grid grid-cols-3 md:inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white w-full md:w-auto"
+            className="grid grid-cols-4 md:inline-flex items-stretch border-2 border-slate-900 divide-x divide-slate-900 bg-white w-full md:w-auto"
             role="tablist"
             aria-label="관리자 작업 모드"
           >
@@ -406,7 +425,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 playCutePop();
                 onSelectTeacherSubTab('admin');
               }}
-              className={`px-2 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
+              className={`px-1.5 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
                 teacherSubTab === 'admin'
                   ? 'bg-[#DC2626] text-white'
                   : 'bg-white text-slate-800 hover:bg-slate-50'
@@ -422,13 +441,14 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 playCutePop();
                 onSelectTeacherSubTab('shorts');
               }}
-              className={`px-2 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
+              className={`px-1.5 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
                 teacherSubTab === 'shorts'
                   ? 'bg-[#DC2626] text-white'
                   : 'bg-white text-slate-800 hover:bg-slate-50'
               }`}
             >
-              쇼츠 스튜디오
+              <span className="sm:hidden">쇼츠</span>
+              <span className="hidden sm:inline">쇼츠 스튜디오</span>
             </button>
             <button
               type="button"
@@ -438,13 +458,31 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 playCutePop();
                 onSelectTeacherSubTab('chantStudio');
               }}
-              className={`px-2 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
+              className={`px-1.5 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
                 teacherSubTab === 'chantStudio'
                   ? 'bg-[#DC2626] text-white'
                   : 'bg-white text-slate-800 hover:bg-slate-50'
               }`}
             >
-              챈트송 스튜디오
+              <span className="sm:hidden">챈트송</span>
+              <span className="hidden sm:inline">챈트송 스튜디오</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={teacherSubTab === 'blog'}
+              onClick={() => {
+                playCutePop();
+                onSelectTeacherSubTab('blog');
+              }}
+              className={`px-1.5 md:px-2.5 py-1.5 text-[11px] md:text-xs font-bold cursor-pointer transition-colors whitespace-nowrap text-center ${
+                teacherSubTab === 'blog'
+                  ? 'bg-[#DC2626] text-white'
+                  : 'bg-white text-slate-800 hover:bg-slate-50'
+              }`}
+            >
+              <span className="sm:hidden">블로그</span>
+              <span className="hidden sm:inline">블로그 작성</span>
             </button>
           </div>
 
@@ -591,8 +629,10 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
               {authEnvManaged ? (
-                <div className="text-xs font-bold text-slate-700">
-                  🔐 환경 변수(<code className="px-1 bg-slate-100 border border-slate-300">ADMIN_PASSCODE</code>)로 전 기기 고정 잠금 중입니다. 변경은 Cloudflare Pages(Variables and Secrets) 또는 AI Studio(Secrets)에서 진행하세요.
+                <div className="text-xs font-bold text-slate-700 leading-relaxed">
+                  🔐 환경 변수(<code className="px-1 bg-slate-100 border border-slate-300">ADMIN_PASSCODE</code>)로 전 기기 고정 잠금 중입니다. 변경은{' '}
+                  <strong>AI Studio (⚙️ Settings → Secrets)</strong> 또는{' '}
+                  <strong>Cloudflare Pages (변수 및 비밀)</strong>에서 수정하세요. (해당 변수를 비우면 이곳에서 직접 비밀번호를 변경할 수 있습니다.)
                 </div>
               ) : (
                 <form
@@ -601,26 +641,36 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                 >
                   <span className="font-bold text-slate-700">관리자 비밀번호 변경 (전 기기 동기화):</span>
                   <input
-                    type="password"
+                    type={showPwFields ? 'text' : 'password'}
                     value={curPw}
                     onChange={(e) => setCurPw(e.target.value)}
                     placeholder="현재 비번"
+                    autoComplete="current-password"
                     className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
                   />
                   <input
-                    type="password"
+                    type={showPwFields ? 'text' : 'password'}
                     value={newPw}
                     onChange={(e) => setNewPw(e.target.value)}
                     placeholder="새 비번 (4자+)"
+                    autoComplete="new-password"
                     className="w-28 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
                   />
                   <input
-                    type="password"
+                    type={showPwFields ? 'text' : 'password'}
                     value={confirmPw}
                     onChange={(e) => setConfirmPw(e.target.value)}
                     placeholder="새 비번 확인"
+                    autoComplete="new-password"
                     className="w-24 px-2 py-1 border border-slate-900 bg-white text-slate-900 focus:outline-none focus:border-[#DC2626]"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwFields((v) => !v)}
+                    className="px-2 py-1 border border-slate-300 bg-white text-slate-700 font-bold hover:bg-slate-100 cursor-pointer"
+                  >
+                    {showPwFields ? '🙈' : '👁️'}
+                  </button>
                   <button
                     type="submit"
                     disabled={pwSaving}
@@ -671,8 +721,11 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            playCutePop();
                             setCatFilter(opt.id);
+                            setRangeMode('all');
+                            setCustomSelectedKeys([]);
+                            setItemSearch('');
+                            onSelectCategory(opt.id, true);
                           }}
                           className={`pb-0.5 whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                             active
@@ -1141,9 +1194,13 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
               }`}
             >
               <Suspense fallback={<StageFallback />}>
-                {previewMode === 'chant'
-                  ? renderChantViewer(activeSeries, audioEnabled)
-                  : renderSimulationForSeries(activeSeries, audioEnabled)}
+                {previewMode === 'chant' ? (
+                  renderChantViewer(activeSeries, audioEnabled)
+                ) : (
+                  <React.Fragment key={`${activeSeries}-${stageWalkKey}`}>
+                    {renderSimulationForSeries(activeSeries, audioEnabled)}
+                  </React.Fragment>
+                )}
               </Suspense>
             </div>
           </main>
@@ -1322,6 +1379,14 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
             </section>
           )}
         </div>
+      ) : teacherSubTab === 'blog' ? (
+        <Suspense fallback={<StageFallback />}>
+          <AdminBlogStudio
+            activeSeries={activeSeries}
+            onSelectUnit={handleSelectUnit}
+            onOpenWorksheet={onOpenConsonantWorksheet}
+          />
+        </Suspense>
       ) : (
         /* Existing Teacher Studios (Shorts Studio / Chant Studio) */
         <div className="flex-1 w-full max-w-[1280px] mx-auto px-2.5 sm:px-6 py-2.5 sm:py-4 flex flex-col gap-2 sm:gap-3">

@@ -32,8 +32,8 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
 
   const predicate = useMemo(() => getPredicateById(selectedPredId), [selectedPredId]);
   const items = predicate.items;
-  const page1Items = items.slice(0, 6);
-  const page2Items = items.slice(6, 11);
+  const page1Items = items.slice(0, 5);
+  const page2Items = items.slice(5, 10);
   const totalPages = 5;
 
   const speakWord = (text: string) => {
@@ -124,7 +124,7 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
   return (
     <div className="min-h-screen w-full bg-slate-200 print:bg-white font-body text-slate-900 pb-10 print:pb-0">
       <WorksheetTopControls
-        title={`J-man '${predicate.baseForm}' 11종 한국어 표현 워크북`}
+        title={`J-man '${predicate.baseForm}' 10종 한국어 표현 워크북`}
         pageBadge="A4 컬러 5장 · 용언 9종 선택"
         showRomanization={showRomanization}
         onToggleRomanization={() => setShowRomanization((v) => !v)}
@@ -175,7 +175,7 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
         {/* PAGE 1 */}
         <section className="a4-sheet">
           <WorksheetCoverHeader
-            title={`J-man한글 · '${predicate.baseForm}' (${predicate.englishBase}) 11종 표현 워크북`}
+            title={`J-man한글 · '${predicate.baseForm}' (${predicate.englishBase}) 10종 표현 워크북`}
             subtitle={`16단원 · ${predicate.posBadge} (${predicate.ruleHint}) — 시제·마음·문장 연결 마스터!`}
             gradientClass="from-indigo-50 via-rose-50 to-emerald-50"
           />
@@ -193,7 +193,7 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
 
           <div className="mt-2.5 rounded-2xl border-2 border-slate-900 bg-indigo-50/70 p-3">
             <div className="font-game text-base text-slate-900 mb-1.5">
-              🧭 &lsquo;{predicate.baseForm}&rsquo; 11종 표현 3단 지도 (Time · Mood · Connectors)
+              🧭 &lsquo;{predicate.baseForm}&rsquo; 10종 표현 3단 지도 (Time · Mood · Connectors)
             </div>
             <div className="grid grid-cols-3 gap-2 text-[9.5px] font-bold">
               <div className="rounded-xl border-2 border-blue-600 bg-white p-2">
@@ -211,7 +211,7 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
               <div className="rounded-xl border-2 border-emerald-600 bg-white p-2">
                 <div className="text-emerald-700 font-black">🔗 3. 문장 연결 (Logic)</div>
                 <div className="mt-1">
-                  {items[7].key}(나열) · {items[8].key}(조건) · {items[9].key}(순서/이유) · {items[10].key}(발견/권유)
+                  {items[7].key}(조건) · {items[8].key}(순서) · {items[9].key}(이유)
                 </div>
               </div>
             </div>
@@ -225,7 +225,7 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
           <WorksheetMasthead
             badge="EXPRESSION WORKSHEET"
             badgeColorClass="bg-indigo-600"
-            title={`'${predicate.baseForm}' 11종 실전 표현 마스터 미션`}
+            title={`'${predicate.baseForm}' 10종 실전 표현 마스터 미션`}
             scoreTotal={16}
             gradientClass="from-indigo-50 via-sky-50 to-emerald-50"
           />
@@ -362,12 +362,12 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
             </div>
           </div>
 
-          {/* 11 Cut-Out Mini Flashcards */}
+          {/* 10 Cut-Out Mini Flashcards */}
           <div className="mt-2 rounded-2xl border-2 border-dashed border-slate-500 bg-slate-50/60 p-2">
             <div className="text-[10px] font-black text-slate-700 mb-1">
-              ✂️ 오려서 외우는 &lsquo;{predicate.baseForm}&rsquo; 11종 포켓 카드 (Cut-Out Flashcards)
+              ✂️ 오려서 외우는 &lsquo;{predicate.baseForm}&rsquo; 10종 포켓 카드 (Cut-Out Flashcards)
             </div>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-5 gap-1.5">
               {items.map((item) => (
                 <button
                   key={item.slotId}
@@ -390,7 +390,7 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
           <div className="mt-2">
             <WorksheetCertificate
               badge="KOREAN EXPRESSION MASTER"
-              title={`'${predicate.baseForm}' 11종 한국어 핵심 표현 완벽 마스터!`}
+              title={`'${predicate.baseForm}' 10종 한국어 핵심 표현 완벽 마스터!`}
               subtitle="이제 시제·마음·문장 연결까지 한국어로 자유자재로 말할 수 있어요!"
               activeChar={predicate.stem.slice(0, 1)}
             />
@@ -408,11 +408,11 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
         {/* PAGE 5: ULTIMATE 1-PAGE MASTER SHEET (Selected Predicate + 9-Predicate Comparison Matrix) */}
         <section className="a4-sheet">
           <WorksheetMasterHeader
-            badge={`EXPRESSION · ${predicate.baseForm} 11 FORMS`}
-            title={`'${predicate.baseForm}' 11종 + 9대 용언 총정리 마스터 시트`}
+            badge={`EXPRESSION · ${predicate.baseForm} 10 FORMS`}
+            title={`'${predicate.baseForm}' 10종 + 9대 용언 총정리 마스터 시트`}
           />
 
-          <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+          <div className="mt-1.5 grid grid-cols-5 gap-1.5">
             {items.map((item) => (
               <button
                 key={item.slotId}
@@ -469,7 +469,7 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
                   <div className="py-0.5 border-t border-slate-200">{p.items[0].key}</div>
                   <div className="py-0.5 border-t border-slate-200">{p.items[1].key}</div>
                   <div className="py-0.5 border-t border-slate-200">{p.items[2].key}</div>
-                  <div className="py-0.5 border-t border-slate-200">{p.items[8].key}</div>
+                  <div className="py-0.5 border-t border-slate-200">{p.items[7].key}</div>
                   <div className="py-0.5 border-t border-slate-200">{p.items[9].key}</div>
                 </React.Fragment>
               ))}
@@ -488,11 +488,11 @@ export const ExpressionWorksheetView: React.FC<ExpressionWorksheetViewProps> = (
             </div>
             <div className="rounded-xl border-2 border-emerald-700 bg-emerald-50/40 p-1.5">
               <div className="text-[9.5px] font-black text-emerald-900">
-                2️⃣ 동사 vs 형용사 + 높임말(드세요·주무세요) &amp; -고 vs -아서
+                2️⃣ 동사 vs 형용사 + 높임말(드세요·주무세요) &amp; -(으)면 vs -아/어서
               </div>
               <p className="text-[8.5px] font-bold text-slate-700 leading-tight mt-0.5">
                 형용사(좋다·예쁘다)엔 <strong>-자❌ → -네요!⭕</strong>, 진행은 <strong>-아/어지고 있어요</strong>!
-                어른께는 먹다→<strong>드세요</strong>, 자다→<strong>주무세요</strong>! 또 <strong>-고</strong>(나열) vs <strong>-아서</strong>(순서·원인)를 구별해요!
+                어른께는 먹다→<strong>드세요</strong>, 자다→<strong>주무세요</strong>! 또 <strong>-(으)면</strong>(조건) vs <strong>-아/어서</strong>(순서·이유)를 구별해요!
               </p>
             </div>
           </div>

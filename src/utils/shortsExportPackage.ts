@@ -377,6 +377,12 @@ function buildStandardCueLines(
         ? `한국어 용언 표현 ‘${item.key}’! 언제 말할까?`
         : seriesNum === 19
         ? `생활 필수 표현 ‘${item.key}’! 언제 이렇게 말할까?`
+        : seriesNum === 20
+        ? `회화·감정 필수 표현 ‘${item.key}’! 원어민처럼 말하기!`
+        : seriesNum === 21
+        ? `연결표현 어미 ‘${item.key}’! 문장 확장 1초 컷!`
+        : seriesNum === 22
+        ? `추측·변화·비교 ‘${item.key}’! 원어민 표현 1초 컷!`
         : seriesNum === 13
         ? `장소·방향·시간 확장 조사 ‘${item.key}’, 1초 만에 끝!`
         : seriesNum === 14
@@ -754,7 +760,7 @@ export function buildYouTubeUploadPackage(
       ? 'KoreanParticles'
       : seriesNum === 14
       ? 'KoreanPhrases'
-      : seriesNum === 15 || seriesNum === 18 || seriesNum === 19
+      : seriesNum === 15 || seriesNum === 18 || seriesNum === 19 || seriesNum === 20 || seriesNum === 21 || seriesNum === 22
       ? 'KoreanGrammar'
       : 'HangulForBeginners',
     seriesNum === 99
@@ -763,7 +769,7 @@ export function buildYouTubeUploadPackage(
       ? '한국어조사'
       : seriesNum === 14
       ? '한국어회화'
-      : seriesNum === 15 || seriesNum === 18 || seriesNum === 19
+      : seriesNum === 15 || seriesNum === 18 || seriesNum === 19 || seriesNum === 20 || seriesNum === 21 || seriesNum === 22
       ? '한국어표현'
       : '외국인한국어',
     ...items.slice(0, 6).map((it) => it.key),

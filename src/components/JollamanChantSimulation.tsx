@@ -89,6 +89,9 @@ const CHANT_PRESET_MOBILE_LABELS: Partial<Record<ChantPresetId, string>> = {
   tense_honorific_chant: '7탄·패턴',
   ga_expression_chant: '표현1',
   expr2_chant: '표현2',
+  expr3_chant: '표현3',
+  expr4_chant: '표현4',
+  expr5_chant: '표현5',
 };
 
 export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = ({

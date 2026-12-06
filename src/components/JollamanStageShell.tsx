@@ -72,6 +72,12 @@ interface JollamanStageShellProps<T, K extends string> {
     studioOpen?: boolean;
   };
   bgmConfig?: BgmButtonConfig;
+  slowListenControl?: {
+    enabled: boolean;
+    onToggle: () => void;
+    label?: string;
+    title?: string;
+  };
   items: T[];
   selectedItem: T;
   learnedKeys: K[];
@@ -87,6 +93,7 @@ interface JollamanStageShellProps<T, K extends string> {
   pillWidth?: number;
   pillHeight?: number;
   getTokenText: (item: T) => string;
+  getTokenSubText?: (item: T) => string | undefined;
   highlightedKey?: K | null;
   getTabLabel?: (item: T) => string;
   tabGroups?: StageTabGroup<K>[];
@@ -142,8 +149,10 @@ function estimateLeftBubbleTextWidth(text: string, fontSize: number): number {
   return units * fontSize;
 }
 
-export function getLeftBubbleWidth(text: string): number {
-  return Math.max(72, Math.round(estimateLeftBubbleTextWidth(text, 18) + 14 + 16));
+export function getLeftBubbleWidth(text: string, subText?: string): number {
+  const mainW = estimateLeftBubbleTextWidth(text, 18);
+  const subW = subText ? estimateLeftBubbleTextWidth(subText, 11.5) + 10 : 0;
+  return Math.max(72, Math.round(mainW + subW + 14 + 16));
 }
 
 function buildLeftSpeechBubblePath(w: number, h: number, leftPad: number): string {
@@ -181,6 +190,7 @@ export function JollamanStageShell<T, K extends string = string>({
   walkTime,
   shorts,
   bgmConfig,
+  slowListenControl,
   items,
   selectedItem,
   learnedKeys,
@@ -196,6 +206,7 @@ export function JollamanStageShell<T, K extends string = string>({
   pillWidth = 84,
   pillHeight = 44,
   getTokenText,
+  getTokenSubText,
   highlightedKey = null,
   getTabLabel,
   tabGroups,
@@ -298,9 +309,21 @@ export function JollamanStageShell<T, K extends string = string>({
         <div className="w-full flex items-center justify-between gap-1.5 sm:gap-2 md:contents">
           {!shorts.simpleWhiteShorts ? (
             <div className="flex items-baseline gap-1 sm:gap-1.5 min-w-0 md:order-1 md:shrink-0">
-              <h1 className="font-game text-xl sm:text-2xl text-slate-900 tracking-tight whitespace-nowrap truncate font-normal">
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  if (shorts.autoplayActive) {
+                    shorts.stopFullAutoplay();
+                  } else {
+                    onResetToWalking();
+                  }
+                }}
+                title="단원 처음으로 (중앙 버튼 보기)"
+                className="font-game text-xl sm:text-2xl text-slate-900 hover:text-[#DC2626] tracking-tight whitespace-nowrap truncate font-normal cursor-pointer bg-transparent border-0 p-0 text-left transition-colors"
+              >
                 {title.replace(/\s*\([^)]*\)\s*$/, '')}
-              </h1>
+              </button>
               <span className="font-game text-base sm:text-lg text-[#DC2626] tabular-nums whitespace-nowrap shrink-0 font-normal">
                 ({items.length})
               </span>
@@ -358,6 +381,27 @@ export function JollamanStageShell<T, K extends string = string>({
                   <path d="M3 16v5h5" />
                   <path d="M21 16v5h-5" />
                 </svg>
+              </button>
+            )}
+
+            {slowListenControl && (
+              <button
+                type="button"
+                onClick={() => {
+                  playCutePop();
+                  slowListenControl.onToggle();
+                }}
+                aria-pressed={slowListenControl.enabled}
+                title={slowListenControl.title ?? '느리게 듣기'}
+                aria-label={slowListenControl.title ?? '느리게 듣기'}
+                className={`h-7 px-1.5 sm:px-2 flex items-center gap-1 border border-slate-900 text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  slowListenControl.enabled
+                    ? 'bg-rose-50 text-[#DC2626]'
+                    : 'bg-white text-slate-800 hover:bg-slate-50'
+                }`}
+              >
+                <span aria-hidden="true">🐢</span>
+                <span>{slowListenControl.label ?? '느리게'}</span>
               </button>
             )}
 
@@ -648,7 +692,9 @@ export function JollamanStageShell<T, K extends string = string>({
                   const bubbleFontSize = 18;
                   const leftPad = 14;
                   const bubbleH = shorts.shortsAspect ? 34 : 38;
-                  const dynamicBubbleW = getLeftBubbleWidth(tokenText);
+                  const subText = getTokenSubText?.(item);
+                  const dynamicBubbleW = getLeftBubbleWidth(tokenText, subText);
+                  const mainTextW = estimateLeftBubbleTextWidth(tokenText, bubbleFontSize);
                   const bubblePath = buildLeftSpeechBubblePath(dynamicBubbleW, bubbleH, leftPad);
                   return (
                     <g
@@ -685,6 +731,18 @@ export function JollamanStageShell<T, K extends string = string>({
                       >
                         {tokenText}
                       </text>
+                      {subText && (
+                        <text
+                          x={mainTextW + 7}
+                          y="4.5"
+                          textAnchor="start"
+                          fontSize="11.5"
+                          fontWeight="800"
+                          fill="#475569"
+                        >
+                          {subText}
+                        </text>
+                      )}
                       {isLearned && (
                         <circle
                           cx={dynamicBubbleW - leftPad - 3}

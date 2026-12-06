@@ -91,6 +91,8 @@ export interface JollamanCharacterProps {
   fishbowlHead?: boolean;
   walkTime: number;
   activeChar: string;
+  taekwondoDobok?: boolean;
+  clarkGlasses?: boolean;
 }
 
 /**
@@ -109,6 +111,8 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
   fishbowlHead = false,
   walkTime,
   activeChar,
+  taekwondoDobok = false,
+  clarkGlasses = false,
 }) => {
   // Shivering terrified Jollaman keeping full stickman silhouette for ㅅ lion roar!
   if (faceMode === 'jellyMelt') {
@@ -222,8 +226,14 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         </g>
       )}
 
-      {/* Left & Right Legs with Sneakers */}
+      {/* Left & Right Legs with Sneakers (+ White Taekwondo Dobok Pants when enabled) */}
       <line x1="-2" y1="14" x2={legL} y2="46" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
+      {taekwondoDobok && (
+        <g>
+          <line x1="-2" y1="14" x2={legL * 0.86} y2="41" stroke="#0F172A" strokeWidth="11.8" strokeLinecap="round" />
+          <line x1="-2" y1="14" x2={legL * 0.86} y2="41" stroke="#FFFFFF" strokeWidth="7.8" strokeLinecap="round" />
+        </g>
+      )}
       <ellipse
         cx={legL + 4}
         cy="48"
@@ -235,6 +245,12 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
       />
 
       <line x1="2" y1="14" x2={legR} y2="46" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
+      {taekwondoDobok && (
+        <g>
+          <line x1="2" y1="14" x2={legR * 0.86} y2="41" stroke="#0F172A" strokeWidth="11.8" strokeLinecap="round" />
+          <line x1="2" y1="14" x2={legR * 0.86} y2="41" stroke="#FFFFFF" strokeWidth="7.8" strokeLinecap="round" />
+        </g>
+      )}
       <ellipse
         cx={legR + 4}
         cy="48"
@@ -245,12 +261,49 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         strokeWidth="2.2"
       />
 
+      {/* Back Arm when wearing Taekwondo Dobok (starts cleanly at outer shoulder below neck) */}
+      {taekwondoDobok && faceMode !== 'headClutch' && (() => {
+        const armY = isWalking ? 11 : -24;
+        const sx = -10.5;
+        const sy = -10;
+        const ex = sx + (armL - sx) * 0.86;
+        const ey = sy + (armY - sy) * 0.86;
+        return (
+          <g>
+            <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+            <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+            <circle
+              cx={armL}
+              cy={armY}
+              r="4.2"
+              fill={faceMode === 'muddy' ? '#92400E' : faceMode === 'inked' ? '#09090B' : '#FFFFFF'}
+              stroke="#0F172A"
+              strokeWidth="2"
+            />
+          </g>
+        );
+      })()}
+
       {/* Torso (Split with a giant punched-out hole if stomachHole === true!) */}
       {stomachHole ? (
         <g>
           <line x1="0" y1="-19" x2="0" y2="-11" stroke={limbColor} strokeWidth="6.5" strokeLinecap="round" />
           <line x1="0" y1="9" x2="0" y2="15" stroke={limbColor} strokeWidth="6.5" strokeLinecap="round" />
           <circle cx="0" cy="-1" r="10" fill="#BAE6FD" stroke="#0F172A" strokeWidth="3.5" strokeDasharray="4 3" />
+        </g>
+      ) : taekwondoDobok ? (
+        <g>
+          {/* Visible neck connecting head (-19) cleanly down to dobok shoulder line (-13) */}
+          <line x1="0" y1="-19" x2="0" y2="-13" stroke={limbColor} strokeWidth="5.8" strokeLinecap="round" />
+          {/* Clean White Taekwondo Dobok Top + Single Simple Black Belt Stripe */}
+          <path
+            d="M-10.5 -13.5 L10.5 -13.5 L11.5 19 Q0 21 -11.5 19 Z"
+            fill="#FFFFFF"
+            stroke="#0F172A"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          <rect x="-11" y="7" width="22" height="4.4" rx="1.2" fill="#0F172A" />
         </g>
       ) : (
         <line x1="0" y1="-19" x2="0" y2="15" stroke={limbColor} strokeWidth="6.5" strokeLinecap="round" />
@@ -266,12 +319,46 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
       {/* Left & Right Arms with White Cartoon Gloves (clutching head or normal swing) */}
       {faceMode === 'headClutch' ? (
         <>
-          <path d="M0 -12 Q-26 -20 -18 -36" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
-          <circle cx="-18" cy="-36" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
-          <path d="M0 -12 Q26 -20 18 -36" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
-          <circle cx="18" cy="-36" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          {taekwondoDobok ? (
+            <>
+              <path d="M-10.5 -10 Q-28 -19 -18 -36" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+              <path d="M-10.5 -10 Q-28 -19 -18 -36" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+              <circle cx="-18" cy="-36" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+              <path d="M10.5 -10 Q28 -19 18 -36" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+              <path d="M10.5 -10 Q28 -19 18 -36" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+              <circle cx="18" cy="-36" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+            </>
+          ) : (
+            <>
+              <path d="M0 -12 Q-26 -20 -18 -36" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+              <circle cx="-18" cy="-36" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+              <path d="M0 -12 Q26 -20 18 -36" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+              <circle cx="18" cy="-36" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+            </>
+          )}
         </>
-      ) : (
+      ) : taekwondoDobok ? (() => {
+        const armY = isWalking ? 11 : -24;
+        const sx = 10.5;
+        const sy = -10;
+        const ex = sx + (armR - sx) * 0.86;
+        const ey = sy + (armY - sy) * 0.86;
+        return (
+          <g>
+            {/* Front dobok arm starting cleanly from outer right shoulder */}
+            <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+            <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+            <circle
+              cx={armR}
+              cy={armY}
+              r="4.2"
+              fill={faceMode === 'muddy' ? '#92400E' : faceMode === 'inked' ? '#09090B' : '#FFFFFF'}
+              stroke="#0F172A"
+              strokeWidth="2"
+            />
+          </g>
+        );
+      })() : (
         <>
           <line x1="0" y1="-12" x2={armL} y2={isWalking ? 11 : -24} stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
           <circle
@@ -295,6 +382,26 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         </>
       )}
 
+      {/* Fluttering Red Headband Ribbons behind head when wearing Taekwondo Dobok */}
+      {taekwondoDobok && (
+        <g>
+          <path
+            d={`M-13 -44 Q-24 ${-49 + Math.sin(walkTime * 22) * 3.5} -34 ${-43 - Math.sin(walkTime * 22) * 2.5}`}
+            fill="none"
+            stroke="#EF4444"
+            strokeWidth="3.8"
+            strokeLinecap="round"
+          />
+          <path
+            d={`M-13 -40 Q-22 ${-36 - Math.sin(walkTime * 22) * 3} -30 ${-32 + Math.sin(walkTime * 22) * 2.5}`}
+            fill="none"
+            stroke="#DC2626"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </g>
+      )}
+
       {/* Head (square ㅁ-shape when bitten red in Consonant ㅁ) */}
       {faceMode === 'swollenRed' && activeChar === 'ㅁ' ? (
         <rect
@@ -316,6 +423,10 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           stroke={faceMode === 'swollenRed' ? '#DC2626' : faceMode === 'frozenCube' ? '#0369A1' : '#0F172A'}
           strokeWidth="4.2"
         />
+      )}
+      {/* Red Taekwondo Headband across forehead */}
+      {taekwondoDobok && (
+        <rect x="-15.8" y="-45.5" width="31.6" height="5.5" rx="2.5" fill="#EF4444" stroke="#0F172A" strokeWidth="1.5" />
       )}
       {/* Cute Jollaman hair tuft (spiky when burnt!) */}
       {faceMode === 'burnt' ? (
@@ -372,6 +483,18 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <path d="M2 -43 L9 -42" stroke="#0F172A" strokeWidth="1.8" strokeLinecap="round" />
           <path d="M1 -29 Q7 -25 12 -30" fill="none" stroke="#0F172A" strokeWidth="2.3" strokeLinecap="round" />
         </>
+      )}
+      {clarkGlasses && (
+        <g>
+          {/* Clark Kent black-framed glasses worn before Superman suit-up */}
+          <rect x="-11.5" y="-41.5" width="9.5" height="7.5" rx="2" fill="#E0F2FE" fillOpacity="0.45" stroke="#0F172A" strokeWidth="2.3" />
+          <rect x="1.5" y="-41.5" width="9.5" height="7.5" rx="2" fill="#E0F2FE" fillOpacity="0.45" stroke="#0F172A" strokeWidth="2.3" />
+          <line x1="-2" y1="-38.5" x2="1.5" y2="-38.5" stroke="#0F172A" strokeWidth="2.2" />
+          <line x1="-15" y1="-38.5" x2="-11.5" y2="-38.5" stroke="#0F172A" strokeWidth="2" />
+          <line x1="11" y1="-38.5" x2="14.5" y2="-38.5" stroke="#0F172A" strokeWidth="2" />
+          <line x1="-9.5" y1="-39.5" x2="-6.5" y2="-36.5" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
+          <line x1="3.5" y1="-39.5" x2="6.5" y2="-36.5" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
+        </g>
       )}
       {(faceMode === 'panic' || faceMode === 'swollenRed' || faceMode === 'iceCreamSplat' || faceMode === 'headClutch') && (
         <>

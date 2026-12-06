@@ -1,9 +1,11 @@
 import React from 'react';
 import {
+  BGM_TRACK_LABELS,
   playCartoonImpact,
   playCartoonSplat,
   playBatchim2Sfx,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
 import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
@@ -306,10 +308,10 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
     handleItemClick,
   } = useJollamanStageEngine<Batchim2Item, Batchim2Key>({
     seriesNum: 6,
-    seriesTitle: '6. J-받침맨 2 (끝소리 변신)',
+    seriesTitle: '6. J-받침맨 (끝소리 3대장 변신)',
     items: BATCHIM2_ITEMS,
     audioEnabled,
-    bgmTrack: 'retro2d',
+    bgmTrack: getBgmTrackForSeries('batchim2'),
     initialWalkX: 160,
     leftEdgeX: LEFT_EDGE_X,
     rightEdgeX: RIGHT_EDGE_X,
@@ -669,7 +671,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
   return (
     <JollamanStageShell
       icon="⚡"
-      title="6. J-받침맨 2 (끝소리 3대장 변신)"
+      title="6. J-받침맨 (끝소리 3대장 변신)"
       accentButtonClass="bg-violet-600 hover:bg-violet-700"
       stageBgClass="bg-sky-100"
       ariaLabel="J-man 6 받침 2탄 끝소리 3대장 변신 2D 시뮬레이션 무대"
@@ -678,13 +680,13 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       walkTime={anim.walkTime}
       shorts={shorts}
       bgmConfig={{
-        track: 'retro2d',
+        track: getBgmTrackForSeries('batchim2'),
         enabled: bgmEnabled,
         audioEnabled,
         onToggle: () => setBgmEnabled((prev) => !prev),
         activeClass: 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100',
-        activeLabel: '🎵 코믹 BGM',
-        title: '하이퍼 코믹 배경음악 켜기/끄기',
+        activeLabel: BGM_TRACK_LABELS[getBgmTrackForSeries('batchim2')].badge,
+        title: BGM_TRACK_LABELS[getBgmTrackForSeries('batchim2')].title,
       }}
       items={BATCHIM2_ITEMS}
       selectedItem={selectedItem}

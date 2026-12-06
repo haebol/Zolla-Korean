@@ -19,7 +19,7 @@ import { isKoreanSpeechActive, onKoreanSpeechComplete } from '../utils/audio';
 export type SimPhaseLike = 'walking' | 'approaching' | 'action' | 'aftermath' | 'reveal';
 
 export interface UseShortsControllerOptions<T> {
-  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 17 | 18 | 19;
+  seriesNum: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 17 | 18 | 19 | 20 | 21 | 22;
   seriesTitle: string;
   items: T[];
   selectedItem: T;
@@ -36,6 +36,8 @@ export interface UseShortsControllerOptions<T> {
   onSelectItem: (item: T) => void;
   onResetToWalking: () => void;
   onAutoplayComplete?: () => void;
+  deferAutoplayStart?: boolean;
+  onBeforeAutoplayStart?: () => boolean;
 }
 
 export function useShortsController<T>({
@@ -56,6 +58,8 @@ export function useShortsController<T>({
   onSelectItem,
   onResetToWalking,
   onAutoplayComplete,
+  deferAutoplayStart = false,
+  onBeforeAutoplayStart,
 }: UseShortsControllerOptions<T>) {
   const studio = useShortsStudio();
   const {
@@ -169,6 +173,8 @@ export function useShortsController<T>({
   onResetRef.current = onResetToWalking;
   const onAutoplayCompleteRef = useRef(onAutoplayComplete);
   onAutoplayCompleteRef.current = onAutoplayComplete;
+  const onBeforeAutoplayStartRef = useRef(onBeforeAutoplayStart);
+  onBeforeAutoplayStartRef.current = onBeforeAutoplayStart;
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
@@ -292,17 +298,29 @@ export function useShortsController<T>({
   const rangeSig = `${rangeMode}:${effectiveKeys.join(',')}`;
   const prevRangeSigRef = useRef(rangeSig);
   const prevTriggerTickRef = useRef(autoplayTriggerTick);
+  const prevDeferRef = useRef(Boolean(deferAutoplayStart));
   useEffect(() => {
     const wasActive = prevAutoplayRef.current;
     const rangeChanged = prevRangeSigRef.current !== rangeSig;
     const triggerChanged = prevTriggerTickRef.current !== autoplayTriggerTick;
+    const wasDeferred = prevDeferRef.current;
+    const isDeferred = Boolean(deferAutoplayStart);
+    const deferJustCleared = wasDeferred && !isDeferred;
+
     prevAutoplayRef.current = autoplayActive;
     prevRangeSigRef.current = rangeSig;
     prevTriggerTickRef.current = autoplayTriggerTick;
+    prevDeferRef.current = isDeferred;
 
-    if (autoplayActive && (!wasActive || rangeChanged || triggerChanged)) {
+    if (autoplayActive && (!wasActive || rangeChanged || triggerChanged || deferJustCleared)) {
       clearAdvanceTimer();
       autoPosRef.current = 0;
+      if ((!wasActive || triggerChanged) && !deferJustCleared && onBeforeAutoplayStartRef.current?.()) {
+        return;
+      }
+      if (isDeferred) {
+        return;
+      }
       const targetIdx = effectiveIndicesRef.current[0] ?? 0;
       if (itemsRef.current[targetIdx]) {
         onSelectRef.current(itemsRef.current[targetIdx]);
@@ -311,7 +329,7 @@ export function useShortsController<T>({
       clearAdvanceTimer();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplayActive, rangeSig, autoplayTriggerTick, clearAdvanceTimer]);
+  }, [autoplayActive, rangeSig, autoplayTriggerTick, deferAutoplayStart, clearAdvanceTimer]);
 
   useEffect(() => {
     if (!autoplayActive || phase !== 'reveal' || isPaused) return;
@@ -364,7 +382,7 @@ export function useShortsController<T>({
         postSpeechTimer = window.setTimeout(() => {
           speechDone = true;
           tryScheduleAdvance();
-        }, 280);
+        }, 50);
       });
     }
 
@@ -374,7 +392,18 @@ export function useShortsController<T>({
       tryScheduleAdvance();
     }, minHoldMs);
 
-    safetyMaxTimer = window.setTimeout(advanceNow, minHoldMs + 4200);
+    const startedAt = Date.now();
+    const softMaxMs = Math.max(minHoldMs + 8500, 10500);
+    const hardCeilingMs = minHoldMs + 16500;
+    const checkSafetyAdvance = () => {
+      if (cancelled) return;
+      if (isKoreanSpeechActive() && Date.now() - startedAt < hardCeilingMs) {
+        safetyMaxTimer = window.setTimeout(checkSafetyAdvance, 500);
+        return;
+      }
+      advanceNow();
+    };
+    safetyMaxTimer = window.setTimeout(checkSafetyAdvance, softMaxMs);
 
     return () => {
       cancelled = true;
@@ -388,9 +417,9 @@ export function useShortsController<T>({
   useEffect(() => {
     return () => {
       clearAdvanceTimer();
-      setAutoplayActive(false);
+      stopAutoplay();
     };
-  }, [clearAdvanceTimer, setAutoplayActive]);
+  }, [clearAdvanceTimer, stopAutoplay]);
 
   const camRef = useRef({
     x: 0,

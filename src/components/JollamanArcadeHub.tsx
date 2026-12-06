@@ -4,9 +4,7 @@ import { AdminWorkspace } from './AdminWorkspace';
 import { useAdminCatalog } from '../context/AdminCatalogContext';
 import { useI18n } from '../context/I18nContext';
 
-const ShortsStudioToolbar = lazy(() =>
-  import('./ShortsStudioToolbar').then((m) => ({ default: m.ShortsStudioToolbar }))
-);
+import { ShortsStudioToolbar } from './ShortsStudioToolbar';
 const JollamanConsonantSimulation = lazy(() =>
   import('./JollamanConsonantSimulation').then((m) => ({ default: m.JollamanConsonantSimulation }))
 );
@@ -58,6 +56,15 @@ const JollamanExpressionSimulation = lazy(() =>
 const JollamanExpression2Simulation = lazy(() =>
   import('./JollamanExpression2Simulation').then((m) => ({ default: m.JollamanExpression2Simulation }))
 );
+const JollamanExpression3Simulation = lazy(() =>
+  import('./JollamanExpression3Simulation').then((m) => ({ default: m.JollamanExpression3Simulation }))
+);
+const JollamanExpression4Simulation = lazy(() =>
+  import('./JollamanExpression4Simulation').then((m) => ({ default: m.JollamanExpression4Simulation }))
+);
+const JollamanExpression5Simulation = lazy(() =>
+  import('./JollamanExpression5Simulation').then((m) => ({ default: m.JollamanExpression5Simulation }))
+);
 const JollamanChantSimulation = lazy(() =>
   import('./JollamanChantSimulation').then((m) => ({ default: m.JollamanChantSimulation }))
 );
@@ -82,8 +89,9 @@ interface JollamanArcadeHubProps {
   appMode: AppMode;
   category: MainCategory;
   activeSeries: SeriesId;
+  stageWalkKey?: number;
   onSelectSeries: (id: SeriesId) => void;
-  onSelectCategory: (cat: MainCategory) => void;
+  onSelectCategory: (cat: MainCategory, autoSelectFirst?: boolean) => void;
   teacherSubTab: TeacherSubTab;
   onSelectTeacherSubTab: (tab: TeacherSubTab) => void;
   onExitAdmin: () => void;
@@ -101,6 +109,7 @@ const CATEGORY_IDS: Exclude<MainCategory, 'all'>[] = [
   'phonology',
   'morphology',
   'particles',
+  'expressions',
 ];
 
 const renderSimulationForSeries = (seriesId: SeriesId, audioEnabled: boolean) => {
@@ -141,6 +150,12 @@ const renderSimulationForSeries = (seriesId: SeriesId, audioEnabled: boolean) =>
       return <JollamanExpressionSimulation audioEnabled={audioEnabled} />;
     case 'expressions2':
       return <JollamanExpression2Simulation audioEnabled={audioEnabled} />;
+    case 'expressions3':
+      return <JollamanExpression3Simulation audioEnabled={audioEnabled} />;
+    case 'expressions4':
+      return <JollamanExpression4Simulation audioEnabled={audioEnabled} />;
+    case 'expressions5':
+      return <JollamanExpression5Simulation audioEnabled={audioEnabled} />;
   }
 };
 
@@ -148,6 +163,7 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
   appMode,
   category,
   activeSeries,
+  stageWalkKey = 0,
   onSelectSeries,
   onSelectCategory,
   teacherSubTab,
@@ -177,7 +193,9 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
   if (appMode === 'teacher') {
     return (
       <AdminWorkspace
+        activeCategory={category}
         activeSeries={activeSeries}
+        stageWalkKey={stageWalkKey}
         onSelectSeries={onSelectSeries}
         onSelectCategory={onSelectCategory}
         teacherSubTab={teacherSubTab}
@@ -213,9 +231,9 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
   return (
     <div className="w-full max-w-[1200px] mx-auto flex flex-col font-body">
       <div className="pb-4 border-b border-slate-200 space-y-3">
-        {/* Row 2 Top Text Line: 전체 / 자음모음 받침 음운변동 조사회화 */}
+        {/* Row 2 Top Text Line: 전체 / 자음모음 받침 음운변동 용언활용 조사 한국어 표현 */}
         <nav
-          className="flex flex-nowrap items-center justify-between sm:justify-start gap-x-1.5 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-xs sm:text-sm font-bold tracking-tight md:overflow-visible"
+          className="flex flex-nowrap overflow-x-auto no-scrollbar md:overflow-visible items-center justify-between sm:justify-start gap-x-2 sm:gap-x-4 md:gap-x-6 lg:gap-x-7 text-xs sm:text-sm font-bold tracking-tight"
           aria-label={t.hub.categoryAriaLabel}
         >
           <button
@@ -299,7 +317,9 @@ export const JollamanArcadeHub: React.FC<JollamanArcadeHubProps> = ({
 
       {/* 3단 단원 제목/컨트롤 + 무대 */}
       <Suspense fallback={<StageLoadingFallback label={t.hub.loadingStage} />}>
-        {renderSimulationForSeries(displaySeriesId, audioEnabled)}
+        <React.Fragment key={`${displaySeriesId}-${stageWalkKey}`}>
+          {renderSimulationForSeries(displaySeriesId, audioEnabled)}
+        </React.Fragment>
       </Suspense>
     </div>
   );

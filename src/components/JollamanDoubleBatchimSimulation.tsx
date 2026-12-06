@@ -1,9 +1,11 @@
 import React from 'react';
 import {
+  BGM_TRACK_LABELS,
   playCartoonImpact,
   playCartoonSplat,
   playDoubleBatchimSfx,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
 import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
@@ -406,8 +408,8 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   const activeItems = part === 'back' ? DOUBLE_BATCHIM_BACK_ITEMS : DOUBLE_BATCHIM_FRONT_ITEMS;
   const partTitle =
     part === 'back'
-      ? '7-2. J-겹자음맨 2'
-      : '7-1. J-겹자음맨 1';
+      ? '7-2. J-겹자음맨 (뒷소리 겹받침)'
+      : '7-1. J-겹자음맨 (앞소리 겹받침)';
 
   const {
     phase,
@@ -425,7 +427,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
     seriesTitle: partTitle,
     items: activeItems,
     audioEnabled,
-    bgmTrack: part === 'back' ? 'chillLounge' : 'memeShorts',
+    bgmTrack: getBgmTrackForSeries(part === 'back' ? 'doubleBatchim2' : 'doubleBatchim1'),
     initialWalkX: 160,
     leftEdgeX: LEFT_EDGE_X,
     rightEdgeX: RIGHT_EDGE_X,
@@ -921,13 +923,13 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       walkTime={anim.walkTime}
       shorts={shorts}
       bgmConfig={{
-        track: part === 'back' ? 'chillLounge' : 'memeShorts',
+        track: getBgmTrackForSeries(part === 'back' ? 'doubleBatchim2' : 'doubleBatchim1'),
         enabled: bgmEnabled,
         audioEnabled,
         onToggle: () => setBgmEnabled((prev) => !prev),
         activeClass: 'bg-orange-50 text-orange-800 border-orange-200 hover:bg-orange-100',
-        activeLabel: '🎵 힐링 BGM 켜짐',
-        title: '따뜻한 로파이 힐링 배경음악 켜기/끄기',
+        activeLabel: BGM_TRACK_LABELS[getBgmTrackForSeries(part === 'back' ? 'doubleBatchim2' : 'doubleBatchim1')].badge,
+        title: BGM_TRACK_LABELS[getBgmTrackForSeries(part === 'back' ? 'doubleBatchim2' : 'doubleBatchim1')].title,
       }}
       items={activeItems}
       selectedItem={selectedItem}

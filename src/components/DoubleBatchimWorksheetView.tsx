@@ -386,7 +386,7 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
   return (
     <div className="min-h-screen w-full bg-slate-100 print:bg-white text-slate-900 font-body pb-12 print:pb-0">
       <WorksheetTopControls
-        title="7. J-겹자음맨 마스터 세트 컬러 학습지"
+        title="7. J-겹자음맨 (앞·뒷소리 겹받침) 컬러 학습지"
         pageBadge="6쪽 · 앞소리+뒷소리+예외 15종"
         subtitle="겹받침 1+2 통합 세트! 카드를 누르면 발음이 재생돼요!"
         showRomanization={showRomanization}
@@ -400,7 +400,7 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
         {/* PAGE 1: COVER + 4 FRONT CARDS */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-3 print:gap-2">
           <WorksheetCoverHeader
-            title="7. J-겹자음맨 (1+2 통합) · All 15 Double Batchim Rules!"
+            title="7. J-겹자음맨 (앞·뒷소리 겹받침) · All 15 Double Batchim Rules!"
             subtitle="놀이공원 대모험! 앞소리(8종) · 뒷소리(3종) · 필수예외(2종) · ㅎ규칙(2종) 완전 정복!"
             gradientClass="from-orange-50 via-rose-50 to-indigo-50"
             hpLabel="Tickets:"

@@ -1,10 +1,12 @@
 import React, { useRef } from 'react';
 import {
+  BGM_TRACK_LABELS,
   playCartoonImpact,
   playCartoonSplat,
   playIrregularSfx,
   playIrregularStepSfx,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
 import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
@@ -224,7 +226,7 @@ const getRegularGroup = (key: RegularKey): RegularGroup => {
   }
 };
 
-const RegularBackdrop: React.FC<{
+export const RegularBackdrop: React.FC<{
   activeKey: RegularKey;
   walkTime: number;
   scrollOffset?: number;
@@ -335,7 +337,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
     seriesTitle: '11. J-활용맨 1 (규칙 활용)',
     items: REGULAR_ITEMS,
     audioEnabled,
-    bgmTrack: 'retro2d',
+    bgmTrack: getBgmTrackForSeries('regular'),
     initialWalkX: 180,
     leftEdgeX: LEFT_EDGE_X,
     rightEdgeX: RIGHT_EDGE_X,
@@ -553,13 +555,13 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
       walkTime={anim.walkTime}
       shorts={shorts}
       bgmConfig={{
-        track: 'retro2d',
+        track: getBgmTrackForSeries('regular'),
         enabled: bgmEnabled,
         audioEnabled,
         onToggle: () => setBgmEnabled((v) => !v),
         activeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
-        activeLabel: '🎵 레트로 BGM 켜짐',
-        title: '아날로그 2D 레트로 게임 배경음악 켜기/끄기',
+        activeLabel: BGM_TRACK_LABELS[getBgmTrackForSeries('regular')].badge,
+        title: BGM_TRACK_LABELS[getBgmTrackForSeries('regular')].title,
       }}
       items={REGULAR_ITEMS}
       selectedItem={selectedItem}

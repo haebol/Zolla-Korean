@@ -573,7 +573,7 @@ export const BatchimWorksheetView: React.FC<BatchimWorksheetViewProps> = ({ onCl
   return (
     <div className="min-h-screen w-full bg-slate-100 print:bg-white text-slate-900 font-body pb-12 print:pb-0">
       <WorksheetTopControls
-        title="5. J-받침맨 1 컬러 학습지"
+        title="5. J-받침맨 (대표받침 7종) 컬러 학습지"
         pageBadge="5쪽 · 7대 받침"
         subtitle="받침·단어를 누르면 원어민 발음이 재생돼요!"
         showRomanization={showRomanization}
@@ -589,7 +589,7 @@ export const BatchimWorksheetView: React.FC<BatchimWorksheetViewProps> = ({ onCl
         {/* ================================================================= */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-3 print:gap-2">
           <WorksheetCoverHeader
-            title="5. J-받침맨 1 · 7 Basic Final Consonants!"
+            title="5. J-받침맨 (대표받침 7종) · 7 Basic Final Consonants!"
             subtitle="수박·눈사태·곰과 함께 배우는 한글 블록 바닥 받침 7종 (ㄱ·ㄴ·ㄷ·ㄹ·ㅁ·ㅂ·ㅇ)!"
             gradientClass="from-emerald-50 via-amber-50 to-sky-50"
             hpLabel="Watermelons:"

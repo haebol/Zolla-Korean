@@ -32,8 +32,8 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
 
   const predicate = useMemo(() => getExpression2PredicateById(selectedPredId), [selectedPredId]);
   const items = predicate.items;
-  const page1Items = items.slice(0, 6);
-  const page2Items = items.slice(6, 11);
+  const page1Items = items.slice(0, 5);
+  const page2Items = items.slice(5, 10);
   const totalPages = 5;
 
   const speakWord = (text: string) => {
@@ -124,7 +124,7 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
   return (
     <div className="min-h-screen w-full bg-slate-200 print:bg-white font-body text-slate-900 pb-10 print:pb-0">
       <WorksheetTopControls
-        title={`J-man '${predicate.baseForm}' 생활 표현 11종 워크북`}
+        title={`J-man '${predicate.baseForm}' 생활 표현 10종 워크북`}
         pageBadge="A4 컬러 5장 · 생활 용언 9종 선택"
         showRomanization={showRomanization}
         onToggleRomanization={() => setShowRomanization((v) => !v)}
@@ -175,7 +175,7 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
         {/* PAGE 1 */}
         <section className="a4-sheet">
           <WorksheetCoverHeader
-            title={`J-man한글 · '${predicate.baseForm}' (${predicate.englishBase}) 생활 표현 11종`}
+            title={`J-man한글 · '${predicate.baseForm}' (${predicate.englishBase}) 생활 표현 10종`}
             subtitle={`17단원 · ${predicate.posBadge} (${predicate.ruleHint}) — 부정·금지·가능·의무·제안 마스터!`}
             gradientClass="from-rose-50 via-amber-50 to-emerald-50"
           />
@@ -193,7 +193,7 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
 
           <div className="mt-2.5 rounded-2xl border-2 border-slate-900 bg-rose-50/70 p-3">
             <div className="font-game text-base text-slate-900 mb-1.5">
-              🚦 &lsquo;{predicate.baseForm}&rsquo; 11종 생활 표현 3단 지도 (Negation · Ability · Social)
+              🚦 &lsquo;{predicate.baseForm}&rsquo; 10종 생활 표현 3단 지도 (Negation · Ability · Social)
             </div>
             <div className="grid grid-cols-3 gap-2 text-[9.5px] font-bold">
               <div className="rounded-xl border-2 border-rose-600 bg-white p-2">
@@ -211,7 +211,7 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
               <div className="rounded-xl border-2 border-indigo-600 bg-white p-2">
                 <div className="text-indigo-700 font-black">🤝 3. 허락·제안·배경 (Social)</div>
                 <div className="mt-1">
-                  {items[7].key}(허락) · {items[8].key}(제안) · {items[9].key}(의지) · {items[10].key}(배경)
+                  {items[7].key}(허락) · {items[8].key}(제안) · {items[9].key}(배경)
                 </div>
               </div>
             </div>
@@ -225,7 +225,7 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
           <WorksheetMasthead
             badge="DAILY EXPRESSION 2"
             badgeColorClass="bg-rose-600"
-            title={`'${predicate.baseForm}' 11종 생활 표현 실전 미션`}
+            title={`'${predicate.baseForm}' 10종 생활 표현 실전 미션`}
             scoreTotal={16}
             gradientClass="from-rose-50 via-amber-50 to-emerald-50"
           />
@@ -362,12 +362,12 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
             </div>
           </div>
 
-          {/* 11 Cut-Out Mini Flashcards */}
+          {/* 10 Cut-Out Mini Flashcards */}
           <div className="mt-2 rounded-2xl border-2 border-dashed border-slate-500 bg-slate-50/60 p-2">
             <div className="text-[10px] font-black text-slate-700 mb-1">
-              ✂️ 오려서 외우는 &lsquo;{predicate.baseForm}&rsquo; 11종 포켓 카드 (Cut-Out Flashcards)
+              ✂️ 오려서 외우는 &lsquo;{predicate.baseForm}&rsquo; 10종 포켓 카드 (Cut-Out Flashcards)
             </div>
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-5 gap-1.5">
               {items.map((item) => (
                 <button
                   key={item.slotId}
@@ -390,7 +390,7 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
           <div className="mt-2">
             <WorksheetCertificate
               badge="DAILY EXPRESSION PRO"
-              title={`'${predicate.baseForm}' 11종 생활 회화·불규칙 함정 완벽 마스터!`}
+              title={`'${predicate.baseForm}' 10종 생활 회화·불규칙 함정 완벽 마스터!`}
               subtitle="안 vs 못 · 금지 · 가능 · 의무 · 허락 · 제안까지 원어민처럼 구사할 수 있어요!"
               activeChar={predicate.stem.slice(0, 1)}
             />
@@ -408,11 +408,11 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
         {/* PAGE 5: ULTIMATE 1-PAGE MASTER SHEET */}
         <section className="a4-sheet">
           <WorksheetMasterHeader
-            badge={`DAILY EXPR 2 · ${predicate.baseForm} 11 FORMS`}
-            title={`'${predicate.baseForm}' 11종 + 생활 용언 9종 함정 총정리 시트`}
+            badge={`DAILY EXPR 2 · ${predicate.baseForm} 10 FORMS`}
+            title={`'${predicate.baseForm}' 10종 + 생활 용언 9종 함정 총정리 시트`}
           />
 
-          <div className="mt-1.5 grid grid-cols-4 gap-1.5">
+          <div className="mt-1.5 grid grid-cols-5 gap-1.5">
             {items.map((item) => (
               <button
                 key={item.slotId}
@@ -470,7 +470,7 @@ export const Expression2WorksheetView: React.FC<Expression2WorksheetViewProps> =
                   <div className="py-0.5 border-t border-slate-200">{p.items[3].key}</div>
                   <div className="py-0.5 border-t border-slate-200">{p.items[5].key}</div>
                   <div className="py-0.5 border-t border-slate-200">{p.items[8].key}</div>
-                  <div className="py-0.5 border-t border-slate-200">{p.items[10].key}</div>
+                  <div className="py-0.5 border-t border-slate-200">{p.items[9].key}</div>
                 </React.Fragment>
               ))}
             </div>

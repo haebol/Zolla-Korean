@@ -189,6 +189,9 @@ export interface ShortsStudioContextValue {
   toggleBgm: () => void;
   bgmVolumeLevel: BgmVolumeLevel;
   setBgmVolumeLevel: (level: BgmVolumeLevel) => void;
+  expressionSlowListen: boolean;
+  setExpressionSlowListen: React.Dispatch<React.SetStateAction<boolean>>;
+  toggleExpressionSlowListen: () => void;
 }
 
 const DEFAULT_META: ShortsActiveMeta = {
@@ -274,9 +277,14 @@ export const ShortsStudioProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [isPaused, setIsPausedState] = useState(false);
   const [bgmEnabled, setBgmEnabled] = useState(true);
   const [bgmVolumeLevel, setBgmVolumeLevelState] = useState<BgmVolumeLevel>(2);
+  const [expressionSlowListen, setExpressionSlowListen] = useState(false);
 
   const toggleBgm = useCallback(() => {
     setBgmEnabled((prev) => !prev);
+  }, []);
+
+  const toggleExpressionSlowListen = useCallback(() => {
+    setExpressionSlowListen((prev) => !prev);
   }, []);
 
   const setBgmVolumeLevel = useCallback((level: BgmVolumeLevel) => {
@@ -717,6 +725,9 @@ export const ShortsStudioProvider: React.FC<{ children: React.ReactNode }> = ({ 
         toggleBgm,
         bgmVolumeLevel,
         setBgmVolumeLevel,
+        expressionSlowListen,
+        setExpressionSlowListen,
+        toggleExpressionSlowListen,
       }}
     >
       {children}

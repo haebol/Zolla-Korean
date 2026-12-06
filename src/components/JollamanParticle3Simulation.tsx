@@ -5,6 +5,7 @@ import {
   speakKorean,
   speakMixedSegments,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { tWordMeaning } from '../utils/i18nSlot';
 import { JollamanCharacterSvg } from './JollamanSprites';
@@ -1097,10 +1098,10 @@ export const JollamanParticle3Simulation: React.FC<JollamanParticle3SimulationPr
     getCameraViewBox,
   } = useParticleTheaterEngine<Particle3Episode>({
     seriesNum: 16,
-    seriesTitle: '16. J-심화조사맨 (조사 3)',
+    seriesTitle: '15. J-조사맨 (의·랑·보다)',
     episodes: PARTICLE3_EPISODES,
     audioEnabled,
-    bgmTrack: 'carol',
+    bgmTrack: getBgmTrackForSeries('particle3'),
     cutSequence: ['decision', 'wrongAction', 'lesson', 'rightPrimary', 'ruleSummary'],
     skipResolveBeat: true,
     suppressDefaultAudio: true,
@@ -1197,7 +1198,7 @@ export const JollamanParticle3Simulation: React.FC<JollamanParticle3SimulationPr
 
   return (
     <ParticleTheaterShell
-      title="16. J-심화조사맨 (조사 3)"
+      title="15. J-조사맨 (의·랑·보다)"
       ariaLabel={`J-심화조사맨 ${episode.title} 5컷 극장 무대`}
       stageBgClass={stageBgClass}
       cameraViewBox={getCameraViewBox(500)}
@@ -1207,7 +1208,7 @@ export const JollamanParticle3Simulation: React.FC<JollamanParticle3SimulationPr
       clearedEpisodes={clearedEpisodes}
       beat={beat}
       audioEnabled={audioEnabled}
-      bgmTrack="carol"
+      bgmTrack={getBgmTrackForSeries('particle3')}
       bgmEnabled={bgmEnabled}
       onToggleBgm={() => setBgmEnabled((prev) => !prev)}
       onSelectEpisode={handleSelectEpisode}

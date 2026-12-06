@@ -197,7 +197,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
     handleItemClick,
   } = useJollamanStageEngine<BatchimItem, BatchimKey>({
     seriesNum: 5,
-    seriesTitle: '5. J-받침맨 1 (7대 대표음)',
+    seriesTitle: '5. J-받침맨 (대표받침 7종)',
     items: BATCHIM_ITEMS,
     audioEnabled,
     bgmTrack: 'carol',
@@ -533,7 +533,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
   return (
     <JollamanStageShell
       icon="🎯"
-      title="5. J-받침맨 1 (7대 대표음)"
+      title="5. J-받침맨 (대표받침 7종)"
       accentButtonClass="bg-sky-600 hover:bg-sky-700"
       stageBgClass="bg-sky-100"
       ariaLabel="J-man 5 받침 7대 대표음 2D 시뮬레이션 무대"

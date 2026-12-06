@@ -1,21 +1,29 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BGM_TRACK_LABELS,
   cancelKoreanSpeech,
+  isKoreanSpeechActive,
+  isKoreanSpeechEnabled,
   playCartoonImpact,
   playCartoonSplat,
   playCutePop,
   playIrregularSfx,
   playIrregularStepSfx,
+  playSuccessChime,
+  speakKorean,
+  speakKoreanQueue,
+  startBgm,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
-import { JollamanStageShell, StageTabGroup } from './JollamanStageShell';
+import { getLeftBubbleWidth, JollamanStageShell, StageTabGroup } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
-import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
 import { useShortsStudio } from '../context/ShortsStudioContext';
 import {
   DEFAULT_EXPRESSION2_PREDICATE,
   EXPRESSION2_PREDICATES,
+  Expr2SlotId,
   Expression2Group,
   Expression2Item,
   Expression2PredicateId,
@@ -23,378 +31,259 @@ import {
   getExpression2PredicateById,
 } from '../constants/expressionPredicates2';
 import {
-  CartoonHeartSvg,
   GiantHangulSvg,
   JollamanCharacterSvg,
   JollamanFaceMode,
-  SpaceXRocketSvg,
   SparkleBurstSvg,
 } from './JollamanSprites';
-import { BuddyJollamanSvg } from './JollamanSprites3';
-import { EmptyFridgeSvg } from './JollamanSprites7';
 import { BlinkHighlightRingSvg, StepProgressHudSvg } from './JollamanSprites10';
-import { ShatteredVasePedestalSvg, SpringGiftBoxSvg } from './JollamanSprites14';
 import {
-  CrystalFortuneOrbSvg,
-  EvilBroccoliPlateSvg,
-  FlippingCalendarPagesSvg,
-  GiantStopHandStampSvg,
-  RoyalCrownAndCarpetSvg,
-} from './JollamanSprites15';
+  IntroClickableButtonSvg,
+  TaekwondoBoardBreakSvg,
+} from './JollamanExpressionSimulation';
+import { STAGE_GROUND_Y } from './ExpressionPredicateScenes';
+import {
+  JollamanSupermanCrashBowSvg,
+  JollamanSupermanFlightSvg,
+  JollamanSupermanTakeoffSvg,
+  SonicBoomPopSvg,
+} from './ExpressionHeroCascades';
+import {
+  getPredicate2CornerIcon,
+  getPredicate2ShortEn,
+  PowerFlexJollamanSvg,
+  Predicate2SituationPropSvg,
+  RefuseCrossArmsJollamanSvg,
+  WarningGuardJollamanSvg,
+} from './Expression2PredicateScenes';
 
-const Expression2Backdrop: React.FC<{
+const SPACE2_PALETTE: Record<
+  Expression2Group,
+  { spaceTop: string; spaceMid: string; twilight: string; nebula: string }
+> = {
+  negative: {
+    spaceTop: '#020617',
+    spaceMid: '#0A1026',
+    twilight: '#2C4A70',
+    nebula: '#BE123C',
+  },
+  ability: {
+    spaceTop: '#020617',
+    spaceMid: '#09152B',
+    twilight: '#274C77',
+    nebula: '#0D9488',
+  },
+  social: {
+    spaceTop: '#030712',
+    spaceMid: '#0F172A',
+    twilight: '#334E7B',
+    nebula: '#6366F1',
+  },
+};
+
+const SPACE2_STARS = [
+  { x: 110, y: -22, r: 1.8 },
+  { x: 245, y: 38, r: 2.2 },
+  { x: 315, y: -30, r: 1.4 },
+  { x: 385, y: 82, r: 2.1 },
+  { x: 432, y: 18, r: 1.5 },
+  { x: 495, y: -24, r: 2.3 },
+  { x: 548, y: 54, r: 1.4 },
+  { x: 618, y: -12, r: 1.9 },
+  { x: 662, y: 110, r: 1.6 },
+  { x: 705, y: -32, r: 2.0 },
+  { x: 865, y: -18, r: 2.2 },
+  { x: 922, y: 58, r: 1.7 },
+  { x: 964, y: 145, r: 2.1 },
+  { x: 878, y: 188, r: 1.5 },
+  { x: 342, y: 195, r: 1.6 },
+  { x: 472, y: 215, r: 1.3 },
+  { x: 678, y: 205, r: 1.8 },
+  { x: 812, y: 225, r: 1.4 },
+  { x: 282, y: 142, r: 2.0 },
+  { x: 942, y: -36, r: 1.6 },
+];
+
+const MOON2_CRATERS = [140, 310, 495, 680, 860, 1040, 1220];
+
+const Expression2StaticSkyAndMoon = React.memo<{ group: Expression2Group }>(({ group }) => {
+  const p = SPACE2_PALETTE[group];
+  return (
+    <>
+      <defs>
+        <linearGradient id={`p19SpaceSky-${group}`} x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor={p.spaceTop} />
+          <stop offset="30%" stopColor={p.spaceMid} />
+          <stop offset="52%" stopColor={p.twilight} />
+          <stop offset="68%" stopColor="#7BA4CA" />
+          <stop offset="84%" stopColor="#B4CBE0" />
+          <stop offset="100%" stopColor="#CBD5E1" />
+        </linearGradient>
+        <radialGradient id={`p19EarthGlow-${group}`} cx="50%" cy="50%" r="50%">
+          <stop offset="52%" stopColor="#38BDF8" stopOpacity="0.45" />
+          <stop offset="78%" stopColor="#0284C7" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#0284C7" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="p19EarthOcean" cx="34%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#60A5FA" />
+          <stop offset="42%" stopColor="#0284C7" />
+          <stop offset="82%" stopColor="#1E3A8A" />
+          <stop offset="100%" stopColor="#0F172A" />
+        </radialGradient>
+        <radialGradient id="p19EarthShadow" cx="28%" cy="28%" r="74%">
+          <stop offset="55%" stopColor="#020617" stopOpacity="0" />
+          <stop offset="85%" stopColor="#020617" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#020617" stopOpacity="0.82" />
+        </radialGradient>
+        <linearGradient id="p19MoonGround" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="#F1F5F9" />
+          <stop offset="28%" stopColor="#CBD5E1" />
+          <stop offset="72%" stopColor="#94A3B8" />
+          <stop offset="100%" stopColor="#64748B" />
+        </linearGradient>
+        <clipPath id="p19EarthClip">
+          <circle cx="0" cy="0" r="64" />
+        </clipPath>
+        <clipPath id="p19MoonClip">
+          <path d="M-80 416 Q500 322 1080 416 L1080 560 L-80 560 Z" />
+        </clipPath>
+      </defs>
+
+      {/* Deep Space at top fading smoothly into Sky-Blue / Cool Gray near the Moon horizon */}
+      <rect x="-80" y="-80" width="1160" height="630" fill={`url(#p19SpaceSky-${group})`} />
+
+      {/* Soft sky-blue / silver atmospheric horizon glow behind Jollaman */}
+      <ellipse cx="500" cy="368" rx="640" ry="86" fill="#BAE6FD" opacity="0.22" />
+
+      {/* Subtle distant cosmic nebula glow */}
+      <ellipse cx="420" cy="110" rx="280" ry="120" fill={p.nebula} opacity="0.1" />
+      <ellipse cx="780" cy="210" rx="220" ry="90" fill="#38BDF8" opacity="0.09" />
+    </>
+  );
+});
+
+const Expression2StaticMoonSurface = React.memo(() => (
+  <>
+    {/* Gently Curved Lunar Surface Horizon (살짝 둥근 달 바닥) */}
+    <path d="M-80 416 Q500 322 1080 416 L1080 560 L-80 560 Z" fill="url(#p19MoonGround)" />
+    {/* Crisp Moon Horizon Rim Glow */}
+    <path d="M-80 416 Q500 322 1080 416" fill="none" stroke="#FFFFFF" strokeWidth="2.6" opacity="0.72" />
+  </>
+));
+
+export const Expression2Backdrop: React.FC<{
   group: Expression2Group;
   walkTime: number;
   scrollOffset: number;
-}> = ({ group, walkTime, scrollOffset }) => {
-  const palette: Record<
-    Expression2Group,
-    { skyTop: string; skyBot: string; hill: string; ground: string; path: string }
-  > = {
-    negative: {
-      skyTop: '#FB7185',
-      skyBot: '#FFF1F2',
-      hill: '#FECDD3',
-      ground: '#E11D48',
-      path: '#FFE4E6',
-    },
-    ability: {
-      skyTop: '#34D399',
-      skyBot: '#ECFDF5',
-      hill: '#A7F3D0',
-      ground: '#059669',
-      path: '#D1FAE5',
-    },
-    social: {
-      skyTop: '#818CF8',
-      skyBot: '#EEF2FF',
-      hill: '#C7D2FE',
-      ground: '#4F46E5',
-      path: '#E0E7FF',
-    },
-  };
-  const p = palette[group];
+}> = React.memo(({ group, walkTime, scrollOffset }) => {
+  const cloudShift = (walkTime * 6) % 120;
 
   return (
     <g>
-      <defs>
-        <linearGradient id={`p19Sky-${group}`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor={p.skyTop} />
-          <stop offset="100%" stopColor={p.skyBot} />
-        </linearGradient>
-      </defs>
-      <rect x="0" y="-80" width="1000" height="625" fill={`url(#p19Sky-${group})`} />
-      <g opacity="0.82">
-        {[175, 515, 855].map((cx, idx) => (
-          <g
-            key={cx}
-            transform={`translate(${
-              (((cx - scrollOffset * 0.14) % 1060 + 1060) % 1060) -
-              30 +
-              Math.sin(walkTime * 0.45 + idx) * 8
-            }, ${126 + (idx % 2) * 16})`}
-          >
-            <circle cx="-22" cy="8" r="18" fill="#FFFFFF" />
-            <circle cx="0" cy="0" r="24" fill="#FFFFFF" />
-            <circle cx="24" cy="8" r="18" fill="#FFFFFF" />
+      <Expression2StaticSkyAndMoon group={group} />
+
+      {/* Twinkling Starfield */}
+      {SPACE2_STARS.map((st, idx) => {
+        const tw = 0.45 + 0.55 * Math.abs(Math.sin(walkTime * (1.8 + (idx % 4) * 0.6) + idx));
+        return (
+          <g key={idx}>
+            <circle cx={st.x} cy={st.y} r={st.r} fill="#FFFFFF" opacity={tw} />
+            {idx % 5 === 0 && (
+              <polygon
+                transform={`translate(${st.x}, ${st.y}) scale(${0.7 + tw * 0.4})`}
+                points="0,-5 1.3,-1.3 5,0 1.3,1.3 0,5 -1.3,1.3 -5,0 -1.3,-1.3"
+                fill="#FEF9C3"
+                opacity={tw * 0.85}
+              />
+            )}
           </g>
-        ))}
-      </g>
-      <g transform={`translate(${-(scrollOffset * 0.2) % 1000}, 0)`}>
-        {[0, 1000].map((off) => (
+        );
+      })}
+
+      {/* Beautiful Detailed Earth rising in the Cosmic Sky */}
+      <g transform="translate(772, 88)">
+        <circle cx="0" cy="0" r="88" fill={`url(#p19EarthGlow-${group})`} />
+        <g clipPath="url(#p19EarthClip)">
+          <circle cx="0" cy="0" r="64" fill="url(#p19EarthOcean)" />
           <path
-            key={off}
-            transform={`translate(${off}, 0)`}
-            d="M0 348 Q260 282 560 338 T1000 326 L1000 368 L0 368 Z"
-            fill={p.hill}
+            d="M-46 -28 Q-30 -44 -12 -32 Q2 -20 -6 -4 Q-16 6 -28 2 Q-42 -4 -46 -28 Z"
+            fill="#22C55E"
+            opacity="0.9"
           />
-        ))}
+          <path
+            d="M-24 10 Q-8 4 6 18 Q10 38 -6 48 Q-22 44 -26 24 Z"
+            fill="#16A34A"
+            opacity="0.88"
+          />
+          <path
+            d="M12 -46 Q36 -38 48 -18 Q54 4 38 14 Q22 10 14 -12 Q6 -28 12 -46 Z"
+            fill="#4ADE80"
+            opacity="0.86"
+          />
+          <path
+            d="M26 18 Q44 16 52 28 Q44 46 28 42 Q18 32 26 18 Z"
+            fill="#22C55E"
+            opacity="0.85"
+          />
+          <ellipse cx="-8" cy="-58" rx="28" ry="10" fill="#F8FAFC" opacity="0.72" />
+          <g transform={`translate(${cloudShift - 60}, 0)`} opacity="0.72">
+            <path d="M-40 -22 Q-10 -30 24 -18 Q46 -10 68 -20" fill="none" stroke="#FFFFFF" strokeWidth="5.5" strokeLinecap="round" />
+            <path d="M-55 8 Q-16 18 18 4 Q48 -6 84 6" fill="none" stroke="#FFFFFF" strokeWidth="4.5" strokeLinecap="round" />
+            <path d="M-30 32 Q4 24 38 34" fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" />
+          </g>
+          <circle cx="0" cy="0" r="64" fill="url(#p19EarthShadow)" />
+        </g>
+        <path
+          d="M-46 -44 A64 64 0 0 1 46 -44"
+          fill="none"
+          stroke="#BAE6FD"
+          strokeWidth="2.4"
+          opacity="0.7"
+        />
       </g>
-      <rect x="0" y="352" width="1000" height="195" fill={p.ground} />
-      <rect x="0" y="366" width="1000" height="52" fill={p.path} />
-      <line x1="0" y1="366" x2="1000" y2="366" stroke="#334155" strokeWidth="2.5" opacity="0.45" />
-      <line x1="0" y1="418" x2="1000" y2="418" stroke="#334155" strokeWidth="2" opacity="0.28" />
+
+      <Expression2StaticMoonSurface />
+
+      {/* Lunar Craters & Moon Regolith Details clipped inside the curved Moon */}
+      <g clipPath="url(#p19MoonClip)">
+        <path
+          d="M-80 434 Q500 340 1080 434 L1080 490 Q500 396 -80 490 Z"
+          fill="#E2E8F0"
+          opacity="0.52"
+        />
+        <g transform={`translate(${-(scrollOffset * 0.35) % 480}, 0)`}>
+          {MOON2_CRATERS.map((cx, idx) => {
+            const cy = 412 + (idx % 3) * 28;
+            const rx = 26 + (idx % 3) * 10;
+            const ry = 8.5 + (idx % 2) * 3.5;
+            return (
+              <g key={cx} transform={`translate(${cx}, ${cy})`}>
+                <ellipse cx="0" cy="0" rx={rx} ry={ry} fill="#94A3B8" stroke="#64748B" strokeWidth="1.6" />
+                <ellipse cx="2" cy="1.5" rx={rx * 0.78} ry={ry * 0.72} fill="#64748B" opacity="0.45" />
+                <path
+                  d={`M${-rx * 0.72} ${-ry * 0.35} Q0 ${-ry * 0.95} ${rx * 0.72} ${-ry * 0.35}`}
+                  fill="none"
+                  stroke="#F8FAFC"
+                  strokeWidth="1.4"
+                  opacity="0.65"
+                />
+              </g>
+            );
+          })}
+        </g>
+      </g>
     </g>
   );
-};
-
-/**
- * Situational animated prop illustrating each of the 11 daily expression patterns (Negation · Ability · Social).
- */
-const Expression2SituationPropSvg: React.FC<{
-  item: Expression2Item;
-  predicate: Expression2PredicateSpec;
-  walkTime: number;
-  actionT: number;
-  isComplete: boolean;
-}> = ({ item, predicate, walkTime, actionT, isComplete }) => {
-  const pulse = 1 + Math.sin(walkTime * 5) * 0.06;
-  const badgeText = item.propBadge;
-  const badgeW = Math.max(128, Math.min(198, badgeText.length * 10.5 + 24));
-
-  switch (item.slotId) {
-    case 'neg_an':
-      return (
-        <g transform="translate(770, 305)">
-          <EvilBroccoliPlateSvg kickedProgress={isComplete ? 0.55 : 0} />
-          <rect
-            x={-badgeW / 2}
-            y="-132"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#FFF1F2"
-            stroke="#E11D48"
-            strokeWidth="3"
-          />
-          <text x="0" y="-114" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#E11D48">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'neg_mot':
-      return (
-        <g transform="translate(770, 305)">
-          {predicate.partOfSpeech === '형용사' ? (
-            <g transform={`translate(0, -14) scale(${pulse})`}>
-              <circle cx="0" cy="-6" r="54" fill="#FFF7ED" stroke="#EA580C" strokeWidth="4" />
-              <text x="0" y="12" textAnchor="middle" fontSize="48">
-                {item.emoji}
-              </text>
-            </g>
-          ) : (
-            <ShatteredVasePedestalSvg broken={true} progress={1} />
-          )}
-          <rect
-            x={-badgeW / 2}
-            y="-132"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#FFF7ED"
-            stroke="#EA580C"
-            strokeWidth="3"
-          />
-          <text x="0" y="-114" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#EA580C">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'dont':
-      return (
-        <g transform={`translate(770, 300) scale(${isComplete ? 1.06 : 1})`}>
-          <GiantStopHandStampSvg slammed={isComplete || actionT >= 0.4} />
-          <rect
-            x={-badgeW / 2}
-            y="-130"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#FEF2F2"
-            stroke="#DC2626"
-            strokeWidth="3"
-          />
-          <text x="0" y="-112" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#DC2626">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'can': {
-      const liftY = isComplete ? -18 - Math.sin(walkTime * 6) * 8 : 0;
-      return (
-        <g transform={`translate(770, ${288 + liftY})`}>
-          <SpaceXRocketSvg firing={true} walkTime={walkTime} />
-          <rect
-            x={-badgeW / 2}
-            y="-124"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#ECFDF5"
-            stroke="#059669"
-            strokeWidth="3"
-          />
-          <text x="0" y="-106" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#059669">
-            {badgeText}
-          </text>
-        </g>
-      );
-    }
-
-    case 'cant':
-      return (
-        <g transform="translate(770, 302)">
-          <EmptyFridgeSvg isOpen={isComplete || actionT >= 0.35} walkTime={walkTime} />
-          <rect
-            x={-badgeW / 2}
-            y="-132"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#F8FAFC"
-            stroke="#475569"
-            strokeWidth="3"
-          />
-          <text x="0" y="-114" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#334155">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'try':
-      return (
-        <g transform="translate(770, 308)">
-          {predicate.partOfSpeech === '형용사' ? (
-            <g transform={`translate(0, -14) scale(${pulse})`}>
-              <circle cx="0" cy="-10" r="56" fill="#F0F9FF" stroke="#0284C7" strokeWidth="4" />
-              <text x="0" y="10" textAnchor="middle" fontSize="50">
-                {item.emoji}
-              </text>
-            </g>
-          ) : (
-            <SpringGiftBoxSvg sprung={isComplete || actionT >= 0.45} progress={actionT} />
-          )}
-          <rect
-            x={-badgeW / 2}
-            y="-134"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#F0F9FF"
-            stroke="#0284C7"
-            strokeWidth="3"
-          />
-          <text x="0" y="-116" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#0284C7">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'must':
-      return (
-        <g transform="translate(770, 298)">
-          <FlippingCalendarPagesSvg t={isComplete ? 1 : actionT} />
-          <rect
-            x={-badgeW / 2}
-            y="-130"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#F5F3FF"
-            stroke="#7C3AED"
-            strokeWidth="3"
-          />
-          <text x="0" y="-112" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#7C3AED">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'may':
-      return (
-        <g transform="translate(770, 316)">
-          <g transform="translate(0, -18) scale(1.22)">
-            <RoyalCrownAndCarpetSvg />
-          </g>
-          <rect
-            x={-badgeW / 2}
-            y="-132"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#F0FDF4"
-            stroke="#16A34A"
-            strokeWidth="3"
-          />
-          <text x="0" y="-114" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#15803D">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'shall':
-      return (
-        <g transform="translate(770, 314)">
-          <g transform={`translate(0, ${-Math.abs(Math.sin(walkTime * 6)) * 12}) scale(-1, 1)`}>
-            <BuddyJollamanSvg walkTime={walkTime} isWalking={true} hugging={isComplete} />
-          </g>
-          <rect
-            x={-badgeW / 2}
-            y="-142"
-            width={badgeW}
-            height="30"
-            rx="10"
-            fill="#FFFBEB"
-            stroke="#D97706"
-            strokeWidth="3"
-          />
-          <text x="0" y="-122" textAnchor="middle" fontSize="14" fontWeight="900" fill="#B45309">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'wanna':
-      return (
-        <g transform={`translate(770, 278) scale(${pulse})`}>
-          <ellipse cx="0" cy="-14" rx="88" ry="52" fill="#FFFFFF" stroke="#EC4899" strokeWidth="4" />
-          <circle cx="-68" cy="44" r="14" fill="#FFFFFF" stroke="#EC4899" strokeWidth="3" />
-          <circle cx="-90" cy="64" r="8" fill="#FFFFFF" stroke="#EC4899" strokeWidth="2.5" />
-          <g transform="translate(-38, -16)">
-            <CartoonHeartSvg size={1.1} color="#EC4899" stroke="#831843" />
-          </g>
-          <text x="20" y="-8" textAnchor="middle" fontSize="18" fontWeight="900" fill="#BE185D">
-            {predicate.baseForm}!
-          </text>
-          <rect
-            x={-badgeW / 2}
-            y="-94"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#FDF2F8"
-            stroke="#EC4899"
-            strokeWidth="2.5"
-          />
-          <text x="0" y="-76" textAnchor="middle" fontSize="13" fontWeight="900" fill="#EC4899">
-            {badgeText}
-          </text>
-        </g>
-      );
-
-    case 'context':
-      return (
-        <g transform="translate(770, 295)">
-          <CrystalFortuneOrbSvg walkTime={walkTime + actionT} />
-          <rect
-            x={-badgeW / 2}
-            y="-130"
-            width={badgeW}
-            height="28"
-            rx="8"
-            fill="#EEF2FF"
-            stroke="#4F46E5"
-            strokeWidth="3"
-          />
-          <text x="0" y="-112" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#4338CA">
-            {badgeText}
-          </text>
-        </g>
-      );
-  }
-};
+});
 
 interface JollamanExpression2SimulationProps {
   audioEnabled?: boolean;
 }
 
-const LEFT_EDGE_X = 95;
+const LEFT_EDGE_X = 270;
 const RIGHT_EDGE_X = 875;
-const ACTION_SPOT_X = 200;
-const GROUND_Y = 368;
+const ACTION_SPOT_X = 290;
+const GROUND_Y = STAGE_GROUND_Y;
 
 const STEP_2_T = 0.16;
 const STEP_3_T = 0.34;
@@ -411,23 +300,202 @@ const getCurrentStep = (phase: string, t: number): 1 | 2 | 3 | 4 | 5 => {
   return 5;
 };
 
+/**
+ * Splits a Series-17 expression key into optional leading modifier ('안', '못', '조금', '많이'),
+ * pre-merge ending cue, and Step-4 blink-merge stem/ending pair across all 9 predicates × 10 slots.
+ */
+function parseExpr2MorphParts(
+  predId: Expression2PredicateId,
+  stem: string,
+  slotId: Expr2SlotId,
+  key: string,
+  endingText: string
+): {
+  prefix: string;
+  preEnding: string;
+  morphStem: string;
+  morphEnding: string;
+} {
+  let prefix = '';
+  let rest = key;
+  for (const cand of ['안 ', '못 ', '조금 ', '많이 ']) {
+    if (key.startsWith(cand)) {
+      prefix = cand.trim();
+      rest = key.slice(cand.length);
+      break;
+    }
+  }
+
+  const cleanedEnd = endingText
+    .replace(/^-/, '')
+    .replace(/\s*(\([^)]*\)|\[[^\]]*\])\s*$/g, '')
+    .trim();
+
+  let preEnding = cleanedEnd;
+  if (prefix) {
+    if (slotId === 'neg_an' || slotId === 'neg_mot') {
+      const brightVowel = predId === 'mannada' || predId === 'sada' || predId === 'nolda' || predId === 'apeuda';
+      preEnding = brightVowel ? '아요' : '어요';
+    } else if (cleanedEnd.startsWith(prefix + ' ')) {
+      preEnding = cleanedEnd.slice(prefix.length + 1).trim();
+    } else if (cleanedEnd.startsWith(prefix + ' -')) {
+      preEnding = cleanedEnd.slice(prefix.length + 2).trim();
+    }
+  }
+
+  let morphStem = stem;
+  let morphEnding = preEnding;
+
+  switch (slotId) {
+    case 'neg_an':
+      if (predId === 'ikda' || predId === 'mandeulda' || predId === 'geotda' || predId === 'nolda') {
+        morphStem = rest.slice(0, -2); // 읽, 만들, 걸, 놀
+        morphEnding = rest.slice(-2); // 어요 / 아요
+      } else {
+        morphStem = rest.slice(0, -1); // 만나, 사, 배워, 써, 아파
+        morphEnding = '요';
+      }
+      break;
+    case 'neg_mot':
+      if (predId === 'apeuda') {
+        morphStem = '아프';
+        morphEnding = '지 않아요';
+      } else if (predId === 'ikda' || predId === 'mandeulda' || predId === 'geotda' || predId === 'nolda') {
+        morphStem = rest.slice(0, -2);
+        morphEnding = rest.slice(-2);
+      } else {
+        morphStem = rest.slice(0, -1);
+        morphEnding = '요';
+      }
+      break;
+    case 'dont':
+      morphStem = stem;
+      morphEnding = '지 마세요';
+      break;
+    case 'can': {
+      const parts = rest.split(' ');
+      morphStem = parts[0];
+      morphEnding = parts.slice(1).join(' ');
+      break;
+    }
+    case 'cant': {
+      const parts = rest.split(' ');
+      morphStem = parts[0];
+      morphEnding = parts.slice(1).join(' ');
+      break;
+    }
+    case 'try': {
+      const parts = rest.split(' ');
+      morphStem = parts[0];
+      morphEnding = parts.slice(1).join(' ');
+      break;
+    }
+    case 'must':
+      morphStem = rest.slice(0, -4);
+      morphEnding = rest.slice(-4); // '야 해요'
+      break;
+    case 'may':
+      morphStem = rest.slice(0, -4);
+      morphEnding = rest.slice(-4); // '도 돼요'
+      break;
+    case 'shall':
+      morphStem = rest.slice(0, -3);
+      morphEnding = rest.slice(-3); // '까요?'
+      break;
+    case 'context':
+      if (predId === 'apeuda') {
+        morphStem = '아픈';
+        morphEnding = '데요';
+      } else {
+        morphStem = rest.slice(0, -2);
+        morphEnding = '는데';
+      }
+      break;
+  }
+
+  return { prefix, preEnding, morphStem, morphEnding };
+}
+
 const Expression2VerbStage: React.FC<{
   predicate: Expression2PredicateSpec;
   audioEnabled: boolean;
 }> = ({ predicate, audioEnabled }) => {
+  const { expressionSlowListen, toggleExpressionSlowListen } = useShortsStudio();
+  const slowListenRef = useRef(expressionSlowListen);
+  slowListenRef.current = expressionSlowListen;
+
   const stepSfxRef = useRef<{ key: string | null; maxStep: number }>({
     key: null,
     maxStep: 0,
   });
 
+  const stageItems = predicate.items;
+
+  const stageIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    stageItems.forEach((it, idx) => map.set(it.key, idx));
+    return map;
+  }, [stageItems]);
+
   const tabGroups = useMemo<StageTabGroup<string>[]>(() => {
-    const items = predicate.items;
     return [
-      { prefixLabel: '부정·금지', keys: items.slice(0, 3).map((it) => it.key) },
-      { prefixLabel: '가능·의무', keys: items.slice(3, 7).map((it) => it.key) },
-      { prefixLabel: '허락·제안', keys: items.slice(7, 11).map((it) => it.key) },
+      { prefixLabel: '부정·금지', keys: stageItems.slice(0, 3).map((it) => it.key) },
+      { prefixLabel: '가능·의무', keys: stageItems.slice(3, 7).map((it) => it.key) },
+      { prefixLabel: '허락·제안', keys: stageItems.slice(7, 10).map((it) => it.key) },
     ];
-  }, [predicate]);
+  }, [stageItems]);
+
+  type CascadeStep = 'idle' | 'salute' | 'leapTop' | 'sliding' | 'bow';
+  const [showIntroCta, setShowIntroCta] = useState(true);
+  const [cascadeStep, setCascadeStep] = useState<CascadeStep>('idle');
+  const [cascadeBubbleIdx, setCascadeBubbleIdx] = useState<number>(-1);
+  const [waitingCascade, setWaitingCascade] = useState(false);
+  const waitingCascadeRef = useRef(false);
+  const onBeforeAutoplayRef = useRef<() => boolean>(() => false);
+
+  const cascadeRef = useRef<{
+    step: CascadeStep;
+    elapsed: number;
+    bubbleIdx: number;
+    startX: number;
+    startY: number;
+    fromX: number;
+    fromY: number;
+    toX: number;
+    toY: number;
+    touchTriggered: boolean;
+    touchBurstElapsed: number;
+    voiceDone: boolean;
+    saluteSfxStage: number;
+    queueGen: number;
+    lastStartIdx: number;
+    lastEndIdx: number;
+    queueComplete: boolean;
+    lastTs: number;
+    nextBreakId: number;
+    boardBreaks: { id: number; x: number; y: number; elapsed: number; scale: number; showTag: boolean }[];
+  }>({
+    step: 'idle',
+    elapsed: 0,
+    bubbleIdx: -1,
+    startX: 485,
+    startY: GROUND_Y - 52,
+    fromX: 485,
+    fromY: GROUND_Y - 52,
+    toX: 485,
+    toY: GROUND_Y - 52,
+    touchTriggered: false,
+    touchBurstElapsed: 0,
+    voiceDone: false,
+    saluteSfxStage: 0,
+    queueGen: 0,
+    lastStartIdx: -1,
+    lastEndIdx: -1,
+    queueComplete: false,
+    lastTs: performance.now(),
+    nextBreakId: 1,
+    boardBreaks: [],
+  });
 
   const {
     phase,
@@ -443,11 +511,14 @@ const Expression2VerbStage: React.FC<{
     handleItemClick,
   } = useJollamanStageEngine<Expression2Item, string>({
     seriesNum: 19,
-    seriesTitle: `17. J-표현맨 2 (${predicate.baseForm} 11종)`,
-    items: predicate.items,
+    seriesTitle: `17. J-표현맨 · 부정·가능 (${predicate.baseForm} ${stageItems.length}종)`,
+    items: stageItems,
     audioEnabled,
-    bgmTrack: 'memeShorts',
-    initialWalkX: 160,
+    bgmTrack: getBgmTrackForSeries('expressions2'),
+    deferAutoplayStart: waitingCascade,
+    onBeforeAutoplayStart: () => onBeforeAutoplayRef.current(),
+    speakRate: expressionSlowListen ? 0.76 : 1.04,
+    initialWalkX: 310,
     leftEdgeX: LEFT_EDGE_X,
     rightEdgeX: RIGHT_EDGE_X,
     actionSpotX: ACTION_SPOT_X,
@@ -499,25 +570,497 @@ const Expression2VerbStage: React.FC<{
       }
     },
     onAftermathStart: (item, audioOn) => {
-      if (audioOn && (item.slotId === 'dont' || item.slotId === 'neg_mot')) {
+      if (audioOn && (item.slotId === 'dont' || item.slotId === 'neg_mot' || item.slotId === 'cant')) {
         playCartoonSplat();
       }
     },
   });
 
+  const getBubbleY = useCallback(
+    (idx: number) => {
+      const count = Math.max(1, stageItems.length - 1);
+      const topY = shorts.shortsAspect ? 12 : -28;
+      const botY = shorts.shortsAspect ? 440 : 482;
+      return topY + (idx / count) * (botY - topY);
+    },
+    [stageItems.length, shorts.shortsAspect]
+  );
+
+  const getBubbleKickX = useCallback(
+    (idx: number) => {
+      const item = stageItems[idx] ?? stageItems[0];
+      const subText = getPredicate2ShortEn(predicate.id, item.slotId);
+      const w = getLeftBubbleWidth(item.skyLabel, subText);
+      const scaledRightEdge = 28 + (w - 14) * 1.12;
+      return scaledRightEdge + 46;
+    },
+    [stageItems, predicate.id]
+  );
+
+  const audioEnabledRef = useRef(audioEnabled);
+  audioEnabledRef.current = audioEnabled;
+  const pausedRef = useRef(Boolean(shorts.isPaused));
+  pausedRef.current = Boolean(shorts.isPaused);
+
+  const cancelCascade = useCallback(() => {
+    cascadeRef.current.queueGen += 1;
+    cascadeRef.current.lastStartIdx = -1;
+    cascadeRef.current.lastEndIdx = -1;
+    cascadeRef.current.queueComplete = false;
+    cascadeRef.current.saluteSfxStage = 0;
+    if (cascadeRef.current.step !== 'idle') {
+      cancelKoreanSpeech();
+      cascadeRef.current.step = 'idle';
+      cascadeRef.current.bubbleIdx = -1;
+      cascadeRef.current.boardBreaks = [];
+      setCascadeStep('idle');
+      setCascadeBubbleIdx(-1);
+    }
+  }, []);
+
+  const enterSlideVisual = useCallback(
+    (idx: number, fromX: number, fromY: number) => {
+      const c = cascadeRef.current;
+      const item = stageItems[idx];
+      if (!item) return;
+      c.step = 'sliding';
+      c.elapsed = 0;
+      c.bubbleIdx = idx;
+      c.fromX = fromX;
+      c.fromY = fromY;
+      c.toX = getBubbleKickX(idx);
+      c.toY = getBubbleY(idx);
+
+      c.boardBreaks.push({
+        id: c.nextBreakId++,
+        x: c.toX - 36,
+        y: c.toY,
+        elapsed: 0,
+        scale: idx === 0 ? 1.06 : 0.8,
+        showTag: idx === 0,
+      });
+
+      setCascadeStep('sliding');
+      setCascadeBubbleIdx(idx);
+
+      if (audioEnabledRef.current) {
+        if (idx === 0) {
+          playCartoonImpact();
+        }
+        playCutePop();
+      }
+    },
+    [stageItems, getBubbleKickX, getBubbleY]
+  );
+
+  const beginCascadeQueue = useCallback(() => {
+    const c = cascadeRef.current;
+    c.queueGen += 1;
+    const myGen = c.queueGen;
+    c.lastStartIdx = -1;
+    c.lastEndIdx = -1;
+    c.queueComplete = false;
+
+    const canSpeak = audioEnabledRef.current && isKoreanSpeechEnabled();
+    if (!canSpeak) {
+      c.queueComplete = true;
+      return;
+    }
+
+    const isSlow = slowListenRef.current;
+    speakKoreanQueue(
+      stageItems.map((it, idx) => ({
+        text: it.key,
+        rate: isSlow ? 0.90 : 1.46,
+        pitch: isSlow ? 1.02 : 1.06,
+        onStart: () => {
+          if (cascadeRef.current.queueGen === myGen) {
+            cascadeRef.current.lastStartIdx = Math.max(cascadeRef.current.lastStartIdx, idx);
+          }
+        },
+        onEnd: () => {
+          if (cascadeRef.current.queueGen === myGen) {
+            cascadeRef.current.lastEndIdx = Math.max(cascadeRef.current.lastEndIdx, idx);
+          }
+        },
+      })),
+      () => {
+        if (cascadeRef.current.queueGen === myGen) {
+          cascadeRef.current.queueComplete = true;
+        }
+      },
+      true
+    );
+  }, [stageItems]);
+
+  const startCascadeIntro = useCallback(() => {
+    if (cascadeRef.current.step !== 'idle') return;
+    cancelKoreanSpeech();
+    const canSpeak = audioEnabledRef.current && isKoreanSpeechEnabled();
+    if (audioEnabledRef.current) {
+      playCutePop();
+      playIrregularStepSfx('verbEnter');
+      if (bgmEnabled) {
+        startBgm(getBgmTrackForSeries('expressions2'));
+      }
+    }
+    const saluteX = Math.min(550, Math.max(380, anim.walkX));
+    const c = cascadeRef.current;
+    c.queueGen += 1;
+    c.lastStartIdx = -1;
+    c.lastEndIdx = -1;
+    c.queueComplete = false;
+    c.saluteSfxStage = 0;
+    c.step = 'salute';
+    c.elapsed = 0;
+    c.bubbleIdx = -1;
+    c.startX = saluteX;
+    c.startY = GROUND_Y - 52;
+    c.fromX = saluteX;
+    c.fromY = GROUND_Y - 52;
+    c.toX = saluteX;
+    c.toY = GROUND_Y - 52;
+    c.touchTriggered = true;
+    c.touchBurstElapsed = 0;
+    c.voiceDone = !canSpeak;
+    c.boardBreaks = [];
+    c.lastTs = performance.now();
+    if (canSpeak) {
+      const isSlow = slowListenRef.current;
+      speakKorean(
+        predicate.baseForm,
+        isSlow ? 0.88 : 1.32,
+        isSlow ? 1.02 : 1.06,
+        () => {
+          if (cascadeRef.current.step === 'salute') {
+            cascadeRef.current.voiceDone = true;
+          }
+        },
+        true
+      );
+    }
+    setShowIntroCta(false);
+    setCascadeStep('salute');
+    setCascadeBubbleIdx(-1);
+  }, [anim.walkX, bgmEnabled, predicate.baseForm]);
+
+  onBeforeAutoplayRef.current = () => {
+    cancelCascade();
+    resetToWalking();
+    waitingCascadeRef.current = true;
+    setWaitingCascade(true);
+    setShowIntroCta(false);
+    startCascadeIntro();
+    return true;
+  };
+
+  const handleSelectStageItem = useCallback(
+    (item: Expression2Item) => {
+      if (waitingCascadeRef.current) {
+        waitingCascadeRef.current = false;
+        setWaitingCascade(false);
+        shorts.stopFullAutoplay();
+      }
+      cancelCascade();
+      setShowIntroCta(false);
+      handleItemClick(item);
+    },
+    [cancelCascade, handleItemClick, shorts]
+  );
+
+  const handleResetStage = useCallback(() => {
+    cancelCascade();
+    if (waitingCascadeRef.current) {
+      waitingCascadeRef.current = false;
+      setWaitingCascade(false);
+    }
+    resetToWalking();
+    setShowIntroCta(true);
+  }, [cancelCascade, resetToWalking]);
+
+  useEffect(() => {
+    if (!shorts.autoplayActive && waitingCascadeRef.current) {
+      waitingCascadeRef.current = false;
+      setWaitingCascade(false);
+      cancelCascade();
+      setShowIntroCta(true);
+    }
+  }, [shorts.autoplayActive, cancelCascade]);
+
+  useEffect(() => {
+    if (phase === 'walking' && !shorts.autoplayActive && cascadeStep === 'idle' && !waitingCascade) {
+      setShowIntroCta(true);
+    }
+  }, [phase, shorts.autoplayActive, cascadeStep, waitingCascade]);
+
+  useEffect(() => {
+    if (cascadeStep === 'idle') return;
+
+    let rafId: number;
+    const c = cascadeRef.current;
+    c.lastTs = performance.now();
+
+    const stepLoop = (now: number) => {
+      const dt = Math.min((now - c.lastTs) / 1000, 0.05);
+      c.lastTs = now;
+
+      if (!pausedRef.current) {
+        c.elapsed += dt;
+        if (c.touchTriggered) {
+          c.touchBurstElapsed += dt;
+        }
+        if (c.boardBreaks.length > 0) {
+          c.boardBreaks = c.boardBreaks
+            .map((b) => ({ ...b, elapsed: b.elapsed + dt }))
+            .filter((b) => b.elapsed < 0.36);
+        }
+
+        if (c.step === 'salute') {
+          const isSlow = slowListenRef.current;
+          const saluteVisualDur = isSlow ? 1.72 : 1.48;
+          const saluteP = c.elapsed / saluteVisualDur;
+          if (audioEnabledRef.current) {
+            if (saluteP >= 0.14 && c.saluteSfxStage < 1) {
+              c.saluteSfxStage = 1;
+              playCutePop();
+            }
+            if (saluteP >= 0.42 && c.saluteSfxStage < 2) {
+              c.saluteSfxStage = 2;
+              playIrregularStepSfx('complete');
+            }
+          }
+          const baseSyllables = predicate.baseForm.replace(/[^가-힣a-zA-Z0-9]/g, '').length;
+          const saluteCap = isSlow
+            ? Math.max(3.6, baseSyllables * 0.65 + 1.8)
+            : Math.max(2.6, baseSyllables * 0.45 + 1.4);
+          if (
+            c.elapsed >= saluteVisualDur &&
+            (c.voiceDone || (c.elapsed >= saluteCap && (!isKoreanSpeechActive() || c.elapsed >= saluteCap + 1.8)))
+          ) {
+            c.step = 'leapTop';
+            c.elapsed = 0;
+            c.fromX = c.startX;
+            c.fromY = GROUND_Y - 52;
+            c.toX = getBubbleKickX(0);
+            c.toY = getBubbleY(0);
+            setCascadeStep('leapTop');
+            if (audioEnabledRef.current) {
+              playIrregularStepSfx('kickDa');
+            }
+            beginCascadeQueue();
+          }
+        } else if (c.step === 'leapTop') {
+          const leapDur = slowListenRef.current ? 0.14 : 0.09;
+          if (c.elapsed >= 0.05 && (c.elapsed >= leapDur || c.lastStartIdx >= 0)) {
+            enterSlideVisual(0, c.toX, c.toY);
+          }
+        } else if (c.step === 'sliding') {
+          const isSlow = slowListenRef.current;
+          const curIdx = c.bubbleIdx;
+          const nextIdx = curIdx + 1;
+          const curItem = stageItems[curIdx];
+          const syllables = (curItem?.key ?? '').replace(/[^가-힣a-zA-Z0-9]/g, '').length;
+          const canSpeak = audioEnabledRef.current && isKoreanSpeechEnabled();
+          const maxHold = isSlow
+            ? Math.max(4.5, syllables * 0.65 + 2.2)
+            : Math.max(3.2, syllables * 0.45 + 1.8);
+
+          if (nextIdx < stageItems.length) {
+            const readyNext = canSpeak
+              ? c.lastStartIdx >= nextIdx ||
+                (c.lastEndIdx >= curIdx && (c.elapsed >= (isSlow ? 0.35 : 0.22) || !isKoreanSpeechActive())) ||
+                c.elapsed >= maxHold
+              : c.elapsed >= (isSlow ? 0.56 : 0.26);
+            if (readyNext) {
+              enterSlideVisual(nextIdx, c.toX, c.toY);
+            }
+          } else {
+            const minLast = isSlow ? 0.24 : 0.16;
+            const readyBow = canSpeak
+              ? c.elapsed >= minLast &&
+                (c.queueComplete ||
+                  c.lastEndIdx >= curIdx ||
+                  (c.elapsed >= 1.1 && !isKoreanSpeechActive()) ||
+                  c.elapsed >= maxHold)
+              : c.elapsed >= (isSlow ? 0.58 : 0.30);
+            if (readyBow) {
+              c.step = 'bow';
+              c.elapsed = 0;
+              c.bubbleIdx = -1;
+              c.fromX = c.toX;
+              c.fromY = c.toY;
+              c.toX = 380;
+              c.toY = GROUND_Y - 52;
+              setCascadeStep('bow');
+              setCascadeBubbleIdx(-1);
+              if (audioEnabledRef.current) {
+                playSuccessChime();
+              }
+            }
+          }
+        } else if (c.step === 'bow') {
+          if (c.elapsed - dt < 0.18 && c.elapsed >= 0.18 && audioEnabledRef.current) {
+            playCartoonSplat();
+          }
+          const bowDur = waitingCascadeRef.current ? 0.78 : 1.15;
+          if (c.elapsed >= bowDur) {
+            c.step = 'idle';
+            c.bubbleIdx = -1;
+            c.boardBreaks = [];
+            anim.walkX = 380;
+            anim.walkDir = 1;
+            setCascadeStep('idle');
+            setCascadeBubbleIdx(-1);
+            if (waitingCascadeRef.current) {
+              waitingCascadeRef.current = false;
+              setWaitingCascade(false);
+            } else {
+              setShowIntroCta(true);
+            }
+            return;
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(stepLoop);
+    };
+
+    rafId = requestAnimationFrame(stepLoop);
+    return () => cancelAnimationFrame(rafId);
+  }, [
+    cascadeStep,
+    stageItems,
+    predicate.baseForm,
+    getBubbleKickX,
+    getBubbleY,
+    enterSlideVisual,
+    beginCascadeQueue,
+    anim,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      cancelKoreanSpeech();
+    };
+  }, []);
+
   const actionT = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
   const currentStep = getCurrentStep(phase, actionT);
 
+  const slotId = selectedItem.slotId;
+  const predId = predicate.id;
   const isKickingDash = phase === 'action' && actionT >= STEP_3_T && actionT < 0.52;
-  const isWalkingMotion = phase === 'walking' || phase === 'approaching';
-  const legSwing = isWalkingMotion ? Math.sin(walkCycle) * 18 : 0;
-  const armSwing = isWalkingMotion ? Math.sin(walkCycle + Math.PI) * 16 : 0;
-  const bounceY = isWalkingMotion ? Math.abs(Math.sin(walkCycle)) * 4 : 0;
+  const isActingSpecial =
+    phase !== 'walking' &&
+    actionT >= STEP_4_T &&
+    (slotId === 'neg_an' || slotId === 'dont' || slotId === 'can');
+  const isWalkTarget =
+    phase !== 'walking' &&
+    actionT >= 0.52 &&
+    !(phase === 'aftermath' && anim.aftermathT >= 0.35) &&
+    phase !== 'reveal' &&
+    slotId !== 'dont';
+
+  const isWalkingMotion =
+    phase === 'walking' || phase === 'approaching' || (isWalkTarget && !isActingSpecial);
+  const legSwing =
+    phase === 'walking' || phase === 'approaching'
+      ? Math.sin(walkCycle) * 18
+      : isWalkingMotion
+      ? Math.sin(anim.walkTime * 10.5) * 17
+      : 0;
+  const armSwing =
+    phase === 'walking' || phase === 'approaching'
+      ? Math.sin(walkCycle + Math.PI) * 16
+      : isWalkingMotion
+      ? -Math.sin(anim.walkTime * 10.5) * 16
+      : 0;
+  const bounceY =
+    phase === 'walking' || phase === 'approaching'
+      ? Math.abs(Math.sin(walkCycle)) * 4
+      : 0;
+
+  // Unrestricted ground stage acting travel (x: 320 -> 645)
+  const getStageTravelX = (t: number, aftermathProg: number): number => {
+    if (slotId === 'dont') return 585;
+    const walkStart = 340;
+    if (t < 0.52) return walkStart;
+    const p = Math.min(1, (t - 0.52) / 0.48);
+    if (slotId === 'shall') {
+      return walkStart + p * 270 + Math.min(1, aftermathProg / 0.3) * 20;
+    }
+    if (slotId === 'neg_mot' || slotId === 'cant') {
+      const bumpX = walkStart + p * 285;
+      const bounceBack = predId !== 'apeuda' && aftermathProg > 0 ? Math.sin(Math.min(1, aftermathProg) * Math.PI) * 24 : 0;
+      return bumpX - bounceBack;
+    }
+    return walkStart + p * 280 + Math.min(1, aftermathProg / 0.35) * 35;
+  };
+
+  // Morph metrics at MORPH_Y = 144 (transparent background, zero white rectangle)
+  const MORPH_Y = 144;
+  const morphCenterX = 560;
+  const isBlinkStep = phase === 'action' && actionT >= STEP_4_T && actionT < STEP_5_T;
+  const blinkOn = isBlinkStep ? Math.floor((actionT - STEP_4_T) * 28) % 2 === 0 : false;
+  const blinkPhase = isBlinkStep
+    ? (actionT - STEP_4_T) / (STEP_5_T - STEP_4_T)
+    : actionT >= STEP_5_T
+    ? 1
+    : 0;
+  const mergeP = isBlinkStep && blinkPhase >= 0.42 ? Math.min(1, (blinkPhase - 0.42) / 0.45) : 0;
+
+  const { prefix, preEnding, morphStem: rawMorphStem, morphEnding: rawMorphEnding } = parseExpr2MorphParts(
+    predId,
+    predicate.stem,
+    slotId,
+    selectedItem.key,
+    selectedItem.endingText
+  );
+
+  const stem = predicate.stem;
+  const preEndingNoSpaceLen = preEnding.replace(/\s+/g, '').length;
+  const prefixLen = prefix.length;
+  const totalUnitLen = Math.max(
+    2.4,
+    (prefixLen > 0 ? prefixLen + 0.35 : 0) + stem.length + preEndingNoSpaceLen * 0.9
+  );
+  const baseSize =
+    totalUnitLen <= 3.3
+      ? 122
+      : totalUnitLen <= 4.5
+      ? 100
+      : totalUnitLen <= 5.8
+      ? 80
+      : totalUnitLen <= 7.2
+      ? 66
+      : 54;
+  const unitW = baseSize * 0.88;
+  const prefixUnitSpan = prefixLen > 0 ? (prefixLen + 0.35) * unitW : 0;
+  const combinedW =
+    prefixUnitSpan + (stem.length + preEndingNoSpaceLen * 0.92) * unitW;
+  const leftEdgeX = morphCenterX - combinedW / 2;
+  const prefixTargetX = leftEdgeX + (prefixLen * unitW) / 2;
+  const stemX = leftEdgeX + prefixUnitSpan + (stem.length * unitW) / 2;
+  const daX = leftEdgeX + prefixUnitSpan + stem.length * unitW + unitW / 2;
+
+  const keyNoSpaceLen = selectedItem.key.replace(/\s+/g, '').length;
+  const finalSize =
+    keyNoSpaceLen <= 3
+      ? 124
+      : keyNoSpaceLen === 4
+      ? 104
+      : keyNoSpaceLen === 5
+      ? 86
+      : keyNoSpaceLen === 6
+      ? 72
+      : keyNoSpaceLen === 7
+      ? 62
+      : 54;
 
   let jollaX = anim.walkX;
   let jollaY = GROUND_Y - 52 - bounceY;
   let jollaRot = 0;
-  const jollaFacing = phase === 'walking' ? anim.walkDir : 1;
+  const jollaFacing: 1 | -1 = phase === 'walking' ? anim.walkDir : 1;
   let jollaFaceMode: JollamanFaceMode = 'happy';
 
   if (phase === 'action') {
@@ -533,44 +1076,97 @@ const Expression2VerbStage: React.FC<{
       jollaRot = -Math.sin(windP * Math.PI) * 10;
       jollaFaceMode = 'happy';
     } else if (isKickingDash) {
-      const daKickX = 430;
+      const daKickX = Math.max(410, Math.min(585, daX));
+      const kickArcH = 114;
+      const landX = slotId === 'dont' ? 585 : 340;
       if (t < 0.43) {
         const dash = (t - STEP_3_T) / (0.43 - STEP_3_T);
         jollaX = ACTION_SPOT_X + dash * (daKickX - ACTION_SPOT_X);
-        jollaY = GROUND_Y - 52 - Math.sin(dash * Math.PI) * 58;
+        jollaY = GROUND_Y - 52 - Math.sin(dash * Math.PI) * kickArcH;
         jollaRot = dash * 16;
       } else {
         const back = (t - 0.43) / (0.52 - 0.43);
-        jollaX = daKickX - back * (daKickX - ACTION_SPOT_X);
-        jollaY = GROUND_Y - 52 - Math.sin(back * Math.PI) * 30;
+        jollaX = daKickX + back * (landX - daKickX);
+        jollaY = GROUND_Y - 52 - Math.sin(back * Math.PI) * 44;
         jollaRot = (1 - back) * 12;
       }
       jollaFaceMode = 'panic';
-    } else if (t < STEP_5_T) {
-      jollaX = ACTION_SPOT_X;
-      jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 14)) * 9;
-      jollaFaceMode = 'happy';
     } else {
-      const celP = Math.min(1, (t - STEP_5_T) / (1 - STEP_5_T));
-      jollaX = ACTION_SPOT_X;
-      jollaY = GROUND_Y - 52 - Math.sin(celP * Math.PI) * 42;
-      jollaRot = Math.sin(celP * Math.PI * 2) * 8;
-      jollaFaceMode = 'happy';
+      jollaX = getStageTravelX(t, 0);
+      jollaY = isWalkingMotion
+        ? GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 10.5)) * 5
+        : GROUND_Y - 52;
+      jollaFaceMode =
+        (slotId === 'neg_mot' || slotId === 'cant') && predId !== 'apeuda' ? 'panic' : 'happy';
     }
   } else if (phase === 'aftermath' || phase === 'reveal') {
-    jollaX = ACTION_SPOT_X;
-    jollaY = GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 6)) * 10;
-    jollaFaceMode = 'happy';
+    const afterProgress = phase === 'aftermath' ? anim.aftermathT : 1;
+    jollaX = getStageTravelX(1, afterProgress);
+    jollaY =
+      slotId === 'neg_an' && predId === 'apeuda'
+        ? GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 8)) * 12
+        : GROUND_Y - 52;
+    jollaFaceMode =
+      (slotId === 'neg_mot' || slotId === 'cant') && predId !== 'apeuda' ? 'panic' : 'happy';
   }
 
-  const cameraFocusX =
-    phase === 'action' || phase === 'aftermath' ? Math.max(jollaX, 480) : jollaX;
-  const cameraViewBox = shorts.computeViewBox(cameraFocusX, jollaY);
+  const cState = cascadeRef.current;
+  const isCascadeActive = cascadeStep !== 'idle' && phase === 'walking';
+
+  let cascadeX = anim.walkX;
+  let cascadeY = GROUND_Y - 52;
+
+  if (isCascadeActive) {
+    if (cascadeStep === 'salute') {
+      cascadeX = cState.startX;
+      cascadeY = GROUND_Y - 52;
+    } else if (cascadeStep === 'leapTop') {
+      const dur = expressionSlowListen ? 0.14 : 0.09;
+      const p = Math.min(1, cState.elapsed / dur);
+      const eased = 1 - Math.pow(1 - p, 2);
+      cascadeX = cState.fromX + (cState.toX - cState.fromX) * eased;
+      cascadeY = cState.fromY + (cState.toY - cState.fromY) * eased - Math.sin(p * Math.PI) * 58;
+    } else if (cascadeStep === 'sliding') {
+      const slideP = Math.min(1, cState.elapsed / 0.07);
+      const eased = 1 - Math.pow(1 - slideP, 2);
+      cascadeX = cState.fromX + (cState.toX - cState.fromX) * eased;
+      cascadeY = cState.fromY + (cState.toY - cState.fromY) * eased;
+    } else if (cascadeStep === 'bow') {
+      const t = cState.elapsed;
+      if (t < 0.22) {
+        const p = t / 0.22;
+        cascadeX = cState.fromX + (380 - cState.fromX) * p;
+        cascadeY = cState.fromY + (GROUND_Y - 52 - cState.fromY) * p;
+      } else {
+        cascadeX = 380;
+        cascadeY = GROUND_Y - 52;
+      }
+    }
+  }
+
+  const cameraFocusX = isCascadeActive
+    ? cascadeStep === 'salute'
+      ? cState.startX
+      : cascadeStep === 'leapTop' || cascadeStep === 'sliding'
+      ? 265
+      : 380
+    : phase === 'walking' && showIntroCta && shorts.shortsAspect
+    ? 520
+    : phase === 'action' || phase === 'aftermath'
+    ? Math.max(jollaX, 540)
+    : jollaX;
+  const cameraFocusY = isCascadeActive ? cascadeY : jollaY;
+  const cameraViewBox = shorts.computeViewBox(cameraFocusX, cameraFocusY);
+
+  const activeCascadeItem =
+    isCascadeActive && cascadeStep === 'sliding' && cascadeBubbleIdx >= 0
+      ? stageItems[cascadeBubbleIdx] ?? null
+      : null;
 
   const stepHudTextMap: Record<1 | 2 | 3 | 4 | 5, string> = {
     1: `1단계: 기본형 '${predicate.baseForm}' 출발!`,
     2: `2단계: 생활 패턴 '${selectedItem.endingText}' 등장!`,
-    3: `3단계: '다' 떼어내고 '${selectedItem.key}' 변신!`,
+    3: `3단계: '다' 떼어내고 '${selectedItem.endingText}' 결합!`,
     4: `4단계: ${selectedItem.situationKo}`,
     5: `5단계 완성! "${selectedItem.exampleSentence}"`,
   };
@@ -581,8 +1177,6 @@ const Expression2VerbStage: React.FC<{
     `${selectedItem.ruleBadge} · ${selectedItem.exampleSentence}`
   );
 
-  const isBlinkStep = phase === 'action' && actionT >= STEP_4_T && actionT < STEP_5_T;
-  const blinkOn = isBlinkStep ? Math.floor((actionT - STEP_4_T) * 28) % 2 === 0 : false;
   const verbPopScale =
     phase === 'approaching'
       ? 0.55 + anim.objectAppear * 0.45
@@ -603,50 +1197,79 @@ const Expression2VerbStage: React.FC<{
       ? 1 + Math.sin(Math.min(1, (actionT - STEP_5_T) / 0.14) * Math.PI) * 0.15
       : 1;
 
-  const keyLen = selectedItem.key.length;
-  const resultFontSize = keyLen >= 8 ? 44 : keyLen >= 6 ? 52 : keyLen === 5 ? 64 : 76;
-  const stemFontSize = predicate.stem.length >= 2 ? 104 : 142;
+  const introCtaVisible =
+    phase === 'walking' && showIntroCta && !shorts.autoplayActive && !isCascadeActive;
 
-  const endLen = selectedItem.endingText.length;
-  const endBoxHalfW = endLen >= 9 ? 116 : endLen >= 6 ? 104 : endLen >= 4 ? 90 : 68;
+  const activeCascadeHint = isCascadeActive
+    ? cascadeStep === 'salute'
+      ? `🦸 빨간 망토 장착! 슈퍼-${predicate.baseForm} 출동!!`
+      : cascadeStep === 'leapTop'
+      ? `💨 음속 비행 상승! "${predicate.baseForm}!"`
+      : cascadeStep === 'sliding' && activeCascadeItem
+      ? `💥 슈퍼맨 음속 돌파! ${predicate.baseForm} → "${activeCascadeItem.key}!"`
+      : `🦸 쿵! 크레이터 착지 성공! '${predicate.baseForm}' ${stageItems.length}종 마스터!`
+    : `Tap '${predicate.baseForm} (${predicate.englishBase})' bubbles or the red button! · 왼쪽 말풍선이나 빨간 버튼을 눌러보세요!`;
+
+  const displayStem = isBlinkStep && mergeP >= 0.5 ? rawMorphStem : stem;
+  const displayEnding = isBlinkStep && mergeP >= 0.5 ? rawMorphEnding : preEnding;
+  const endVisualUnits = Math.max(1, displayEnding.replace(/\s+/g, '').length * 0.92);
+  const endHalfSpan = ((endVisualUnits - 1) * baseSize * 0.84) / 2;
+  const endTargetCenterX =
+    daX + (endVisualUnits <= 1.2 ? 0 : (endVisualUnits - 1) * unitW * 0.45);
+  const endStartCenterX = Math.max(765, endTargetCenterX + 125);
+  const endCurX =
+    endStartCenterX -
+    (endStartCenterX - endTargetCenterX) * Math.min(1, endingEnterP * 0.72 + attachP * 0.28);
+  const endCurY =
+    MORPH_Y - Math.sin(endingEnterP * Math.PI) * 20 * (actionT < STEP_3_T ? 1 : 0);
+
+  const prefixCurX = prefixTargetX - (1 - endingEnterP) * 140;
 
   return (
     <JollamanStageShell
       icon={predicate.emoji}
-      title={`17. J-표현맨 2 · ${predicate.baseForm} (생활 표현)`}
+      title={`17. J-표현맨 · 부정·가능 · ${predicate.baseForm} — ${predicate.englishBase}`}
       accentButtonClass="bg-rose-600 hover:bg-rose-700"
       stageBgClass="bg-rose-50"
-      ariaLabel={`J-man ${predicate.baseForm} 11종 생활 표현 시뮬레이션 무대`}
+      ariaLabel={`J-man ${predicate.baseForm} ${stageItems.length}종 생활 표현 시뮬레이션 무대`}
       cameraViewBox={cameraViewBox}
       phase={phase}
       walkTime={anim.walkTime}
       shorts={shorts}
       bgmConfig={{
-        track: 'memeShorts',
+        track: getBgmTrackForSeries('expressions2'),
         enabled: bgmEnabled,
         audioEnabled,
         onToggle: () => setBgmEnabled((v) => !v),
         activeClass: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
-        activeLabel: '🎵 표현2 BGM 켜짐',
-        title: '배경음악 켜기/끄기',
+        activeLabel: BGM_TRACK_LABELS[getBgmTrackForSeries('expressions2')].badge,
+        title: BGM_TRACK_LABELS[getBgmTrackForSeries('expressions2')].title,
       }}
-      items={predicate.items}
+      slowListenControl={{
+        enabled: expressionSlowListen,
+        onToggle: toggleExpressionSlowListen,
+        label: '느리게',
+        title: expressionSlowListen
+          ? '느리게 듣기 켜짐 (누르면 기본 빠르기로)'
+          : '느리게 듣기 (천천히 또박또박 듣기)',
+      }}
+      items={stageItems}
       selectedItem={selectedItem}
       learnedKeys={learnedKeys}
       getKey={(item) => item.key}
-      getSkyX={(item) => item.skyX}
-      getSkyY={(item) => item.skyY}
+      getSkyX={() => 28}
+      getSkyY={(item) => getBubbleY(stageIndexMap.get(item.key) ?? 0)}
       getColor={(item) => item.color}
-      skyTokenStyle="pill"
-      pillWidth={146}
-      pillHeight={38}
+      skyTokenStyle="leftBubble"
       getTokenText={(item) => item.skyLabel}
+      getTokenSubText={(item) => getPredicate2ShortEn(predicate.id, item.slotId)}
+      highlightedKey={activeCascadeItem?.key ?? null}
       getTabLabel={(item) => item.tabLabel}
       tabGroups={tabGroups}
-      onSelectItem={handleItemClick}
-      onResetToWalking={resetToWalking}
+      onSelectItem={handleSelectStageItem}
+      onResetToWalking={handleResetStage}
       captionBarWidth={660}
-      walkingHint={`하늘의 '${predicate.baseForm}' 생활 표현 11종 (안·못·금지·가능·의무·허락·제안)을 눌러보세요!`}
+      walkingHint={activeCascadeHint}
       activeCaption={
         phase === 'action' || phase === 'approaching'
           ? `${selectedItem.ruleBadge} · ${stepHudTextMap[currentStep]}`
@@ -669,164 +1292,377 @@ const Expression2VerbStage: React.FC<{
           </>
         ),
         headlineCharLen: selectedItem.key.length + predicate.baseForm.length + 3,
-        meaning: tWordMeaning(
-          19,
-          selectedItem.key,
-          `${selectedItem.englishMeaning} · "${selectedItem.exampleSentence}"`
-        ),
+        meaning: tWordMeaning(19, selectedItem.key, selectedItem.englishMeaning),
         romanization: romanizeKorean(selectedItem.pronunciation),
-        cornerIcon: getSeriesCornerIcon(19, selectedItem.slotId, anim.walkTime),
+        cornerIcon: getPredicate2CornerIcon(predicate, selectedItem.slotId, anim.walkTime),
       }}
       backdropSlot={
         <Expression2Backdrop
-          group={phase === 'walking' ? 'negative' : selectedItem.group}
+          group={
+            isCascadeActive && activeCascadeItem
+              ? activeCascadeItem.group
+              : phase === 'walking'
+              ? 'negative'
+              : selectedItem.group
+          }
           walkTime={anim.walkTime}
           scrollOffset={anim.worldScrollX}
         />
       }
+      foregroundOverlaySlot={
+        introCtaVisible ? (
+          <IntroClickableButtonSvg
+            baseForm={predicate.baseForm}
+            englishBase={predicate.englishBase}
+            themeColor={predicate.themeColor}
+            walkTime={anim.walkTime}
+            onTrigger={startCascadeIntro}
+            itemCount={stageItems.length}
+            durationSecLabel="4초"
+          />
+        ) : undefined
+      }
     >
+      {/* Active expression stage rendered strictly back-to-front: Props -> Break -> Characters -> Raised Transparent Morph Text */}
       {phase !== 'walking' && (
         <g opacity={phase === 'approaching' ? Math.min(1, anim.objectAppear * 1.25) : 1}>
-          <StepProgressHudSvg
-            step={currentStep}
-            stepText={stepHudTextMap[currentStep]}
-            accentColor={selectedItem.color}
-            centerX={490}
-            y={136}
-          />
-
-          {/* Left/Center Expression Morph Board (x: 320..595) */}
-          {currentStep < 5 ? (
-            <g transform={`translate(450, 260) scale(${verbPopScale}) translate(-450, -260)`}>
-              {/* Predicate Stem */}
-              <g transform={`translate(${predicate.stem.length >= 2 ? 344 : 360}, 260)`}>
-                <GiantHangulSvg text={predicate.stem} size={stemFontSize} fill="#1E293B" />
-              </g>
-
-              {/* '-다' kicked away at Step 3 */}
-              {kickP < 0.96 && (
-                <g
-                  transform={`translate(${465 + kickP * 380}, ${
-                    260 - kickP * 220 + kickP * kickP * 85
-                  }) rotate(${kickP * 680})`}
-                  opacity={1 - kickP}
-                >
-                  <GiantHangulSvg text="다" size={142} fill="#64748B" />
-                </g>
-              )}
-
-              {/* Flying expression pattern card */}
-              {actionT >= STEP_2_T && (
-                <g
-                  transform={`translate(${600 - endingEnterP * 90 - attachP * 35}, ${
-                    260 - Math.sin(endingEnterP * Math.PI) * 24 * (actionT < STEP_3_T ? 1 : 0)
-                  }) scale(${0.7 + endingEnterP * 0.3})`}
-                >
-                  {isBlinkStep && (
-                    <BlinkHighlightRingSvg
-                      blinkOn={blinkOn}
-                      color={selectedItem.color}
-                      rx={endBoxHalfW - 2}
-                      ry={46}
-                    />
-                  )}
-                  <rect
-                    x={-endBoxHalfW}
-                    y="-36"
-                    width={endBoxHalfW * 2}
-                    height="72"
-                    rx="18"
-                    fill="#FFFFFF"
-                    stroke={selectedItem.color}
-                    strokeWidth="4.5"
-                  />
-                  <text
-                    x="0"
-                    y="10"
-                    textAnchor="middle"
-                    fontSize={endLen >= 9 ? 22 : endLen >= 6 ? 26 : endLen >= 4 ? 30 : 38}
-                    fontWeight="900"
-                    fill={selectedItem.color}
-                  >
-                    {selectedItem.endingText}
-                  </text>
-                </g>
-              )}
-            </g>
-          ) : (
-            <g>
-              <g transform="translate(465, 250)">
-                <SparkleBurstSvg color={selectedItem.color} progress={anim.aftermathT} />
-              </g>
-              <g transform={`translate(465, 245) scale(${completePop}) translate(-465, -245)`}>
-                <rect
-                  x="260"
-                  y="185"
-                  width="410"
-                  height="112"
-                  rx="22"
-                  fill="#FFFFFF"
-                  stroke={selectedItem.color}
-                  strokeWidth="5"
-                />
-                <text
-                  x="465"
-                  y="244"
-                  textAnchor="middle"
-                  fontSize={resultFontSize}
-                  fontWeight="900"
-                  fill={selectedItem.color}
-                >
-                  {selectedItem.key}
-                </text>
-                <text
-                  x="465"
-                  y="282"
-                  textAnchor="middle"
-                  fontSize="16"
-                  fontWeight="900"
-                  fill="#0F172A"
-                >
-                  “{selectedItem.exampleSentence}”
-                </text>
-              </g>
-            </g>
-          )}
-
-          {/* Right Situational Drama Visual Scene (Steps 2~5) */}
-          {actionT >= STEP_2_T && (
+          {/* 1. Meaning-matched situational prop behind text (hidden on reveal card so icons never double up) */}
+          {actionT >= STEP_2_T && phase !== 'reveal' && (
             <g opacity={Math.min(1, (actionT - STEP_2_T) / 0.16)}>
-              <Expression2SituationPropSvg
+              <Predicate2SituationPropSvg
                 item={selectedItem}
                 predicate={predicate}
                 walkTime={anim.walkTime}
                 actionT={actionT}
+                aftermathT={phase === 'aftermath' ? anim.aftermathT : 0}
                 isComplete={currentStep === 5}
               />
             </g>
           )}
+
+          {/* 2. Brief pine board break ('송판격파') when kicking '다' at Step 3 (aligned to MORPH_Y = 144) */}
+          {kickP > 0.02 && kickP < 0.85 && (
+            <g transform={`translate(${daX}, ${MORPH_Y})`} className="pointer-events-none">
+              <TaekwondoBoardBreakSvg
+                progress={(kickP - 0.02) / 0.83}
+                scale={0.92}
+                direction="right"
+                showTag={true}
+              />
+            </g>
+          )}
+
+          {/* 3. Full-stage character acting across open ground stage */}
+          {(() => {
+            if (phase === 'reveal') return null;
+            if (isActingSpecial) {
+              return (
+                <g transform={`translate(${jollaX}, ${jollaY})`} onClick={toggleJollaPause} className="cursor-pointer">
+                  <rect x="-48" y="-76" width="96" height="132" fill="transparent" />
+                  {slotId === 'neg_an' && predId !== 'apeuda' && (
+                    <RefuseCrossArmsJollamanSvg walkTime={anim.walkTime} callout="안 해요! ❌" />
+                  )}
+                  {slotId === 'neg_an' && predId === 'apeuda' && (
+                    <PowerFlexJollamanSvg walkTime={anim.walkTime} callout="안 아파! 💪" />
+                  )}
+                  {slotId === 'dont' && (
+                    <WarningGuardJollamanSvg
+                      walkTime={anim.walkTime}
+                      phrase={predId === 'apeuda' ? '아프지 마세요! 💝' : '하지 마세요! 🛑'}
+                      isCareMode={predId === 'apeuda'}
+                    />
+                  )}
+                  {slotId === 'can' && (
+                    <PowerFlexJollamanSvg
+                      walkTime={anim.walkTime}
+                      callout={predId === 'apeuda' ? '무리 주의! ⚠️' : '할 수 있어요! 💪'}
+                      cautious={predId === 'apeuda'}
+                    />
+                  )}
+                </g>
+              );
+            }
+
+            return (
+              <g
+                transform={`translate(${jollaX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${jollaFacing}, 1)`}
+                onClick={toggleJollaPause}
+                className="cursor-pointer"
+              >
+                <rect x="-48" y="-76" width="96" height="132" fill="transparent" />
+                {jollaRot === 0 && jollaY < GROUND_Y && (
+                  <ellipse cx="0" cy={52 + bounceY} rx="18" ry="5" fill="#1E293B" opacity="0.22" />
+                )}
+                <JollamanCharacterSvg
+                  faceMode={jollaFaceMode}
+                  isWalking={isWalkingMotion}
+                  legSwing={legSwing}
+                  armSwing={armSwing}
+                  walkTime={anim.walkTime}
+                  activeChar={predicate.stem.slice(0, 1)}
+                />
+                {slotId === 'neg_mot' && actionT >= STEP_4_T && predId !== 'apeuda' && (
+                  <g transform="translate(0, -68)">
+                    <rect x="-48" y="-12" width="96" height="22" rx="11" fill="#FFF7ED" stroke="#EA580C" strokeWidth="2.2" />
+                    <text x="0" y="3" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#C2410C">
+                      어쩔 수 없어! 🚫
+                    </text>
+                  </g>
+                )}
+                {slotId === 'cant' && actionT >= STEP_4_T && (
+                  <g transform="translate(0, -68)">
+                    <rect
+                      x="-48"
+                      y="-12"
+                      width="96"
+                      height="22"
+                      rx="11"
+                      fill={predId === 'apeuda' ? '#EEF2FF' : '#F8FAFC'}
+                      stroke={predId === 'apeuda' ? '#4F46E5' : '#475569'}
+                      strokeWidth="2.2"
+                    />
+                    <text
+                      x="0"
+                      y="3"
+                      textAnchor="middle"
+                      fontSize="11.5"
+                      fontWeight="900"
+                      fill={predId === 'apeuda' ? '#4338CA' : '#334155'}
+                    >
+                      {predId === 'apeuda' ? '절대 안 아파! 🛡️' : '수 없어요 🔒'}
+                    </text>
+                  </g>
+                )}
+                {slotId === 'may' && actionT >= STEP_4_T && (
+                  <g transform="translate(0, -68)">
+                    <rect x="-46" y="-12" width="92" height="22" rx="11" fill="#F0FDF4" stroke="#16A34A" strokeWidth="2.2" />
+                    <text x="0" y="3" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#15803D">
+                      괜찮아요! 🙆
+                    </text>
+                  </g>
+                )}
+              </g>
+            );
+          })()}
+
+          {/* 4. Raised Transparent Morph Board Letters & Top Step HUD leaving full ground floor open! */}
+          {currentStep === 5 ? (
+            <g>
+              <g transform={`translate(${morphCenterX}, ${MORPH_Y})`}>
+                <SparkleBurstSvg color={selectedItem.color} progress={anim.aftermathT} />
+              </g>
+              <g transform={`translate(${morphCenterX}, ${MORPH_Y}) scale(${completePop})`}>
+                <GiantHangulSvg
+                  text={selectedItem.key}
+                  size={finalSize}
+                  fill={selectedItem.color}
+                  stroke="#FFFFFF"
+                  strokeWidth={keyNoSpaceLen >= 6 ? 8 : 11}
+                />
+              </g>
+            </g>
+          ) : (
+            <g transform={`translate(${morphCenterX}, ${MORPH_Y}) scale(${verbPopScale}) translate(${-morphCenterX}, ${-MORPH_Y})`}>
+              {/* Optional Leading Modifier ('안', '못', '조금', '많이') entering from left at Step 2 */}
+              {prefix && actionT >= STEP_2_T && (
+                <g transform={`translate(${prefixCurX}, ${endCurY})`}>
+                  {isBlinkStep && (
+                    <BlinkHighlightRingSvg
+                      blinkOn={blinkOn}
+                      color={selectedItem.color}
+                      rx={Math.max(36, prefix.length * baseSize * 0.45)}
+                      ry={baseSize * 0.4}
+                    />
+                  )}
+                  <GiantHangulSvg
+                    text={prefix}
+                    size={baseSize}
+                    fill={isBlinkStep && blinkOn ? '#EA580C' : selectedItem.color}
+                    stroke={isBlinkStep && blinkOn ? '#FEF08A' : '#FFFFFF'}
+                    strokeWidth={baseSize >= 90 ? 10 : 8}
+                  />
+                </g>
+              )}
+
+              {/* Stem */}
+              {!isBlinkStep ? (
+                <g transform={`translate(${stemX}, ${MORPH_Y})`}>
+                  <GiantHangulSvg text={stem} size={baseSize} fill="#1E293B" />
+                </g>
+              ) : (
+                <g transform={`translate(${stemX}, ${MORPH_Y})`}>
+                  <BlinkHighlightRingSvg
+                    blinkOn={blinkOn}
+                    color={selectedItem.color}
+                    rx={Math.max(40, displayStem.length * baseSize * 0.42)}
+                    ry={baseSize * 0.4}
+                  />
+                  <GiantHangulSvg
+                    text={displayStem}
+                    size={baseSize}
+                    fill={blinkOn ? '#EA580C' : '#0F172A'}
+                    stroke={blinkOn ? '#FEF08A' : '#FFFFFF'}
+                    strokeWidth={baseSize >= 90 ? 10 : 8}
+                  />
+                </g>
+              )}
+
+              {/* '-다' kicked away at Step 3 */}
+              {kickP < 0.96 && (
+                <g
+                  transform={`translate(${daX + kickP * 380}, ${
+                    MORPH_Y - kickP * 170 + kickP * kickP * 75
+                  }) rotate(${kickP * 680})`}
+                  opacity={1 - kickP}
+                >
+                  <GiantHangulSvg text="다" size={baseSize} fill="#64748B" />
+                </g>
+              )}
+
+              {/* Transparent ending flying in from right & morphing cleanly at Step 4 */}
+              {actionT >= STEP_2_T && (
+                <g transform={`translate(${endCurX}, ${endCurY})`}>
+                  {isBlinkStep && (
+                    <BlinkHighlightRingSvg
+                      blinkOn={blinkOn}
+                      color={selectedItem.color}
+                      rx={Math.max(46, endHalfSpan + baseSize * 0.42)}
+                      ry={baseSize * 0.42}
+                    />
+                  )}
+                  <GiantHangulSvg
+                    text={displayEnding}
+                    size={baseSize}
+                    fill={isBlinkStep && blinkOn ? '#EA580C' : '#0F172A'}
+                    stroke={isBlinkStep && blinkOn ? '#FEF08A' : '#FFFFFF'}
+                    strokeWidth={baseSize >= 90 ? 10 : 8}
+                  />
+                </g>
+              )}
+            </g>
+          )}
+
+          <StepProgressHudSvg
+            step={currentStep}
+            stepText={stepHudTextMap[currentStep]}
+            accentColor={selectedItem.color}
+            centerX={590}
+            y={28}
+          />
         </g>
       )}
 
-      {/* J-man Character */}
-      <g
-        transform={`translate(${jollaX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${jollaFacing}, 1)`}
-        onClick={toggleJollaPause}
-        className="cursor-pointer"
-      >
-        <rect x="-48" y="-76" width="96" height="132" fill="transparent" />
-        {jollaRot === 0 && jollaY < GROUND_Y && (
-          <ellipse cx="0" cy={52 + bounceY} rx="18" ry="5" fill="#1E293B" opacity="0.22" />
-        )}
-        <JollamanCharacterSvg
-          faceMode={jollaFaceMode}
-          isWalking={isWalkingMotion}
-          legSwing={legSwing}
-          armSwing={armSwing}
-          walkTime={anim.walkTime}
-          activeChar={predicate.stem.slice(0, 1)}
-        />
-      </g>
+      {/* Golden Hero Spark Burst when starting the Proud Salute */}
+      {isCascadeActive && cState.touchTriggered && cState.touchBurstElapsed < 0.55 && (
+        <g transform={`translate(${cState.startX}, ${GROUND_Y - 70})`} className="pointer-events-none">
+          <SparkleBurstSvg
+            color={predicate.themeColor}
+            progress={Math.min(1, cState.touchBurstElapsed / 0.5)}
+          />
+        </g>
+      )}
+
+      {/* Superman Sonic Boom Pop Bursts during Intro Cascade */}
+      {isCascadeActive &&
+        cState.boardBreaks.map((brk) => (
+          <g key={brk.id} transform={`translate(${brk.x}, ${brk.y})`}>
+            <SonicBoomPopSvg
+              progress={brk.elapsed / 0.36}
+              scale={brk.scale}
+              showTag={brk.showTag}
+            />
+          </g>
+        ))}
+
+      {/* J-man Character (Superman Takeoff -> Cape Flight -> Crater Crash Bow OR Normal Walking) */}
+      {isCascadeActive ? (
+        <g
+          transform={`translate(${cascadeX}, ${cascadeY})`}
+          onClick={toggleJollaPause}
+          className="cursor-pointer"
+        >
+          {cascadeStep === 'salute' && (
+            <JollamanSupermanTakeoffSvg
+              walkTime={anim.walkTime}
+              progress={Math.min(1, cState.elapsed / (expressionSlowListen ? 1.72 : 1.48))}
+              baseForm={predicate.baseForm}
+              accentColor={predicate.themeColor}
+            />
+          )}
+          {(cascadeStep === 'leapTop' || cascadeStep === 'sliding') && (
+            <JollamanSupermanFlightSvg
+              walkTime={anim.walkTime}
+              showHitSpark={cascadeStep === 'sliding' && cState.elapsed < 0.16}
+              accentColor={activeCascadeItem?.color ?? predicate.themeColor}
+            />
+          )}
+          {cascadeStep === 'bow' && (
+            <JollamanSupermanCrashBowSvg
+              elapsed={Math.max(0, cState.elapsed - 0.22)}
+              accentColor={predicate.themeColor}
+            />
+          )}
+        </g>
+      ) : phase === 'walking' ? (
+        <g
+          transform={`translate(${jollaX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${jollaFacing}, 1)`}
+          onClick={toggleJollaPause}
+          className="cursor-pointer"
+        >
+          <rect x="-48" y="-76" width="96" height="132" fill="transparent" />
+          {jollaRot === 0 && jollaY < GROUND_Y && (
+            <ellipse cx="0" cy={52 + bounceY} rx="18" ry="5" fill="#1E293B" opacity="0.22" />
+          )}
+          <JollamanCharacterSvg
+            faceMode={jollaFaceMode}
+            isWalking={isWalkingMotion}
+            legSwing={legSwing}
+            armSwing={armSwing}
+            walkTime={anim.walkTime}
+            activeChar={predicate.stem.slice(0, 1)}
+            clarkGlasses={true}
+          />
+        </g>
+      ) : null}
+
+      {/* Live Rapid-Read Shout Banner rendered last so text is always in front of graphics */}
+      {isCascadeActive && cascadeStep === 'sliding' && activeCascadeItem && (
+        <g transform="translate(575, 195)" className="pointer-events-none">
+          <rect
+            x="-160"
+            y="-44"
+            width="320"
+            height="88"
+            rx="24"
+            fill="#FFFFFF"
+            fillOpacity="0.95"
+            stroke={activeCascadeItem.color}
+            strokeWidth="4.5"
+          />
+          <text
+            x="0"
+            y="-18"
+            textAnchor="middle"
+            fontSize="13.5"
+            fontWeight="900"
+            fill="#64748B"
+          >
+            {`${predicate.baseForm} → ${activeCascadeItem.ruleBadge}`}
+          </text>
+          <text
+            x="0"
+            y="24"
+            textAnchor="middle"
+            fontSize={
+              activeCascadeItem.key.length >= 8 ? 24 : activeCascadeItem.key.length >= 6 ? 29 : 36
+            }
+            fontWeight="900"
+            fill={activeCascadeItem.color}
+          >
+            {activeCascadeItem.key}
+          </text>
+        </g>
+      )}
     </JollamanStageShell>
   );
 };
@@ -837,7 +1673,8 @@ export const JollamanExpression2Simulation: React.FC<JollamanExpression2Simulati
   const [activeVerbId, setActiveVerbId] = useState<Expression2PredicateId>(
     DEFAULT_EXPRESSION2_PREDICATE.id
   );
-  const { cleanRecordMode, simpleWhiteShorts, studioOpen } = useShortsStudio();
+  const [verbResetTick, setVerbResetTick] = useState(0);
+  const { cleanRecordMode, simpleWhiteShorts, studioOpen, stopAutoplay } = useShortsStudio();
 
   const activePredicate = useMemo(() => getExpression2PredicateById(activeVerbId), [activeVerbId]);
   const showVerbBar = !cleanRecordMode && !(simpleWhiteShorts && studioOpen);
@@ -859,8 +1696,10 @@ export const JollamanExpression2Simulation: React.FC<JollamanExpression2Simulati
                   type="button"
                   onClick={() => {
                     cancelKoreanSpeech();
+                    stopAutoplay();
                     playCutePop();
                     setActiveVerbId(pred.id);
+                    setVerbResetTick((k) => k + 1);
                   }}
                   style={
                     isSelected
@@ -891,13 +1730,15 @@ export const JollamanExpression2Simulation: React.FC<JollamanExpression2Simulati
             >
               {activePredicate.posBadge}
             </span>
-            <span>{activePredicate.ruleHint}</span>
+            <span>
+              {activePredicate.ruleHint} · {activePredicate.englishBase}
+            </span>
           </div>
         </div>
       )}
 
       <Expression2VerbStage
-        key={activePredicate.id}
+        key={`${activePredicate.id}-${verbResetTick}`}
         predicate={activePredicate}
         audioEnabled={audioEnabled}
       />

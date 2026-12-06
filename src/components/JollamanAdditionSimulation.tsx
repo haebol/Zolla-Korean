@@ -1,8 +1,10 @@
 import React from 'react';
 import {
+  BGM_TRACK_LABELS,
   playCartoonImpact,
   playAdditionSfx,
 } from '../utils/audio';
+import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { useJollamanStageEngine } from '../hooks/useJollamanStageEngine';
 import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
@@ -142,10 +144,10 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
     handleItemClick,
   } = useJollamanStageEngine<AdditionItem, AdditionKey>({
     seriesNum: 11,
-    seriesTitle: '10. J-발음맨 3 (사잇소리·ㄴ첨가)',
+    seriesTitle: '10. J-발음맨 (사잇소리·ㄴ첨가)',
     items: ADDITION_ITEMS,
     audioEnabled,
-    bgmTrack: 'retro2d',
+    bgmTrack: getBgmTrackForSeries('addition'),
     initialWalkX: 180,
     leftEdgeX: LEFT_EDGE_X,
     rightEdgeX: RIGHT_EDGE_X,
@@ -334,7 +336,7 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
   return (
     <JollamanStageShell
       icon="🧲"
-      title="10. J-발음맨 3 (사잇소리·ㄴ첨가)"
+      title="10. J-발음맨 (사잇소리·ㄴ첨가)"
       accentButtonClass="bg-rose-600 hover:bg-rose-700"
       stageBgClass="bg-rose-50"
       ariaLabel="J-man 10 사잇소리·ㄴ첨가 2D 시뮬레이션 무대"
@@ -343,13 +345,13 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
       walkTime={anim.walkTime}
       shorts={shorts}
       bgmConfig={{
-        track: 'retro2d',
+        track: getBgmTrackForSeries('addition'),
         enabled: bgmEnabled,
         audioEnabled,
         onToggle: () => setBgmEnabled((v) => !v),
         activeClass: 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100',
-        activeLabel: '🎵 레트로 BGM 켜짐',
-        title: '아날로그 2D 레트로 게임 배경음악 켜기/끄기',
+        activeLabel: BGM_TRACK_LABELS[getBgmTrackForSeries('addition')].badge,
+        title: BGM_TRACK_LABELS[getBgmTrackForSeries('addition')].title,
       }}
       items={ADDITION_ITEMS}
       selectedItem={selectedItem}

@@ -266,6 +266,7 @@ const RULE_BADGE_EN: Record<string, string> = {
   '청유·약속': "Casual Let's / See you",
   '청유·파이팅': "Casual Let's Do It!",
   '형용사·감탄': 'Adjective Exclamation (-네요!)',
+  '형용사·부드러운 질문': 'Soft Question (-(으)ㄴ가요?)',
   '존댓말·배웅': 'Polite Honorific (-세요)',
   '존댓말·초대': 'Polite Welcome (-세요)',
   '존댓말·권유': 'Polite Offer (-세요)',
@@ -347,6 +348,50 @@ const RULE_BADGE_EN: Record<string, string> = {
   'ㄴ앞 ㄹ탈락!(노는데)': 'ㄹ-Drop Before ㄴ (노는데)',
   '자음 앞 ㄷ유지![건는데]': 'Keep ㄷ ([건는데])',
   '형용사(-ㄴ데요!)': 'Adjective Context (-ㄴ데요)',
+  // Series 20 / 22 (Unit 20 Guess, Time/Logic, Change/Compare across 9 predicates)
+  '추측(-는 것 같아요)': 'Guess (-는 것 같아요)',
+  '추측·ㅅ유지(-는 것 같아요)': 'Guess · Keep ㅅ (-는 것 같아요)',
+  '추측·비음화(-는 것 같아요)': 'Guess · Nasal (-는 것 같아요)',
+  '형용사 추측(-ㄴ 것 같아요)': 'Adjective Guess (-ㄴ 것 같아요)',
+  'ㅂ→우(-은 것 같아요)': 'ㅂ→우 Guess (-운 것 같아요)',
+  'ㄹ탈락 추측(-ㄴ 것 같아요)': 'ㄹ-Drop Guess (-ㄴ 것 같아요)',
+  '근거 추측(-나 봐요)': 'Evidence Guess (-나 봐요)',
+  '근거·ㅅ유지(-나 봐요)': 'Evidence · Keep ㅅ (-나 봐요)',
+  '근거·비음화(-나 봐요)': 'Evidence · Nasal (-나 봐요)',
+  '형용사 근거(-ㄴ가 봐요)': 'Adjective Evidence (-ㄴ가 봐요)',
+  'ㅂ→우(-은가 봐요)': 'ㅂ→우 Evidence (-운가 봐요)',
+  'ㄹ탈락 근거(-ㄴ가 봐요)': 'ㄹ-Drop Evidence (-ㄴ가 봐요)',
+  '가능성(-ㄹ지 몰라요)': 'Possibility (-ㄹ지 몰라요)',
+  '가능성(-을지 몰라요)': 'Possibility (-을지 몰라요)',
+  'ㅅ탈락(-을지 몰라요)': 'ㅅ-Drop Possibility (-을지 몰라요)',
+  'ㅂ→우(-을지 몰라요)': 'ㅂ→우 Possibility (-울지 몰라요)',
+  'ㄷ유지(-을지 몰라요)': 'Keep ㄷ Possibility (-을지 몰라요)',
+  '시간(-ㄹ 때)': 'When / Moment (-ㄹ 때)',
+  '시간(-을 때)': 'When / Moment (-을 때)',
+  'ㅅ탈락(-을 때)': 'ㅅ-Drop Time (-을 때)',
+  'ㅂ→우(-을 때)': 'ㅂ→우 Time (-울 때)',
+  'ㄷ유지(-을 때)': 'Keep ㄷ Time (-을 때)',
+  '명확 이유(-기 때문에)': 'Clear Reason (-기 때문에)',
+  '이유·ㅅ유지(-기 때문에)': 'Reason · Keep ㅅ (-기 때문에)',
+  'ㅂ유지(-기 때문에)': 'Keep ㅂ Reason (-기 때문에)',
+  '이유(-기 때문에)': 'Reason (-기 때문에)',
+  '추가(-기도 해요)': 'Also / Too (-기도 해요)',
+  '단독(-기만 해요)': 'Only (-기만 해요)',
+  '변화(-게 돼요)': 'Come To (-게 돼요)',
+  '변화(-어져요)': 'Become (-어져요)',
+  '르불규칙(-아져요)': '르-Irreg Become (-아져요)',
+  'ㅂ→워(-어져요)': 'ㅂ→워 Become (-워져요)',
+  '비례(-ㄹ수록)': 'The More (-ㄹ수록)',
+  '비례(-을수록)': 'The More (-을수록)',
+  'ㅅ탈락(-을수록)': 'ㅅ-Drop Scale (-을수록)',
+  'ㅂ→우(-을수록)': 'ㅂ→우 Scale (-울수록)',
+  'ㄷ유지(-을수록)': 'Keep ㄷ Scale (-을수록)',
+  '경향(-는 편이에요)': 'Tend To (-는 편이에요)',
+  '경향·ㅅ유지(-는 편이에요)': 'Tend · Keep ㅅ (-는 편이에요)',
+  '경향·비음화(-는 편이에요)': 'Tend · Nasal (-는 편이에요)',
+  '형용사 경향(-ㄴ 편이에요)': 'Adjective Tend (-ㄴ 편이에요)',
+  'ㅂ→우(-은 편이에요)': 'ㅂ→우 Tend (-운 편이에요)',
+  'ㄹ탈락 경향(-ㄴ 편이에요)': 'ㄹ-Drop Tend (-ㄴ 편이에요)',
   // Series 12 & 13: Korean Particles
   '주제 조사 은/는': 'Topic Particle (은/는)',
   '주격 조사 이/가': 'Subject Particle (이/가)',
@@ -517,9 +562,30 @@ export function buildViralHookCopy(
   }
   if (seriesNum === 19) {
     return {
-      tag: '🚦 생활 필수 표현 2',
+      tag: '🚦 부정·가능 표현',
       question: `표현 ‘${key}’, 언제 어떻게 말할까?`,
       enQuestion: `How & when do Koreans say "${key}"?! 🤔`,
+    };
+  }
+  if (seriesNum === 20) {
+    return {
+      tag: '🎭 요청·감정 표현',
+      question: `표현 ‘${key}’, 어떤 느낌과 상황에 쓸까?`,
+      enQuestion: `When & how do Koreans say "${key}"?! 🤔`,
+    };
+  }
+  if (seriesNum === 21) {
+    return {
+      tag: '🔗 연결표현',
+      question: `새 어미 ‘${key}’, 어떤 문장으로 이어질까?`,
+      enQuestion: `How does "${key}" connect or end a sentence?! ✨`,
+    };
+  }
+  if (seriesNum === 22) {
+    return {
+      tag: '🤖 추측·변화·비교',
+      question: `표현 ‘${key}’, 어떤 느낌과 변화일까?`,
+      enQuestion: `When & how do Koreans say "${key}"?! ⚡`,
     };
   }
   if (seriesNum === 12) {
@@ -688,15 +754,33 @@ export function buildIntroHookDefaults(
       };
     case 18:
       return {
-        title: '1 Verb 가다\n11 Real Expressions! 🎬',
-        titleKo: '가다 하나로 끝내는 한국어 11대 핵심 표현!',
+        title: '1 Verb 가다\n10 Real Expressions! 🎬',
+        titleKo: '가다 하나로 끝내는 한국어 10대 핵심 표현!',
         subtitle: 'Time · Mood · Logic! 🚀',
       };
     case 19:
       return {
-        title: '안 vs 못 & ㄷ·ㄹ Traps!\n11 Daily Expressions 🚦',
-        titleKo: '안·못·금지·가능·의무 생활 표현 11종 1초 컷!',
+        title: '안 vs 못 & ㄷ·ㄹ Traps!\n10 Daily Expressions 🚦',
+        titleKo: '안·못·금지·가능·의무 생활 표현 10종 1초 컷!',
         subtitle: 'Negative · Ability · Social! 💥',
+      };
+    case 20:
+      return {
+        title: '주세요·경험·감정까지!\n10 Real K-Expressions 🎭',
+        titleKo: '부탁·약속·경험·감탄·결심 회화 표현 10종 1초 컷!',
+        subtitle: 'Request · Time · Feeling! 🚀',
+      };
+    case 21:
+      return {
+        title: '-지만·-거든요·-기·-는/ㄴ·-게!\n10 Korean Sentence Connectors ✨',
+        titleKo: '연결표현 10종 동사·형용사 1초 컷!',
+        subtitle: 'Connect · End · Transform! 🔗',
+      };
+    case 22:
+      return {
+        title: '-것 같아요·-때·-게 돼요·-수록!\n10 Guess & Change Expressions 🤖',
+        titleKo: '추측·시간이유·변화비교 10종 동사·형용사 1초 컷!',
+        subtitle: 'Guess · Logic · Shift! ⚡',
       };
     case 99:
       return {
