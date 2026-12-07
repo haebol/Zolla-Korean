@@ -31,6 +31,8 @@ import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
 import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getVowelTip } from '../utils/seriesGrammarTips';
 
 export interface VowelWord {
   word: string;
@@ -565,7 +567,7 @@ export const JollamanVowelSimulation: React.FC<JollamanVowelSimulationProps> = (
   const happyReunionInHaunted =
     activeChar === 'ㅣ' && ((phase === 'action' && anim.actionT >= 0.72) || phase === 'aftermath' || phase === 'reveal');
 
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const seriesUi = t.series[2];
   const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
 
@@ -603,6 +605,18 @@ export const JollamanVowelSimulation: React.FC<JollamanVowelSimulationProps> = (
       captionBarWidth={540}
       walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedVowel.char} · ${selectedVowel.sound} · ${selectedVowel.triggerWord} (${vowelMeaning})`}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getVowelTip(
+            lang,
+            phase === 'walking',
+            selectedVowel.char,
+            selectedVowel.sound,
+            selectedVowel.triggerWord
+          )}
+        />
+      }
       revealAriaLabel={`${selectedVowel.char} ${selectedVowel.sound}, ${selectedVowel.triggerWord} 학습 화면`}
       revealGlyph={selectedVowel.char}
       revealHeadline={

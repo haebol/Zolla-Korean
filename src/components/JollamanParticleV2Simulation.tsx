@@ -30,6 +30,9 @@ import {
 } from '../hooks/useParticleTheaterEngine';
 import { ParticleTheaterShell } from './ParticleTheaterShell';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getParticleV2Tip } from '../utils/seriesGrammarTips';
 
 interface ParticleV2TheaterEpisode
   extends ParticleEpisode,
@@ -980,6 +983,7 @@ interface JollamanParticleV2SimulationProps {
 export const JollamanParticleV2Simulation: React.FC<JollamanParticleV2SimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const {
     episode,
     episodeIdx,
@@ -1099,6 +1103,19 @@ export const JollamanParticleV2Simulation: React.FC<JollamanParticleV2Simulation
         romanization: romanizeKorean(episode.completedSentence),
         cornerIcon: getSeriesCornerIcon(12, episode.id, walkTime),
       }}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getParticleV2Tip(lang, {
+            batchimChar: episode.breakdown.batchimChar,
+            correctParticle: episode.breakdown.correctParticle,
+            wrongParticle: episode.breakdown.wrongParticle,
+            targetWord: `${episode.breakdown.prefixChars.join('')}${episode.breakdown.targetWord}`,
+            completedSentence: episode.completedSentence,
+            englishCue: episode.englishMeaning,
+            beat,
+          })}
+        />
+      }
     >
       {/* 1. 선택 무대 (불필요한 말풍선/상자 없이 깔끔하게) */}
       {beat === 'decision' && (

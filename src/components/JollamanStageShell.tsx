@@ -112,6 +112,8 @@ interface JollamanStageShellProps<T, K extends string> {
   revealCardSlot?: React.ReactNode;
   flashcard?: JollamanFlashcardConfig;
   pcBottomRightTip?: React.ReactNode;
+  unifiedExternalCaptionBar?: boolean;
+  externalTipNode?: React.ReactNode;
   defsSlot?: React.ReactNode;
   backdropSlot: React.ReactNode;
   foregroundOverlaySlot?: React.ReactNode;
@@ -149,10 +151,16 @@ function estimateLeftBubbleTextWidth(text: string, fontSize: number): number {
   return units * fontSize;
 }
 
-export function getLeftBubbleWidth(text: string, subText?: string): number {
-  const mainW = estimateLeftBubbleTextWidth(text, 18);
-  const subW = subText ? estimateLeftBubbleTextWidth(subText, 11.5) + 10 : 0;
-  return Math.max(72, Math.round(mainW + subW + 14 + 16));
+export function getLeftBubbleWidth(text: string, subText?: string, compactShorts = false): number {
+  const mainFontSize = compactShorts ? 14.5 : 18;
+  const subFontSize = compactShorts ? 9.5 : 11.5;
+  const subPad = compactShorts ? 7 : 10;
+  const leftPad = compactShorts ? 10 : 14;
+  const rightPad = compactShorts ? 12 : 16;
+  const minW = compactShorts ? 58 : 72;
+  const mainW = estimateLeftBubbleTextWidth(text, mainFontSize);
+  const subW = subText ? estimateLeftBubbleTextWidth(subText, subFontSize) + subPad : 0;
+  return Math.max(minW, Math.round(mainW + subW + leftPad + rightPad));
 }
 
 function buildLeftSpeechBubblePath(w: number, h: number, leftPad: number): string {
@@ -224,6 +232,8 @@ export function JollamanStageShell<T, K extends string = string>({
   revealCardSlot,
   flashcard,
   pcBottomRightTip,
+  unifiedExternalCaptionBar = false,
+  externalTipNode,
   defsSlot,
   backdropSlot,
   foregroundOverlaySlot,
@@ -565,7 +575,7 @@ export function JollamanStageShell<T, K extends string = string>({
           )}
 
           {/* 1.6. Left-band click backdrop behind vertical bubbles so gaps remain clickable */}
-          {isLeftBubbleMode && !shorts.hideSkyTokens && !shorts.cleanRecordMode && (
+          {isLeftBubbleMode && !shorts.hideSkyTokens && !shorts.cleanRecordMode && !(shorts.shortsAspect && phase !== 'walking') && (
             <rect
               x="0"
               y="-60"
@@ -689,17 +699,22 @@ export function JollamanStageShell<T, K extends string = string>({
                 const tokenText = getTokenText(item);
 
                 if (skyTokenStyle === 'leftBubble') {
-                  const bubbleFontSize = 18;
-                  const leftPad = 14;
-                  const bubbleH = shorts.shortsAspect ? 34 : 38;
+                  if (shorts.shortsAspect && phase !== 'walking') return null;
+                  const compact = shorts.shortsAspect;
+                  const bubbleFontSize = compact ? 14.5 : 18;
+                  const subFontSize = compact ? 9.5 : 11.5;
+                  const leftPad = compact ? 10 : 14;
+                  const subGap = compact ? 5 : 7;
+                  const bubbleH = compact ? 31 : 38;
                   const subText = getTokenSubText?.(item);
-                  const dynamicBubbleW = getLeftBubbleWidth(tokenText, subText);
+                  const dynamicBubbleW = getLeftBubbleWidth(tokenText, subText, compact);
                   const mainTextW = estimateLeftBubbleTextWidth(tokenText, bubbleFontSize);
                   const bubblePath = buildLeftSpeechBubblePath(dynamicBubbleW, bubbleH, leftPad);
+                  const activeScale = isCurrent ? (compact ? 1.06 : 1.12) : 1;
                   return (
                     <g
                       key={k}
-                      transform={`translate(${getSkyX(item)}, ${floatY}) scale(${isCurrent ? 1.12 : 1})`}
+                      transform={`translate(${getSkyX(item)}, ${floatY}) scale(${activeScale})`}
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectItem(item);
@@ -723,7 +738,7 @@ export function JollamanStageShell<T, K extends string = string>({
                       />
                       <text
                         x="0"
-                        y="6"
+                        y={compact ? 5 : 6}
                         textAnchor="start"
                         fontSize={bubbleFontSize}
                         fontWeight="900"
@@ -733,10 +748,10 @@ export function JollamanStageShell<T, K extends string = string>({
                       </text>
                       {subText && (
                         <text
-                          x={mainTextW + 7}
-                          y="4.5"
+                          x={mainTextW + subGap}
+                          y={compact ? 3.8 : 4.5}
                           textAnchor="start"
-                          fontSize="11.5"
+                          fontSize={subFontSize}
                           fontWeight="800"
                           fill="#475569"
                         >
@@ -747,7 +762,7 @@ export function JollamanStageShell<T, K extends string = string>({
                         <circle
                           cx={dynamicBubbleW - leftPad - 3}
                           cy={-bubbleH / 2 + 4}
-                          r="5.2"
+                          r={compact ? 4.4 : 5.2}
                           fill="#10B981"
                           stroke="#FFFFFF"
                           strokeWidth="1.5"
@@ -1090,8 +1105,8 @@ export function JollamanStageShell<T, K extends string = string>({
             </g>
           )}
 
-          {/* 4. SVG 무대 하단 고정 통합 자막 바 (16:9 가로 무대 전용 — 9:16 쇼츠에서는 하단 자막 덱을 사용하므로 잘림 방지 위해 숨김) */}
-          {!shorts.shortsAspect && (() => {
+          {/* 4. SVG 무대 하단 고정 통합 자막 바 (16:9 가로 무대 전용 — unifiedExternalCaptionBar 사용 시 또는 9:16 쇼츠에서는 무대 내부 가림 방지를 위해 숨김) */}
+          {!unifiedExternalCaptionBar && !shorts.shortsAspect && (() => {
             const rawBarText = celebrationActive
               ? shorts.globalRomanization
                 ? '참 잘했어요! · Great Job!'
@@ -1266,13 +1281,20 @@ export function JollamanStageShell<T, K extends string = string>({
           );
         })())}
 
-        {/* PC 16:9 ONLY BOTTOM-RIGHT GRAMMAR TIP (Hidden in Shorts / Clean Record Mode) */}
-        {!shorts.shortsAspect && !shorts.cleanRecordMode && pcBottomRightTip && (
+        {/* PC 16:9 ONLY BOTTOM-RIGHT GRAMMAR TIP (Disabled when unifiedExternalCaptionBar is enabled) */}
+        {!unifiedExternalCaptionBar && !shorts.shortsAspect && !shorts.cleanRecordMode && pcBottomRightTip && (
           <div className="pointer-events-none absolute right-2 sm:right-3 bottom-1.5 sm:bottom-2 z-[25] max-w-[46%]">
             {pcBottomRightTip}
           </div>
         )}
       </JollamanStageFrame>
+
+      {/* UNIFIED EXTERNAL GRAMMAR TIP BOX (Row 1 removed; clean plain text only inside outer box) */}
+      {unifiedExternalCaptionBar && !shorts.shortsAspect && !shorts.cleanRecordMode && !learnerFullscreen && externalTipNode && (
+        <div className="mt-2 w-[min(100%,880px)] mx-auto bg-white border-2 border-[#141B29] px-3.5 py-2.5 text-left">
+          {externalTipNode}
+        </div>
+      )}
       </div>
     </div>
   );

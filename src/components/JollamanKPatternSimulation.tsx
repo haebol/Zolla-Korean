@@ -12,6 +12,9 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getKPatternTip } from '../utils/seriesGrammarTips';
 
 const SERIES15_MEANINGS: Record<KPatternKey, string> = {
   '과거 았/었': 'Ate · Went (Past)',
@@ -135,6 +138,7 @@ const KPatternStageInner: React.FC<{
   items: KPatternItem[];
   audioEnabled: boolean;
 }> = ({ part, items, audioEnabled }) => {
+  const { lang } = useI18n();
   const getSkyX = (item: KPatternItem): number => {
     const idx = items.indexOf(item);
     const n = items.length;
@@ -438,6 +442,17 @@ const KPatternStageInner: React.FC<{
       revealGlyphSize="medium"
       revealHeadline={<span>{selectedItem.resultDisplay}</span>}
       revealSubtitle={tRevealSubtitle(15, selectedItem.key, selectedItem.ruleBadge)}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getKPatternTip(
+            lang,
+            phase === 'walking',
+            selectedItem.key,
+            selectedItem.resultDisplay
+          )}
+        />
+      }
       flashcard={{
         glyph: selectedItem.revealGlyph,
         subLabel: selectedItem.ruleBadge,

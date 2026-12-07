@@ -135,7 +135,8 @@ export const ShortsStudioToolbar: React.FC<ShortsStudioToolbarProps> = ({ unitCo
     chantMeta,
   } = useShortsStudio();
 
-  const isFinalSyncedStage1 = activeMeta.seriesNum >= 1 && activeMeta.seriesNum <= 4;
+  const isVisualSyncedUnit =
+    (activeMeta.seriesNum >= 1 && activeMeta.seriesNum <= 11) || activeMeta.seriesNum === 17;
 
   const [openTab, setOpenTab] = useState<StudioTabId>(null);
   const [showMobileTools, setShowMobileTools] = useState(false);
@@ -806,19 +807,19 @@ export const ShortsStudioToolbar: React.FC<ShortsStudioToolbarProps> = ({ unitCo
               </button>
               <button
                 type="button"
-                disabled={isFinalSyncedStage1}
+                disabled={isVisualSyncedUnit}
                 onClick={() => {
-                  if (isFinalSyncedStage1) return;
+                  if (isVisualSyncedUnit) return;
                   playCutePop();
                   setComicBubbleEnabled(!comicBubbleEnabled);
                 }}
                 title={
-                  isFinalSyncedStage1
-                    ? '기본자음·모음·쌍자음·복합모음은 최종 본편 화면과 동기화되어 말풍선이 표시되지 않습니다'
+                  isVisualSyncedUnit
+                    ? '이 단원은 최종 본편 화면과 동기화되어 말풍선이 표시되지 않습니다'
                     : '장면 코믹 말풍선 ON/OFF'
                 }
                 className={`h-7 px-2 rounded-none border font-bold ${
-                  isFinalSyncedStage1
+                  isVisualSyncedUnit
                     ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
                     : comicBubbleEnabled
                     ? 'border-[#0F172A] bg-white text-[#0F172A] cursor-pointer'
@@ -1281,22 +1282,22 @@ export const ShortsStudioToolbar: React.FC<ShortsStudioToolbarProps> = ({ unitCo
 
             <button
               type="button"
-              disabled={isFinalSyncedStage1}
+              disabled={isVisualSyncedUnit}
               onClick={() => {
-                if (isFinalSyncedStage1) return;
+                if (isVisualSyncedUnit) return;
                 playCutePop();
                 setComicBubbleEnabled(!comicBubbleEnabled);
               }}
               className={`h-9 px-2.5 rounded-none border text-xs font-bold whitespace-nowrap shrink-0 ${
-                isFinalSyncedStage1
+                isVisualSyncedUnit
                   ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
                   : comicBubbleEnabled
                   ? 'border-[#0F172A] bg-white text-[#0F172A] cursor-pointer'
                   : 'border-slate-300 bg-slate-50 text-slate-400 cursor-pointer'
               }`}
               title={
-                isFinalSyncedStage1
-                  ? '기본자음·모음·쌍자음·복합모음은 최종 본편 화면과 동기화되어 말풍선이 표시되지 않습니다'
+                isVisualSyncedUnit
+                  ? '이 단원은 최종 본편 화면과 동기화되어 말풍선이 표시되지 않습니다'
                   : '장면 코믹 말풍선 ON/OFF'
               }
             >

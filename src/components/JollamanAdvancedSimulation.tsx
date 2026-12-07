@@ -30,6 +30,8 @@ import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
 import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getAdvancedTip } from '../utils/seriesGrammarTips';
 
 const SERIES3_MEANINGS: Record<Episode3CharKey, string> = {
   'ㄲ': 'Crow',
@@ -344,7 +346,7 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
     }
   }
 
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const seriesUi = t.series[3];
   const revealSubtitle = tRevealSubtitle(3, selectedItem.char, selectedItem.gagSummary);
   const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
@@ -383,6 +385,18 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
       captionBarWidth={540}
       walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedItem.char} · ${selectedItem.sound} · ${selectedItem.triggerWord}`}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getAdvancedTip(
+            lang,
+            phase === 'walking',
+            selectedItem.char,
+            selectedItem.sound,
+            selectedItem.triggerWord
+          )}
+        />
+      }
       revealAriaLabel={`${selectedItem.char} ${selectedItem.sound}, ${selectedItem.triggerWord} 학습 화면`}
       revealGlyph={selectedItem.char}
       revealHeadline={

@@ -49,6 +49,8 @@ import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
 import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getCompoundVowelTip } from '../utils/seriesGrammarTips';
 
 const SERIES4_MEANINGS: Record<CompoundVowelKey, string> = {
   'ㅐ': 'Frog',
@@ -629,7 +631,7 @@ export const JollamanCompoundVowelSimulation: React.FC<JollamanCompoundVowelSimu
     }
   }
 
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const seriesUi = t.series[4];
   const compoundMeaning = tWordMeaning(4, selectedVowel.char, SERIES4_MEANINGS[selectedVowel.char]);
 
@@ -667,6 +669,18 @@ export const JollamanCompoundVowelSimulation: React.FC<JollamanCompoundVowelSimu
       captionBarWidth={540}
       walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedVowel.char} · ${selectedVowel.sound} · ${selectedVowel.triggerWord} (${compoundMeaning})`}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getCompoundVowelTip(
+            lang,
+            phase === 'walking',
+            selectedVowel.char,
+            selectedVowel.sound,
+            selectedVowel.triggerWord
+          )}
+        />
+      }
       revealAriaLabel={`${selectedVowel.char} ${selectedVowel.sound}, ${selectedVowel.triggerWord} 학습 화면`}
       revealGlyph={selectedVowel.char}
       revealHeadline={

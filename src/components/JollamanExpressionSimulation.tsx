@@ -20,6 +20,9 @@ import { getLeftBubbleWidth, JollamanStageShell, StageTabGroup } from './Jollama
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { useShortsStudio } from '../context/ShortsStudioContext';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getExpressionTip } from '../utils/seriesGrammarTips';
 import {
   DEFAULT_EXPRESSION_PREDICATE,
   EXPRESSION_ITEMS,
@@ -220,6 +223,7 @@ export const IntroClickableButtonSvg: React.FC<{
   onTrigger: () => void;
   itemCount?: number;
   durationSecLabel?: string;
+  shortsAspect?: boolean;
 }> = ({
   baseForm,
   englishBase,
@@ -228,6 +232,7 @@ export const IntroClickableButtonSvg: React.FC<{
   onTrigger,
   itemCount = 10,
   durationSecLabel = '3초',
+  shortsAspect = false,
 }) => {
   const pulse = 1 + Math.sin(walkTime * 6.5) * 0.052;
   const tilt = Math.sin(walkTime * 4.2) * 1.6;
@@ -238,10 +243,13 @@ export const IntroClickableButtonSvg: React.FC<{
   const btnHalfW = btnW / 2;
   const titleFontSize = titleText.length >= 16 ? 20 : titleText.length >= 13 ? 22 : 24;
   const secShort = durationSecLabel.replace('초', 's');
+  const btnX = shortsAspect ? 332 : 565;
+  const btnY = shortsAspect ? 188 : 198;
+  const btnScale = shortsAspect ? pulse * 0.68 : pulse;
 
   return (
     <g
-      transform={`translate(565, 198) rotate(${tilt}) scale(${pulse})`}
+      transform={`translate(${btnX}, ${btnY}) rotate(${tilt}) scale(${btnScale})`}
       onClick={(e) => {
         e.stopPropagation();
         onTrigger();
@@ -761,9 +769,10 @@ const ExpressionVerbStage: React.FC<{
   predicate: ExpressionPredicateSpec;
   audioEnabled: boolean;
 }> = ({ predicate, audioEnabled }) => {
-  const { expressionSlowListen, toggleExpressionSlowListen } = useShortsStudio();
+  const { expressionSlowListen, toggleExpressionSlowListen, shortsAspect } = useShortsStudio();
   const slowListenRef = useRef(expressionSlowListen);
   slowListenRef.current = expressionSlowListen;
+  const effectiveActionSpotX = shortsAspect ? 330 : ACTION_SPOT_X;
 
   const stepSfxRef = useRef<{ key: ExpressionKey | null; maxStep: number }>({
     key: null,
@@ -788,6 +797,7 @@ const ExpressionVerbStage: React.FC<{
   }, [stageItems]);
 
   type CascadeStep = 'idle' | 'salute' | 'leapTop' | 'sliding' | 'bow';
+  const { lang } = useI18n();
   const [showIntroCta, setShowIntroCta] = useState(true);
   const [cascadeStep, setCascadeStep] = useState<CascadeStep>('idle');
   const [cascadeBubbleIdx, setCascadeBubbleIdx] = useState<number>(-1);
@@ -863,7 +873,7 @@ const ExpressionVerbStage: React.FC<{
     initialWalkX: 285,
     leftEdgeX: LEFT_EDGE_X,
     rightEdgeX: RIGHT_EDGE_X,
-    actionSpotX: ACTION_SPOT_X,
+    actionSpotX: effectiveActionSpotX,
     approachDuration: 0.75,
     scrollSpeedOnApproach: 300,
     aftermathAnimMaxDur: 1.4,
@@ -876,7 +886,7 @@ const ExpressionVerbStage: React.FC<{
     getCaption: (item) => `${item.ruleBadge} · ${item.exampleSentence}`,
     getSpeakText: (item) => item.ttsReveal,
     getActionDuration: () => 4.65,
-    getTargetStartX: () => ACTION_SPOT_X,
+    getTargetStartX: () => effectiveActionSpotX,
     onSelectPreHook: (item) => {
       stepSfxRef.current = { key: item.key, maxStep: 0 };
     },
@@ -932,11 +942,14 @@ const ExpressionVerbStage: React.FC<{
     (idx: number) => {
       const item = stageItems[idx] ?? stageItems[0];
       const subText = getPredicateShortEn(predicate.id, item.slotId);
-      const w = getLeftBubbleWidth(item.skyLabel, subText);
-      const scaledRightEdge = 32 + (w - 14) * 1.12;
-      return scaledRightEdge + 48;
+      const w = getLeftBubbleWidth(item.skyLabel, subText, shortsAspect);
+      const skyX = shortsAspect ? 18 : 32;
+      const leftPad = shortsAspect ? 10 : 14;
+      const scale = shortsAspect ? 1.06 : 1.12;
+      const scaledRightEdge = skyX + (w - leftPad) * scale;
+      return shortsAspect ? Math.min(235, scaledRightEdge + 26) : scaledRightEdge + 48;
     },
-    [stageItems, predicate.id]
+    [stageItems, predicate.id, shortsAspect]
   );
 
   const audioEnabledRef = useRef(audioEnabled);
@@ -1046,7 +1059,12 @@ const ExpressionVerbStage: React.FC<{
         startBgm(getBgmTrackForSeries('expressions'));
       }
     }
-    const saluteX = Math.min(540, Math.max(360, anim.walkX));
+    const walkDisplayX = shortsAspect
+      ? 230 + ((anim.walkX - LEFT_EDGE_X) / (RIGHT_EDGE_X - LEFT_EDGE_X)) * 185
+      : anim.walkX;
+    const saluteX = shortsAspect
+      ? Math.min(395, Math.max(265, walkDisplayX))
+      : Math.min(540, Math.max(360, anim.walkX));
     const c = cascadeRef.current;
     c.queueGen += 1;
     c.lastStartIdx = -1;
@@ -1341,13 +1359,14 @@ const ExpressionVerbStage: React.FC<{
   const isHouseVerb = predId === 'gada' || predId === 'oda';
   const isJadaBedSleep = predId === 'jada' && slotId === 'present';
 
-  const spotX = isSuggestSync ? 260 : 300;
+  const spotX = isSuggestSync ? (shortsAspect ? 310 : 260) : shortsAspect ? 335 : 300;
   const getStageTravelX = (t: number, aftermathProg: number): number => {
-    const walkStart = isSuggestSync ? 310 : 340;
+    const walkStart = isSuggestSync ? (shortsAspect ? 320 : 310) : shortsAspect ? 345 : 340;
     if (isOdaPresent) {
-      if (t < 0.52) return 760;
+      const odaStart = shortsAspect ? 685 : 760;
+      if (t < 0.52) return odaStart;
       const p = Math.min(1, (t - 0.52) / 0.48);
-      return 760 - p * 365 - Math.min(1, aftermathProg / 0.7) * 60; // walks right-to-left straight into home (335)!
+      return odaStart - p * (shortsAspect ? 320 : 365) - Math.min(1, aftermathProg / 0.7) * 50; // walks right-to-left straight into home!
     }
     if (t < 0.52) return walkStart;
     const p = Math.min(1, (t - 0.52) / 0.48);
@@ -1403,19 +1422,19 @@ const ExpressionVerbStage: React.FC<{
     .replace(/\s*(\([^)]*\)|\[[^\]]*\])\s*$/g, '')
     .trim();
   const stem = predicate.stem;
-  const totalUnitLen = Math.max(2, stem.length + cleanEnding.replace(/\s+/g, '').length * 0.92);
+  const totalUnitLen = Math.max(2, stem.length + cleanEnding.replace(/\s+/g, '').length);
   const baseSize =
     totalUnitLen <= 3.1
-      ? 136
+      ? 124
       : totalUnitLen <= 4.1
-      ? 114
+      ? 106
       : totalUnitLen <= 5.6
-      ? 86
+      ? 82
       : totalUnitLen <= 7.1
-      ? 72
-      : 60;
-  const unitW = baseSize * 0.88;
-  const combinedW = (stem.length + cleanEnding.replace(/\s+/g, '').length * 0.94) * unitW;
+      ? 68
+      : 58;
+  const unitW = baseSize * 1.06;
+  const combinedW = (stem.length + cleanEnding.replace(/\s+/g, '').length) * unitW;
   const morphCenterX = 505;
   const leftEdgeX = morphCenterX - combinedW / 2;
   const stemX = leftEdgeX + (stem.length * unitW) / 2;
@@ -1445,7 +1464,7 @@ const ExpressionVerbStage: React.FC<{
   if (phase === 'action') {
     const t = anim.actionT;
     if (t < STEP_2_T) {
-      jollaX = ACTION_SPOT_X;
+      jollaX = effectiveActionSpotX;
       jollaY = GROUND_Y - 52;
       jollaFaceMode = 'happy';
     } else if (t < STEP_3_T) {
@@ -1457,7 +1476,7 @@ const ExpressionVerbStage: React.FC<{
     } else if (isKickingDash && !isShyWish && !isPoliteHost) {
       const daKickX = Math.max(380, Math.min(540, daX));
       const kickArcH = 114;
-      const landX = isOdaPresent ? 760 : isSuggestSync ? 310 : 340;
+      const landX = isOdaPresent ? (shortsAspect ? 685 : 760) : isSuggestSync ? 320 : 340;
       if (t < 0.43) {
         const dash = (t - STEP_3_T) / (0.43 - STEP_3_T);
         jollaX = spotX + dash * (daKickX - spotX);
@@ -1527,14 +1546,15 @@ const ExpressionVerbStage: React.FC<{
       cascadeY = cState.fromY + (cState.toY - cState.fromY) * eased;
       cascadeKickPump = Math.min(1, cState.elapsed / 0.14);
     } else if (cascadeStep === 'bow') {
+      const bowTargetX = shortsAspect ? 345 : 360;
       const t = cState.elapsed;
       if (t < 0.28) {
         const p = t / 0.28;
-        cascadeX = cState.fromX + (360 - cState.fromX) * p;
+        cascadeX = cState.fromX + (bowTargetX - cState.fromX) * p;
         cascadeY = cState.fromY + (GROUND_Y - 52 - cState.fromY) * p - Math.sin(p * Math.PI) * 36;
         cascadeBowAmt = 0;
       } else {
-        cascadeX = 360;
+        cascadeX = bowTargetX;
         cascadeY = GROUND_Y - 52;
         const bt = Math.min(1, (t - 0.28) / 0.85);
         cascadeBowAmt = bt < 0.25 ? bt / 0.25 : bt < 0.72 ? 1 : Math.max(0, 1 - (bt - 0.72) / 0.28);
@@ -1542,19 +1562,40 @@ const ExpressionVerbStage: React.FC<{
     }
   }
 
+  const displayWalkX =
+    phase === 'walking' && !isCascadeActive && shortsAspect
+      ? 230 + ((jollaX - LEFT_EDGE_X) / (RIGHT_EDGE_X - LEFT_EDGE_X)) * 185
+      : jollaX;
+
   const cameraFocusX = isCascadeActive
     ? cascadeStep === 'salute'
       ? cState.startX
       : cascadeStep === 'leapTop' || cascadeStep === 'sliding'
-      ? 260
+      ? 230
+      : shortsAspect
+      ? 230
       : 380
-    : phase === 'walking' && showIntroCta && shorts.shortsAspect
-    ? 520
+    : phase === 'walking' && shorts.shortsAspect
+    ? 230
     : phase === 'action' || phase === 'aftermath'
-    ? Math.max(jollaX, 540)
+    ? shorts.shortsAspect
+      ? actionT < 0.52
+        ? 505
+        : Math.max(505, Math.min(685, jollaX))
+      : Math.max(jollaX, 540)
     : jollaX;
   const cameraFocusY = isCascadeActive ? cascadeY : jollaY;
-  const cameraViewBox = shorts.computeViewBox(cameraFocusX, cameraFocusY);
+  const cameraViewBox = shorts.computeViewBox(
+    cameraFocusX,
+    cameraFocusY,
+    shorts.shortsAspect
+      ? phase === 'walking'
+        ? { lockLeftX: 0 }
+        : phase === 'approaching' || phase === 'action' || phase === 'aftermath'
+        ? { exactAnchor: true }
+        : undefined
+      : undefined
+  );
 
   const activeCascadeItem =
     isCascadeActive && cascadeStep === 'sliding' && cascadeBubbleIdx >= 0
@@ -1611,6 +1652,7 @@ const ExpressionVerbStage: React.FC<{
       walkTime={anim.walkTime}
       onTrigger={startCascadeIntro}
       itemCount={stageItems.length}
+      shortsAspect={shorts.shortsAspect}
     />
   );
 
@@ -1659,7 +1701,7 @@ const ExpressionVerbStage: React.FC<{
       selectedItem={selectedItem}
       learnedKeys={learnedKeys}
       getKey={(item) => item.key}
-      getSkyX={() => 32}
+      getSkyX={() => (shorts.shortsAspect ? 18 : 32)}
       getSkyY={(item) => getBubbleY(stageIndexMap.get(item.key) ?? 0)}
       getColor={(item) => item.color}
       skyTokenStyle="leftBubble"
@@ -1682,6 +1724,22 @@ const ExpressionVerbStage: React.FC<{
       revealGlyphSize="medium"
       revealHeadline={<span>{selectedItem.exampleSentence}</span>}
       revealSubtitle={revealSubtitle}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getExpressionTip(lang, {
+            seriesPart: 1,
+            isWalking: phase === 'walking',
+            baseForm: predicate.baseForm,
+            slotId: selectedItem.slotId,
+            key: selectedItem.key,
+            ruleBadge: selectedItem.ruleBadge,
+            formula: selectedItem.formula,
+            exampleSentence: selectedItem.exampleSentence,
+            accentColorClass: 'text-indigo-700',
+          })}
+        />
+      }
       flashcard={{
         glyph: selectedItem.key,
         subLabel: selectedItem.ruleBadge,
@@ -1889,8 +1947,8 @@ const ExpressionVerbStage: React.FC<{
                           <GiantHangulSvg text="아" size={baseSize} fill="#0F172A" />
                         </g>
                       ) : (
-                        mergeP < 0.94 && (
-                          <g transform={`translate(${daX - mergeP * 85}, ${MORPH_Y})`} opacity={1 - mergeP}>
+                          mergeP < 0.94 && (
+                          <g transform={`translate(${daX - mergeP * Math.round(baseSize * 0.65)}, ${MORPH_Y})`} opacity={1 - mergeP}>
                             <BlinkHighlightRingSvg blinkOn={blinkOn} color={selectedItem.color} rx={48} ry={48} />
                             <GiantHangulSvg
                               text="아"
@@ -1902,7 +1960,7 @@ const ExpressionVerbStage: React.FC<{
                           </g>
                         )
                       )}
-                      <g transform={`translate(${endX + 118 - mergeP * 92}, ${endY})`}>
+                      <g transform={`translate(${endX + Math.round(baseSize * 1.06) - mergeP * Math.round(baseSize * 0.82)}, ${endY})`}>
                         <GiantHangulSvg text={secondChar} size={baseSize} fill="#0F172A" />
                       </g>
                     </g>
@@ -1939,9 +1997,12 @@ const ExpressionVerbStage: React.FC<{
               }
             }
 
-            const endVisualUnits = Math.max(1, morphEnding.replace(/\s+/g, '').length * 0.94);
-            const endHalfSpan = ((endVisualUnits - 1) * baseSize * 0.84) / 2;
-            const endTargetCenterX = daX + (cleanEnding.length === 1 ? 0 : (cleanEnding.length - 1) * unitW * 0.45);
+            const stemDeltaPx = (morphStem.length - stem.length) * unitW;
+            const displayStemX = isBlinkStep ? stemX - stemDeltaPx * 0.45 : stemX;
+            const endVisualUnits = Math.max(1, morphEnding.replace(/\s+/g, '').length);
+            const endHalfSpan = ((endVisualUnits - 1) * baseSize * 1.02) / 2;
+            const endTargetCenterX =
+              daX + stemDeltaPx * 0.55 + (endVisualUnits <= 1.1 ? 0 : (endVisualUnits - 1) * unitW * 0.5);
             const endStartCenterX = Math.max(740, endTargetCenterX + 130);
             const endCurX = endStartCenterX - (endStartCenterX - endTargetCenterX) * Math.min(1, endingEnterP * 0.72 + attachP * 0.28);
             const endCurY = MORPH_Y - Math.sin(endingEnterP * Math.PI) * 20 * (actionT < STEP_3_T ? 1 : 0);
@@ -1953,11 +2014,11 @@ const ExpressionVerbStage: React.FC<{
                     <GiantHangulSvg text={stem} size={baseSize} fill="#1E293B" />
                   </g>
                 ) : (
-                  <g transform={`translate(${stemX}, ${MORPH_Y})`}>
+                  <g transform={`translate(${displayStemX}, ${MORPH_Y})`}>
                     <BlinkHighlightRingSvg
                       blinkOn={blinkOn}
                       color={selectedItem.color}
-                      rx={Math.max(40, morphStem.length * baseSize * 0.42)}
+                      rx={Math.max(40, morphStem.length * baseSize * 0.48)}
                       ry={baseSize * 0.4}
                     />
                     <GiantHangulSvg
@@ -2008,7 +2069,7 @@ const ExpressionVerbStage: React.FC<{
             step={currentStep}
             stepText={stepHudTextMap[currentStep]}
             accentColor={selectedItem.color}
-            centerX={590}
+            centerX={shorts.shortsAspect ? 505 : 590}
             y={28}
           />
         </g>
@@ -2070,7 +2131,7 @@ const ExpressionVerbStage: React.FC<{
         </g>
       ) : phase === 'walking' ? (
         <g
-          transform={`translate(${jollaX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${jollaFacing}, 1)`}
+          transform={`translate(${displayWalkX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${jollaFacing}, 1)`}
           onClick={toggleJollaPause}
           className="cursor-pointer"
         >
@@ -2092,23 +2153,26 @@ const ExpressionVerbStage: React.FC<{
 
       {/* Live Rapid-Read Shout Banner rendered last so text is always in front of graphics */}
       {isCascadeActive && cascadeStep === 'sliding' && activeCascadeItem && (
-        <g transform="translate(565, 195)" className="pointer-events-none">
+        <g
+          transform={shorts.shortsAspect ? 'translate(346, 192)' : 'translate(565, 195)'}
+          className="pointer-events-none"
+        >
           <rect
-            x="-150"
-            y="-44"
-            width="300"
-            height="88"
-            rx="24"
+            x={shorts.shortsAspect ? -106 : -150}
+            y={shorts.shortsAspect ? -40 : -44}
+            width={shorts.shortsAspect ? 212 : 300}
+            height={shorts.shortsAspect ? 80 : 88}
+            rx={shorts.shortsAspect ? 20 : 24}
             fill="#FFFFFF"
             fillOpacity="0.95"
             stroke={activeCascadeItem.color}
-            strokeWidth="4.5"
+            strokeWidth={shorts.shortsAspect ? 4 : 4.5}
           />
           <text
             x="0"
-            y="-18"
+            y={shorts.shortsAspect ? -16 : -18}
             textAnchor="middle"
-            fontSize="13.5"
+            fontSize={shorts.shortsAspect ? 11 : 13.5}
             fontWeight="900"
             fill="#64748B"
           >
@@ -2116,9 +2180,19 @@ const ExpressionVerbStage: React.FC<{
           </text>
           <text
             x="0"
-            y="24"
+            y={shorts.shortsAspect ? 21 : 24}
             textAnchor="middle"
-            fontSize={activeCascadeItem.key.length >= 6 ? 30 : 38}
+            fontSize={
+              shorts.shortsAspect
+                ? activeCascadeItem.key.length >= 8
+                  ? 19
+                  : activeCascadeItem.key.length >= 6
+                  ? 22
+                  : 27
+                : activeCascadeItem.key.length >= 6
+                ? 30
+                : 38
+            }
             fontWeight="900"
             fill={activeCascadeItem.color}
           >

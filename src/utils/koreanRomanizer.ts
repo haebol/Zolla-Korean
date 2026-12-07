@@ -123,23 +123,37 @@ const WORD_ROMAN_OVERRIDES: Record<string, string> = {
   없: 'eop',
 };
 
-const STANDALONE_JAMO_ROMAN: Record<string, string> = {
-  ㄱ: 'g/k', ㄲ: 'kk', ㄴ: 'n', ㄷ: 'd/t', ㄸ: 'tt', ㄹ: 'r/l',
-  ㅁ: 'm', ㅂ: 'b/p', ㅃ: 'pp', ㅅ: 's', ㅆ: 'ss', ㅇ: 'ng',
+const INITIAL_JAMO_ROMAN: Record<string, string> = {
+  ㄱ: 'g', ㄲ: 'kk', ㄴ: 'n', ㄷ: 'd', ㄸ: 'tt', ㄹ: 'r',
+  ㅁ: 'm', ㅂ: 'b', ㅃ: 'pp', ㅅ: 's', ㅆ: 'ss', ㅇ: 'silent',
   ㅈ: 'j', ㅉ: 'jj', ㅊ: 'ch', ㅋ: 'k', ㅌ: 't', ㅍ: 'p', ㅎ: 'h',
-  ㅏ: 'a', ㅑ: 'ya', ㅓ: 'eo', ㅕ: 'yeo', ㅗ: 'o', ㅛ: 'yo',
-  ㅜ: 'u', ㅠ: 'yu', ㅡ: 'eu', ㅣ: 'i',
-  ㅐ: 'ae', ㅒ: 'yae', ㅔ: 'e', ㅖ: 'ye', ㅘ: 'wa', ㅙ: 'wae',
-  ㅚ: 'oe', ㅝ: 'wo', ㅞ: 'we', ㅟ: 'wi', ㅢ: 'ui',
+};
+
+const FINAL_JAMO_ROMAN: Record<string, string> = {
+  ㄱ: 'k', ㄲ: 'k', ㄴ: 'n', ㄷ: 't', ㄹ: 'l',
+  ㅁ: 'm', ㅂ: 'p', ㅅ: 't', ㅆ: 't', ㅇ: 'ng',
+  ㅈ: 't', ㅊ: 't', ㅋ: 'k', ㅌ: 't', ㅍ: 'p', ㅎ: 't',
   ㄳ: 'k', ㄵ: 'n', ㄶ: 'n', ㄺ: 'k', ㄻ: 'm', ㄼ: 'l',
   ㄽ: 'l', ㄾ: 'l', ㄿ: 'p', ㅀ: 'l', ㅄ: 'p',
 };
 
-function romanizeToken(token: string): string {
+const VOWEL_JAMO_ROMAN: Record<string, string> = {
+  ㅏ: 'a', ㅑ: 'ya', ㅓ: 'eo', ㅕ: 'yeo', ㅗ: 'o', ㅛ: 'yo',
+  ㅜ: 'u', ㅠ: 'yu', ㅡ: 'eu', ㅣ: 'i',
+  ㅐ: 'ae', ㅒ: 'yae', ㅔ: 'e', ㅖ: 'ye', ㅘ: 'wa', ㅙ: 'wae',
+  ㅚ: 'oe', ㅝ: 'wo', ㅞ: 'we', ㅟ: 'wi', ㅢ: 'ui',
+};
+
+export interface RomanizeOptions {
+  position?: 'initial' | 'final';
+}
+
+function romanizeToken(token: string, position: 'initial' | 'final' = 'initial'): string {
   const cleanTok = token.replace(/[.,!?~·"“”'‘’()]/g, '').trim();
   if (!cleanTok) return '';
   if (WORD_ROMAN_OVERRIDES[cleanTok]) return WORD_ROMAN_OVERRIDES[cleanTok];
 
+  const jamoMap = position === 'final' ? FINAL_JAMO_ROMAN : INITIAL_JAMO_ROMAN;
   const parts: string[] = [];
   let idx = 0;
   let prevFin = -1;
@@ -161,8 +175,14 @@ function romanizeToken(token: string): string {
       const iniRom = prevFin === 8 && ini === 5 ? 'l' : INITIAL_CONSONANTS[ini];
       parts.push(`${iniRom}${MEDIAL_VOWELS[med]}${FINAL_CONSONANTS[fin]}`);
       prevFin = fin;
-    } else if (STANDALONE_JAMO_ROMAN[ch]) {
-      parts.push(STANDALONE_JAMO_ROMAN[ch]);
+    } else if (VOWEL_JAMO_ROMAN[ch]) {
+      parts.push(VOWEL_JAMO_ROMAN[ch]);
+      prevFin = -1;
+    } else if (jamoMap[ch]) {
+      parts.push(jamoMap[ch]);
+      prevFin = -1;
+    } else if (FINAL_JAMO_ROMAN[ch]) {
+      parts.push(FINAL_JAMO_ROMAN[ch]);
       prevFin = -1;
     }
     idx += 1;
@@ -174,14 +194,19 @@ function romanizeToken(token: string): string {
 /**
  * Converts Hangul syllables or Jamo into clean Revised Romanization for global learners.
  */
-export function romanizeKorean(input: string): string {
+export function romanizeKorean(input: string, options?: RomanizeOptions): string {
   const cleaned = input.replace(/[[\]]/g, '').trim();
   if (!cleaned) return '';
   if (WORD_ROMAN_OVERRIDES[cleaned]) return WORD_ROMAN_OVERRIDES[cleaned];
 
-  return cleaned
-    .split(/\s+/)
-    .map((tok) => romanizeToken(tok))
+  const defaultPos = options?.position ?? 'initial';
+  const tokens = cleaned.split(/\s+/);
+  return tokens
+    .map((tok, i) => {
+      const prev = i > 0 ? tokens[i - 1] : '';
+      const pos = prev.includes('받침') ? 'final' : defaultPos;
+      return romanizeToken(tok, pos);
+    })
     .filter(Boolean)
     .join(' ');
 }
@@ -466,21 +491,21 @@ const RULE_BADGE_EN: Record<string, string> = {
 export function translateBadgeToEnglish(badge: string): string {
   if (RULE_BADGE_EN[badge]) return RULE_BADGE_EN[badge];
   if (badge.includes('대표음')) {
-    const rom = romanizeKorean(badge);
+    const rom = romanizeKorean(badge, { position: 'final' });
     return rom ? `Final [${rom}] Sound` : 'Final Consonant';
   }
   if (badge.startsWith('받침 ')) {
     const tail = badge.replace('받침 ', '').trim();
     if (tail.includes('→')) {
       const [from, to] = tail.split('→').map((s) => s.trim());
-      return `${from} → [${romanizeKorean(to) || to}]`;
+      return `${from} → [${romanizeKorean(to, { position: 'final' }) || to}]`;
     }
-    const rom = romanizeKorean(tail);
+    const rom = romanizeKorean(tail, { position: 'final' });
     return rom ? `Final [${rom}]` : 'Final Consonant';
   }
   if (badge.includes('→')) {
     const [from, to] = badge.split('→').map((s) => s.trim());
-    return `${from} → [${romanizeKorean(to) || to}]`;
+    return `${from} → [${romanizeKorean(to, { position: 'final' }) || to}]`;
   }
   const rom = romanizeKorean(badge);
   return rom ? rom : badge;

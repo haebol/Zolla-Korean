@@ -14,6 +14,9 @@ import { getBgmTrackForSeries } from '../constants/seriesCatalog';
 import { tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getParticleExtTip } from '../utils/seriesGrammarTips';
 import {
   ComicImpactBurstSvg,
   DizzyStarOrbitSvg,
@@ -448,6 +451,7 @@ interface JollamanParticleExtSimulationProps {
 export const JollamanParticleExtSimulation: React.FC<JollamanParticleExtSimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const {
     episode,
     episodeIdx,
@@ -823,6 +827,15 @@ export const JollamanParticleExtSimulation: React.FC<JollamanParticleExtSimulati
         romanization: romanizeKorean(episode.pronunciation),
         cornerIcon: getSeriesCornerIcon(13, episode.key, walkTime),
       }}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getParticleExtTip(lang, {
+            key: episode.key,
+            completedSentence: episode.completedSentence,
+            englishMeaning: episode.englishMeaning,
+          })}
+        />
+      }
       defsSlot={
         <defs>
           <radialGradient id="leftBlueGlow" cx="35%" cy="45%" r="65%">

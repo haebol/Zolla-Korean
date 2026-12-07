@@ -20,6 +20,12 @@ import {
   SparkleBurstSvg,
   StepProgressHudSvg,
 } from './JollamanSprites10';
+import { useI18n } from '../context/I18nContext';
+import {
+  RegularJollaWearableSvg,
+  RegularStageIllustrationSvg,
+  VerbGrammarTipText,
+} from './VerbActionIllustrations';
 
 export type RegularKey =
   | '잡다'
@@ -315,6 +321,7 @@ const getCurrentStep = (phase: string, t: number): 1 | 2 | 3 | 4 | 5 => {
 export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const stepSfxRef = useRef<{ key: RegularKey | null; maxStep: number }>({
     key: null,
     maxStep: 0,
@@ -423,21 +430,47 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
   let jollaX = anim.walkX;
   let jollaY = GROUND_Y - 52 - bounceY;
   let jollaRot = 0;
+  let jollaScaleY = 1;
   const jollaFacing = phase === 'walking' ? anim.walkDir : 1;
   let jollaFaceMode: JollamanFaceMode = 'happy';
 
   if (phase === 'action') {
     const t = anim.actionT;
     if (t < STEP_2_T) {
-      jollaX = ACTION_SPOT_X;
+      jollaX = activeKey === '오다' ? ACTION_SPOT_X - 55 : ACTION_SPOT_X;
       jollaY = GROUND_Y - 52;
-      jollaFaceMode = 'happy';
+      if (activeKey === '잡다') {
+        jollaY = GROUND_Y - 48;
+        jollaScaleY = 0.94;
+      } else if (activeKey === '먹다') {
+        jollaRot = Math.sin(t * 28) * 6;
+      } else if (activeKey === '가다') {
+        jollaRot = 14;
+      } else if (activeKey === '서다') {
+        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 20)) * 5;
+      } else if (activeKey === '아프다') {
+        jollaRot = Math.sin(t * 18) * 8;
+        jollaScaleY = 0.93;
+        jollaFaceMode = 'headClutch';
+      } else if (activeKey === '쓰다') {
+        jollaRot = -6;
+      } else if (activeKey === '주다') {
+        jollaRot = 10;
+      } else if (activeKey === '만들다') {
+        jollaScaleY = 0.95;
+      } else if (activeKey === '하다') {
+        jollaY = GROUND_Y - 47;
+        jollaScaleY = 0.91;
+      }
     } else if (t < STEP_3_T) {
       const windP = (t - STEP_2_T) / (STEP_3_T - STEP_2_T);
-      jollaX = ACTION_SPOT_X - Math.sin(windP * Math.PI) * 26;
+      const baseSpot = activeKey === '오다' ? ACTION_SPOT_X - 45 : ACTION_SPOT_X;
+      jollaX = baseSpot - Math.sin(windP * Math.PI) * 24;
       jollaY = GROUND_Y - 52;
       jollaRot = -Math.sin(windP * Math.PI) * 10;
-      jollaFaceMode = 'happy';
+      if (activeKey === '아프다') {
+        jollaFaceMode = 'headClutch';
+      }
     } else if (isKickingDash) {
       const daKickX = activeKey === '아프다' || activeKey === '만들다' ? 490 : 460;
       if (t < 0.43) {
@@ -453,25 +486,91 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
       }
       jollaFaceMode = 'panic';
     } else if (t < STEP_5_T) {
+      const step4P = (t - 0.52) / (STEP_5_T - 0.52);
       jollaX = ACTION_SPOT_X;
-      if (activeKey === '아프다') {
-        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 20)) * 12;
+      if (activeKey === '잡다') {
+        jollaX = ACTION_SPOT_X - 6 + step4P * 14;
+        jollaY = GROUND_Y - 52 - (step4P >= 0.5 ? Math.sin((step4P - 0.5) * 2 * Math.PI) * 32 : 0);
+        jollaRot = step4P < 0.5 ? -8 : 6;
+      } else if (activeKey === '먹다') {
+        jollaY = GROUND_Y - 50 - Math.abs(Math.sin(t * 28)) * 5;
+        jollaRot = Math.sin(t * 32) * 7;
+      } else if (activeKey === '가다') {
+        jollaX = ACTION_SPOT_X + step4P * 34;
+        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 26)) * 10;
+        jollaRot = 22;
+      } else if (activeKey === '서다') {
+        jollaX = ACTION_SPOT_X;
+        jollaY = GROUND_Y - 52;
+        jollaRot = 0;
+        jollaScaleY = step4P < 0.25 ? 0.94 + step4P * 0.24 : 1;
+      } else if (activeKey === '아프다') {
+        jollaX = ACTION_SPOT_X + Math.sin(t * 70) * 3;
+        jollaY = GROUND_Y - 47 - Math.abs(Math.sin(t * 16)) * 6;
+        jollaRot = Math.sin(t * 18) * 9;
+        jollaScaleY = 0.92;
         jollaFaceMode = 'crying';
-      } else {
-        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 14)) * 8;
-        jollaFaceMode = 'happy';
+      } else if (activeKey === '쓰다') {
+        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 20)) * 5;
+        jollaRot = Math.sin(t * 28) * 8;
+      } else if (activeKey === '오다') {
+        jollaX = ACTION_SPOT_X - 55 + step4P * 75;
+        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 24)) * 11;
+        jollaRot = 8;
+      } else if (activeKey === '주다') {
+        jollaX = ACTION_SPOT_X + 12;
+        jollaRot = 14;
+      } else if (activeKey === '만들다') {
+        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 24)) * 6;
+        jollaRot = Math.sin(t * 28) * 10;
+        jollaScaleY = 0.94;
+      } else if (activeKey === '하다') {
+        jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 20)) * 12;
+        jollaRot = -8;
       }
     } else {
       const celP = Math.min(1, (t - STEP_5_T) / (1 - STEP_5_T));
-      const jump = Math.sin(celP * Math.PI) * 44;
-      jollaX = ACTION_SPOT_X;
-      jollaY = GROUND_Y - 52 - jump;
-      jollaRot = Math.sin(celP * Math.PI * 2) * 8;
-      jollaFaceMode = 'happy';
+      const jump = Math.sin(celP * Math.PI) * (activeKey === '하다' || activeKey === '잡다' ? 56 : 44);
+      jollaX =
+        activeKey === '가다'
+          ? ACTION_SPOT_X + 34
+          : activeKey === '오다'
+          ? ACTION_SPOT_X + 20
+          : activeKey === '주다'
+          ? ACTION_SPOT_X + 12
+          : ACTION_SPOT_X;
+      jollaY = GROUND_Y - 52 - (activeKey === '서다' ? 0 : jump);
+      jollaRot =
+        activeKey === '서다'
+          ? 0
+          : activeKey === '가다' || activeKey === '하다'
+          ? 16
+          : activeKey === '주다'
+          ? 12
+          : Math.sin(celP * Math.PI * 2) * 8;
+      jollaFaceMode = activeKey === '아프다' ? 'crying' : 'happy';
     }
   } else if (phase === 'aftermath' || phase === 'reveal') {
-    jollaX = ACTION_SPOT_X;
-    jollaY = GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 6)) * 10;
+    jollaX =
+      activeKey === '가다'
+        ? ACTION_SPOT_X + 34
+        : activeKey === '오다'
+        ? ACTION_SPOT_X + 20
+        : activeKey === '주다'
+        ? ACTION_SPOT_X + 12
+        : ACTION_SPOT_X;
+    jollaY =
+      activeKey === '서다'
+        ? GROUND_Y - 52
+        : GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 6)) * 10;
+    jollaRot =
+      activeKey === '가다'
+        ? 16
+        : activeKey === '주다'
+        ? 10
+        : activeKey === '아프다'
+        ? Math.sin(anim.walkTime * 8) * 6
+        : 0;
     jollaFaceMode = activeKey === '아프다' ? 'crying' : 'happy';
   }
 
@@ -576,6 +675,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
       getTokenText={(item) => item.skyLabel}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={640}
       walkingHint="하늘의 규칙 활용 용언 (잡다 ~ 하다)을 눌러 5단계 변신을 보세요!"
       activeCaption={
@@ -584,10 +684,20 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
           : `${selectedItem.resultDisplay} · [${selectedItem.pronunciation}] (${selectedItem.ruleBadge})`
       }
       revealAriaLabel={`${selectedItem.resultDisplay} 학습 화면`}
-      revealGlyph={selectedItem.pronunciation}
+      revealGlyph={selectedItem.completedWord}
       revealGlyphSize="medium"
       revealHeadline={<span>{selectedItem.resultDisplay}</span>}
       revealSubtitle={revealSubtitle}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <VerbGrammarTipText
+          mode="regular"
+          lang={lang}
+          isWalking={phase === 'walking'}
+          verbKey={selectedItem.key}
+          completedWord={selectedItem.completedWord}
+        />
+      }
       flashcard={{
         glyph: selectedItem.completedWord,
         subLabel: selectedItem.ruleBadge,
@@ -614,6 +724,15 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
     >
       {phase !== 'walking' && (
         <g opacity={phase === 'approaching' ? Math.min(1, anim.objectAppear * 1.25) : 1}>
+          {/* Contextual Verb Stage Illustrations (Baseball, Ramen, GO Sign, Bus Stop, Medical Kit, Notebook, Cottage, Buddy, Workbench, Aura) */}
+          <RegularStageIllustrationSvg
+            verbKey={activeKey}
+            phase={phase}
+            step={currentStep}
+            actionT={actionT}
+            walkTime={anim.walkTime}
+          />
+
           <StepProgressHudSvg
             step={currentStep}
             stepText={stepHudTextMap[currentStep]}
@@ -626,7 +745,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
           {(activeKey === '잡다' || activeKey === '먹다') && (() => {
             const stem = activeKey === '잡다' ? '잡' : '먹';
             const endV = activeKey === '잡다' ? '아' : '어';
-            const eoX = 920 - endingEnterP * 250 - attachP * 145;
+            const eoX = 920 - endingEnterP * 235 - attachP * 150;
             const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
@@ -634,19 +753,19 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                 {currentStep < 5 ? (
                   <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
                     {!isBlinkStep ? (
-                      <g transform="translate(395, 248)">
-                        <GiantHangulSvg text={stem} size={166} fill="#1E293B" />
+                      <g transform="translate(375, 248)">
+                        <GiantHangulSvg text={stem} size={148} fill="#1E293B" />
                       </g>
                     ) : (
-                      renderBlinkingGlyph(stem, 395, 248, 166, selectedItem.color, 50, 50)
+                      renderBlinkingGlyph(stem, 375, 248, 148, selectedItem.color, 48, 48)
                     )}
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${525 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${535 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={166} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={148} fill="#64748B" />
                       </g>
                     )}
 
@@ -654,31 +773,31 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                       <g>
                         {!isBlinkStep ? (
                           <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text={endV} size={166} fill={selectedItem.color} />
+                            <GiantHangulSvg text={endV} size={148} fill={selectedItem.color} />
                           </g>
                         ) : (
-                          renderBlinkingGlyph(endV, 525, 248, 166, selectedItem.color, 50, 50)
+                          renderBlinkingGlyph(endV, 535, 248, 148, selectedItem.color, 48, 48)
                         )}
-                        <g transform={`translate(${eoX + 120}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={166} fill="#1E293B" />
+                        <g transform={`translate(${eoX + 158}, ${eoWaitY})`}>
+                          <GiantHangulSvg text="요" size={148} fill="#1E293B" />
                         </g>
                       </g>
                     )}
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(480, 248)">
+                    <g transform="translate(500, 248)">
                       <SparkleBurstSvg color="#FACC15" progress={anim.aftermathT} />
                     </g>
-                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(365, 248)">
-                        <GiantHangulSvg text={stem} size={178} fill={selectedItem.color} />
+                    <g transform={`translate(500, 248) scale(${completePop}) translate(-500, -248)`}>
+                      <g transform="translate(335, 248)">
+                        <GiantHangulSvg text={stem} size={146} fill={selectedItem.color} />
                       </g>
-                      <g transform="translate(485, 248)">
-                        <GiantHangulSvg text={endV} size={178} fill={selectedItem.color} />
+                      <g transform="translate(500, 248)">
+                        <GiantHangulSvg text={endV} size={152} fill={selectedItem.color} />
                       </g>
-                      <g transform="translate(605, 248)">
-                        <GiantHangulSvg text="요" size={172} fill="#1E293B" />
+                      <g transform="translate(665, 248)">
+                        <GiantHangulSvg text="요" size={146} fill="#1E293B" />
                       </g>
                     </g>
                   </g>
@@ -692,7 +811,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
             const stem = activeKey === '가다' ? '가' : '서';
             const endV = activeKey === '가다' ? '아' : '어';
             const mergeP = isBlinkStep && blinkPhase >= 0.45 ? Math.min(1, (blinkPhase - 0.45) / 0.45) : 0;
-            const eoX = 920 - endingEnterP * 250 - attachP * 145;
+            const eoX = 920 - endingEnterP * 235 - attachP * 150;
             const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
@@ -700,19 +819,19 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                 {currentStep < 5 ? (
                   <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
                     {!isBlinkStep ? (
-                      <g transform="translate(395, 248)">
-                        <GiantHangulSvg text={stem} size={166} fill="#1E293B" />
+                      <g transform="translate(375, 248)">
+                        <GiantHangulSvg text={stem} size={148} fill="#1E293B" />
                       </g>
                     ) : (
-                      renderBlinkingGlyph(stem, 395 + mergeP * 36, 248, 172, selectedItem.color, 50, 50)
+                      renderBlinkingGlyph(stem, 375 + mergeP * 38, 248, 154, selectedItem.color, 48, 48)
                     )}
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${525 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${535 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={166} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={148} fill="#64748B" />
                       </g>
                     )}
 
@@ -720,38 +839,38 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                       <g>
                         {!isBlinkStep ? (
                           <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text={endV} size={166} fill={selectedItem.color} />
+                            <GiantHangulSvg text={endV} size={148} fill={selectedItem.color} />
                           </g>
                         ) : (
                           mergeP < 0.94 &&
                           renderBlinkingGlyph(
                             endV,
-                            525 - mergeP * 75,
+                            535 - mergeP * 85,
                             248,
-                            162 * (1 - mergeP * 0.35),
+                            146 * (1 - mergeP * 0.35),
                             '#94A3B8',
-                            48,
-                            48,
+                            44,
+                            44,
                             1 - mergeP
                           )
                         )}
-                        <g transform={`translate(${eoX + 120 - mergeP * 90}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={166} fill="#1E293B" />
+                        <g transform={`translate(${eoX + 158 - mergeP * 96}, ${eoWaitY})`}>
+                          <GiantHangulSvg text="요" size={148} fill="#1E293B" />
                         </g>
                       </g>
                     )}
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(480, 248)">
+                    <g transform="translate(500, 248)">
                       <SparkleBurstSvg color="#34D399" progress={anim.aftermathT} />
                     </g>
-                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(415, 248)">
-                        <GiantHangulSvg text={stem} size={188} fill={selectedItem.color} />
+                    <g transform={`translate(500, 248) scale(${completePop}) translate(-500, -248)`}>
+                      <g transform="translate(410, 248)">
+                        <GiantHangulSvg text={stem} size={168} fill={selectedItem.color} />
                       </g>
-                      <g transform="translate(545, 248)">
-                        <GiantHangulSvg text="요" size={178} fill="#1E293B" />
+                      <g transform="translate(595, 248)">
+                        <GiantHangulSvg text="요" size={162} fill="#1E293B" />
                       </g>
                     </g>
                   </g>
@@ -764,35 +883,35 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
           {activeKey === '아프다' && (() => {
             const splitP = isBlinkStep ? Math.min(1, blinkPhase / 0.2) : 0;
             const dropP = isBlinkStep && blinkPhase >= 0.54 ? Math.min(1, (blinkPhase - 0.54) / 0.44) : 0;
-            const eoX = 935 - endingEnterP * 250 - attachP * 130;
+            const eoX = 945 - endingEnterP * 170 - attachP * 130;
             const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
               <g>
                 {currentStep < 5 ? (
-                  <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
-                    <g transform="translate(345, 248)">
-                      <GiantHangulSvg text="아" size={154} fill="#1E293B" />
+                  <g transform={`translate(505, 248) scale(${verbPopScale}) translate(-505, -248)`}>
+                    <g transform="translate(365, 248)">
+                      <GiantHangulSvg text="아" size={128} fill="#1E293B" />
                     </g>
 
                     {!isBlinkStep ? (
-                      <g transform="translate(450, 248)">
-                        <GiantHangulSvg text="프" size={154} fill="#DC2626" />
+                      <g transform="translate(505, 248)">
+                        <GiantHangulSvg text="프" size={128} fill="#DC2626" />
                       </g>
                     ) : (
                       <g>
-                        <g transform={`translate(${450 + dropP * 26}, ${248 - splitP * 34 + dropP * 30})`}>
-                          <GiantHangulSvg text="ㅍ" size={130} fill="#DC2626" />
+                        <g transform={`translate(${505 + dropP * 24}, ${248 - splitP * 32 + dropP * 28})`}>
+                          <GiantHangulSvg text="ㅍ" size={114} fill="#DC2626" />
                         </g>
                         {dropP < 0.95 &&
                           renderBlinkingGlyph(
                             'ㅡ',
-                            450,
+                            505,
                             248 + splitP * 54 + dropP * 105,
-                            132,
+                            114,
                             '#0284C7',
-                            50,
-                            26,
+                            44,
+                            24,
                             1 - dropP
                           )}
                       </g>
@@ -800,10 +919,10 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${555 + kickP * 420}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${645 + kickP * 400}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={154} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={128} fill="#64748B" />
                       </g>
                     )}
 
@@ -811,31 +930,31 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                       <g>
                         {!isBlinkStep ? (
                           <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text="아" size={154} fill="#DC2626" />
+                            <GiantHangulSvg text="아" size={128} fill="#DC2626" />
                           </g>
                         ) : (
-                          renderBlinkingGlyph('아', 555 - dropP * 50, 248, 154, '#DC2626', 48, 48)
+                          renderBlinkingGlyph('아', 645 - dropP * 52, 248, 128, '#DC2626', 42, 42)
                         )}
-                        <g transform={`translate(${eoX + 105}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={154} fill="#1E293B" />
+                        <g transform={`translate(${eoX + 140 - dropP * 52}, ${eoWaitY})`}>
+                          <GiantHangulSvg text="요" size={128} fill="#1E293B" />
                         </g>
                       </g>
                     )}
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(480, 248)">
+                    <g transform="translate(505, 248)">
                       <SparkleBurstSvg color="#F87171" progress={anim.aftermathT} />
                     </g>
-                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(365, 248)">
-                        <GiantHangulSvg text="아" size={172} fill="#1E293B" />
+                    <g transform={`translate(505, 248) scale(${completePop}) translate(-505, -248)`}>
+                      <g transform="translate(345, 248)">
+                        <GiantHangulSvg text="아" size={142} fill="#1E293B" />
                       </g>
-                      <g transform="translate(485, 248)">
-                        <GiantHangulSvg text="파" size={184} fill="#DC2626" />
+                      <g transform="translate(505, 248)">
+                        <GiantHangulSvg text="파" size={148} fill="#DC2626" />
                       </g>
-                      <g transform="translate(605, 248)">
-                        <GiantHangulSvg text="요" size={172} fill="#1E293B" />
+                      <g transform="translate(665, 248)">
+                        <GiantHangulSvg text="요" size={142} fill="#1E293B" />
                       </g>
                     </g>
                   </g>
@@ -848,7 +967,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
           {activeKey === '쓰다' && (() => {
             const splitP = isBlinkStep ? Math.min(1, blinkPhase / 0.2) : 0;
             const dropP = isBlinkStep && blinkPhase >= 0.54 ? Math.min(1, (blinkPhase - 0.54) / 0.44) : 0;
-            const eoX = 920 - endingEnterP * 250 - attachP * 145;
+            const eoX = 920 - endingEnterP * 235 - attachP * 150;
             const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
@@ -856,23 +975,23 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                 {currentStep < 5 ? (
                   <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
                     {!isBlinkStep ? (
-                      <g transform="translate(395, 248)">
-                        <GiantHangulSvg text="쓰" size={166} fill="#2563EB" />
+                      <g transform="translate(375, 248)">
+                        <GiantHangulSvg text="쓰" size={148} fill="#2563EB" />
                       </g>
                     ) : (
                       <g>
-                        <g transform={`translate(${395 + dropP * 38}, ${248 - splitP * 34 + dropP * 30})`}>
-                          <GiantHangulSvg text="ㅆ" size={140} fill="#2563EB" />
+                        <g transform={`translate(${375 + dropP * 38}, ${248 - splitP * 32 + dropP * 28})`}>
+                          <GiantHangulSvg text="ㅆ" size={128} fill="#2563EB" />
                         </g>
                         {dropP < 0.95 &&
                           renderBlinkingGlyph(
                             'ㅡ',
-                            395,
+                            375,
                             248 + splitP * 54 + dropP * 105,
-                            132,
+                            120,
                             '#0284C7',
-                            50,
-                            26,
+                            44,
+                            24,
                             1 - dropP
                           )}
                       </g>
@@ -880,10 +999,10 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${525 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${535 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={166} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={148} fill="#64748B" />
                       </g>
                     )}
 
@@ -891,28 +1010,28 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                       <g>
                         {!isBlinkStep ? (
                           <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text="어" size={166} fill="#2563EB" />
+                            <GiantHangulSvg text="어" size={148} fill="#2563EB" />
                           </g>
                         ) : (
-                          renderBlinkingGlyph('어', 525 - dropP * 52, 248, 162, '#2563EB', 50, 50)
+                          renderBlinkingGlyph('어', 535 - dropP * 56, 248, 146, '#2563EB', 48, 48)
                         )}
-                        <g transform={`translate(${eoX + 120 - dropP * 55}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={166} fill="#1E293B" />
+                        <g transform={`translate(${eoX + 158 - dropP * 56}, ${eoWaitY})`}>
+                          <GiantHangulSvg text="요" size={148} fill="#1E293B" />
                         </g>
                       </g>
                     )}
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(480, 248)">
+                    <g transform="translate(500, 248)">
                       <SparkleBurstSvg color="#60A5FA" progress={anim.aftermathT} />
                     </g>
-                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(415, 248)">
-                        <GiantHangulSvg text="써" size={188} fill="#2563EB" />
+                    <g transform={`translate(500, 248) scale(${completePop}) translate(-500, -248)`}>
+                      <g transform="translate(410, 248)">
+                        <GiantHangulSvg text="써" size={168} fill="#2563EB" />
                       </g>
-                      <g transform="translate(545, 248)">
-                        <GiantHangulSvg text="요" size={178} fill="#1E293B" />
+                      <g transform="translate(595, 248)">
+                        <GiantHangulSvg text="요" size={162} fill="#1E293B" />
                       </g>
                     </g>
                   </g>
@@ -927,7 +1046,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
             const endV = activeKey === '오다' ? '아' : '어';
             const mergedGlyph = activeKey === '오다' ? '와' : '줘';
             const mergeP = isBlinkStep && blinkPhase >= 0.48 ? Math.min(1, (blinkPhase - 0.48) / 0.42) : 0;
-            const eoX = 920 - endingEnterP * 250 - attachP * 145;
+            const eoX = 920 - endingEnterP * 235 - attachP * 150;
             const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
@@ -935,21 +1054,21 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                 {currentStep < 5 ? (
                   <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
                     {!isBlinkStep ? (
-                      <g transform="translate(395, 248)">
-                        <GiantHangulSvg text={stem} size={166} fill="#1E293B" />
+                      <g transform="translate(375, 248)">
+                        <GiantHangulSvg text={stem} size={148} fill="#1E293B" />
                       </g>
                     ) : mergeP < 0.45 ? (
-                      renderBlinkingGlyph(stem, 395 + mergeP * 75, 248, 166, selectedItem.color, 50, 50)
+                      renderBlinkingGlyph(stem, 375 + mergeP * 75, 248, 148, selectedItem.color, 48, 48)
                     ) : (
-                      renderBlinkingGlyph(mergedGlyph, 445, 248, 182, selectedItem.color, 56, 56)
+                      renderBlinkingGlyph(mergedGlyph, 435, 248, 166, selectedItem.color, 52, 52)
                     )}
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${525 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${535 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={166} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={148} fill="#64748B" />
                       </g>
                     )}
 
@@ -957,38 +1076,38 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                       <g>
                         {!isBlinkStep ? (
                           <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text={endV} size={166} fill={selectedItem.color} />
+                            <GiantHangulSvg text={endV} size={148} fill={selectedItem.color} />
                           </g>
                         ) : (
                           mergeP < 0.45 &&
                           renderBlinkingGlyph(
                             endV,
-                            525 - mergeP * 75,
+                            535 - mergeP * 75,
                             248,
-                            166,
+                            148,
                             selectedItem.color,
-                            50,
-                            50,
+                            48,
+                            48,
                             1 - mergeP * 2
                           )
                         )}
-                        <g transform={`translate(${eoX + 120 - mergeP * 75}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={166} fill="#1E293B" />
+                        <g transform={`translate(${eoX + 158 - mergeP * 88}, ${eoWaitY})`}>
+                          <GiantHangulSvg text="요" size={148} fill="#1E293B" />
                         </g>
                       </g>
                     )}
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(480, 248)">
+                    <g transform="translate(500, 248)">
                       <SparkleBurstSvg color="#E879F9" progress={anim.aftermathT} />
                     </g>
-                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(415, 248)">
-                        <GiantHangulSvg text={mergedGlyph} size={188} fill={selectedItem.color} />
+                    <g transform={`translate(500, 248) scale(${completePop}) translate(-500, -248)`}>
+                      <g transform="translate(410, 248)">
+                        <GiantHangulSvg text={mergedGlyph} size={168} fill={selectedItem.color} />
                       </g>
-                      <g transform="translate(545, 248)">
-                        <GiantHangulSvg text="요" size={178} fill="#1E293B" />
+                      <g transform="translate(595, 248)">
+                        <GiantHangulSvg text="요" size={162} fill="#1E293B" />
                       </g>
                     </g>
                   </g>
@@ -1001,39 +1120,39 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
           {activeKey === '만들다' && (() => {
             const splitP = isBlinkStep ? Math.min(1, blinkPhase / 0.2) : 0;
             const slipP = isBlinkStep && blinkPhase >= 0.54 ? Math.min(1, (blinkPhase - 0.54) / 0.44) : 0;
-            const seX = 930 - endingEnterP * 250 - attachP * 130;
+            const seX = 945 - endingEnterP * 170 - attachP * 130;
             const seWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
               <g>
                 {currentStep < 5 ? (
-                  <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
-                    <g transform="translate(345, 248)">
-                      <GiantHangulSvg text="만" size={146} fill="#1E293B" />
+                  <g transform={`translate(505, 248) scale(${verbPopScale}) translate(-505, -248)`}>
+                    <g transform="translate(365, 248)">
+                      <GiantHangulSvg text="만" size={128} fill="#1E293B" />
                     </g>
 
                     {!isBlinkStep ? (
-                      <g transform="translate(448, 248)">
-                        <GiantHangulSvg text="들" size={146} fill="#1E293B" />
+                      <g transform="translate(505, 248)">
+                        <GiantHangulSvg text="들" size={128} fill="#1E293B" />
                       </g>
                     ) : (
                       <g>
-                        <g transform={`translate(448, ${248 - splitP * 30 + slipP * 28})`}>
-                          <GiantHangulSvg text="드" size={144} fill="#7C3AED" />
+                        <g transform={`translate(505, ${248 - splitP * 30 + slipP * 28})`}>
+                          <GiantHangulSvg text="드" size={126} fill="#7C3AED" />
                         </g>
-                        <g transform="translate(432, 355)">
+                        <g transform="translate(485, 355)">
                           <BananaPeelSvg />
                         </g>
                         {slipP < 0.95 && (
-                          <g transform={`rotate(${-slipP * 240}, ${448 - slipP * 150}, ${248 + splitP * 74 + Math.sin(slipP * Math.PI) * 18})`}>
+                          <g transform={`rotate(${-slipP * 240}, ${505 - slipP * 150}, ${248 + splitP * 74 + Math.sin(slipP * Math.PI) * 18})`}>
                             {renderBlinkingGlyph(
                               'ㄹ',
-                              448 - slipP * 150,
+                              505 - slipP * 150,
                               248 + splitP * 74 + Math.sin(slipP * Math.PI) * 18,
-                              102,
+                              92,
                               '#EA580C',
-                              36,
                               34,
+                              32,
                               1 - slipP
                             )}
                           </g>
@@ -1043,44 +1162,44 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${550 + kickP * 420}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${645 + kickP * 400}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={146} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={128} fill="#64748B" />
                       </g>
                     )}
 
                     {actionT >= STEP_2_T && (
                       <g>
                         <g transform={`translate(${seX}, ${seWaitY})`}>
-                          <GiantHangulSvg text="세" size={146} fill="#0F766E" />
+                          <GiantHangulSvg text="세" size={128} fill="#0F766E" />
                         </g>
-                        <g transform={`translate(${seX + 98}, ${seWaitY})`}>
-                          <GiantHangulSvg text="요" size={146} fill="#1E293B" />
+                        <g transform={`translate(${seX + 138}, ${seWaitY})`}>
+                          <GiantHangulSvg text="요" size={128} fill="#1E293B" />
                         </g>
                       </g>
                     )}
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(485, 248)">
+                    <g transform="translate(525, 248)">
                       <SparkleBurstSvg color="#A78BFA" progress={anim.aftermathT} />
                     </g>
-                    <g transform="translate(425, 355)">
+                    <g transform="translate(458, 355)">
                       <BananaPeelSvg />
                     </g>
-                    <g transform={`translate(485, 248) scale(${completePop}) translate(-485, -248)`}>
-                      <g transform="translate(335, 248)">
-                        <GiantHangulSvg text="만" size={156} fill="#1E293B" />
+                    <g transform={`translate(525, 248) scale(${completePop}) translate(-525, -248)`}>
+                      <g transform="translate(325, 248)">
+                        <GiantHangulSvg text="만" size={122} fill="#1E293B" />
                       </g>
-                      <g transform="translate(435, 248)">
-                        <GiantHangulSvg text="드" size={166} fill="#7C3AED" />
+                      <g transform="translate(458, 248)">
+                        <GiantHangulSvg text="드" size={126} fill="#7C3AED" />
                       </g>
-                      <g transform="translate(535, 248)">
-                        <GiantHangulSvg text="세" size={156} fill="#0F766E" />
+                      <g transform="translate(591, 248)">
+                        <GiantHangulSvg text="세" size={122} fill="#0F766E" />
                       </g>
-                      <g transform="translate(635, 248)">
-                        <GiantHangulSvg text="요" size={156} fill="#1E293B" />
+                      <g transform="translate(724, 248)">
+                        <GiantHangulSvg text="요" size={122} fill="#1E293B" />
                       </g>
                     </g>
                   </g>
@@ -1093,7 +1212,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
           {activeKey === '하다' && (() => {
             const zapped = isBlinkStep && blinkPhase >= 0.42;
             const mergePull = isBlinkStep && blinkPhase >= 0.68 ? (blinkPhase - 0.68) / 0.32 : 0;
-            const eoX = 920 - endingEnterP * 250 - attachP * 145;
+            const eoX = 920 - endingEnterP * 235 - attachP * 150;
             const eoWaitY = 248 - Math.sin(endingEnterP * Math.PI) * 28 * (actionT < STEP_3_T ? 1 : 0);
 
             return (
@@ -1101,19 +1220,19 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                 {currentStep < 5 ? (
                   <g transform={`translate(475, 248) scale(${verbPopScale}) translate(-475, -248)`}>
                     {!isBlinkStep ? (
-                      <g transform="translate(395, 248)">
-                        <GiantHangulSvg text="하" size={166} fill="#1E293B" />
+                      <g transform="translate(375, 248)">
+                        <GiantHangulSvg text="하" size={148} fill="#1E293B" />
                       </g>
                     ) : (
-                      renderBlinkingGlyph('하', 395 + mergePull * 45, 248, 166, '#EA580C', 50, 50)
+                      renderBlinkingGlyph('하', 375 + mergePull * 42, 248, 148, '#EA580C', 48, 48)
                     )}
 
                     {kickP < 0.96 && (
                       <g
-                        transform={`translate(${525 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
+                        transform={`translate(${535 + kickP * 440}, ${248 - kickP * 230 + kickP * kickP * 90}) rotate(${kickP * 680})`}
                         opacity={1 - kickP}
                       >
-                        <GiantHangulSvg text="다" size={166} fill="#64748B" />
+                        <GiantHangulSvg text="다" size={148} fill="#64748B" />
                       </g>
                     )}
 
@@ -1121,24 +1240,24 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                       <g>
                         {!isBlinkStep ? (
                           <g transform={`translate(${eoX}, ${eoWaitY})`}>
-                            <GiantHangulSvg text="어" size={166} fill="#EA580C" />
+                            <GiantHangulSvg text="어" size={148} fill="#EA580C" />
                           </g>
                         ) : (
                           renderBlinkingGlyph(
                             zapped ? '여' : '어',
-                            525 - mergePull * 45,
+                            535 - mergePull * 42,
                             248,
-                            166,
+                            148,
                             '#EA580C',
-                            50,
-                            50
+                            48,
+                            48
                           )
                         )}
-                        <g transform={`translate(${eoX + 120 - mergePull * 60}, ${eoWaitY})`}>
-                          <GiantHangulSvg text="요" size={166} fill="#1E293B" />
+                        <g transform={`translate(${eoX + 158 - mergePull * 64}, ${eoWaitY})`}>
+                          <GiantHangulSvg text="요" size={148} fill="#1E293B" />
                         </g>
                         {zapped && (
-                          <g transform={`translate(460, 224) scale(${1 + Math.sin(actionT * 48) * 0.2})`}>
+                          <g transform={`translate(455, 224) scale(${1 + Math.sin(actionT * 48) * 0.2})`}>
                             <ElectricZapSvg color="#FACC15" />
                           </g>
                         )}
@@ -1147,15 +1266,15 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
                   </g>
                 ) : (
                   <g>
-                    <g transform="translate(480, 248)">
+                    <g transform="translate(500, 248)">
                       <SparkleBurstSvg color="#FACC15" progress={anim.aftermathT} />
                     </g>
-                    <g transform={`translate(480, 248) scale(${completePop}) translate(-480, -248)`}>
-                      <g transform="translate(415, 248)">
-                        <GiantHangulSvg text="해" size={188} fill="#EA580C" />
+                    <g transform={`translate(500, 248) scale(${completePop}) translate(-500, -248)`}>
+                      <g transform="translate(410, 248)">
+                        <GiantHangulSvg text="해" size={168} fill="#EA580C" />
                       </g>
-                      <g transform="translate(545, 248)">
-                        <GiantHangulSvg text="요" size={178} fill="#1E293B" />
+                      <g transform="translate(595, 248)">
+                        <GiantHangulSvg text="요" size={162} fill="#1E293B" />
                       </g>
                     </g>
                   </g>
@@ -1167,7 +1286,7 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
       )}
 
       <g
-        transform={`translate(${jollaX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${jollaFacing}, 1)`}
+        transform={`translate(${jollaX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${jollaFacing}, ${jollaScaleY})`}
         onClick={toggleJollaPause}
         className="cursor-pointer"
       >
@@ -1182,6 +1301,13 @@ export const JollamanRegularSimulation: React.FC<JollamanRegularSimulationProps>
           armSwing={armSwing}
           walkTime={anim.walkTime}
           activeChar={activeKey}
+        />
+        <RegularJollaWearableSvg
+          verbKey={activeKey}
+          phase={phase}
+          step={currentStep}
+          actionT={actionT}
+          walkTime={anim.walkTime}
         />
       </g>
     </JollamanStageShell>

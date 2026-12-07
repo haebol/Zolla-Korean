@@ -11,6 +11,9 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getBatchim2Tip } from '../utils/seriesGrammarTips';
 import {
   JollamanCharacterSvg,
   JollamanFaceMode,
@@ -44,6 +47,12 @@ import {
   ShyHieutGhostSvg,
   DigutKnightHelmSvg,
 } from './JollamanSprites6';
+
+const BATCHIM2_FINAL_ROMAN: Record<string, string> = {
+  'ㄱ': 'k',
+  'ㄷ': 't',
+  'ㅂ': 'p',
+};
 
 const SERIES6_MEANINGS: Record<Batchim2Key, string> = {
   'ㄲ': 'Outside',
@@ -294,6 +303,7 @@ const getActionDuration = (char: Batchim2Key): number => {
 export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const {
     phase,
     selectedItem,
@@ -743,6 +753,19 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         </span>
       }
       revealSubtitle={revealSubtitle}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getBatchim2Tip(
+            lang,
+            phase === 'walking',
+            selectedItem.char,
+            selectedItem.repSound,
+            selectedItem.triggerWord,
+            selectedItem.pronunciation
+          )}
+        />
+      }
       flashcard={(() => {
         const word = selectedItem.triggerWord;
         const pron = selectedItem.pronunciation;
@@ -757,7 +780,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
               active={phase === 'reveal'}
             />
           ),
-          subLabel: selectedItem.soundLabel,
+          subLabel: `${selectedItem.soundLabel} [${BATCHIM2_FINAL_ROMAN[selectedItem.repSound] ?? ''}]`,
           accentColor: selectedItem.color,
           headlineNode: (
             <>

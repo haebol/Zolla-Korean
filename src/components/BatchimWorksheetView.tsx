@@ -1065,7 +1065,7 @@ export const BatchimWorksheetView: React.FC<BatchimWorksheetViewProps> = ({ onCl
               <p className="text-[9px] font-bold text-slate-700 leading-snug">
                 English releases final <em>k, t, p</em> with a puff (&ldquo;boo<strong>k-uh</strong>&rdquo;).
                 Korean <strong className="text-rose-700">closes &amp; freezes</strong> the tongue/lips silently! Think of biting into an apple and holding your mouth closed:
-                <strong> 수박</strong> = su-ba<strong>k̚</strong>, <strong>밥</strong> = ba<strong>p̚</strong>!
+                <strong> 수박</strong> = su-ba<strong>k</strong>, <strong>밥</strong> = ba<strong>p</strong>!
               </p>
             </div>
 

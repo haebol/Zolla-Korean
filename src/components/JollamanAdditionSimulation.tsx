@@ -10,6 +10,9 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getAdditionTip } from '../utils/seriesGrammarTips';
 
 const SERIES11_MEANINGS: Record<AdditionKey, string> = {
   콧물: 'Runny nose',
@@ -130,6 +133,7 @@ const getActionDuration = (key: AdditionKey): number => {
 export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const {
     phase,
     selectedItem,
@@ -366,14 +370,30 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
       getTokenText={(item) => item.skyLabel}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={600}
       walkingHint="하늘의 사잇소리·ㄴ첨가 (콧물 ~ 서울역)을 눌러보세요!"
       activeCaption={`${selectedItem.resultDisplay} · [${selectedItem.pronunciation}] (${selectedItem.ruleBadge})`}
       revealAriaLabel={`${selectedItem.resultDisplay} 학습 화면`}
-      revealGlyph={selectedItem.pronunciation}
+      revealGlyph={
+        selectedItem.resultDisplay.includes('[')
+          ? `[${selectedItem.pronunciation}]`
+          : selectedItem.pronunciation
+      }
       revealGlyphSize="medium"
       revealHeadline={<span>{selectedItem.resultDisplay}</span>}
       revealSubtitle={revealSubtitle}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getAdditionTip(
+            lang,
+            phase === 'walking',
+            activeKey,
+            selectedItem.resultDisplay
+          )}
+        />
+      }
       flashcard={(() => {
         const [leftPart, rightPart] = selectedItem.resultDisplay.split('→').map((s) => s.trim());
         const isPhoneticBracket = selectedItem.resultDisplay.includes('[');
@@ -442,11 +462,11 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(315, 240)">
-                          <GiantHangulSvg text="콘" size={192} fill="#E11D48" />
+                        <g transform="translate(305, 240)">
+                          <GiantHangulSvg text="콘" size={174} fill="#E11D48" />
                         </g>
-                        <g transform="translate(505, 240)">
-                          <GiantHangulSvg text="물" size={184} fill="#0284C7" />
+                        <g transform="translate(515, 240)">
+                          <GiantHangulSvg text="물" size={170} fill="#0284C7" />
                         </g>
                       </g>
                     )}
@@ -492,10 +512,10 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
                     ) : (
                       <g>
                         <g transform="translate(295, 240)">
-                          <GiantHangulSvg text="초" size={184} fill="#1E293B" />
+                          <GiantHangulSvg text="초" size={170} fill="#1E293B" />
                         </g>
-                        <g transform="translate(485, 240)">
-                          <GiantHangulSvg text="뿔" size={196} fill="#EA580C" />
+                        <g transform="translate(505, 240)">
+                          <GiantHangulSvg text="뿔" size={176} fill="#EA580C" />
                         </g>
                       </g>
                     )}
@@ -528,30 +548,30 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
 
                     {!merged ? (
                       <g>
-                        <g transform="translate(310, 224)">
-                          <GiantHangulSvg text="깨" size={168} fill="#1E293B" />
+                        <g transform="translate(295, 224)">
+                          <GiantHangulSvg text="깨" size={158} fill="#1E293B" />
                         </g>
                         {popped && (
                           <g>
-                            <g transform="translate(310, 322)">
-                              <GiantHangulSvg text="ㄴ" size={114} fill="#16A34A" />
+                            <g transform="translate(295, 322)">
+                              <GiantHangulSvg text="ㄴ" size={108} fill="#16A34A" />
                             </g>
-                            <g transform="translate(432, 228)">
-                              <GiantHangulSvg text="ㄴ" size={114} fill="#16A34A" />
+                            <g transform="translate(425, 228)">
+                              <GiantHangulSvg text="ㄴ" size={102} fill="#16A34A" />
                             </g>
                           </g>
                         )}
-                        <g transform="translate(530, 238)">
-                          <GiantHangulSvg text="잎" size={168} fill="#15803D" />
+                        <g transform="translate(545, 238)">
+                          <GiantHangulSvg text="잎" size={158} fill="#15803D" />
                         </g>
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(335, 240)">
-                          <GiantHangulSvg text="깬" size={188} fill="#16A34A" />
+                        <g transform="translate(320, 240)">
+                          <GiantHangulSvg text="깬" size={172} fill="#16A34A" />
                         </g>
-                        <g transform="translate(520, 240)">
-                          <GiantHangulSvg text="닙" size={188} fill="#15803D" />
+                        <g transform="translate(530, 240)">
+                          <GiantHangulSvg text="닙" size={172} fill="#15803D" />
                         </g>
                       </g>
                     )}
@@ -578,29 +598,29 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
                       <BlazingSunSvg pulse={1 + Math.sin(anim.walkTime * 6) * 0.06} />
                     </g>
 
-                    <g transform="translate(260, 242)">
-                      <GiantHangulSvg text="한" size={158} fill="#1E293B" />
+                    <g transform="translate(255, 242)">
+                      <GiantHangulSvg text="한" size={152} fill="#1E293B" />
                     </g>
 
                     {!merged ? (
                       <g>
                         {dropped && (
                           <g transform={`translate(430, ${92 + fallP * 136})`}>
-                            <GiantHangulSvg text="ㄴ" size={114} fill="#D97706" />
+                            <GiantHangulSvg text="ㄴ" size={110} fill="#D97706" />
                           </g>
                         )}
                         <g transform="translate(430, 242)">
-                          <GiantHangulSvg text="여" size={158} fill="#EA580C" />
+                          <GiantHangulSvg text="여" size={152} fill="#EA580C" />
                         </g>
                       </g>
                     ) : (
                       <g transform="translate(430, 242)">
-                        <GiantHangulSvg text="녀" size={178} fill="#D97706" />
+                        <GiantHangulSvg text="녀" size={158} fill="#D97706" />
                       </g>
                     )}
 
-                    <g transform="translate(595, 242)">
-                      <GiantHangulSvg text="름" size={158} fill="#1E293B" />
+                    <g transform="translate(605, 242)">
+                      <GiantHangulSvg text="름" size={152} fill="#1E293B" />
                     </g>
 
                     {merged && (
@@ -628,39 +648,39 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
 
                     {!merged ? (
                       <g>
-                        <g transform="translate(260, 242)">
+                        <g transform="translate(255, 242)">
                           <GiantHangulSvg
                             text={nasalized ? '생' : '색'}
-                            size={158}
+                            size={152}
                             fill={nasalized ? '#7C3AED' : '#1E293B'}
                           />
                         </g>
                         {dropped && (
                           <g transform={`translate(430, ${92 + fallP * 136})`}>
-                            <GiantHangulSvg text="ㄴ" size={114} fill="#D97706" />
+                            <GiantHangulSvg text="ㄴ" size={110} fill="#D97706" />
                           </g>
                         )}
                         <g transform="translate(430, 242)">
                           <GiantHangulSvg
                             text={nasalized ? '년' : '연'}
-                            size={158}
+                            size={152}
                             fill={nasalized ? '#D97706' : '#64748B'}
                           />
                         </g>
-                        <g transform="translate(595, 242)">
-                          <GiantHangulSvg text="필" size={158} fill="#1E293B" />
+                        <g transform="translate(605, 242)">
+                          <GiantHangulSvg text="필" size={152} fill="#1E293B" />
                         </g>
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(260, 242)">
-                          <GiantHangulSvg text="생" size={172} fill="#7C3AED" />
+                        <g transform="translate(255, 242)">
+                          <GiantHangulSvg text="생" size={156} fill="#7C3AED" />
                         </g>
                         <g transform="translate(430, 242)">
-                          <GiantHangulSvg text="년" size={172} fill="#D97706" />
+                          <GiantHangulSvg text="년" size={156} fill="#D97706" />
                         </g>
-                        <g transform="translate(595, 242)">
-                          <GiantHangulSvg text="필" size={162} fill="#1E293B" />
+                        <g transform="translate(605, 242)">
+                          <GiantHangulSvg text="필" size={152} fill="#1E293B" />
                         </g>
                       </g>
                     )}
@@ -690,35 +710,35 @@ export const JollamanAdditionSimulation: React.FC<JollamanAdditionSimulationProp
 
                     {!merged ? (
                       <g>
-                        <g transform="translate(260, 242)">
-                          <GiantHangulSvg text="서" size={158} fill="#1E293B" />
+                        <g transform="translate(255, 242)">
+                          <GiantHangulSvg text="서" size={152} fill="#1E293B" />
                         </g>
-                        <g transform="translate(425, 242)">
-                          <GiantHangulSvg text="울" size={158} fill="#0284C7" />
+                        <g transform="translate(430, 242)">
+                          <GiantHangulSvg text="울" size={152} fill="#0284C7" />
                         </g>
                         {dropped && !liquidized && (
-                          <g transform={`translate(595, ${92 + fallP * 136})`}>
-                            <GiantHangulSvg text="ㄴ" size={112} fill="#D97706" />
+                          <g transform={`translate(605, ${92 + fallP * 136})`}>
+                            <GiantHangulSvg text="ㄴ" size={110} fill="#D97706" />
                           </g>
                         )}
-                        <g transform="translate(595, 242)">
+                        <g transform="translate(605, 242)">
                           <GiantHangulSvg
                             text={liquidized ? '력' : dropped ? '녁' : '역'}
-                            size={158}
+                            size={152}
                             fill={liquidized ? '#0284C7' : dropped ? '#D97706' : '#64748B'}
                           />
                         </g>
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(260, 242)">
-                          <GiantHangulSvg text="서" size={162} fill="#1E293B" />
+                        <g transform="translate(255, 242)">
+                          <GiantHangulSvg text="서" size={152} fill="#1E293B" />
                         </g>
-                        <g transform="translate(425, 242)">
-                          <GiantHangulSvg text="울" size={168} fill="#0284C7" />
+                        <g transform="translate(430, 242)">
+                          <GiantHangulSvg text="울" size={156} fill="#0284C7" />
                         </g>
-                        <g transform="translate(595, 242)">
-                          <GiantHangulSvg text="력" size={176} fill="#0284C7" />
+                        <g transform="translate(605, 242)">
+                          <GiantHangulSvg text="력" size={158} fill="#0284C7" />
                         </g>
                       </g>
                     )}

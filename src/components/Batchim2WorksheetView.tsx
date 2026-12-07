@@ -33,7 +33,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Skillet flips pancake—extra stroke snaps into [ㄱ]!',
     sfx: '뚝!! SNAP!',
     pastelBg: '#F0F9FF',
-    repRom: 'k̚',
+    repRom: 'k',
     meaning: 'kitchen',
     liaisonEx: '부엌에 → [부어케]',
     words: [
@@ -46,7 +46,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Snowstorm freezes twin ㄲ into one calm [ㄱ]!',
     sfx: '꽁꽁! FREEZE!',
     pastelBg: '#E0F2FE',
-    repRom: 'k̚',
+    repRom: 'k',
     meaning: 'outside',
     liaisonEx: '밖에 → [바께]',
     words: [
@@ -59,7 +59,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Pulling giant radish drops middle bar into [ㄷ]!',
     sfx: '뻥!! POP!',
     pastelBg: '#FFF1F2',
-    repRom: 't̚',
+    repRom: 't',
     meaning: 'farm field',
     liaisonEx: '밭에 → [바테]',
     words: [
@@ -72,7 +72,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Stiff starched shirt freezes straight into [ㄷ]!',
     sfx: '빳빳! STIFF!',
     pastelBg: '#FEF2F2',
-    repRom: 't̚',
+    repRom: 't',
     meaning: 'clothes',
     liaisonEx: '옷이 → [오시]',
     words: [
@@ -85,7 +85,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Giant treasure [ㄷ] stamp crushes ㅆ flat!',
     sfx: '쾅!! STAMP!',
     pastelBg: '#FFE4E6',
-    repRom: 't̚',
+    repRom: 't',
     meaning: 'to exist',
     liaisonEx: '있어 → [이써]',
     words: [
@@ -98,7 +98,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Blazing sun melts ㅈ roof flat into [ㄷ]!',
     sfx: '찌글! MELT!',
     pastelBg: '#FFFBEB',
-    repRom: 't̚',
+    repRom: 't',
     meaning: 'daytime',
     liaisonEx: '낮에 → [나제]',
     words: [
@@ -111,7 +111,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Cheeky bee snatches ㅊ top dot → [ㄷ] flower pot!',
     sfx: '윙~ STING!',
     pastelBg: '#FDF2F8',
-    repRom: 't̚',
+    repRom: 't',
     meaning: 'flower',
     liaisonEx: '꽃이 → [꼬치]',
     words: [
@@ -124,7 +124,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Magic mirror crowns ghost ㅎ with golden [ㄷ] helm!',
     sfx: '짠! HELM!',
     pastelBg: '#FAF5FF',
-    repRom: 't̚',
+    repRom: 't',
     meaning: "letter 'ㅎ'",
     liaisonEx: '좋아 → [조아] (ㅎ silent!)',
     words: [
@@ -137,7 +137,7 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     enGag: 'Giant pinecone flattens ㅍ tent into box [ㅂ]!',
     sfx: '쿵!! BONK!',
     pastelBg: '#ECFDF5',
-    repRom: 'p̚',
+    repRom: 'p',
     meaning: 'forest',
     liaisonEx: '숲에 → [수페]',
     words: [
@@ -716,7 +716,7 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
               </div>
               <p className="text-[9px] font-bold text-slate-700 leading-snug">
                 Foreign learners always want to hiss <strong>&ldquo;oh-s&rdquo;</strong> on <strong>옷, 꽃, 낮</strong>!
-                In Korean, you CANNOT hiss or blow air at the end of a syllable—so <strong>ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ</strong> all freeze the tongue tip silently like <strong>[t̚ / ㄷ]</strong>!
+                In Korean, you CANNOT hiss or blow air at the end of a syllable—so <strong>ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ</strong> all freeze the tongue tip silently like <strong>[t / ㄷ]</strong>!
               </p>
             </div>
 

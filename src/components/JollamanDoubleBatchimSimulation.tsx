@@ -11,6 +11,9 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getDoubleBatchimTip } from '../utils/seriesGrammarTips';
 
 const SERIES7_MEANINGS: Record<DoubleBatchimKey, string> = {
   'ㄳ': 'Share / Portion',
@@ -405,6 +408,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   part = 'front',
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const activeItems = part === 'back' ? DOUBLE_BATCHIM_BACK_ITEMS : DOUBLE_BATCHIM_FRONT_ITEMS;
   const partTitle =
     part === 'back'
@@ -967,6 +971,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       orbFontSize={32}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={580}
       walkingHint={
         part === 'back'
@@ -984,6 +989,18 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         </span>
       }
       revealSubtitle={revealSubtitle}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getDoubleBatchimTip(
+            lang,
+            part,
+            phase === 'walking',
+            selectedItem.char,
+            selectedItem.triggerWord
+          )}
+        />
+      }
       flashcard={(() => {
         const cleanWord = selectedItem.triggerWord.replace(/\s*\[[^\]]+\]/, '').trim();
         const dropoutPair = part === 'front' ? FRONT_DROPOUT_PAIR[selectedItem.char] : undefined;

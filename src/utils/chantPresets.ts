@@ -388,14 +388,14 @@ export const HANGUL_40_SEEDS: Hangul40Seed[] = [
 
 // Series 2 (Sim 5 + Sim 6 + Sim 7-1 + Sim 7-2 = 31 Exact 1:1 Items!)
 export const BATCHIM_SEEDS: ExtraChantSeed[] = [
-  // Sim 5: 받침1 (7대 대표음 — 수박, 눈, 숟가락, 칼, 곰, 삽, 공)
-  { char: '받침 ㄱ', line: '받침 ㄱ | 악, 박, 수박 | final [k] · watermelon', meaning: 'final [k] · watermelon', group: 'batchim1', color: '#16A34A', sceneKey: 'prop:🍉|수박' },
-  { char: '받침 ㄴ', line: '받침 ㄴ | 안, 눈, 눈 | final [n] · snow', meaning: 'final [n] · snow', group: 'batchim1', color: '#0284C7', sceneKey: 'prop:⛄|눈' },
-  { char: '받침 ㄷ', line: '받침 ㄷ | 앋, 숟, 숟가락 | final [t] · spoon', meaning: 'final [t] · spoon', group: 'batchim1', color: '#6366F1', sceneKey: 'prop:🥄|숟가락' },
-  { char: '받침 ㄹ', line: '받침 ㄹ | 알, 칼, 칼 | final [l] · sword', meaning: 'final [l] · sword', group: 'batchim1', color: '#EAB308', sceneKey: '칼' },
-  { char: '받침 ㅁ', line: '받침 ㅁ | 암, 곰, 곰 | final [m] · bear', meaning: 'final [m] · bear', group: 'batchim1', color: '#B45309', sceneKey: 'prop:🐻|곰' },
-  { char: '받침 ㅂ', line: '받침 ㅂ | 압, 삽, 삽 | final [p] · shovel', meaning: 'final [p] · shovel', group: 'batchim1', color: '#EC4899', sceneKey: '삽' },
-  { char: '받침 ㅇ', line: '받침 ㅇ | 앙, 공, 공 | final [ng] · bowling ball', meaning: 'final [ng] · bowling ball', group: 'batchim1', color: '#EF4444', sceneKey: 'prop:🎳|공' },
+  // Sim 5: 받침1 (7대 대표음 — 기역·윽·윽 / 바·윽·수박 2단 리듬)
+  { char: '받침 ㄱ', line: '받침 ㄱ | 기역, 윽, 윽 / 바, 윽, 수박 | final [k] · watermelon', meaning: 'final [k] · watermelon', group: 'batchim1', color: '#16A34A', sceneKey: 'prop:🍉|수박' },
+  { char: '받침 ㄴ', line: '받침 ㄴ | 니은, 은, 은 / 누, 은, 눈 | final [n] · snow', meaning: 'final [n] · snow', group: 'batchim1', color: '#0284C7', sceneKey: 'prop:⛄|눈' },
+  { char: '받침 ㄷ', line: '받침 ㄷ | 디귿, 읃, 읃 / 수, 읃, 숟가락 | final [t] · spoon', meaning: 'final [t] · spoon', group: 'batchim1', color: '#6366F1', sceneKey: 'prop:🥄|숟가락' },
+  { char: '받침 ㄹ', line: '받침 ㄹ | 리을, 을, 을 / 카, 을, 칼 | final [l] · sword', meaning: 'final [l] · sword', group: 'batchim1', color: '#EAB308', sceneKey: '칼' },
+  { char: '받침 ㅁ', line: '받침 ㅁ | 미음, 음, 음 / 고, 음, 곰 | final [m] · bear', meaning: 'final [m] · bear', group: 'batchim1', color: '#B45309', sceneKey: 'prop:🐻|곰' },
+  { char: '받침 ㅂ', line: '받침 ㅂ | 비읍, 읍, 읍 / 사, 읍, 삽 | final [p] · shovel', meaning: 'final [p] · shovel', group: 'batchim1', color: '#EC4899', sceneKey: '삽' },
+  { char: '받침 ㅇ', line: '받침 ㅇ | 이응, 응, 응 / 고, 응, 공 | final [ng] · bowling ball', meaning: 'final [ng] · bowling ball', group: 'batchim1', color: '#EF4444', sceneKey: 'prop:🎳|공' },
 
   // Sim 6: 받침2 (끝소리 3대장 변신 9종 — ㄱ: 부엌·밖 / ㄷ: 밭·옷·있다·낮·꽃·히읗 / ㅂ: 숲)
   { char: '부엌', line: '부엌 | 부, 억, [부억] | ㅋ→[k] · kitchen', meaning: 'ㅋ→[k] · kitchen', group: 'batchim2', color: '#0284C7', sceneKey: 'prop:🍳|[부억]' },

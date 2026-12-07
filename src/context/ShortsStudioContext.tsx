@@ -205,7 +205,7 @@ const DEFAULT_META: ShortsActiveMeta = {
   partIndex: 1,
   partTotal: 14,
   itemKeys: [],
-  romanized: 'g/k',
+  romanized: 'gi-cha',
   englishBadge: 'giyeok',
   viralHookTag: '한글 기초 3초 컷',
   viralHookQuestion: '‘ㄱ’ 소리, 어떻게 날까?',

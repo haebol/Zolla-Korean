@@ -9,6 +9,9 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getBatchimTip } from '../utils/seriesGrammarTips';
 
 const SERIES5_MEANINGS: Record<BatchimKey, string> = {
   'ㄱ': 'Watermelon',
@@ -183,6 +186,7 @@ const getActionDuration = (char: BatchimKey): number => {
 export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const {
     phase,
     selectedItem,
@@ -570,6 +574,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
       ]}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={540}
       walkingHint="하늘의 받침 (ㄱ ~ ㅇ)을 눌러보세요!"
       activeCaption={`${selectedItem.sampleSyllable} (${selectedItem.soundLabel}) · ${selectedItem.triggerWord}`}
@@ -585,6 +590,18 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
         </span>
       }
       revealSubtitle={revealSubtitle}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getBatchimTip(
+            lang,
+            phase === 'walking',
+            selectedItem.char,
+            selectedItem.triggerWord,
+            selectedItem.sampleSyllable
+          )}
+        />
+      }
       flashcard={(() => {
         const word = selectedItem.triggerWord;
         const targetChar = selectedItem.sampleSyllable;

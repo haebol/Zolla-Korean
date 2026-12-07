@@ -385,6 +385,8 @@ function buildStandardCueLines(
         ? `추측·변화·비교 ‘${item.key}’! 원어민 표현 1초 컷!`
         : seriesNum === 13
         ? `장소·방향·시간 확장 조사 ‘${item.key}’, 1초 만에 끝!`
+        : seriesNum === 16
+        ? `심화 필수 조사 ‘${item.key}’, 1초 만에 구별하기!`
         : seriesNum === 14
         ? `필수 한국어 동사·회화 ‘${item.key}’! 원어민처럼 말하기!`
         : seriesNum === 15
@@ -756,7 +758,7 @@ export function buildYouTubeUploadPackage(
     'KLanguage',
     seriesNum === 99
       ? 'KoreanChantSong'
-      : seriesNum === 12 || seriesNum === 13
+      : seriesNum === 12 || seriesNum === 13 || seriesNum === 16
       ? 'KoreanParticles'
       : seriesNum === 14
       ? 'KoreanPhrases'
@@ -765,7 +767,7 @@ export function buildYouTubeUploadPackage(
       : 'HangulForBeginners',
     seriesNum === 99
       ? '한국어챈트송'
-      : seriesNum === 12 || seriesNum === 13
+      : seriesNum === 12 || seriesNum === 13 || seriesNum === 16
       ? '한국어조사'
       : seriesNum === 14
       ? '한국어회화'

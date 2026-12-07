@@ -39,6 +39,7 @@ interface ParticleTheaterShellProps<T extends ParticleTheaterEpisodeBase> {
     onPrev: () => void;
     onNext: () => void;
   };
+  externalTipNode?: React.ReactNode;
   defsSlot?: React.ReactNode;
   children: React.ReactNode;
 }
@@ -66,6 +67,7 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
   footerText,
   footerSubText,
   cutStep,
+  externalTipNode,
   defsSlot,
   children,
 }: ParticleTheaterShellProps<T>) {
@@ -278,18 +280,26 @@ export function ParticleTheaterShell<T extends ParticleTheaterEpisodeBase>({
         </JollamanStageFrame>
       </div>
 
-      {/* High-Readability Bottom Subtitle & Control Deck */}
-      <div className="mt-2.5 bg-[#FFFFFF] border-[1.5px] border-[#141B29] rounded-none px-3 py-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-          <div className="text-xs sm:text-sm text-[#0F172A] font-black leading-snug break-words">
-            {footerText}
+      {/* High-Readability Unified Bottom Explanation & Control Deck */}
+      <div className="mt-2 bg-[#FFFFFF] border-2 border-[#141B29] rounded-none px-3.5 py-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        {!shorts.shortsAspect && !shorts.cleanRecordMode && !shorts.learnerFullscreen && (
+          <div className="min-w-0 flex-1">
+            {externalTipNode ? (
+              externalTipNode
+            ) : (
+              <div className="flex flex-col gap-0.5">
+                <div className="text-xs sm:text-sm text-[#0F172A] font-black leading-snug break-keep">
+                  {footerText}
+                </div>
+                {footerSubText && (
+                  <div className="text-[11px] sm:text-xs text-[#475569] font-bold leading-snug break-keep">
+                    {footerSubText}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-          {footerSubText && (
-            <div className="text-[11px] sm:text-xs text-[#475569] font-bold leading-snug break-words">
-              {footerSubText}
-            </div>
-          )}
-        </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 shrink-0">
           {cutStep && (

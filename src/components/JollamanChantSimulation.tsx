@@ -112,6 +112,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
     setCameraZoom,
     cameraPanOffset,
     setCameraPanOffset,
+    cleanRecordMode,
     setCleanRecordMode,
     playbackSpeed,
     aftermathHoldSec,
@@ -2475,27 +2476,43 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
         </div>
       )}
 
-      {/* 2. Interactive Stage */}
+      {/* 2. Interactive Stage (click stage while playing to pause/resume) */}
       <JollamanStageFrame stageBgClass="bg-slate-900">
         {currentItem && (
-          <ChantStageScene
-            item={currentItem}
-            songIndex={activeSongIndex}
-            phraseIdx={cursor.phraseIdx}
-            role={cursor.role}
-            beatInBar={cursor.beatInBar}
-            beatProgress={beatProgress}
-            animClock={animClock}
-            repeatIdx={cursor.repeatIdx}
-            totalRepeats={repeats}
-            isPlaying={isPlaying}
-            hasCustomVoice={hasCustomVoice}
-            viewBox={cameraViewBox}
-            globalRomanization={globalRomanization}
-            globalAudienceMode={globalAudienceMode}
-            shortsAspect={shortsAspect}
-            shortsSafeZoneGuide={shortsSafeZoneGuide}
-          />
+          <div
+            onClick={() => {
+              if (isPlaying && !cleanRecordMode) {
+                togglePause();
+              }
+            }}
+            title={
+              isPlaying && !cleanRecordMode
+                ? isPaused
+                  ? '무대 클릭 시 계속 재생'
+                  : '무대 클릭 시 일시정지'
+                : undefined
+            }
+            className={`w-full h-full ${isPlaying && !cleanRecordMode ? 'cursor-pointer' : ''}`}
+          >
+            <ChantStageScene
+              item={currentItem}
+              songIndex={activeSongIndex}
+              phraseIdx={cursor.phraseIdx}
+              role={cursor.role}
+              beatInBar={cursor.beatInBar}
+              beatProgress={beatProgress}
+              animClock={animClock}
+              repeatIdx={cursor.repeatIdx}
+              totalRepeats={repeats}
+              isPlaying={isPlaying}
+              hasCustomVoice={hasCustomVoice}
+              viewBox={cameraViewBox}
+              globalRomanization={globalRomanization}
+              globalAudienceMode={globalAudienceMode}
+              shortsAspect={shortsAspect}
+              shortsSafeZoneGuide={shortsSafeZoneGuide}
+            />
+          </div>
         )}
       </JollamanStageFrame>
 

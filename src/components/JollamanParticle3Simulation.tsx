@@ -26,6 +26,9 @@ import {
 } from '../hooks/useParticleTheaterEngine';
 import { ParticleTheaterShell } from './ParticleTheaterShell';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getParticle3Tip } from '../utils/seriesGrammarTips';
 
 type Particle3RuleKind = 'batchim' | 'meaning';
 
@@ -1074,6 +1077,7 @@ interface JollamanParticle3SimulationProps {
 export const JollamanParticle3Simulation: React.FC<JollamanParticle3SimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const {
     episode,
     episodeIdx,
@@ -1239,6 +1243,15 @@ export const JollamanParticle3Simulation: React.FC<JollamanParticle3SimulationPr
         romanization: romanizeKorean(episode.completedSentence),
         cornerIcon: getSeriesCornerIcon(16, episode.id, walkTime),
       }}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getParticle3Tip(lang, {
+            id: episode.id,
+            completedSentence: episode.completedSentence,
+            englishMeaning: episode.englishMeaning,
+          })}
+        />
+      }
       defsSlot={
         <defs>
           <radialGradient id="leftBlueGlow" cx="35%" cy="45%" r="65%">

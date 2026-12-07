@@ -226,10 +226,10 @@ export function useShortsController<T>({
   const pronTarget = extractPronunciationTarget(currentKey, currentLabel, selectedItem);
   const romanized = romanizeKorean(pronTarget);
   const englishBadge = translateBadgeToEnglish(currentBadge);
-  const isFinalSyncedStage1 = seriesNum >= 1 && seriesNum <= 4;
+  const isVisualSyncedUnit = (seriesNum >= 1 && seriesNum <= 11) || seriesNum === 17;
   const isSimpleWhiteSeries2 = shortsAspect && studio.simpleWhiteShorts;
   const comicBubbleText =
-    !isFinalSyncedStage1 &&
+    !isVisualSyncedUnit &&
     shortsAspect &&
     comicBubbleEnabled &&
     !(isSimpleWhiteSeries2 && phase === 'aftermath')
@@ -435,7 +435,11 @@ export function useShortsController<T>({
   const prevShortsAspectRef = useRef(shortsAspect);
   const focusPosRef = useRef<{ x: number; y: number }>({ x: 320, y: 316 });
 
-  const computeViewBox = (focusX: number, focusY: number): string => {
+  const computeViewBox = (
+    focusX: number,
+    focusY: number,
+    options?: { lockLeftX?: number; exactAnchor?: boolean }
+  ): string => {
     focusPosRef.current = { x: focusX, y: focusY };
 
     const now = performance.now();
@@ -481,6 +485,13 @@ export function useShortsController<T>({
       : targetH * (16 / 9);
 
     let anchorX = 500;
+    const useManualLeftLock =
+      shortsAspect &&
+      options?.lockLeftX !== undefined &&
+      cameraMode === 'auto' &&
+      !celebrationActive &&
+      phase !== 'reveal';
+
     if (phase === 'reveal' || celebrationActive) {
       anchorX = 500;
     } else if (cameraMode === 'left') {
@@ -489,6 +500,8 @@ export function useShortsController<T>({
       anchorX = 500;
     } else if (cameraMode === 'right') {
       anchorX = 715;
+    } else if (shortsAspect && options?.exactAnchor) {
+      anchorX = Math.max(targetW / 2, Math.min(1000 - targetW / 2, focusX));
     } else {
       const clampedJollaX = Math.max(160, Math.min(840, focusX));
       anchorX = isActiveAction ? clampedJollaX * 0.68 + 500 * 0.32 : clampedJollaX * 0.55 + 500 * 0.45;
@@ -501,7 +514,9 @@ export function useShortsController<T>({
         ? 230
         : Math.max(170, Math.min(310, focusY * 0.45 + 240 * 0.55));
 
-    const targetX = Math.max(0, Math.min(1000 - targetW, anchorX - targetW / 2));
+    const targetX = useManualLeftLock
+      ? Math.max(0, Math.min(1000 - targetW, (options?.lockLeftX ?? 0) + cameraPanOffset))
+      : Math.max(0, Math.min(1000 - targetW, anchorX - targetW / 2));
     const minY = shortsAspect ? 0 : -51.25;
     const maxBottomY = shortsAspect ? 460 : 511.25;
     const targetY = Math.max(minY, Math.min(maxBottomY - targetH, anchorY - targetH / 2));

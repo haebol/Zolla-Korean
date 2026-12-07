@@ -594,6 +594,33 @@ export function getSeriesCornerIcon(
           return null;
       }
 
+    // Series 17: Regular Conjugations (10)
+    case 17:
+      switch (itemKey) {
+        case '잡다':
+          return { viewBox: '-30 -40 142 80', svg: <FieryBaseballSvg walkTime={walkTime} /> };
+        case '먹다':
+          return { viewBox: '-82 -102 164 162', svg: <GiantRamenBowlSvg walkTime={walkTime} full={true} /> };
+        case '가다':
+          return { viewBox: '-44 -96 88 220', svg: <SpaceXRocketSvg firing={true} legsDeployed={false} walkTime={walkTime} /> };
+        case '서다':
+          return { viewBox: '-32 -64 64 122', svg: <BuddyJollamanSvg walkTime={walkTime} isWalking={false} hugging={false} /> };
+        case '아프다':
+          return { viewBox: '-36 -56 72 80', svg: <TissueBoxSvg pop={0.35} /> };
+        case '쓰다':
+          return { viewBox: '-32 -42 64 84', svg: <ColoredPencilSvg bounce={0} /> };
+        case '오다':
+          return { viewBox: '-44 -48 88 92', svg: <MiniHouseSvg /> };
+        case '주다':
+          return { viewBox: '-42 -58 96 86', svg: <SpringGiftBoxSvg sprung={false} progress={0} /> };
+        case '만들다':
+          return { viewBox: '-42 -48 84 62', svg: <RoyalCrownAndCarpetSvg /> };
+        case '하다':
+          return { viewBox: '-36 -60 76 118', svg: <MiniLightningSvg /> };
+        default:
+          return null;
+      }
+
     // Series 18: Korean Expressions across 9 predicates (10 slots)
     case 18: {
       const exprSlot = resolveExpressionSlotId(itemKey) ?? itemKey;

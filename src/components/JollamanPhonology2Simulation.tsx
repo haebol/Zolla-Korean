@@ -10,6 +10,9 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getPhonology2Tip } from '../utils/seriesGrammarTips';
 
 const SERIES9_MEANINGS: Record<Phonology2Key, string> = {
   국물: 'Soup Broth (ㄱ→ㅇ Nasalization)',
@@ -217,6 +220,7 @@ const getActionDuration = (key: Phonology2Key): number => {
 export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2SimulationProps> = ({
   audioEnabled = true,
 }) => {
+  const { lang } = useI18n();
   const stepSfxRef = useRef<{ key: Phonology2Key | null; maxStep: number }>({
     key: null,
     maxStep: 0,
@@ -636,6 +640,7 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
       getTokenText={(item) => item.skyLabel}
       onSelectItem={handleItemClick}
       onResetToWalking={resetToWalking}
+      hideComicBubble={true}
       captionBarWidth={620}
       walkingHint="하늘의 발음 규칙 (국물 ~ 넣어)을 눌러보세요!"
       activeCaption={
@@ -648,6 +653,17 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
       revealGlyphSize="medium"
       revealHeadline={<span>{selectedItem.resultDisplay}</span>}
       revealSubtitle={revealSubtitle}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getPhonology2Tip(
+            lang,
+            phase === 'walking',
+            activeKey,
+            selectedItem.resultDisplay
+          )}
+        />
+      }
       flashcard={(() => {
         const [leftPart, rightPart] = selectedItem.resultDisplay.split('→').map((s) => s.trim());
         return {
@@ -744,12 +760,12 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(310, 244)">
+                        <g transform="translate(300, 244)">
                           <PhonologySparkleBurstSvg color="#0D9488" progress={1} />
-                          <GiantHangulSvg text="궁" size={186} fill="#0D9488" />
+                          <GiantHangulSvg text="궁" size={172} fill="#0D9488" />
                         </g>
-                        <g transform="translate(505, 244)">
-                          <GiantHangulSvg text="물" size={186} fill="#1E293B" />
+                        <g transform="translate(515, 244)">
+                          <GiantHangulSvg text="물" size={172} fill="#1E293B" />
                           <g transform="translate(0, -104)">
                             <TinyPoopWithFumesSvg walkTime={anim.walkTime} />
                           </g>
@@ -796,22 +812,22 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                           40,
                           38
                         )}
-                        {renderPhonologyBlink('는', 445, 244, 172, '#0F766E', 54, 54)}
-                        <g transform="translate(595, 244)">
-                          <GiantHangulSvg text="다" size={172} fill="#1E293B" />
+                        {renderPhonologyBlink('는', 445, 244, 152, '#0F766E', 50, 50)}
+                        <g transform="translate(615, 244)">
+                          <GiantHangulSvg text="다" size={152} fill="#1E293B" />
                         </g>
                       </g>
                     ) : (
                       <g>
                         <g transform="translate(245, 244)">
                           <PhonologySparkleBurstSvg color="#14B8A6" progress={1} />
-                          <GiantHangulSvg text="단" size={184} fill="#14B8A6" />
+                          <GiantHangulSvg text="단" size={156} fill="#14B8A6" />
                         </g>
                         <g transform="translate(425, 244)">
-                          <GiantHangulSvg text="는" size={180} fill="#1E293B" />
+                          <GiantHangulSvg text="는" size={154} fill="#1E293B" />
                         </g>
-                        <g transform="translate(595, 244)">
-                          <GiantHangulSvg text="다" size={180} fill="#1E293B" />
+                        <g transform="translate(605, 244)">
+                          <GiantHangulSvg text="다" size={154} fill="#1E293B" />
                         </g>
                       </g>
                     )}
@@ -854,22 +870,22 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                           40,
                           38
                         )}
-                        {renderPhonologyBlink('니', 445, 244, 172, '#0F766E', 54, 54)}
-                        <g transform="translate(595, 244)">
-                          <GiantHangulSvg text="다" size={172} fill="#1E293B" />
+                        {renderPhonologyBlink('니', 445, 244, 152, '#0F766E', 50, 50)}
+                        <g transform="translate(615, 244)">
+                          <GiantHangulSvg text="다" size={152} fill="#1E293B" />
                         </g>
                       </g>
                     ) : (
                       <g>
                         <g transform="translate(245, 244)">
                           <PhonologySparkleBurstSvg color="#0D9488" progress={1} />
-                          <GiantHangulSvg text="임" size={184} fill="#0D9488" />
+                          <GiantHangulSvg text="임" size={156} fill="#0D9488" />
                         </g>
                         <g transform="translate(425, 244)">
-                          <GiantHangulSvg text="니" size={180} fill="#1E293B" />
+                          <GiantHangulSvg text="니" size={154} fill="#1E293B" />
                         </g>
-                        <g transform="translate(595, 244)">
-                          <GiantHangulSvg text="다" size={180} fill="#1E293B" />
+                        <g transform="translate(605, 244)">
+                          <GiantHangulSvg text="다" size={154} fill="#1E293B" />
                         </g>
                       </g>
                     )}
@@ -922,12 +938,12 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(310, 244)">
-                          <GiantHangulSvg text="강" size={186} fill="#1E293B" />
+                        <g transform="translate(300, 244)">
+                          <GiantHangulSvg text="강" size={172} fill="#1E293B" />
                         </g>
-                        <g transform="translate(505, 244)">
+                        <g transform="translate(515, 244)">
                           <PhonologySparkleBurstSvg color="#059669" progress={1} />
-                          <GiantHangulSvg text="능" size={188} fill="#059669" />
+                          <GiantHangulSvg text="능" size={176} fill="#059669" />
                         </g>
                       </g>
                     )}
@@ -974,12 +990,12 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(320, 244)">
+                        <g transform="translate(300, 244)">
                           <PhonologySparkleBurstSvg color="#0284C7" progress={1} />
-                          <GiantHangulSvg text="열" size={186} fill="#0284C7" />
+                          <GiantHangulSvg text="열" size={172} fill="#0284C7" />
                         </g>
                         <g transform="translate(515, 244)">
-                          <GiantHangulSvg text="락" size={186} fill="#0EA5E9" />
+                          <GiantHangulSvg text="락" size={172} fill="#0EA5E9" />
                         </g>
                       </g>
                     )}
@@ -1026,12 +1042,12 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(315, 244)">
-                          <GiantHangulSvg text="설" size={186} fill="#0284C7" />
+                        <g transform="translate(300, 244)">
+                          <GiantHangulSvg text="설" size={172} fill="#0284C7" />
                         </g>
-                        <g transform="translate(510, 244)">
+                        <g transform="translate(515, 244)">
                           <PhonologySparkleBurstSvg color="#0EA5E9" progress={1} />
-                          <GiantHangulSvg text="랄" size={186} fill="#0EA5E9" />
+                          <GiantHangulSvg text="랄" size={172} fill="#0EA5E9" />
                         </g>
                       </g>
                     )}
@@ -1088,14 +1104,14 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                       </g>
                     ) : (
                       <g>
-                        <g transform="translate(320, 244)">
-                          <GiantHangulSvg text={isGachi ? '가' : '구'} size={184} fill="#1E293B" />
+                        <g transform="translate(300, 244)">
+                          <GiantHangulSvg text={isGachi ? '가' : '구'} size={172} fill="#1E293B" />
                         </g>
                         <g transform="translate(515, 244)">
                           <PhonologySparkleBurstSvg color="#E11D48" progress={1} />
                           <GiantHangulSvg
                             text={isGachi ? '치' : '지'}
-                            size={194}
+                            size={176}
                             fill="#E11D48"
                           />
                         </g>
@@ -1124,17 +1140,17 @@ export const JollamanPhonology2Simulation: React.FC<JollamanPhonology2Simulation
                 const bubbleProgress = inflating ? t / 0.56 : 1;
                 const popAnim = popped ? Math.min((t - 0.56) / 0.28, 1) : 0;
 
-                const ahX = popped ? 550 - Math.min((t - 0.56) / 0.34, 1) * 55 : 550;
+                const ahX = popped ? 550 - Math.min((t - 0.56) / 0.34, 1) * 30 : 550;
 
                 return (
                   <g>
                     <g transform={`translate(${275 + (popped ? 45 : 0)}, 222)`}>
                       {t >= 0.78 && <PhonologySparkleBurstSvg color="#7C3AED" progress={1} />}
-                      <GiantHangulSvg text={isJoa ? '조' : '너'} size={182} fill="#1E293B" />
+                      <GiantHangulSvg text={isJoa ? '조' : '너'} size={164} fill="#1E293B" />
                     </g>
                     <g transform={`translate(${ahX}, 238)`}>
                       {t >= 0.78 && <PhonologySparkleBurstSvg color="#A855F7" progress={1} />}
-                      <GiantHangulSvg text={isJoa ? '아' : '어'} size={182} fill={isJoa ? '#7C3AED' : '#9333EA'} />
+                      <GiantHangulSvg text={isJoa ? '아' : '어'} size={164} fill={isJoa ? '#7C3AED' : '#9333EA'} />
                     </g>
 
                     {inflating && (

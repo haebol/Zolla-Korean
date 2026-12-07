@@ -11,6 +11,9 @@ import { JollamanStageShell } from './JollamanStageShell';
 import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
+import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getDailyLifeTip } from '../utils/seriesGrammarTips';
 
 const SERIES14_MEANINGS: Record<DailyLifeKey, string> = {
   가다: 'To go',
@@ -141,6 +144,7 @@ const DailyLifeStageInner: React.FC<{
   items: DailyLifeItem[];
   audioEnabled: boolean;
 }> = ({ part, items, audioEnabled }) => {
+  const { lang } = useI18n();
   const getSkyX = (item: DailyLifeItem): number => {
     const idx = items.indexOf(item);
     const n = items.length;
@@ -439,6 +443,17 @@ const DailyLifeStageInner: React.FC<{
       revealGlyphSize="medium"
       revealHeadline={<span>{selectedItem.resultDisplay}</span>}
       revealSubtitle={tRevealSubtitle(14, selectedItem.key, selectedItem.ruleBadge)}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getDailyLifeTip(
+            lang,
+            phase === 'walking',
+            selectedItem.key,
+            selectedItem.resultDisplay
+          )}
+        />
+      }
       flashcard={(() => {
         const [leftPart, rightPart] = selectedItem.resultDisplay.split('→').map((s) => s.trim());
         return {

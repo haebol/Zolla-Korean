@@ -204,9 +204,9 @@ const ASPIRATED_TWINS: {
   color: string;
   tip: string;
 }[] = [
-  { plain: 'ㄱ', plainSound: 'g / k', strong: 'ㅋ', strongSound: 'k (strong!)', color: '#EF4444', tip: '+1 bar' },
-  { plain: 'ㄷ', plainSound: 'd / t', strong: 'ㅌ', strongSound: 't (strong!)', color: '#F97316', tip: '+1 bar' },
-  { plain: 'ㅂ', plainSound: 'b / p', strong: 'ㅍ', strongSound: 'p (strong!)', color: '#06B6D4', tip: 'pillared!' },
+  { plain: 'ㄱ', plainSound: 'g', strong: 'ㅋ', strongSound: 'k (strong!)', color: '#EF4444', tip: '+1 bar' },
+  { plain: 'ㄷ', plainSound: 'd', strong: 'ㅌ', strongSound: 't (strong!)', color: '#F97316', tip: '+1 bar' },
+  { plain: 'ㅂ', plainSound: 'b', strong: 'ㅍ', strongSound: 'p (strong!)', color: '#06B6D4', tip: 'pillared!' },
   { plain: 'ㅈ', plainSound: 'j', strong: 'ㅊ', strongSound: 'ch (strong!)', color: '#8B5CF6', tip: '+top spark' },
   { plain: 'ㅇ', plainSound: 'silent', strong: 'ㅎ', strongSound: 'h (breath!)', color: '#E11D48', tip: '+hat!' },
 ];
@@ -1172,19 +1172,19 @@ export const ConsonantWorksheetView: React.FC<ConsonantWorksheetViewProps> = ({ 
 
           {/* Expert Foreign-Learner Pronunciation & Memory Guide (4 Cards, 2x2) */}
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2 print:gap-1.5">
-            {/* Tip 1: Why [g/k], [d/t], [b/p]? (Initial vs Final Unexploded Stop) */}
+            {/* Tip 1: Initial vs Final (Batchim) Revised Romanization */}
             <div className="rounded-xl border-2 border-slate-900 bg-sky-50/70 p-2 print:p-1.5 flex flex-col justify-between gap-1">
               <div className="flex items-center justify-between">
                 <span className="text-[10.5px] font-black text-slate-900">
-                  1️⃣ 왜 소리가 2개일까? (Start vs. End Sound!)
+                  1️⃣ 첫소리(초성) vs 받침(종성) 로마자! (Start vs. Batchim)
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-sky-700 text-white text-[8px] font-black">
-                  #1 Confusing!
+                  #1 Key Rule!
                 </span>
               </div>
               <p className="text-[9px] font-bold text-slate-700 leading-snug">
-                At the <strong className="text-sky-800">START</strong> of a syllable, sound flows softly (<em>g, d, b, j</em>).
-                At the <strong className="text-rose-700">END (받침)</strong>, Korean <strong>closes &amp; freezes</strong> the mouth with NO air puff (<em>k, t, p</em>)!
+                At the <strong className="text-sky-800">START (초성)</strong>, write <strong>g, d, b, r</strong>.
+                At the <strong className="text-rose-700">END (받침)</strong>, Korean closes silently without air, written <strong>k, t, p, l</strong>!
               </p>
               <div className="grid grid-cols-3 gap-1 text-[8.5px] font-extrabold text-center">
                 <div className="bg-white border border-sky-300 rounded px-1 py-0.5">
@@ -1235,7 +1235,7 @@ export const ConsonantWorksheetView: React.FC<ConsonantWorksheetViewProps> = ({ 
                   • <strong>No F · V · Z · TH in Korean!</strong> ㅍ = <strong>P</strong> (<em>피자 pi-ja</em>, not f!), ㅂ = <strong>B</strong> (<em>비디오 bi-di-o</em>, not v!).
                 </div>
                 <div>
-                  • <strong>ㅅ turns into &ldquo;SH&rdquo; before ㅣ/ㅑ/ㅕ/ㅛ/ㅠ!</strong> 사 = [sa], but <strong>시 = [shi]</strong> (like <em>she</em>)!
+                  • <strong>ㅅ sounds close to &ldquo;sh&rdquo; before ㅣ/ㅑ/ㅕ/ㅛ/ㅠ!</strong> 사 = [sa], and <strong>시 = [si]</strong> (pronounced like <em>she</em>)!
                 </div>
                 <div>
                   • <strong>Plain ㄱ·ㄷ·ㅂ·ㅈ aren&apos;t heavy:</strong> Say them softly without forcing extra air—save the explosion for ㅋ·ㅌ·ㅍ·ㅊ!

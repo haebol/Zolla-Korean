@@ -10,6 +10,7 @@ import {
 import { useAdminCatalog } from '../context/AdminCatalogContext';
 import { useShortsStudio } from '../context/ShortsStudioContext';
 import { getStandaloneAppUrl } from '../utils/appUrl';
+import { LanguageDropdown } from './LanguageDropdown';
 
 const AdminBlogStudio = lazy(() =>
   import('./AdminBlogStudio').then((m) => ({ default: m.AdminBlogStudio }))
@@ -393,6 +394,7 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
 
           {/* Mobile compact action icon buttons on Row 1 */}
           <div className="flex md:hidden items-center gap-1 shrink-0">
+            <LanguageDropdown />
             <button
               type="button"
               onClick={handleToggleMarioBgm}
@@ -562,6 +564,10 @@ export const AdminWorkspace: React.FC<AdminWorkspaceProps> = ({
           >
             ⚙ 설정·백업
           </button>
+
+          <div className="hidden md:inline-flex items-center">
+            <LanguageDropdown />
+          </div>
 
           <button
             type="button"

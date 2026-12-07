@@ -30,6 +30,8 @@ import { tRevealSubtitle, tWordMeaning } from '../utils/i18nSlot';
 import { romanizeKorean } from '../utils/koreanRomanizer';
 import { getSeriesCornerIcon } from './JollamanFlashcardIcons';
 import { useI18n } from '../context/I18nContext';
+import { UnifiedStageTipBox } from './UnifiedStageTipBox';
+import { getConsonantTip } from '../utils/seriesGrammarTips';
 
 export interface ConsonantWord {
   word: string;
@@ -55,7 +57,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㄱ',
     name: '기역',
-    soundCue: 'g / k',
+    soundCue: 'g',
     ttsSoundCue: '그',
     triggerWord: '기차',
     gagSummary: '기차에 치여 세 바퀴 공중제비 후 철푸덕!',
@@ -89,7 +91,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㄷ',
     name: '디귿',
-    soundCue: 'd / t',
+    soundCue: 'd',
     ttsSoundCue: '드',
     triggerWord: '다리',
     gagSummary: '걷다가 나타난 다리 밑으로 풍덩 추락!',
@@ -106,7 +108,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㄹ',
     name: '리을',
-    soundCue: 'r / l',
+    soundCue: 'r',
     ttsSoundCue: '르',
     triggerWord: '로켓',
     gagSummary: '로켓이 미사일처럼 날아와 J-man을 하늘로 날려버린다!!',
@@ -140,7 +142,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㅂ',
     name: '비읍',
-    soundCue: 'b / p',
+    soundCue: 'b',
     ttsSoundCue: '브',
     triggerWord: '번개',
     gagSummary: '찌릿한 번개가 떨어져 새까맣게 타며 해골 찌릿!',
@@ -157,7 +159,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㅅ',
     name: '시옷',
-    soundCue: 's / t',
+    soundCue: 's',
     ttsSoundCue: '스',
     triggerWord: '사자',
     gagSummary: '사자가 입을 크게 벌려 어흥! 포효하자 J-man이 오들오들!',
@@ -174,7 +176,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㅇ',
     name: '이응',
-    soundCue: 'silent / -ng',
+    soundCue: 'silent',
     ttsSoundCue: '첫소리는 무음',
     triggerWord: '오리',
     gagSummary: '화난 대왕 오리가 "꽥꽥꽥" 하며 뒤통수를 콕콕!',
@@ -191,7 +193,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㅈ',
     name: '지읒',
-    soundCue: 'j / t',
+    soundCue: 'j',
     ttsSoundCue: '즈',
     triggerWord: '자동차',
     gagSummary: '자동차가 쌩! 지나가며 강한 돌풍에 휘말려 360도 빙글!',
@@ -208,7 +210,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㅊ',
     name: '치읓',
-    soundCue: 'ch / t',
+    soundCue: 'ch',
     ttsSoundCue: '츠',
     triggerWord: '춤',
     gagSummary: '미러볼이 내려오자 비트를 타며 격렬한 브레이크 댄스!',
@@ -276,7 +278,7 @@ export const KOREAN_CONSONANTS: ConsonantItem[] = [
   {
     char: 'ㅎ',
     name: '히읗',
-    soundCue: 'h / t',
+    soundCue: 'h',
     ttsSoundCue: '흐',
     triggerWord: '호랑이',
     gagSummary: '어흥 호랑이 등장! 갑자기 미러볼 아래 커플 댄스!',
@@ -753,7 +755,7 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
     (phase === 'aftermath' || phase === 'reveal') &&
     (activeChar === 'ㄱ' || activeChar === 'ㅍ');
 
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const seriesUi = t.series[1];
   const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
   const localizedMeaning = tWordMeaning(
@@ -796,6 +798,17 @@ export const JollamanConsonantSimulation: React.FC<JollamanConsonantSimulationPr
       captionBarWidth={540}
       walkingHint={seriesUi.walkingHint}
       activeCaption={`${selectedConsonant.char} · ${selectedConsonant.name} [${selectedConsonant.soundCue}] · ${selectedConsonant.triggerWord} (${localizedMeaning})`}
+      unifiedExternalCaptionBar={true}
+      externalTipNode={
+        <UnifiedStageTipBox
+          {...getConsonantTip(
+            lang,
+            phase === 'walking',
+            selectedConsonant.char,
+            selectedConsonant.triggerWord
+          )}
+        />
+      }
       revealAriaLabel={`${selectedConsonant.char} ${selectedConsonant.name}, ${selectedConsonant.triggerWord} 학습 화면`}
       revealGlyph={selectedConsonant.char}
       revealHeadline={

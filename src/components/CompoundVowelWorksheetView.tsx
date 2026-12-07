@@ -1125,7 +1125,7 @@ export const CompoundVowelWorksheetView: React.FC<CompoundVowelWorksheetViewProp
                 </span>
               </div>
               <p className="text-[9px] font-bold text-slate-700 leading-snug">
-                Good news! <strong className="text-sky-800">ㅙ, ㅚ, and ㅞ all sound like &ldquo;weh&rdquo;</strong> in daily Seoul speech!
+                Romanized <strong>[wae] · [oe] · [we]</strong>, yet <strong className="text-sky-800">ㅙ, ㅚ, and ㅞ sound almost alike</strong> in daily Seoul speech!
                 Quick spelling clue: <strong>왜</strong> (Why?) &amp; <strong>돼지</strong> (Pig) use ㅙ; loanwords like <strong>웨딩</strong> (wedding) use ㅞ; <strong>외국</strong> (abroad) uses ㅚ!
               </p>
             </div>
@@ -1140,8 +1140,8 @@ export const CompoundVowelWorksheetView: React.FC<CompoundVowelWorksheetViewProp
                 </span>
               </div>
               <div className="text-[9px] font-bold text-slate-700 leading-snug space-y-0.5">
-                <div>• <strong>Word Start:</strong> Full glide <strong>[eu-i]</strong> — e.g. <strong>의사</strong> [의사]</div>
-                <div>• <strong>After Consonant / Mid-word:</strong> Pronounced <strong>[i]</strong> — e.g. <strong>희망</strong> [히망], <strong>편의점</strong> [펴니점]</div>
+                <div>• <strong>Word Start:</strong> Full glide <strong>[ui]</strong> — e.g. <strong>의사</strong> [ui-sa]</div>
+                <div>• <strong>After Consonant / Mid-word:</strong> Spoken like <strong>[i]</strong> — e.g. <strong>희망</strong> [히망], <strong>편의점</strong> [펴니점]</div>
                 <div>• <strong>Possessive &apos;s (조사 의):</strong> Spoken like <strong>[e]</strong> — e.g. <strong>나의 책</strong> [나에 책]</div>
               </div>
             </div>

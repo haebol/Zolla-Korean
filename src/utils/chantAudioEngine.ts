@@ -599,6 +599,7 @@ function normalizeChantSpeechText(token: string): string {
   return token
     .replace(/j-man/gi, '제이맨')
     .replace(/받침\s*([ㄱ-ㅎ])/g, (_, j: string) => `받침 ${JAMO_SPOKEN_NAMES[j] ?? j}`)
+    .replace(/읃/g, '읏')
     .replace(/[[\]()→<>~·]/g, ' ')
     .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
     .replace(/\s+/g, ' ')
