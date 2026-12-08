@@ -79,7 +79,8 @@ export type JollamanFaceMode =
   | 'parentTeary'
   | 'headClutch'
   | 'determined'
-  | 'straining';
+  | 'straining'
+  | 'joyful';
 
 export interface JollamanCharacterProps {
   faceMode: JollamanFaceMode;
@@ -98,9 +99,20 @@ export interface JollamanCharacterProps {
   chefHat?: boolean;
   chefUniform?: boolean;
   chefApronTied?: boolean;
+  chefApronDigeutGlow?: boolean;
   sweatDrop?: boolean;
   goldenCrown?: boolean;
-  customArmPose?: 'kneading' | 'apronTie' | 'victory' | 'panHold' | 'peelHead' | 'pullRadish' | 'pickFlower';
+  customArmPose?:
+    | 'kneading'
+    | 'apronTie'
+    | 'victory'
+    | 'panHold'
+    | 'peelHead'
+    | 'pullRadish'
+    | 'pickFlower'
+    | 'openDoor'
+    | 'openSteamer'
+    | 'carryDumpling';
 }
 
 /**
@@ -124,6 +136,7 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
   chefHat = false,
   chefUniform = false,
   chefApronTied = false,
+  chefApronDigeutGlow = false,
   sweatDrop = false,
   goldenCrown = false,
   customArmPose,
@@ -340,6 +353,43 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
               <path d="M-1 1 L-7 11 M1 1 L7 11" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
             </g>
           )}
+          {/* Golden glowing ㄷ shape along waist belt + apron left edge + apron bottom edge (ㅅ -> [ㄷ] foreshadowing!) */}
+          {chefApronDigeutGlow && (() => {
+            const glowPulse = 0.65 + Math.sin(walkTime * 9) * 0.25;
+            return (
+              <g>
+                <path
+                  d="M 11.5 8.2 L -11.2 8.2 L -12.3 28.4 L 12.2 28.4"
+                  fill="none"
+                  stroke="#FACC15"
+                  strokeWidth="6.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity={glowPulse * 0.45}
+                />
+                <path
+                  d="M 11.5 8.2 L -11.2 8.2 L -12.3 28.4 L 12.2 28.4"
+                  fill="none"
+                  stroke="#F59E0B"
+                  strokeWidth="3.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity={0.95}
+                />
+                <path
+                  d="M 11.5 8.2 L -11.2 8.2 L -12.3 28.4 L 12.2 28.4"
+                  fill="none"
+                  stroke="#FEF08A"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity={0.95}
+                />
+                <circle cx="-11.5" cy="8.2" r={2.2 + glowPulse * 0.8} fill="#FEF08A" opacity={glowPulse} />
+                <circle cx="-12.3" cy="28.4" r={2.2 + glowPulse * 0.8} fill="#FEF08A" opacity={glowPulse} />
+              </g>
+            );
+          })()}
         </g>
       ) : taekwondoDobok ? (
         <g>
@@ -436,6 +486,34 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <circle cx="23" cy="-6" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
           <path d="M2 -10 Q16 -14 29 -10" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
           <circle cx="29" cy="-10" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'openDoor' ? (
+        <g>
+          {/* Reaching forward to push/pull door handle open */}
+          <path d="M-1 -12 Q10 -6 22 -4" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="22" cy="-4" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -10 Q18 -14 31 -8" fill="none" stroke={limbColor} strokeWidth="4.8" strokeLinecap="round" />
+          <circle cx="31" cy="-8" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'openSteamer' ? (
+        <g>
+          {/* Chef arms reaching forward & lifting heavy steamer pot lid */}
+          <path d="M-10.5 -10 Q8 -24 27 -24" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+          <path d="M-10.5 -10 Q8 -24 27 -24" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+          <circle cx="27" cy="-24" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M10.5 -10 Q22 -20 33 -18" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+          <path d="M10.5 -10 Q22 -20 33 -18" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+          <circle cx="33" cy="-18" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'carryDumpling' ? (
+        <g>
+          {/* Holding plump king dumpling forward with both gloved chef hands */}
+          <path d="M-10.5 -10 Q10 -14 26 -14" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+          <path d="M-10.5 -10 Q10 -14 26 -14" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+          <circle cx="26" cy="-14" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M10.5 -10 Q20 -8 32 -10" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+          <path d="M10.5 -10 Q20 -8 32 -10" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+          <circle cx="32" cy="-10" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
         </g>
       ) : faceMode === 'headClutch' ? (
         <>
@@ -648,6 +726,17 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <circle cx="4.8" cy="-37.8" r="0.9" fill="#FFFFFF" />
           {/* Resolute firm confident smile */}
           <path d="M-3 -28 Q2 -26 7 -30" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+        </>
+      )}
+      {faceMode === 'joyful' && (
+        <>
+          {/* Radiant Championship Happy Smile with arched ^ ^ eyes & rosy cheeks */}
+          <ellipse cx="-8.5" cy="-32" rx="3.4" ry="2.1" fill="#FDA4AF" opacity="0.9" />
+          <ellipse cx="9" cy="-32" rx="3.4" ry="2.1" fill="#FDA4AF" opacity="0.9" />
+          <path d="M-8 -36 Q-4.5 -42 -1 -36" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M2 -36 Q5.5 -42 9 -36" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M-6 -29.5 Q0.5 -21 7 -29.5 Z" fill="#EF4444" stroke="#0F172A" strokeWidth="1.9" strokeLinejoin="round" />
+          <path d="M-4 -29.5 H5" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" />
         </>
       )}
       {faceMode === 'straining' && (

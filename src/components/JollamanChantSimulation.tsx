@@ -1353,7 +1353,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                 >
                   ㄷ
                 </button>
-                {viewerItems.slice(2, 8).map(renderChantTab)}
+                {viewerItems.slice(2, 7).map(renderChantTab)}
                 <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
                   /
                 </span>
@@ -1366,7 +1366,7 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                 >
                   ㅂ
                 </button>
-                {viewerItems.slice(8).map(renderChantTab)}
+                {viewerItems.slice(7).map(renderChantTab)}
               </>
             ) : seriesMeta.id === 'doubleBatchim2' ? (
               <>

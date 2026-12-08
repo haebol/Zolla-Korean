@@ -11,7 +11,18 @@ export const Batchim2Backdrop: React.FC<{
   isWalkingMode: boolean;
   walkTime: number;
   scrollOffset?: number;
-}> = ({ activeChar, isWalkingMode, walkTime, scrollOffset = 0 }) => {
+  pieupScore?: number;
+  pieupWon?: boolean;
+  kkIndoorKitchen?: boolean;
+}> = ({
+  activeChar,
+  isWalkingMode,
+  walkTime,
+  scrollOffset = 0,
+  pieupScore = 0,
+  pieupWon = false,
+  kkIndoorKitchen = false,
+}) => {
   const wrap = (x: number, span = 1100) => (((x - scrollOffset * 0.28) % span) + span) % span - 50;
 
   if (isWalkingMode) {
@@ -87,8 +98,8 @@ export const Batchim2Backdrop: React.FC<{
     );
   }
 
-  // ㄲ (밖): Jollaman's Kitchen on Left -> Snowy Winter Outside + Giant Truck on Right (No neighbor house!)
-  if (activeChar === 'ㄲ') {
+  // ㄲ (밖) Outdoor Phase: Jollaman's Kitchen Cutaway on Left -> Snowy Winter Outside + Shortened Truck on Right
+  if (activeChar === 'ㄲ' && !kkIndoorKitchen) {
     return (
       <g>
         <defs>
@@ -116,13 +127,11 @@ export const Batchim2Backdrop: React.FC<{
           );
         })}
 
-        {/* LEFT FOREGROUND HOUSE: Jollaman's Cozy Kitchen Interior (x = 16..338, roof below y=156 balloons!) */}
+        {/* LEFT FOREGROUND HOUSE: Jollaman's Cozy Kitchen Interior (x = 16..338) */}
         <g>
-          {/* Snowy roof above house wall */}
           <polygon points="4,182 178,154 348,182" fill="#EF4444" stroke="#991B1B" strokeWidth="3.5" strokeLinejoin="round" />
           <path d="M12 180 Q178 154 340 180" fill="none" stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" />
 
-          {/* Kitchen Wall Interior Cutaway */}
           <rect x="16" y="182" width="322" height="186" fill="#F8FAFC" stroke="#475569" strokeWidth="3.5" />
           {[214, 246, 278, 310, 342].map((ty) => (
             <line key={`k2h-${ty}`} x1="18" y1={ty} x2="336" y2={ty} stroke="#E2E8F0" strokeWidth="1.5" />
@@ -131,7 +140,6 @@ export const Batchim2Backdrop: React.FC<{
             <line key={`k2v-${tx}`} x1={tx} y1="184" x2={tx} y2="366" stroke="#E2E8F0" strokeWidth="1.5" />
           ))}
 
-          {/* Kitchen Counter, Window & Spice Shelf on Left (matches Ep 1 kitchen!) */}
           <g opacity="0.72">
             <rect x="28" y="216" width="96" height="7" rx="2" fill="#B45309" />
             <rect x="38" y="196" width="14" height="20" rx="3" fill="#EF4444" />
@@ -139,17 +147,10 @@ export const Batchim2Backdrop: React.FC<{
             <rect x="86" y="194" width="16" height="22" rx="3" fill="#FACC15" />
             <rect x="26" y="294" width="84" height="74" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="2" />
             <rect x="22" y="288" width="92" height="8" rx="2" fill="#CBD5E1" stroke="#64748B" strokeWidth="2" />
-            {/* Small kitchen window */}
             <rect x="150" y="200" width="66" height="54" rx="5" fill="#BAE6FD" stroke="#64748B" strokeWidth="3" />
             <line x1="183" y1="200" x2="183" y2="254" stroke="#FFFFFF" strokeWidth="2.5" />
             <line x1="150" y1="227" x2="216" y2="227" stroke="#FFFFFF" strokeWidth="2.5" />
           </g>
-
-          {/* Indoor Kitchen Sign */}
-          <rect x="228" y="196" width="96" height="28" rx="6" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2.2" />
-          <text x="276" y="215" textAnchor="middle" fontSize="13" fontWeight="900" fill="#0284C7">
-            우리집 부엌 ➔
-          </text>
         </g>
 
         {/* Snowdrifts & Snowy Street Outside + Glossy Kitchen Floor Inside */}
@@ -204,8 +205,30 @@ export const Batchim2Backdrop: React.FC<{
     );
   }
 
-  // ㅈ (빚다): Black & White Chef Contest Arena!
-  if (activeChar === 'ㅈ') {
+  // Shared Black & White Culinary Contest Arena for ㅈ (빚다) -> ㅆ (있다) -> ㅍ (높다)!
+  if (activeChar === 'ㅈ' || activeChar === 'ㅆ' || activeChar === 'ㅍ') {
+    const isFinale = activeChar === 'ㅍ';
+    const flamePulse = 1 + Math.sin(walkTime * 22) * 0.14;
+    const renderGasFlame = (fx: number, fy: number) => (
+      <g key={`gas-${fx}`} transform={`translate(${fx}, ${fy})`}>
+        <rect x="-24" y="-6" width="48" height="6" rx="2" fill="#334155" stroke="#0F172A" strokeWidth="1.8" />
+        <g transform={`scale(1, ${flamePulse})`}>
+          {[-14, -5, 5, 14].map((bx) => (
+            <path
+              key={bx}
+              d={`M${bx - 4} -6 Q${bx} -22 ${bx + 4} -6 Z`}
+              fill="#38BDF8"
+              stroke="#0284C7"
+              strokeWidth="1.2"
+            />
+          ))}
+          {[-10, 0, 10].map((bx) => (
+            <path key={`c-${bx}`} d={`M${bx - 2.5} -6 Q${bx} -15 ${bx + 2.5} -6 Z`} fill="#FEF08A" />
+          ))}
+        </g>
+      </g>
+    );
+
     return (
       <g>
         <defs>
@@ -217,42 +240,174 @@ export const Batchim2Backdrop: React.FC<{
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="448" fill="url(#b6ArenaBg)" />
-        {/* Dramatic Arena Spotlight Cone over Jollaman Prep Zone */}
-        <polygon points="240,-80 420,-80 510,368 150,368" fill="#FEF9C3" opacity="0.16" />
 
-        {/* Muted Arena Banners & Rival Black-Chef Station (y >= 188 so balloons stay clear) */}
-        <g opacity="0.52">
-          <g transform="translate(500, 204)">
-            <rect x="-126" y="-20" width="126" height="40" rx="6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.5" />
-            <rect x="0" y="-20" width="126" height="40" rx="6" fill="#0F172A" stroke="#FFFFFF" strokeWidth="2.5" />
-            <text x="-63" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#0F172A">백수저</text>
-            <text x="63" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">흑수저</text>
+        {/* Dramatic Arena Spotlights */}
+        <polygon
+          points={isFinale ? '260,-80 540,-80 640,368 180,368' : '220,-80 430,-80 520,368 140,368'}
+          fill={isFinale ? '#FDE047' : '#FEF9C3'}
+          opacity={isFinale ? 0.22 : 0.15}
+        />
+
+        {/* LARGE UPPER WALL MARGIN BANNERS: 백수저 (Far Left) & 흑수저 (Far Right) */}
+        <g>
+          <g transform="translate(242, 168)">
+            <rect x="-98" y="-24" width="196" height="48" rx="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3.5" />
+            <text x="0" y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#0F172A">
+              백수저
+            </text>
           </g>
-          {/* Distant Rival Black-Chef Counter on Right */}
-          <g transform="translate(770, 368)">
-            <rect x="-80" y="-68" width="160" height="68" rx="4" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
-            <rect x="-86" y="-74" width="172" height="10" rx="3" fill="#475569" />
-            {/* Rival Silhouette */}
-            <circle cx="0" cy="-108" r="13" fill="#0F172A" />
-            <path d="M-12 -121 L12 -121 L10 -142 L-10 -142 Z" fill="#0F172A" />
-            <path d="M-14 -94 L14 -94 L16 -74 L-16 -74 Z" fill="#0F172A" />
+          <g transform="translate(758, 168)">
+            <rect x="-98" y="-24" width="196" height="48" rx="8" fill="#0F172A" stroke="#FACC15" strokeWidth="3.5" />
+            <text x="0" y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#FFFFFF">
+              흑수저
+            </text>
           </g>
         </g>
 
-        {/* Sleek Black & White Checkered Contest Floor */}
-        <rect x="0" y="368" width="1000" height="180" fill="#F8FAFC" />
-        {Array.from({ length: 10 }).map((_, idx) => (
+        {/* PERMANENT ARENA DIGITAL SCOREBOARD (Always visible from ㅈ onward starting at 0점!) */}
+        <g transform="translate(658, 232)">
           <rect
-            key={idx}
-            x={idx * 100}
-            y="368"
-            width="50"
-            height="180"
-            fill="#1E293B"
-            opacity="0.12"
+            x="-84"
+            y="-40"
+            width="168"
+            height="80"
+            rx="12"
+            fill="#020617"
+            stroke={pieupWon ? '#FACC15' : '#38BDF8'}
+            strokeWidth="3.8"
           />
-        ))}
-        <line x1="0" y1="368" x2="1000" y2="368" stroke="#0F172A" strokeWidth="3.5" />
+          <rect x="-76" y="-32" width="152" height="64" rx="8" fill="#0F172A" stroke="#334155" strokeWidth="1.5" />
+          <text x="0" y="-13" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#94A3B8">
+            BLACK & WHITE SCORE
+          </text>
+          {pieupWon ? (
+            <text
+              x="0"
+              y="19"
+              textAnchor="middle"
+              fontSize="24"
+              fontWeight="900"
+              fill="#FACC15"
+              transform={`scale(${1 + Math.sin(walkTime * 10) * 0.05})`}
+            >
+              🏆 우승!! 🏆
+            </text>
+          ) : (
+            <text
+              x="0"
+              y="20"
+              textAnchor="middle"
+              fontSize={pieupScore >= 100 ? 26 : 24}
+              fontWeight="900"
+              fill={pieupScore >= 100 ? '#F43F5E' : pieupScore > 0 ? '#FDE047' : '#38BDF8'}
+            >
+              {pieupScore}점{pieupScore >= 100 ? '!!' : ''}
+            </text>
+          )}
+        </g>
+
+        {/* Distant Rival Black-Chef Station on Far Right */}
+        <g opacity="0.46" transform="translate(868, 306)">
+          <circle cx="0" cy="-42" r="13" fill="#0F172A" />
+          <path d="M-12 -55 L12 -55 L10 -76 L-10 -76 Z" fill="#0F172A" />
+          <path d="M-15 -28 L15 -28 L18 0 L-18 0 Z" fill="#0F172A" />
+        </g>
+
+        {/* FULL-WIDTH STAINLESS STEEL CONTEST PREP TABLE + LIT GAS BURNERS + S-BOX PROPS! */}
+        <g>
+          {/* Left counter span (present in ㅈ, ㅆ, ㅍ) */}
+          <rect x="14" y="314" width={isFinale ? 302 : 972} height="54" rx="4" fill="#CBD5E1" stroke="#334155" strokeWidth="3" />
+          <rect x="8" y="306" width={isFinale ? 314 : 984} height="12" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="3" />
+          {/* Control knobs on front stainless panel */}
+          {(isFinale ? [48, 86, 124, 240, 278] : [48, 86, 190, 228, 560, 598, 760, 798, 910]).map((kx) => (
+            <circle key={`knob-${kx}`} cx={kx} cy="334" r="5" fill="#1E293B" stroke="#94A3B8" strokeWidth="1.5" />
+          ))}
+
+          {/* Right counter span for ㅍ (leaving clean runway x=322..566 for ㅍ -> ㅂ table) */}
+          {isFinale && (
+            <>
+              <rect x="566" y="314" width="420" height="54" rx="4" fill="#CBD5E1" stroke="#334155" strokeWidth="3" />
+              <rect x="560" y="306" width="432" height="12" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="3" />
+              {[604, 642, 740, 778, 890, 928].map((kx) => (
+                <circle key={`rknob-${kx}`} cx={kx} cy="334" r="5" fill="#1E293B" stroke="#94A3B8" strokeWidth="1.5" />
+              ))}
+            </>
+          )}
+
+          {/* Lit Gas Burners ("가스불") sizzling along the full-width counter */}
+          {renderGasFlame(102, 306)}
+          {activeChar === 'ㅈ' ? renderGasFlame(430, 306) : isFinale ? renderGasFlame(210, 306) : renderGasFlame(526, 306)}
+          {renderGasFlame(765, 306)}
+          {renderGasFlame(885, 306)}
+
+          {/* Giant Radish from ㅌ & ㅊ Flower & Utensils from ㅅ Box Placed Prominently on Counter! */}
+          {/* Left Counter Props: Giant Radish + Pink ㅊ Flower + Ladle & Spatula */}
+          <g transform="translate(88, 294) rotate(-82) scale(0.46)">
+            <path d="M-38 14 Q-52 66 0 104 Q52 66 38 14 Q0 -2 -38 14 Z" fill="#F8FAFC" stroke="#334155" strokeWidth="4.5" />
+            <path d="M0 0 Q-28 -44 -50 -28 M0 0 Q28 -44 50 -28 M0 0 L0 -56" fill="none" stroke="#15803D" strokeWidth="8" strokeLinecap="round" />
+            <circle cx="-44" cy="-30" r="14" fill="#22C55E" />
+            <circle cx="44" cy="-30" r="14" fill="#22C55E" />
+            <circle cx="0" cy="-54" r="15" fill="#4ADE80" />
+          </g>
+          {/* Pink ㅊ Flower in Vase/Tray on Counter */}
+          <g transform="translate(154, 274)">
+            <path d="M0 32 L0 0" stroke="#15803D" strokeWidth="5" strokeLinecap="round" />
+            <rect x="-12" y="16" width="24" height="16" rx="4" fill="#BAE6FD" stroke="#0284C7" strokeWidth="2.2" />
+            {[0, 60, 120, 180, 240, 300].map((deg) => (
+              <ellipse
+                key={`cf-${deg}`}
+                cx={Math.cos((deg * Math.PI) / 180) * 14}
+                cy={Math.sin((deg * Math.PI) / 180) * 14}
+                rx="9"
+                ry="6.5"
+                transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 14}, ${Math.sin((deg * Math.PI) / 180) * 14})`}
+                fill="#F43F5E"
+                stroke="#881337"
+                strokeWidth="1.8"
+              />
+            ))}
+            <circle cx="0" cy="0" r="10.5" fill="#FEF08A" stroke="#B45309" strokeWidth="2" />
+            <text x="0" y="4.5" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#E11D48">ㅊ</text>
+          </g>
+
+          {/* Right Counter Props: Ladle ("국자"), Spatula ("뒤집개"), Radish & Flower (Larva oversized!) */}
+          <g transform="translate(658, 298) rotate(-18) scale(1.35)">
+            <line x1="-26" y1="0" x2="10" y2="0" stroke="#334155" strokeWidth="4.8" strokeLinecap="round" />
+            <path d="M8 -2 Q22 14 30 -2 Q22 -8 8 -2 Z" fill="#E2E8F0" stroke="#0F172A" strokeWidth="2.4" />
+          </g>
+          <g transform="translate(742, 298) rotate(12) scale(1.35)">
+            <line x1="-24" y1="0" x2="6" y2="0" stroke="#1E293B" strokeWidth="4.5" strokeLinecap="round" />
+            <rect x="6" y="-9" width="20" height="18" rx="3" fill="#F1F5F9" stroke="#0F172A" strokeWidth="2.4" />
+            <line x1="12" y1="-5" x2="12" y2="5" stroke="#475569" strokeWidth="1.8" />
+            <line x1="19" y1="-5" x2="19" y2="5" stroke="#475569" strokeWidth="1.8" />
+          </g>
+          {/* Decorative Steamer Pot on Right Counter during ㅆ (active steamer is used directly in ㅈ & ㅍ) */}
+          {activeChar === 'ㅆ' && (
+            <g transform="translate(848, 306)">
+              <rect x="-36" y="-42" width="72" height="42" rx="6" fill="#E2E8F0" stroke="#0F172A" strokeWidth="3" />
+              <rect x="-40" y="-48" width="80" height="8" rx="3" fill="#F8FAFC" stroke="#0F172A" strokeWidth="2.6" />
+              <ellipse cx="-42" cy="-30" rx="6" ry="4" fill="none" stroke="#0F172A" strokeWidth="2.5" />
+              <ellipse cx="42" cy="-30" rx="6" ry="4" fill="none" stroke="#0F172A" strokeWidth="2.5" />
+            </g>
+          )}
+        </g>
+
+        {/* Sleek Checkered Contest Floor */}
+        <rect x="0" y="368" width="1000" height="180" fill={isFinale ? '#1E293B' : '#F8FAFC'} />
+        {isFinale ? (
+          <>
+            <rect x="0" y="368" width="1000" height="46" fill="#7F1D1D" />
+            <line x1="0" y1="368" x2="1000" y2="368" stroke="#FACC15" strokeWidth="3.5" />
+            <line x1="0" y1="414" x2="1000" y2="414" stroke="#FACC15" strokeWidth="3" />
+          </>
+        ) : (
+          <>
+            {Array.from({ length: 10 }).map((_, idx) => (
+              <rect key={idx} x={idx * 100} y="368" width="50" height="180" fill="#1E293B" opacity="0.12" />
+            ))}
+            <line x1="0" y1="368" x2="1000" y2="368" stroke="#0F172A" strokeWidth="3.5" />
+          </>
+        )}
       </g>
     );
   }
@@ -293,8 +448,9 @@ export const Batchim2Backdrop: React.FC<{
     );
   }
 
-  // ㅋ (부엌) & Walking Start: Upgraded Modern Kitchen! (Upper sky/wall y < 182 kept clean for balloons & ribbon knots)
-  if (activeChar === 'ㅋ') {
+  // ㅋ (부엌) & ㄲ Indoor Start: Upgraded Modern Kitchen! (Upper sky/wall y < 182 kept clean for balloons & ribbon knots)
+  if (activeChar === 'ㅋ' || (activeChar === 'ㄲ' && kkIndoorKitchen)) {
+    const showExitDoorway = activeChar === 'ㄲ' && kkIndoorKitchen;
     return (
       <g>
         <defs>
@@ -315,17 +471,17 @@ export const Batchim2Backdrop: React.FC<{
         </defs>
 
         {/* Clean Soft Kitchen Wall (top zone kept clear for floating balloons & ribbons) */}
-        <rect x="0" y="-80" width="1000" height="292" fill="url(#b6KitchenUpperWall)" />
+        <rect x="0" y="-80" width={showExitDoorway ? 595 : 1000} height="292" fill="url(#b6KitchenUpperWall)" />
         {/* Glazed Tile Lower Backsplash (y = 212..368) */}
-        <rect x="0" y="212" width="1000" height="156" fill="#FFFFFF" />
-        {Array.from({ length: 18 }).map((_, c) => (
+        <rect x="0" y="212" width={showExitDoorway ? 595 : 1000} height="156" fill="#FFFFFF" />
+        {Array.from({ length: showExitDoorway ? 11 : 18 }).map((_, c) => (
           <line key={`kv-${c}`} x1={c * 58} y1="212" x2={c * 58} y2="368" stroke="#E2E8F0" strokeWidth="1.6" />
         ))}
         {[244, 276, 308, 340].map((ry) => (
-          <line key={`kh-${ry}`} x1="0" y1={ry} x2="1000" y2={ry} stroke="#E2E8F0" strokeWidth="1.6" />
+          <line key={`kh-${ry}`} x1="0" y1={ry} x2={showExitDoorway ? 595 : 1000} y2={ry} stroke="#E2E8F0" strokeWidth="1.6" />
         ))}
         {/* Soft Modern Trim Rail separating Upper Wall & Tile Backsplash */}
-        <rect x="0" y="207" width="1000" height="7" fill="#CBD5E1" opacity="0.65" />
+        <rect x="0" y="207" width={showExitDoorway ? 595 : 1000} height="7" fill="#CBD5E1" opacity="0.65" />
 
         {/* Muted Background Kitchen Furniture & Appliances (opacity lowered so foreground action pops) */}
         <g opacity="0.42">
@@ -359,8 +515,8 @@ export const Batchim2Backdrop: React.FC<{
             </g>
           </g>
 
-          {/* Center-Right Sunny Kitchen Window with Gingham Curtains (x = 455..595, y = 186..284 -> below [ㄷ] ribbon!) */}
-          <g transform="translate(455, 186)">
+          {/* Center-Right Sunny Kitchen Window with Gingham Curtains */}
+          <g transform="translate(415, 186)">
             <rect x="0" y="0" width="140" height="96" rx="8" fill="#BAE6FD" stroke="#64748B" strokeWidth="4.5" />
             <path d="M4 76 Q36 56 72 72 T136 66 L136 92 L4 92 Z" fill="#86EFAC" />
             <circle cx="106" cy="28" r="11" fill="#FEF08A" />
@@ -371,57 +527,90 @@ export const Batchim2Backdrop: React.FC<{
             <rect x="-8" y="94" width="156" height="9" rx="3" fill="#94A3B8" stroke="#64748B" strokeWidth="1.8" />
           </g>
 
-          {/* Kitchen Range Hood & Stove Countertop (x = 630..820, y = 188..368 -> cleanly below [ㅂ]!) */}
-          <g transform="translate(630, 188)">
-            <rect x="70" y="0" width="46" height="24" fill="#CBD5E1" stroke="#64748B" strokeWidth="2" />
-            <polygon points="40,24 146,24 174,52 12,52" fill="#E2E8F0" stroke="#64748B" strokeWidth="2.5" />
-            <rect x="26" y="42" width="134" height="5" rx="2" fill="#94A3B8" />
-            <rect x="0" y="92" width="192" height="12" rx="3" fill="#CBD5E1" stroke="#64748B" strokeWidth="2" />
-            <rect x="6" y="104" width="180" height="76" fill="#F1F5F9" stroke="#64748B" strokeWidth="2.5" />
-            <rect x="22" y="112" width="148" height="14" rx="3" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="1.5" />
-            {[42, 66, 126, 150].map((kx) => (
-              <circle key={kx} cx={kx} cy="119" r="4" fill="#64748B" />
-            ))}
-            <rect x="34" y="132" width="124" height="40" rx="5" fill="#334155" stroke="#64748B" strokeWidth="2" />
-            <rect x="44" y="138" width="104" height="28" rx="3" fill="#F59E0B" opacity="0.28" />
-            <line x1="48" y1="136" x2="144" y2="136" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
-            <g transform="translate(132, 92)">
-              <path d="M-16 0 L-12 -22 L12 -22 L16 0 Z" fill="#F87171" stroke="#991B1B" strokeWidth="2" />
-              <path d="M-9 -22 Q0 -34 9 -22" fill="none" stroke="#475569" strokeWidth="2.5" />
-              <path d="M13 -14 L22 -20" stroke="#991B1B" strokeWidth="3" strokeLinecap="round" />
-              <circle cx={22 + Math.sin(walkTime * 4) * 3} cy={-29 - ((walkTime * 16) % 10)} r="3.5" fill="#FFFFFF" opacity="0.72" />
-            </g>
-          </g>
+          {!showExitDoorway && (
+            <>
+              {/* Kitchen Range Hood & Stove Countertop */}
+              <g transform="translate(630, 188)">
+                <rect x="70" y="0" width="46" height="24" fill="#CBD5E1" stroke="#64748B" strokeWidth="2" />
+                <polygon points="40,24 146,24 174,52 12,52" fill="#E2E8F0" stroke="#64748B" strokeWidth="2.5" />
+                <rect x="26" y="42" width="134" height="5" rx="2" fill="#94A3B8" />
+                <rect x="0" y="92" width="192" height="12" rx="3" fill="#CBD5E1" stroke="#64748B" strokeWidth="2" />
+                <rect x="6" y="104" width="180" height="76" fill="#F1F5F9" stroke="#64748B" strokeWidth="2.5" />
+                <rect x="22" y="112" width="148" height="14" rx="3" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="1.5" />
+                {[42, 66, 126, 150].map((kx) => (
+                  <circle key={kx} cx={kx} cy="119" r="4" fill="#64748B" />
+                ))}
+                <rect x="34" y="132" width="124" height="40" rx="5" fill="#334155" stroke="#64748B" strokeWidth="2" />
+                <rect x="44" y="138" width="104" height="28" rx="3" fill="#F59E0B" opacity="0.28" />
+                <line x1="48" y1="136" x2="144" y2="136" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+                <g transform="translate(132, 92)">
+                  <path d="M-16 0 L-12 -22 L12 -22 L16 0 Z" fill="#F87171" stroke="#991B1B" strokeWidth="2" />
+                  <path d="M-9 -22 Q0 -34 9 -22" fill="none" stroke="#475569" strokeWidth="2.5" />
+                  <path d="M13 -14 L22 -20" stroke="#991B1B" strokeWidth="3" strokeLinecap="round" />
+                  <circle cx={22 + Math.sin(walkTime * 4) * 3} cy={-29 - ((walkTime * 16) % 10)} r="3.5" fill="#FFFFFF" opacity="0.72" />
+                </g>
+              </g>
 
-          {/* Retro Mint-Sky Refrigerator on Far Right (x = 842..946, y = 196..368) */}
-          <g transform="translate(842, 196)">
-            <rect x="0" y="0" width="104" height="172" rx="14" fill="url(#b6KitchenFridge)" stroke="#64748B" strokeWidth="3" />
-            <line x1="0" y1="58" x2="104" y2="58" stroke="#64748B" strokeWidth="2" />
-            <rect x="12" y="20" width="6" height="24" rx="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.5" />
-            <rect x="12" y="74" width="6" height="36" rx="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.5" />
-            <rect x="46" y="76" width="34" height="28" rx="2" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1.5" transform="rotate(-4, 63, 90)" />
-            <circle cx="62" cy="78" r="4" fill="#EF4444" />
-            <line x1="52" y1="88" x2="74" y2="88" stroke="#92400E" strokeWidth="1.8" />
-            <line x1="52" y1="95" x2="68" y2="95" stroke="#92400E" strokeWidth="1.8" />
-          </g>
+              {/* Retro Mint-Sky Refrigerator on Far Right */}
+              <g transform="translate(842, 196)">
+                <rect x="0" y="0" width="104" height="172" rx="14" fill="url(#b6KitchenFridge)" stroke="#64748B" strokeWidth="3" />
+                <line x1="0" y1="58" x2="104" y2="58" stroke="#64748B" strokeWidth="2" />
+                <rect x="12" y="20" width="6" height="24" rx="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.5" />
+                <rect x="12" y="74" width="6" height="36" rx="3" fill="#FFFFFF" stroke="#64748B" strokeWidth="1.5" />
+                <rect x="46" y="76" width="34" height="28" rx="2" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1.5" transform="rotate(-4, 63, 90)" />
+                <circle cx="62" cy="78" r="4" fill="#EF4444" />
+                <line x1="52" y1="88" x2="74" y2="88" stroke="#92400E" strokeWidth="1.8" />
+                <line x1="52" y1="95" x2="68" y2="95" stroke="#92400E" strokeWidth="1.8" />
+              </g>
+            </>
+          )}
         </g>
 
-        {/* Sleek Modern White & Ice-Sky-Blue Glossy Kitchen Floor */}
-        <rect x="0" y="368" width="1000" height="180" fill="url(#b6KitchenFloor)" />
+        {/* Snowy Winter Exterior Cutaway Behind Right Exit Doorway during ㄲ Indoor Start */}
+        {showExitDoorway && (
+          <g>
+            <rect x="595" y="-80" width="405" height="448" fill="#1E3A8A" />
+            <rect x="595" y="175" width="405" height="193" fill="#3B82F6" opacity="0.35" />
+            {Array.from({ length: 14 }).map((_, idx) => {
+              const sx = 610 + ((idx * 37 + walkTime * 75) % 380);
+              const sy = ((idx * 47 + walkTime * 110) % 345);
+              return <circle key={`kin-snow-${idx}`} cx={sx} cy={sy} r={idx % 2 === 0 ? 3.8 : 2.4} fill="#FFFFFF" opacity="0.82" />;
+            })}
+            <path d="M595 352 Q720 330 850 348 T1000 338 L1000 368 L595 368 Z" fill="#E0F2FE" />
+            {/* Kitchen Right Cutaway Wall Header above Door */}
+            <rect x="588" y="160" width="16" height="66" fill="#475569" stroke="#1E293B" strokeWidth="2.5" />
+            <polygon points="0,168 595,168 608,182 0,182" fill="#EF4444" stroke="#991B1B" strokeWidth="2.5" />
+          </g>
+        )}
+
+        {/* Sleek Modern White & Ice-Sky-Blue Glossy Kitchen Floor (+ Winter Snow Outside if Doorway Active) */}
+        <rect x="0" y="368" width={showExitDoorway ? 595 : 1000} height="180" fill="url(#b6KitchenFloor)" />
+        {showExitDoorway && (
+          <>
+            <rect x="595" y="368" width="405" height="180" fill="#BAE6FD" />
+            <rect x="595" y="368" width="405" height="44" fill="#E0F2FE" />
+          </>
+        )}
         {/* Subtle Polished Tile Lines & Glossy Diagonal Reflections */}
-        {[140, 320, 500, 680, 860].map((fx) => (
-          <line key={`fvx-${fx}`} x1={fx} y1="368" x2={fx + (fx - 500) * 0.25} y2="548" stroke="#BAE6FD" strokeWidth="1.6" opacity="0.55" />
-        ))}
+        {[140, 320, 500, 680, 860]
+          .filter((fx) => !showExitDoorway || fx < 595)
+          .map((fx) => (
+            <line key={`fvx-${fx}`} x1={fx} y1="368" x2={fx + (fx - 500) * 0.25} y2="548" stroke="#BAE6FD" strokeWidth="1.6" opacity="0.55" />
+          ))}
         {[408, 458].map((fy) => (
-          <line key={`fh-${fy}`} x1="0" y1={fy} x2="1000" y2={fy} stroke="#BAE6FD" strokeWidth="1.4" opacity="0.5" />
+          <line key={`fh-${fy}`} x1="0" y1={fy} x2={showExitDoorway ? 595 : 1000} y2={fy} stroke="#BAE6FD" strokeWidth="1.4" opacity="0.5" />
         ))}
         {/* Crisp Glossy Light Sheen Bands */}
         <polygon points="90,368 230,368 175,548 25,548" fill="#FFFFFF" opacity="0.62" />
-        <polygon points="560,368 655,368 615,548 515,548" fill="#FFFFFF" opacity="0.52" />
-        <polygon points="815,368 880,368 855,548 790,548" fill="#FFFFFF" opacity="0.45" />
+        {!showExitDoorway && (
+          <>
+            <polygon points="560,368 655,368 615,548 515,548" fill="#FFFFFF" opacity="0.52" />
+            <polygon points="815,368 880,368 855,548 790,548" fill="#FFFFFF" opacity="0.45" />
+          </>
+        )}
         {/* Clean Modern Baseboard Line */}
         <line x1="0" y1="368" x2="1000" y2="368" stroke="#7DD3FC" strokeWidth="3.5" />
-        <line x1="0" y1="370.5" x2="1000" y2="370.5" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.9" />
+        <line x1="0" y1="370.5" x2={showExitDoorway ? 595 : 1000} y2="370.5" stroke="#FFFFFF" strokeWidth="1.5" opacity="0.9" />
       </g>
     );
   }
@@ -461,105 +650,8 @@ export const Batchim2Backdrop: React.FC<{
     );
   }
 
-  // ㅆ (있다): Exact Same Black & White Chef Arena & Spotlight as ㅈ!
-  if (activeChar === 'ㅆ') {
-    return (
-      <g>
-        <defs>
-          <linearGradient id="b6ArenaClimaxBg" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#0F172A" />
-            <stop offset="48%" stopColor="#1E293B" />
-            <stop offset="52%" stopColor="#E2E8F0" />
-            <stop offset="100%" stopColor="#F8FAFC" />
-          </linearGradient>
-        </defs>
-        <rect x="0" y="-80" width="1000" height="448" fill="url(#b6ArenaClimaxBg)" />
-        {/* Same Dramatic Arena Spotlight Cone as ㅈ */}
-        <polygon points="240,-80 420,-80 510,368 150,368" fill="#FEF9C3" opacity="0.16" />
-
-        {/* Same Muted Arena Banners & Rival Black-Chef Station as ㅈ */}
-        <g opacity="0.52">
-          <g transform="translate(500, 204)">
-            <rect x="-126" y="-20" width="126" height="40" rx="6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.5" />
-            <rect x="0" y="-20" width="126" height="40" rx="6" fill="#0F172A" stroke="#FFFFFF" strokeWidth="2.5" />
-            <text x="-63" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#0F0F0F">백수저</text>
-            <text x="63" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">흑수저</text>
-          </g>
-          <g transform="translate(770, 368)">
-            <rect x="-80" y="-68" width="160" height="68" rx="4" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
-            <rect x="-86" y="-74" width="172" height="10" rx="3" fill="#475569" />
-            <circle cx="0" cy="-108" r="13" fill="#0F172A" />
-            <path d="M-12 -121 L12 -121 L10 -142 L-10 -142 Z" fill="#0F172A" />
-            <path d="M-14 -94 L14 -94 L16 -74 L-16 -74 Z" fill="#0F172A" />
-          </g>
-        </g>
-
-        {/* Same Sleek Black & White Checkered Contest Floor as ㅈ */}
-        <rect x="0" y="368" width="1000" height="180" fill="#F8FAFC" />
-        {Array.from({ length: 10 }).map((_, idx) => (
-          <rect
-            key={idx}
-            x={idx * 100}
-            y="368"
-            width="50"
-            height="180"
-            fill="#1E293B"
-            opacity="0.12"
-          />
-        ))}
-        <line x1="0" y1="368" x2="1000" y2="368" stroke="#0F172A" strokeWidth="3.5" />
-      </g>
-    );
-  }
-
-  // ㅍ (높다): Black & White Chef Grand Finale & Judges/Crowd Arena!
-  return (
-    <g>
-      <defs>
-        <linearGradient id="b6FinaleBg" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="#0F172A" />
-          <stop offset="55%" stopColor="#1E293B" />
-          <stop offset="100%" stopColor="#451A03" />
-        </linearGradient>
-      </defs>
-      <rect x="0" y="-80" width="1000" height="448" fill="url(#b6FinaleBg)" />
-      {/* Grand Golden Center Spotlight */}
-      <polygon points="270,-80 510,-80 610,368 180,368" fill="#FDE047" opacity="0.22" />
-
-      {/* Cheering Audience Silhouettes on Far Right & Back Left */}
-      <g opacity="0.46">
-        {[90, 145, 200, 620, 675, 730, 785, 840, 895].map((cx, idx) => (
-          <g key={cx} transform={`translate(${cx}, ${348 + (idx % 2) * 6})`}>
-            <circle cx="0" cy="-26" r="11" fill="#020617" />
-            <path d="M-14 20 Q-14 -12 0 -12 Q14 -12 14 20 Z" fill="#020617" />
-          </g>
-        ))}
-      </g>
-
-      {/* Judges Tasting Desk on Right (y >= 260 so scoreboard & sky balloons stay crystal clear) */}
-      <g opacity="0.72">
-        <g transform="translate(745, 368)">
-          {[-68, 0, 68].map((jx, idx) => (
-            <g key={jx} transform={`translate(${jx}, -86)`}>
-              <circle cx="0" cy="-16" r="14" fill="#0F172A" stroke="#FACC15" strokeWidth="1.5" />
-              <path d="M-18 16 Q-18 -2 0 -2 Q18 -2 18 16 Z" fill="#0F172A" />
-              {idx === 1 && <rect x="-12" y="-20" width="24" height="6" rx="2" fill="#FACC15" opacity="0.78" />}
-            </g>
-          ))}
-          <rect x="-112" y="-72" width="224" height="72" rx="6" fill="#1E293B" stroke="#FACC15" strokeWidth="2.5" />
-          <text x="0" y="-32" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FDE047">
-            FINAL JUDGES ★ ★ ★
-          </text>
-        </g>
-      </g>
-
-      {/* Polished Golden Championship Runway Floor */}
-      <rect x="0" y="368" width="1000" height="180" fill="#1E293B" />
-      <rect x="0" y="368" width="1000" height="46" fill="#7F1D1D" />
-      <line x1="0" y1="368" x2="1000" y2="368" stroke="#FACC15" strokeWidth="3.5" />
-      <line x1="0" y1="414" x2="1000" y2="414" stroke="#FACC15" strokeWidth="3" />
-    </g>
-  );
+  // Fallback (unexpected char)
+  return null;
 };
 
 // ===========================================================================
@@ -684,83 +776,76 @@ export const WinterParkedTruckSvg: React.FC<{
 }> = ({ bumpShake = 0, walkTime = 0 }) => (
   <g transform={`translate(${bumpShake}, 0)`}>
     {/* Ground Shadow */}
-    <ellipse cx="228" cy="3" rx="224" ry="10" fill="#0F172A" opacity="0.24" />
+    <ellipse cx="164" cy="3" rx="164" ry="10" fill="#0F172A" opacity="0.24" />
     {/* Rear Bumper (left edge where ㄲ gets pinched against open door!) */}
     <rect x="-12" y="-50" width="16" height="18" rx="4" fill="#475569" stroke="#0F172A" strokeWidth="3" />
-    {/* Red Rear Impact Tail Light */}
     <rect x="-6" y="-76" width="9" height="20" rx="2" fill="#EF4444" stroke="#7F1D1D" strokeWidth="2" />
 
-    {/* ENORMOUS Main Cargo Box (x = 0..346, y = -182..-42) */}
-    <rect x="0" y="-182" width="346" height="140" rx="10" fill="#EFF6FF" stroke="#1E3A8A" strokeWidth="4" />
-    <rect x="10" y="-172" width="326" height="120" rx="6" fill="#DBEAFE" stroke="#60A5FA" strokeWidth="2.2" />
+    {/* Shortened Compact Main Cargo Box (x = 0..232, y = -182..-42) */}
+    <rect x="0" y="-182" width="232" height="140" rx="10" fill="#EFF6FF" stroke="#1E3A8A" strokeWidth="4" />
+    <rect x="8" y="-172" width="216" height="120" rx="6" fill="#DBEAFE" stroke="#60A5FA" strokeWidth="2.2" />
 
-    {/* Snow Piled on Giant Cargo Roof */}
-    <path d="M-2 -182 Q84 -198 174 -184 Q260 -198 346 -182 Z" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="2.2" />
+    {/* Snow Piled on Cargo Roof */}
+    <path d="M-2 -182 Q58 -196 116 -184 Q174 -196 232 -182 Z" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="2.2" />
 
     {/* GIANT "흑백요리사" CONTEST FLYER PASTED ON THE TRUCK CARGO SIDE! */}
-    <g transform="translate(22, -168)">
-      {/* Poster Drop Shadow */}
-      <rect x="4" y="4" width="300" height="114" rx="10" fill="#0F172A" opacity="0.22" />
-      {/* Split Black & White Poster Base */}
-      <rect x="0" y="0" width="300" height="114" rx="10" fill="#FFFFFF" stroke="#FACC15" strokeWidth="4" />
-      <path d="M10 0 H148 V114 H10 Q0 114 0 104 V10 Q0 0 10 0 Z" fill="#0F172A" />
+    <g transform="translate(12, -168)">
+      <rect x="3" y="4" width="208" height="114" rx="10" fill="#0F172A" opacity="0.22" />
+      <rect x="0" y="0" width="208" height="114" rx="10" fill="#FFFFFF" stroke="#FACC15" strokeWidth="4" />
+      <path d="M10 0 H100 V114 H10 Q0 114 0 104 V10 Q0 0 10 0 Z" fill="#0F172A" />
 
       {/* Masking Tape Corners */}
-      <rect x="-5" y="4" width="22" height="8" rx="2" fill="#FDE68A" transform="rotate(-24, 6, 8)" opacity="0.92" />
-      <rect x="283" y="4" width="22" height="8" rx="2" fill="#FDE68A" transform="rotate(24, 294, 8)" opacity="0.92" />
+      <rect x="-5" y="4" width="20" height="8" rx="2" fill="#FDE68A" transform="rotate(-24, 5, 8)" opacity="0.92" />
+      <rect x="193" y="4" width="20" height="8" rx="2" fill="#FDE68A" transform="rotate(24, 203, 8)" opacity="0.92" />
 
       {/* Top Bold Gold Header: 흑백요리사 */}
-      <rect x="24" y="8" width="252" height="32" rx="7" fill="#FACC15" stroke="#0F172A" strokeWidth="2.5" />
-      <text x="150" y="31" textAnchor="middle" fontSize="22" fontWeight="900" fill="#0F172A">
+      <rect x="12" y="8" width="184" height="30" rx="7" fill="#FACC15" stroke="#0F172A" strokeWidth="2.5" />
+      <text x="104" y="30" textAnchor="middle" fontSize="20" fontWeight="900" fill="#0F172A">
         흑백요리사
       </text>
 
       {/* Left Emblem: Golden King Dumpling Badge */}
-      <g transform="translate(72, 74)">
-        <circle cx="0" cy="0" r="26" fill="#1E293B" stroke="#FACC15" strokeWidth="2.5" />
-        <path d="M-15 11 Q-16 -9 0 -13 Q16 -9 15 11 Z" fill="#FDE047" stroke="#B45309" strokeWidth="2" />
-        <path d="M-6 -8 Q0 -3 6 -8" fill="none" stroke="#B45309" strokeWidth="1.8" />
-        <text x="0" y="7" textAnchor="middle" fontSize="11" fontWeight="900" fill="#92400E">왕만두</text>
+      <g transform="translate(50, 74)">
+        <circle cx="0" cy="0" r="24" fill="#1E293B" stroke="#FACC15" strokeWidth="2.5" />
+        <path d="M-14 10 Q-15 -9 0 -13 Q15 -9 14 10 Z" fill="#FDE047" stroke="#B45309" strokeWidth="2" />
+        <path d="M-5 -8 Q0 -3 5 -8" fill="none" stroke="#B45309" strokeWidth="1.8" />
+        <text x="0" y="6" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#92400E">왕만두</text>
       </g>
 
       {/* Right Contest Callout */}
-      <text x="220" y="61" textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#E11D48">
+      <text x="154" y="60" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#E11D48">
         요리대회 개최!
       </text>
-      <text x="220" y="80" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#0F172A">
-        전설의 만두왕 도전
+      <text x="154" y="78" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">
+        전설의 만두왕
       </text>
-      <rect x="160" y="86" width="120" height="21" rx="10" fill="#E11D48" />
-      <text x="220" y="101" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FFFFFF">
+      <rect x="110" y="86" width="88" height="21" rx="10" fill="#E11D48" />
+      <text x="154" y="100.5" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
         우승 트로피 🏆
       </text>
 
-      {/* Twinkle Sparkles on Truck Flyer */}
-      <circle cx="284" cy="20" r={3 + Math.abs(Math.sin(walkTime * 6)) * 2.5} fill="#FEF08A" />
-      <circle cx="16" cy="96" r={2.5 + Math.abs(Math.cos(walkTime * 5)) * 2.5} fill="#FACC15" />
+      <circle cx="195" cy="18" r={3 + Math.abs(Math.sin(walkTime * 6)) * 2.5} fill="#FEF08A" />
+      <circle cx="12" cy="96" r={2.5 + Math.abs(Math.cos(walkTime * 5)) * 2.5} fill="#FACC15" />
     </g>
 
-    {/* Front Truck Cab (facing right, x = 346..458) */}
+    {/* Compact Front Truck Cab (x = 232..328) */}
     <path
-      d="M346 -136 H414 L444 -86 V-42 H346 Z"
+      d="M232 -132 H288 L314 -84 V-42 H232 Z"
       fill="#2563EB"
       stroke="#0F172A"
       strokeWidth="3.8"
       strokeLinejoin="round"
     />
-    <polygon points="358,-126 406,-126 428,-88 358,-88" fill="#BAE6FD" stroke="#0F172A" strokeWidth="2.5" />
-    {/* Cab Door Label: 트럭 */}
-    <rect x="360" y="-76" width="52" height="24" rx="5" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="1.8" />
-    <text x="386" y="-59" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFFFF">트럭</text>
+    <polygon points="242,-122 282,-122 300,-86 242,-86" fill="#BAE6FD" stroke="#0F172A" strokeWidth="2.5" />
+    <rect x="242" y="-76" width="46" height="22" rx="5" fill="#1E3A8A" stroke="#FFFFFF" strokeWidth="1.8" />
+    <text x="265" y="-60" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#FFFFFF">트럭</text>
 
-    {/* Snow on Cab Roof */}
-    <path d="M346 -136 Q380 -148 414 -136 Z" fill="#FFFFFF" />
-    {/* Front Bumper & Headlight */}
-    <rect x="436" y="-66" width="13" height="17" rx="3" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2" />
-    <rect x="342" y="-44" width="108" height="12" rx="4" fill="#475569" stroke="#0F172A" strokeWidth="2.5" />
+    <path d="M232 -132 Q260 -144 288 -132 Z" fill="#FFFFFF" />
+    <rect x="307" y="-66" width="12" height="17" rx="3" fill="#FEF08A" stroke="#CA8A04" strokeWidth="2" />
+    <rect x="228" y="-44" width="92" height="12" rx="4" fill="#475569" stroke="#0F172A" strokeWidth="2.5" />
 
     {/* Heavy Truck Tires */}
-    {[72, 272, 396].map((wx) => (
+    {[54, 182, 276].map((wx) => (
       <g key={wx} transform={`translate(${wx}, -23)`}>
         <circle cx="0" cy="0" r="24" fill="#1E293B" stroke="#0F172A" strokeWidth="3.5" />
         <circle cx="0" cy="0" r="11" fill="#CBD5E1" stroke="#475569" strokeWidth="2.2" />
@@ -777,61 +862,86 @@ export const PinchedSsangGiyeokSvg: React.FC<{
   const p = Math.max(0, Math.min(1, pinchT));
   const mergeEase = Math.min(1, p / 0.72);
   const fused = p >= 0.72;
-  const gOffset = 14 * (1 - mergeEase);
+  const gOffset = 20 * (1 - mergeEase);
   const squeezeScaleX = fused ? 1 : 1 - mergeEase * 0.28;
   const squeezeScaleY = fused ? 1 : 1 + mergeEase * 0.16;
-  const vib = !fused && p > 0.05 ? Math.sin(walkTime * 65) * 2.5 : 0;
+  const vib = !fused && p > 0.05 ? Math.sin(walkTime * 65) * 3 : 0;
 
   return (
-    <g transform={`translate(${vib}, 0)`}>
+    /* Giant Exaggerated Larva-Scale ㄲ -> [ㄱ] Block! */
+    <g transform={`translate(${vib}, 0) scale(1.38)`}>
       {/* Squeeze Arrows Pressing Inward from Door (Left) & Truck (Right) */}
       {!fused && p > 0.05 && (
         <g>
-          <polygon points={`${-36 + mergeEase * 10},-8 ${-24 + mergeEase * 10},0 ${-36 + mergeEase * 10},8`} fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.5" />
-          <polygon points={`${36 - mergeEase * 10},-8 ${24 - mergeEase * 10},0 ${36 - mergeEase * 10},8`} fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.5" />
+          <polygon points={`${-46 + mergeEase * 12},-10 ${-30 + mergeEase * 12},0 ${-46 + mergeEase * 12},10`} fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.8" />
+          <polygon points={`${46 - mergeEase * 12},-10 ${30 - mergeEase * 12},0 ${46 - mergeEase * 12},10`} fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.8" />
         </g>
       )}
 
       {/* Letter Container Block being squeezed! */}
       <g transform={`scale(${squeezeScaleX}, ${squeezeScaleY})`}>
         <rect
-          x="-32"
-          y="-26"
-          width="64"
-          height="52"
-          rx="12"
+          x="-38"
+          y="-32"
+          width="76"
+          height="64"
+          rx="14"
           fill={fused ? '#DBEAFE' : '#FFFFFF'}
           stroke="#0284C7"
-          strokeWidth="3.8"
+          strokeWidth="4.2"
         />
         {!fused ? (
           <g>
             {/* Left ㄱ & Right ㄱ physically sliding together until they fuse! */}
             <path
-              d={`M${-11 - gOffset} -12 H${5 - gOffset} V14`}
+              d={`M${-13 - gOffset} -16 H${7 - gOffset} V18`}
               fill="none"
-              stroke="#0284C7"
-              strokeWidth="7.5"
+              stroke="#0F172A"
+              strokeWidth="12"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
             <path
-              d={`M${-5 + gOffset} -12 H${11 + gOffset} V14`}
+              d={`M${-13 - gOffset} -16 H${7 - gOffset} V18`}
+              fill="none"
+              stroke="#0284C7"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M${-7 + gOffset} -16 H${13 + gOffset} V18`}
+              fill="none"
+              stroke="#0F172A"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M${-7 + gOffset} -16 H${13 + gOffset} V18`}
               fill="none"
               stroke="#1D4ED8"
-              strokeWidth="7.5"
+              strokeWidth="8"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
           </g>
         ) : (
-          /* Clean single fused [ㄱ]! */
+          /* Clean single giant fused [ㄱ]! */
           <g>
             <path
-              d="M-12 -13 H12 V14"
+              d="M-16 -16 H16 V18"
+              fill="none"
+              stroke="#0F172A"
+              strokeWidth="13.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M-16 -16 H16 V18"
               fill="none"
               stroke="#0284C7"
-              strokeWidth="8.5"
+              strokeWidth="9"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -841,9 +951,9 @@ export const PinchedSsangGiyeokSvg: React.FC<{
 
       {/* Fused Label Pill */}
       {fused && (
-        <g transform="translate(0, -37)">
-          <rect x="-36" y="-11" width="72" height="22" rx="11" fill="#0284C7" stroke="#FFFFFF" strokeWidth="2" />
-          <text x="0" y="4" textAnchor="middle" fontSize="12" fontWeight="900" fill="#FFFFFF">
+        <g transform="translate(0, -45)">
+          <rect x="-38" y="-12" width="76" height="24" rx="12" fill="#0284C7" stroke="#FFFFFF" strokeWidth="2.2" />
+          <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">
             ㄲ ➔ [ㄱ]
           </text>
         </g>
@@ -878,6 +988,76 @@ export const ChefGarmentRackSvg: React.FC<{ dressed: boolean }> = ({ dressed }) 
         <text x="0" y="18" textAnchor="middle" fontSize="16" fontWeight="900" fill="#E11D48">ㅅ</text>
       </g>
     )}
+  </g>
+);
+
+/**
+ * Large Corner Crate in ㅅ Holding Collected Ingredients & Cookware (Radish, Flower, Steamer Pot, Ladle, Spatula)
+ */
+export const ChefIngredientsCrateSvg: React.FC = () => (
+  <g>
+    {/* Back rim of wooden/contest supply box */}
+    <rect x="-78" y="-66" width="156" height="66" rx="6" fill="#92400E" stroke="#451A03" strokeWidth="3.5" />
+
+    {/* 1. Giant White Radish from ㅌ sticking prominently out on left */}
+    <g transform="translate(-44, -76) rotate(-18) scale(0.58)">
+      <path d="M-38 14 Q-52 66 0 104 Q52 66 38 14 Q0 -2 -38 14 Z" fill="#F8FAFC" stroke="#334155" strokeWidth="4.2" />
+      <path d="M0 0 Q-28 -44 -50 -28 M0 0 Q28 -44 50 -28 M0 0 L0 -54" fill="none" stroke="#15803D" strokeWidth="7" strokeLinecap="round" />
+      <circle cx="-44" cy="-30" r="14" fill="#22C55E" />
+      <circle cx="44" cy="-30" r="14" fill="#22C55E" />
+      <circle cx="0" cy="-54" r="15" fill="#4ADE80" />
+    </g>
+
+    {/* 2. Pink ㅊ Flower sticking up beside radish */}
+    <g transform="translate(-6, -104) rotate(12)">
+      <path d="M0 44 L0 0" stroke="#15803D" strokeWidth="5.5" strokeLinecap="round" />
+      {[0, 60, 120, 180, 240, 300].map((deg) => (
+        <ellipse
+          key={`crate-fl-${deg}`}
+          cx={Math.cos((deg * Math.PI) / 180) * 15}
+          cy={Math.sin((deg * Math.PI) / 180) * 15}
+          rx="10"
+          ry="7"
+          transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 15}, ${Math.sin((deg * Math.PI) / 180) * 15})`}
+          fill="#F43F5E"
+          stroke="#881337"
+          strokeWidth="2"
+        />
+      ))}
+      <circle cx="0" cy="0" r="11" fill="#FEF08A" stroke="#B45309" strokeWidth="2.2" />
+      <text x="0" y="4.5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#E11D48">ㅊ</text>
+    </g>
+
+    {/* 3. Large Stainless Ladle ("국자") & Slotted Spatula ("뒤집개") sticking out right */}
+    <g transform="translate(52, -106) rotate(22) scale(1.3)">
+      <line x1="0" y1="48" x2="0" y2="-10" stroke="#475569" strokeWidth="4.8" strokeLinecap="round" />
+      <circle cx="0" cy="-14" r="11" fill="#CBD5E1" stroke="#0F172A" strokeWidth="2.5" />
+    </g>
+    <g transform="translate(24, -108) rotate(-8) scale(1.25)">
+      <line x1="0" y1="48" x2="0" y2="-6" stroke="#1E293B" strokeWidth="4.5" strokeLinecap="round" />
+      <rect x="-9" y="-24" width="18" height="20" rx="3" fill="#E2E8F0" stroke="#0F172A" strokeWidth="2.4" />
+      <line x1="-4" y1="-19" x2="-4" y2="-9" stroke="#475569" strokeWidth="1.8" />
+      <line x1="4" y1="-19" x2="4" y2="-9" stroke="#475569" strokeWidth="1.8" />
+    </g>
+
+    {/* 4. Stainless Steamer Pot ("냄비(찜기)") peeking prominently at front-right of box */}
+    <g transform="translate(30, -68)">
+      <rect x="-34" y="-32" width="68" height="36" rx="5" fill="#E2E8F0" stroke="#0F172A" strokeWidth="3" />
+      <rect x="-38" y="-38" width="76" height="8" rx="3" fill="#F8FAFC" stroke="#0F172A" strokeWidth="2.5" />
+      <ellipse cx="-38" cy="-22" rx="6" ry="4" fill="none" stroke="#0F172A" strokeWidth="2.4" />
+      <ellipse cx="38" cy="-22" rx="6" ry="4" fill="none" stroke="#0F172A" strokeWidth="2.4" />
+      <path d="M-24 -38 Q0 -50 24 -38 Z" fill="#CBD5E1" stroke="#0F172A" strokeWidth="2.4" />
+      <circle cx="0" cy="-49" r="4" fill="#0F172A" />
+    </g>
+
+    {/* Front Wooden Box Slats */}
+    <rect x="-82" y="-56" width="164" height="56" rx="6" fill="#D97706" stroke="#451A03" strokeWidth="3.5" />
+    <line x1="-80" y1="-38" x2="80" y2="-38" stroke="#78350F" strokeWidth="2.5" />
+    <line x1="-80" y1="-19" x2="80" y2="-19" stroke="#78350F" strokeWidth="2.5" />
+    <rect x="-46" y="-37" width="92" height="22" rx="5" fill="#FEF3C7" stroke="#78350F" strokeWidth="2" />
+    <text x="0" y="-21.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#78350F">
+      재료 · 조리도구
+    </text>
   </g>
 );
 
@@ -986,23 +1166,23 @@ export const DumplingPrepStationSvg: React.FC<{
   const tossT = isTossing ? (localT - 0.62) / 0.38 : 0;
   const shapeT = placedCount < 10 ? Math.min(1, localT / 0.62) : 1;
 
-  // Pyramid slots inside the steamer basket (x = +96, base y = -74) -> 4 + 3 + 2 + 1 = 10 dumplings!
+  // Inside stainless steamer pot (x = +96, base y = -82) -> 4 + 3 + 2 + 1 = 10 dumplings!
   const steamerSlots: { x: number; y: number }[] = [
-    { x: 64, y: -74 },
-    { x: 85, y: -74 },
-    { x: 106, y: -74 },
-    { x: 127, y: -74 },
-    { x: 74, y: -90 },
-    { x: 95, y: -90 },
-    { x: 116, y: -90 },
-    { x: 85, y: -106 },
-    { x: 106, y: -106 },
-    { x: 95, y: -122 },
+    { x: 60, y: -82 },
+    { x: 84, y: -82 },
+    { x: 108, y: -82 },
+    { x: 132, y: -82 },
+    { x: 72, y: -100 },
+    { x: 96, y: -100 },
+    { x: 120, y: -100 },
+    { x: 84, y: -118 },
+    { x: 108, y: -118 },
+    { x: 96, y: -136 },
   ];
 
   const targetSlot = steamerSlots[Math.min(9, placedCount)];
   const flyX = -10 + tossT * (targetSlot.x - -10);
-  const flyY = -74 + tossT * (targetSlot.y - -74) - Math.sin(tossT * Math.PI) * 58;
+  const flyY = -78 + tossT * (targetSlot.y - -78) - Math.sin(tossT * Math.PI) * 64;
 
   return (
     <g>
@@ -1013,96 +1193,105 @@ export const DumplingPrepStationSvg: React.FC<{
           <stop offset="88%" stopColor="#FDE68A" />
           <stop offset="100%" stopColor="#D97706" />
         </radialGradient>
+        <linearGradient id="b6SteelSteamerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#94A3B8" />
+          <stop offset="30%" stopColor="#F8FAFC" />
+          <stop offset="70%" stopColor="#CBD5E1" />
+          <stop offset="100%" stopColor="#64748B" />
+        </linearGradient>
       </defs>
 
-      {/* Wide Stainless Steel Chef Prep Counter spanning Shaping Mat (-68..+32) + Steamer Zone (+38..+154) */}
-      <rect x="-68" y="-54" width="222" height="54" rx="4" fill="#CBD5E1" stroke="#334155" strokeWidth="3" />
-      <rect x="-74" y="-62" width="234" height="12" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="3" />
-
-      {/* Left Shaping Mat directly under Jollaman's kneading hands */}
-      <rect x="-56" y="-68" width="88" height="7" rx="3" fill="#FEF3C7" stroke="#B45309" strokeWidth="2.4" />
+      {/* Left Shaping Mat directly under Jollaman's kneading hands on the full-width counter */}
+      <rect x="-56" y="-68" width="90" height="8" rx="3" fill="#FEF3C7" stroke="#B45309" strokeWidth="2.6" />
       {placedCount < 10 && !isTossing && (
-        <g transform={`translate(-10, -70) scale(${1.15 - shapeT * 0.25}, ${0.65 + shapeT * 0.4})`}>
-          <ellipse cx="0" cy="2" rx="22" ry="4.5" fill="#78350F" opacity="0.22" />
+        <g transform={`translate(-10, -72) scale(${(1.28 - shapeT * 0.25)}, ${(0.72 + shapeT * 0.42)})`}>
+          <ellipse cx="0" cy="2" rx="26" ry="5" fill="#78350F" opacity="0.22" />
           <path
-            d="M-20 0 Q-22 -24 0 -28 Q22 -24 20 0 Q0 4 -20 0 Z"
+            d="M-23 0 Q-25 -28 0 -32 Q25 -28 23 0 Q0 4 -23 0 Z"
             fill="url(#b6MiniClayGrad)"
             stroke="#B45309"
-            strokeWidth="2.8"
+            strokeWidth="3"
           />
-          <text x="0" y="-7" textAnchor="middle" fontSize="12" fontWeight="900" fill="#E11D48">
+          <text x="0" y="-8" textAnchor="middle" fontSize="14" fontWeight="900" fill="#E11D48">
             {shapeT < 0.65 ? 'ㅈ' : '[ㄷ]'}
           </text>
         </g>
       )}
 
-      {/* Right Side: Wide [ㄷ] Bamboo Steamer ("찜통") Filling 1 -> 2 -> 3..10 Rapidly! */}
+      {/* Right Side: Gleaming Stainless Steel Steamer Pot ("ㅅ 박스에서 나온 냄비(찜기)") Filling 1..10 Rapidly! */}
       <g>
-        {/* Steamer Pot Base & Burner */}
-        <rect x="52" y="-72" width="88" height="10" rx="2" fill="#475569" stroke="#0F172A" strokeWidth="2.2" />
-        {/* [ㄷ] Bamboo Steamer Rim */}
-        <path
-          d="M44 -106 V-66 H148 V-106"
-          fill="none"
-          stroke="#B45309"
-          strokeWidth="7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <rect x="46" y="-74" width="100" height="9" rx="2" fill="#F59E0B" stroke="#78350F" strokeWidth="2.2" />
-
-        {/* Placed Plump Golden Clay Dumplings Inside Steamer (1..10!) */}
+        {/* Placed Plump Golden Clay Dumplings Resting Visible in Open Steamer Pot (1..10!) */}
         {steamerSlots.slice(0, placedCount).map((slot, idx) => (
-          <g key={idx} transform={`translate(${slot.x}, ${slot.y})`}>
+          <g key={idx} transform={`translate(${slot.x}, ${slot.y}) scale(1.12)`}>
             <path
               d="M-13 0 Q-14 -17 0 -20 Q14 -17 13 0 Q0 3 -13 0 Z"
               fill="url(#b6MiniClayGrad)"
               stroke="#92400E"
-              strokeWidth="2.3"
+              strokeWidth="2.4"
             />
             <path d="M-5 -16 Q0 -11 5 -16" fill="none" stroke="#B45309" strokeWidth="1.8" strokeLinecap="round" />
           </g>
         ))}
 
-        {/* Flying Newly Shaped Dumpling Arcing Into Steamer */}
+        {/* Stainless Steel Steamer Pot Body & Handles (front lip sits around dumpling base!) */}
+        <path
+          d="M42 -108 V-66 Q42 -62 48 -62 H144 Q150 -62 150 -66 V-108 Z"
+          fill="url(#b6SteelSteamerGrad)"
+          fillOpacity="0.88"
+          stroke="#0F172A"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        {/* Rolled Steel Pot Rim */}
+        <rect x="38" y="-113" width="116" height="9" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="2.8" />
+        {/* Side Loop Handles */}
+        <ellipse cx="36" cy="-86" rx="8" ry="5" fill="none" stroke="#0F172A" strokeWidth="3.2" />
+        <ellipse cx="156" cy="-86" rx="8" ry="5" fill="none" stroke="#0F172A" strokeWidth="3.2" />
+        {/* Crisp [ㄷ] Badge on Stainless Steamer Pot */}
+        <rect x="74" y="-96" width="44" height="24" rx="7" fill="#FFFFFF" stroke="#E11D48" strokeWidth="2.5" />
+        <text x="96" y="-78.5" textAnchor="middle" fontSize="15.5" fontWeight="900" fill="#E11D48">
+          [ㄷ]
+        </text>
+
+        {/* Flying Newly Shaped Dumpling Arcing Into Steamer Pot */}
         {isTossing && (
-          <g transform={`translate(${flyX}, ${flyY}) rotate(${tossT * 360})`}>
+          <g transform={`translate(${flyX}, ${flyY}) rotate(${tossT * 360}) scale(1.15)`}>
             <path
               d="M-14 0 Q-15 -18 0 -21 Q15 -18 14 0 Q0 3 -14 0 Z"
               fill="url(#b6MiniClayGrad)"
               stroke="#92400E"
-              strokeWidth="2.4"
+              strokeWidth="2.6"
             />
           </g>
         )}
 
         {/* Rising Savory Steam */}
         {placedCount > 0 &&
-          [68, 95, 122].map((sx, idx) => (
+          [68, 96, 124].map((sx, idx) => (
             <circle
               key={sx}
               cx={sx + Math.sin(walkTime * 6 + idx) * 4}
-              cy={-136 - ((walkTime * 34 + idx * 11) % 30)}
-              r="5"
+              cy={-148 - ((walkTime * 34 + idx * 11) % 30)}
+              r="5.5"
               fill="#FFFFFF"
               opacity="0.72"
             />
           ))}
 
         {/* Live Count Badge: 1개 -> 2개 -> 3..10개!! */}
-        <g transform="translate(96, -152)">
+        <g transform="translate(96, -166)">
           <rect
-            x="-42"
+            x="-46"
             y="-14"
-            width="84"
-            height="26"
-            rx="13"
+            width="92"
+            height="28"
+            rx="14"
             fill={placedCount >= 10 ? '#E11D48' : '#0F172A'}
             stroke="#FACC15"
-            strokeWidth="2.4"
+            strokeWidth="2.6"
           />
-          <text x="0" y="4" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFFFF">
-            {placedCount >= 10 ? '10개 완성! [ㄷ]' : `${Math.max(1, placedCount)}개 빚기!`}
+          <text x="0" y="4.5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FFFFFF">
+            {placedCount >= 10 ? '10개! [ㄷ]' : `${Math.max(1, placedCount)}개 빚기!`}
           </text>
         </g>
       </g>
@@ -1112,10 +1301,10 @@ export const DumplingPrepStationSvg: React.FC<{
 
 export const DumplingPrepIconSvg: React.FC = () => (
   <g>
-    <path d="M-40 16 V26 H40 V16" fill="none" stroke="#B45309" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M-30 16 Q-32 -18 0 -24 Q32 -18 30 16 Z" fill="#FEF3C7" stroke="#92400E" strokeWidth="3.2" />
-    <path d="M-12 -18 Q0 -10 12 -18 M-6 -22 L0 -11 L6 -22" fill="none" stroke="#B45309" strokeWidth="2.4" strokeLinecap="round" />
-    <text x="0" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#E11D48">빚다</text>
+    <rect x="-36" y="4" width="72" height="24" rx="4" fill="#CBD5E1" stroke="#0F172A" strokeWidth="2.8" />
+    <path d="M-30 4 Q-32 -22 0 -28 Q32 -22 30 4 Z" fill="#FEF3C7" stroke="#92400E" strokeWidth="3.2" />
+    <path d="M-12 -20 Q0 -12 12 -20 M-6 -24 L0 -13 L6 -24" fill="none" stroke="#B45309" strokeWidth="2.4" strokeLinecap="round" />
+    <text x="0" y="21" textAnchor="middle" fontSize="14" fontWeight="900" fill="#E11D48">[ㄷ] 찜기</text>
   </g>
 );
 
@@ -1302,12 +1491,10 @@ export const ChieutToSiotToDigeutSvg: React.FC<{
     w >= 0.88
       ? 'ㅊ ➔ ㅅ ➔ [ㄷ]'
       : w > 0.08
-      ? '축 쳐져서 ➔ ㄷ!'
+      ? 'ㅅ ➔ [ㄷ]'
       : s >= 0.65
-      ? '윗꼭지·ㅡ 쏙 ➔ ㅅ!'
-      : s > 0.05
-      ? '뚝! 윗꼭지·ㅡ 사라짐!'
-      : 'ㅊ 꽃 발견!';
+      ? 'ㅊ ➔ ㅅ'
+      : 'ㅊ';
 
   return (
     <g>
@@ -1571,8 +1758,8 @@ export const ColossalFarmRadishSvg: React.FC<{
 }> = ({ pulledOut, straining = false, walkTime = 0 }) => {
   const vib = straining ? Math.sin(walkTime * 52) * 2.5 : 0;
   return (
-    /* (0, 0) = thick green leaf collar gripped directly by Jollaman's two hands! */
-    <g transform={`translate(${vib}, 0)`}>
+    /* (0, 0) = thick green leaf collar gripped directly by Jollaman's two hands! Enlarged Larva scale! */
+    <g transform={`translate(${vib}, 0) scale(1.16)`}>
       {/* Giant Lush Leaf Plume Above Collar */}
       <path d="M0 0 Q-28 -44 -50 -28 M0 0 Q28 -44 50 -28 M0 0 L-10 -56 M0 0 L12 -52" fill="none" stroke="#15803D" strokeWidth="7" strokeLinecap="round" />
       <circle cx="-46" cy="-30" r="14" fill="#22C55E" stroke="#15803D" strokeWidth="2.2" />
@@ -1622,56 +1809,73 @@ export const TieutFarmRidgeSvg: React.FC<{
   walkTime: number;
 }> = ({ flattenT, walkTime }) => {
   const f = Math.max(0, Math.min(1, flattenT));
-  const midFill = Math.min(1, f / 0.72);
+  const smash = Math.min(1, f / 0.72);
   const morphed = f >= 0.72;
-  const midOpacity = f > 0.52 ? Math.max(0, 1 - (f - 0.52) / 0.24) : 1;
+  // Top horizontal bar of ㅌ slams DOWNWARD into middle horizontal bar -> fusing into ONE top bar of [ㄷ]!
+  const topBarY = 4 + smash * 30;
+  const spineTopY = 4 + smash * 30;
 
   return (
-    /* Strictly BELOW ground surface y=0 (GROUND_Y): y = +6 .. +106 inside the brown earth! */
+    /* Strictly BELOW ground surface y=0 (GROUND_Y): y = +4 .. +108 inside the brown earth! */
     <g>
       {/* Flat Earth Patch Surrounding Sunken ㅌ -> ㄷ Ground Furrow */}
-      <rect x="-126" y="4" width="248" height="106" rx="18" fill="#78350F" stroke="#5C2406" strokeWidth="2.5" opacity="0.92" />
+      <rect x="-128" y="2" width="254" height="108" rx="18" fill="#78350F" stroke="#5C2406" strokeWidth="2.5" opacity="0.92" />
 
       {/* Ground Perspective Skewed Trench Channels Carved INTO the Earth */}
       <g transform="translate(0, 8) skewX(-12)">
-        {/* 1. LEFT VERTICAL SUNKEN TRENCH (Spine of ㅌ / ㄷ) */}
-        <rect x="-94" y="4" width="32" height="88" rx="12" fill="#3B1603" stroke="#B45309" strokeWidth="2.6" />
-        {/* 2. TOP HORIZONTAL SUNKEN TRENCH */}
-        <rect x="-94" y="4" width="184" height="24" rx="11" fill="#3B1603" stroke="#B45309" strokeWidth="2.6" />
-        {/* 3. BOTTOM HORIZONTAL SUNKEN TRENCH */}
-        <rect x="-94" y="68" width="188" height="24" rx="11" fill="#3B1603" stroke="#B45309" strokeWidth="2.6" />
+        {/* 1. LEFT VERTICAL SUNKEN TRENCH (Top portion compresses down with crushed top bar -> [ㄷ] spine!) */}
+        <rect
+          x="-94"
+          y={spineTopY}
+          width="34"
+          height={92 - spineTopY}
+          rx="12"
+          fill="#3B1603"
+          stroke="#B45309"
+          strokeWidth="2.8"
+        />
 
-        {/* 4. MIDDLE HORIZONTAL SUNKEN TRENCH OF ㅌ — Smashed & Filled Flat by Falling Giant Radish -> [ㄷ]! */}
-        {midOpacity > 0.01 && (
-          <g opacity={midOpacity}>
-            <rect
-              x="-72"
-              y={36 + midFill * 6}
-              width="148"
-              height={Math.max(3, 24 * (1 - midFill * 0.88))}
-              rx="10"
-              fill="#3B1603"
-              stroke="#B45309"
-              strokeWidth="2.4"
-            />
-          </g>
+        {/* 2. BOTTOM HORIZONTAL SUNKEN TRENCH (Anchor base of ㅌ and ㄷ) */}
+        <rect x="-94" y="68" width="192" height="24" rx="11" fill="#3B1603" stroke="#B45309" strokeWidth="2.8" />
+
+        {/* 3. MIDDLE HORIZONTAL SUNKEN TRENCH (Remains intact & absorbs crushed top bar to form [ㄷ]!) */}
+        <rect x="-94" y="34" width="186" height="24" rx="11" fill="#3B1603" stroke="#B45309" strokeWidth="2.8" />
+
+        {/* 4. TOP HORIZONTAL SUNKEN TRENCH OF ㅌ — Slammed DOWN onto middle bar & fused into [ㄷ]! */}
+        {!morphed && (
+          <rect
+            x="-94"
+            y={topBarY}
+            width="186"
+            height="22"
+            rx="11"
+            fill="#3B1603"
+            stroke="#F59E0B"
+            strokeWidth="2.8"
+            opacity={1 - Math.max(0, (smash - 0.72) / 0.28)}
+          />
         )}
       </g>
 
-      {/* Dirt Splash Clods When Giant Radish Slams Down Into Ground Furrow */}
+      {/* Downward Crush Arrow Emphasizing Top ㅡ Merging Into Middle ㅡ */}
+      {f > 0.04 && !morphed && (
+        <polygon points="-12,4 12,4 0,24" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.8" />
+      )}
+
+      {/* Dirt Splash Clods When Giant Radish Slams Down Onto Top Bar */}
       {f > 0.04 && !morphed && (
         <g>
-          <circle cx={-48 - f * 48} cy={46 - Math.sin(f * Math.PI) * 58} r="6.5" fill="#78350F" stroke="#451A03" strokeWidth="1.8" />
-          <circle cx={52 + f * 48} cy={44 - Math.sin(f * Math.PI) * 62} r="7.5" fill="#92400E" stroke="#451A03" strokeWidth="1.8" />
-          <circle cx={Math.sin(walkTime * 22) * 14} cy={38 - Math.sin(f * Math.PI) * 68} r="5.5" fill="#B45309" />
+          <circle cx={-52 - f * 48} cy={36 - Math.sin(f * Math.PI) * 58} r="7" fill="#78350F" stroke="#451A03" strokeWidth="1.8" />
+          <circle cx={54 + f * 48} cy={34 - Math.sin(f * Math.PI) * 62} r="8" fill="#92400E" stroke="#451A03" strokeWidth="1.8" />
+          <circle cx={Math.sin(walkTime * 22) * 14} cy={28 - Math.sin(f * Math.PI) * 68} r="6" fill="#B45309" />
         </g>
       )}
 
-      {/* Ground-Plane Badge Placed Below the Trench (inside earth, never sticking above ground!) */}
+      {/* Ground-Plane Badge Placed Below the Trench */}
       <g transform="translate(-8, 122)">
-        <rect x="-46" y="-12" width="92" height="24" rx="12" fill={morphed ? '#E11D48' : '#451A03'} stroke="#FDE68A" strokeWidth="2" />
-        <text x="0" y="4.5" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#FFFFFF">
-          {morphed ? 'ㅌ ➔ [ㄷ] 고랑!' : 'ㅌ 모양 땅고랑'}
+        <rect x="-44" y="-12" width="88" height="24" rx="12" fill={morphed ? '#E11D48' : '#451A03'} stroke="#FDE68A" strokeWidth="2" />
+        <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">
+          {morphed ? 'ㅌ ➔ [ㄷ]' : 'ㅌ'}
         </text>
       </g>
     </g>
@@ -1690,13 +1894,65 @@ export const FarmDirtPitMoundSvg: React.FC = () => (
 // ===========================================================================
 // ㅍ (높다) — Finale! Sky-High King Dumpling Tower Crushes ㅍ Table Middle -> [ㅂ] Cradle + Scoreboard "우승!!"
 // ===========================================================================
+// Openable Stainless Steel Steamer Pot for ㅍ Finale (Jollaman physically lifts lid & pulls dumplings out!)
+export const OpenableSteamerPotSvg: React.FC<{
+  lidOpenT: number;
+  remainingCount: number;
+  walkTime: number;
+}> = ({ lidOpenT, remainingCount, walkTime }) => {
+  const open = Math.max(0, Math.min(1, lidOpenT));
+  const lidRot = -open * 105;
+  const lidLiftY = -open * 14;
+  return (
+    <g>
+      {/* Steamed Dumplings visible inside pot when lid is open */}
+      {open > 0.25 && remainingCount > 0 && (
+        <g>
+          {Array.from({ length: Math.min(5, remainingCount) }).map((_, idx) => (
+            <g key={idx} transform={`translate(${-24 + idx * 12}, -56) scale(0.45)`}>
+              <GiantClayKingDumplingSvg label="" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {/* Stainless Steamer Pot Body */}
+      <rect x="-46" y="-58" width="92" height="58" rx="7" fill="#CBD5E1" stroke="#0F172A" strokeWidth="3.2" />
+      <rect x="-36" y="-54" width="22" height="48" rx="3" fill="#F8FAFC" opacity="0.55" />
+      <rect x="-50" y="-64" width="100" height="9" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="2.8" />
+      <ellipse cx="-52" cy="-38" rx="7" ry="5" fill="none" stroke="#0F172A" strokeWidth="3" />
+      <ellipse cx="52" cy="-38" rx="7" ry="5" fill="none" stroke="#0F172A" strokeWidth="3" />
+      <text x="0" y="-26" textAnchor="middle" fontSize="14" fontWeight="900" fill="#E11D48">찜통</text>
+
+      {/* Hinged Round Domed Lid rotating open on left hinge! */}
+      <g transform={`translate(-44, ${-64 + lidLiftY}) rotate(${lidRot})`}>
+        <path d="M-2 0 Q44 -28 90 0 Z" fill="#E2E8F0" stroke="#0F172A" strokeWidth="3" strokeLinejoin="round" />
+        <rect x="38" y="-24" width="12" height="7" rx="3" fill="#0F172A" />
+      </g>
+
+      {/* Steam Puffs pouring out when opened */}
+      {open > 0.35 &&
+        [-18, 4, 24].map((sx, idx) => (
+          <circle
+            key={`ps-${sx}`}
+            cx={sx + Math.sin(walkTime * 6 + idx) * 5}
+            cy={-78 - ((walkTime * 36 + idx * 10) % 28)}
+            r="6.5"
+            fill="#FFFFFF"
+            opacity="0.72"
+          />
+        ))}
+    </g>
+  );
+};
+
 export const PieupHighTowerFinaleSvg: React.FC<{
-  towerProgress: number;
+  dumplingCount: number;
   scorePhase: number;
   collapseT: number;
   won: boolean;
   walkTime: number;
-}> = ({ towerProgress, scorePhase, collapseT, won, walkTime }) => {
+}> = ({ dumplingCount, scorePhase, collapseT, won, walkTime }) => {
   const cEase = Math.min(1, Math.max(0, collapseT) / 0.78);
   const collapsed = collapseT >= 0.78;
   // Top horizontal tabletop of ㅍ sinks down between the 2 legs from y=-96 to mid-height y=-46 -> perfect ㅂ!
@@ -1705,67 +1961,18 @@ export const PieupHighTowerFinaleSvg: React.FC<{
   const baseHalfW = 84 - cEase * 24; // 84 (wide ㅍ foot) -> 60 (neat ㅂ bottom!)
   const shakeX = !collapsed && collapseT > 0.04 ? Math.sin(walkTime * 68) * 3.5 : 0;
 
-  // Live Scoreboard Number Climbs: 85 -> 90 -> 99 -> 100 -> 999+ -> 우승!!
-  const liveScore =
-    scorePhase <= 0
-      ? 85
-      : scorePhase < 0.25
-      ? Math.round(85 + (scorePhase / 0.25) * 14) // 85..99
-      : scorePhase < 0.50
-      ? 100
-      : Math.min(999, Math.round(100 + ((scorePhase - 0.50) / 0.50) * 899));
-
-  const t = Math.max(0, Math.min(1, towerProgress));
-  const tiers = [
-    { at: 0.08, items: [-28, 0, 28], y: -12, s: 0.44 },
-    { at: 0.26, items: [-22, 0, 22], y: -36, s: 0.42 },
-    { at: 0.44, items: [-16, 16], y: -60, s: 0.40 },
-    { at: 0.62, items: [-13, 13], y: -82, s: 0.38 },
-  ];
+  const count = Math.max(0, Math.min(10, dumplingCount));
 
   return (
     <g>
-      {/* Digital Arena Scoreboard ("전광판") on Upper Right */}
-      <g transform="translate(225, -182)">
-        <rect x="-86" y="-42" width="172" height="84" rx="12" fill="#020617" stroke={won ? '#FACC15' : '#38BDF8'} strokeWidth="4" />
-        <rect x="-78" y="-34" width="156" height="68" rx="8" fill="#0F172A" stroke="#334155" strokeWidth="1.5" />
-        <text x="0" y="-14" textAnchor="middle" fontSize="12" fontWeight="900" fill="#94A3B8">
-          BLACK & WHITE SCORE
-        </text>
-        {won ? (
-          <text
-            x="0"
-            y="20"
-            textAnchor="middle"
-            fontSize="26"
-            fontWeight="900"
-            fill="#FACC15"
-            transform={`scale(${1 + Math.sin(walkTime * 10) * 0.05})`}
-          >
-            🏆 우승!! 🏆
-          </text>
-        ) : (
-          <text
-            x="0"
-            y="20"
-            textAnchor="middle"
-            fontSize={liveScore >= 100 ? 27 : 24}
-            fontWeight="900"
-            fill={liveScore >= 100 ? '#F43F5E' : '#FDE047'}
-          >
-            {liveScore}점{liveScore >= 100 ? '!!' : ''}
-          </text>
-        )}
-      </g>
-
-      {/* Crowd & Judges "높다!" Shout Bubble during Sky-High Stacking */}
-      {scorePhase > 0.08 && !won && (
-        <g transform="translate(172, -104)">
+      {/* Crowd & Judges "높다!" Shout Bubble during Sky-High 10-Layer Single-Column Stacking */}
+      {scorePhase > 0.04 && !won && (
+        <g transform="translate(116, -218)">
           <BigShoutBubbleSvg text="높다!" />
         </g>
       )}
 
-      {/* ㅍ -> ㅂ Transforming Prep Table + King Dumpling Tower */}
+      {/* ㅍ -> ㅂ Transforming Prep Table + Single-Column 10-Layer King Dumpling Tower */}
       <g transform={`translate(${shakeX}, 0)`}>
         {/* Table Structural Frame: Left Pillar + Right Pillar + Bottom Beam */}
         <rect x="-56" y="-96" width="14" height="96" rx="4" fill="#059669" stroke="#022C22" strokeWidth="3" />
@@ -1798,32 +2005,28 @@ export const PieupHighTowerFinaleSvg: React.FC<{
           x="0"
           y={collapsed ? -20 : -36}
           textAnchor="middle"
-          fontSize="15"
+          fontSize="16"
           fontWeight="900"
           fill="#ECFDF5"
         >
-          {collapsed ? 'ㅍ ➔ [ㅂ] 테이블!' : 'ㅍ 조리 테이블'}
+          {collapsed ? 'ㅍ ➔ [ㅂ]' : 'ㅍ'}
         </text>
 
-        {/* Towering Golden King Dumpling Stack Riding Straight Down With Shelf! */}
+        {/* ALL 10 KING DUMPLINGS STACKED IN ONE SINGLE VERTICAL COLUMN UPWARD! */}
         <g transform={`translate(0, ${barY})`}>
-          {tiers.map((tier, ti) =>
-            t >= tier.at ? (
-              <g key={ti}>
-                {tier.items.map((dx, ii) => (
-                  <g key={ii} transform={`translate(${dx}, ${tier.y}) scale(${tier.s})`}>
-                    <GiantClayKingDumplingSvg label="" />
-                  </g>
-                ))}
+          {Array.from({ length: count }).map((_, idx) => {
+            const isTopCrown = idx === 9;
+            const dy = -4 - idx * 20;
+            const wobble = count >= 7 && !collapsed ? Math.sin(walkTime * 8 + idx * 0.6) * (idx * 0.28) : 0;
+            return (
+              <g key={idx} transform={`translate(${wobble}, ${dy}) scale(${isTopCrown ? 0.56 : 0.44})`}>
+                <GiantClayKingDumplingSvg
+                  withFlowerGarnish={isTopCrown}
+                  label={isTopCrown && won ? '[ㅂ]' : `${idx + 1}`}
+                />
               </g>
-            ) : null
-          )}
-          {/* Tier 5: Crowning Colossal Golden King Dumpling With Flower Garnish */}
-          {t >= 0.78 && (
-            <g transform="translate(0, -104)">
-              <GiantClayKingDumplingSvg scale={0.72} withFlowerGarnish={true} label={won ? '[ㅂ]' : ''} />
-            </g>
-          )}
+            );
+          })}
         </g>
 
         {/* "우지직!" Comic Snap Indicator While ㅍ Top Collapses Into ㅂ */}

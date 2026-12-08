@@ -353,7 +353,7 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
             badge="FUN MISSIONS"
             badgeColorClass="bg-rose-600"
             title="대표음화 3대장 변신 배틀 & 발음 변환 실험실!"
-            scoreTotal={15}
+            scoreTotal={14}
             gradientClass="from-rose-50 via-sky-50 to-emerald-50"
           />
 
@@ -438,13 +438,13 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
             </div>
           </div>
 
-          {/* Mission 2: Neutralization Sound Converter (All 9) */}
+          {/* Mission 2: Neutralization Sound Converter (All 8) */}
           <div className="rounded-2xl border-2 border-slate-900 bg-white p-3.5 print:p-3 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <h3 className="font-game text-base text-slate-900 font-normal">
                 🔬 Mission 2. 글자를 대표음 발음 [ ]로 바꾸어 써 보세요! (Convert to Neutralized Sound!)
               </h3>
-              <span className="text-[11px] font-extrabold text-sky-700">9 points</span>
+              <span className="text-[11px] font-extrabold text-sky-700">8 points</span>
             </div>
 
             <div className="grid grid-cols-3 gap-2">
@@ -480,12 +480,12 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
           <WorksheetFooter pageNum={3} totalPages={totalPages} />
         </section>
 
-        {/* PAGE 4: MISSION 3 (12 WORDS) + 9 CUT-OUTS + CERT + ANSWER KEY */}
+        {/* PAGE 4: MISSION 3 (12 WORDS) + 8 CUT-OUTS + CERT + ANSWER KEY */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-3 print:gap-2">
           <WorksheetMasthead
             badge="WORD QUIZ & CARDS"
             badgeColorClass="bg-sky-600"
-            title="고난도 받침 12문항 퀴즈 & 오려 쓰는 포카 9장!"
+            title="고난도 받침 12문항 퀴즈 & 오려 쓰는 포카 8장!"
             scoreTotal={12}
             gradientClass="from-sky-50 via-rose-50 to-emerald-50"
           />
@@ -530,11 +530,11 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
             </div>
           </div>
 
-          {/* 9 Cut-Outs + 1 Rule Card in 5x2 */}
+          {/* 8 Cut-Outs + 2 Rule Cards in 5x2 */}
           <div className="rounded-2xl border-2 border-slate-900 bg-white p-3 print:p-2.5 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <h3 className="font-game text-base text-slate-900 font-normal">
-                ✂️ 오려 쓰는 받침 2 포카 9장! (Cut-Out Flashcards)
+                ✂️ 오려 쓰는 받침 2 포카 8장! (Cut-Out Flashcards)
               </h3>
               <span className="text-[10px] font-bold text-slate-500">
                 Front = Real Spelling · Shout the Representative Sound!
@@ -573,6 +573,13 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
                 <span className="text-[8.5px] font-black text-white">[ㄱ] [ㄷ] [ㅂ]</span>
                 <span className="text-[7px] text-slate-300">8 Letters → 3!</span>
               </div>
+
+              <div className="rounded-lg border-2 border-violet-700 bg-violet-50 text-violet-950 p-1.5 flex flex-col items-center justify-center text-center">
+                <span className="text-sm leading-none">✨</span>
+                <span className="font-game text-xs text-violet-700 mt-0.5">ㅎ 별도</span>
+                <span className="text-[8px] font-black">좋다 → [조타]</span>
+                <span className="text-[7px] text-violet-700">좋아 → [조아]</span>
+              </div>
             </div>
           </div>
 
@@ -604,7 +611,7 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
             gradientClass="from-sky-50 via-rose-50 to-emerald-50"
           />
 
-          {/* 9 Compact Comic Cards + 3 slots = 4x3 Grid */}
+          {/* 8 Compact Comic Cards + 4-Col Boss Banner */}
           <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-1.5 print:gap-1">
             {BATCHIM2_ITEMS.map((item) => {
               const extra = BATCHIM2_EXTRAS[item.char];

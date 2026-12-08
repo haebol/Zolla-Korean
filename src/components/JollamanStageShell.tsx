@@ -650,83 +650,122 @@ export function JollamanStageShell<T, K extends string = string>({
                           );
                         })}
 
-                        {/* Compact Bow-Ribbon + Large High-Readability Medallion Circle */}
+                        {/* Shapely Bow-Ribbon + Downward Dangling Balloon Strings + Crisp Medallion */}
                         <g transform={`translate(${kx}, ${ky})`}>
-                          {/* Compact notched ribbon tails */}
+                          {(() => {
+                            const stringSway = Math.sin(walkTime * 2.4 + gIdx * 1.3) * 4.5;
+                            return (
+                              <g opacity="0.88">
+                                {/* Primary long wavy balloon string hanging down below ribbon */}
+                                <path
+                                  d={`M -1 12 Q ${-6 + stringSway} 28 ${2 - stringSway * 0.7} 44 Q ${-3 + stringSway * 0.5} 58 ${1 - stringSway * 0.3} 70`}
+                                  fill="none"
+                                  stroke={grp.color}
+                                  strokeWidth="2.2"
+                                  strokeLinecap="round"
+                                />
+                                {/* Secondary shorter trailing string */}
+                                <path
+                                  d={`M 2 12 Q ${7 - stringSway * 0.7} 26 ${-2 + stringSway * 0.5} 40 Q ${3 - stringSway * 0.4} 50 ${0} 58`}
+                                  fill="none"
+                                  stroke="#475569"
+                                  strokeOpacity="0.65"
+                                  strokeWidth="1.6"
+                                  strokeLinecap="round"
+                                />
+                              </g>
+                            );
+                          })()}
+
+                          {/* Long Graceful Swallowtail Ribbon Tails */}
                           <path
-                            d="M -4 8 L -15 26 L -8 22 L -4 28 L -1 12 Z"
+                            d="M -5 7 L -25 36 L -14 31 L -9 39 L -1 11 Z"
                             fill={grp.color}
                             stroke="#0F172A"
-                            strokeWidth="1.4"
+                            strokeWidth="1.6"
                             strokeLinejoin="round"
                           />
                           <path
-                            d="M 4 8 L 15 26 L 8 22 L 4 28 L 1 12 Z"
+                            d="M 5 7 L 25 36 L 14 31 L 9 39 L 1 11 Z"
                             fill={grp.color}
                             stroke="#0F172A"
-                            strokeWidth="1.4"
+                            strokeWidth="1.6"
                             strokeLinejoin="round"
                           />
 
-                          {/* Compact Left & Right Bow Loops */}
+                          {/* Wide Sculpted Left & Right Bow Loops */}
                           <path
-                            d="M -6 -2 C -16 -13, -31 -10, -29 0 C -31 10, -16 13, -6 2 Z"
+                            d="M -6 -2.5 C -19 -18, -44 -16, -42 0 C -44 16, -19 18, -6 2.5 Z"
                             fill={grp.color}
                             stroke="#0F172A"
-                            strokeWidth="1.5"
+                            strokeWidth="1.7"
                             strokeLinejoin="round"
                           />
                           <path
-                            d="M -14 -4 C -20 -7, -25 -5, -25 0 C -25 4, -20 5, -14 3"
+                            d="M -16 -6 C -26 -11, -36 -8, -36 -1 C -36 5, -26 7, -16 4"
                             fill="#FFFFFF"
-                            fillOpacity="0.24"
+                            fillOpacity="0.28"
+                          />
+                          <path
+                            d="M -11 0 L -25 -2 M -11 1 L -24 3"
+                            stroke="#0F172A"
+                            strokeOpacity="0.32"
+                            strokeWidth="1.3"
+                            strokeLinecap="round"
                           />
 
                           <path
-                            d="M 6 -2 C 16 -13, 31 -10, 29 0 C 31 10, 16 13, 6 2 Z"
+                            d="M 6 -2.5 C 19 -18, 44 -16, 42 0 C 44 16, 19 18, 6 2.5 Z"
                             fill={grp.color}
                             stroke="#0F172A"
-                            strokeWidth="1.5"
+                            strokeWidth="1.7"
                             strokeLinejoin="round"
                           />
                           <path
-                            d="M 14 -4 C 20 -7, 25 -5, 25 0 C 25 4, 20 5, 14 3"
+                            d="M 16 -6 C 26 -11, 36 -8, 36 -1 C 36 5, 26 7, 16 4"
                             fill="#FFFFFF"
-                            fillOpacity="0.24"
+                            fillOpacity="0.28"
+                          />
+                          <path
+                            d="M 11 0 L 25 -2 M 11 1 L 24 3"
+                            stroke="#0F172A"
+                            strokeOpacity="0.32"
+                            strokeWidth="1.3"
+                            strokeLinecap="round"
                           />
 
-                          {/* Enlarged Center Medallion Circle for Crisp [ㄱ]/[ㄷ]/[ㅂ] Readability */}
-                          <circle cx="1" cy="2" r={grp.label ? 19.5 : 8} fill="#0F172A" opacity="0.16" />
+                          {/* Crisp Center Knot Medallion sized cleanly relative to the wide bow */}
+                          <circle cx="1" cy="1.8" r={grp.label ? 15.5 : 7.5} fill="#0F172A" opacity="0.16" />
                           <circle
                             cx="0"
                             cy="0"
-                            r={grp.label ? 19.5 : 8}
+                            r={grp.label ? 15.5 : 7.5}
                             fill="#FFFFFF"
                             stroke={grp.color}
-                            strokeWidth="3.4"
+                            strokeWidth="3"
                           />
                           <circle
                             cx="0"
                             cy="0"
-                            r={grp.label ? 16.2 : 5}
+                            r={grp.label ? 12.6 : 4.8}
                             fill="none"
                             stroke="#0F172A"
                             strokeOpacity="0.12"
-                            strokeWidth="1"
+                            strokeWidth="0.9"
                           />
                           {grp.label ? (
                             <text
                               x="0"
-                              y="6"
+                              y="5"
                               textAnchor="middle"
-                              fontSize="17.5"
+                              fontSize="14.5"
                               fontWeight="900"
                               fill={grp.color}
                             >
                               {grp.label}
                             </text>
                           ) : (
-                            <circle cx="0" cy="0" r="3.5" fill={grp.color} />
+                            <circle cx="0" cy="0" r="3.2" fill={grp.color} />
                           )}
                         </g>
                       </g>
