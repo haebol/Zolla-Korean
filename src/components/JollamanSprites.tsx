@@ -99,6 +99,7 @@ export interface JollamanCharacterProps {
   chefUniform?: boolean;
   chefApronTied?: boolean;
   sweatDrop?: boolean;
+  goldenCrown?: boolean;
   customArmPose?: 'kneading' | 'apronTie' | 'victory' | 'panHold' | 'peelHead' | 'pullRadish' | 'pickFlower';
 }
 
@@ -124,6 +125,7 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
   chefUniform = false,
   chefApronTied = false,
   sweatDrop = false,
+  goldenCrown = false,
   customArmPose,
 }) => {
   // Shivering terrified Jollaman keeping full stickman silhouette for ㅅ lion roar!
@@ -379,17 +381,17 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <circle cx="20" cy="9" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
         </g>
       ) : customArmPose === 'kneading' ? (() => {
-        const k1 = Math.sin(walkTime * 18) * 5;
+        const k1 = Math.sin(walkTime * 18) * 6;
         const k2 = Math.cos(walkTime * 18) * 5;
         return (
           <g>
-            <path d={`M-10.5 -10 Q6 -4 ${22 + k1} ${4 + k2}`} fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
-            <path d={`M-10.5 -10 Q6 -4 ${22 + k1} ${4 + k2}`} fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
-            <circle cx={22 + k1} cy={4 + k2} r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+            <path d={`M-10.5 -10 Q8 -20 ${30 + k1} ${-22 + k2}`} fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+            <path d={`M-10.5 -10 Q8 -20 ${30 + k1} ${-22 + k2}`} fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+            <circle cx={30 + k1} cy={-22 + k2} r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
 
-            <path d={`M10.5 -10 Q18 -2 ${26 - k1} ${9 - k2}`} fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
-            <path d={`M10.5 -10 Q18 -2 ${26 - k1} ${9 - k2}`} fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
-            <circle cx={26 - k1} cy={9 - k2} r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+            <path d={`M10.5 -10 Q24 -16 ${44 - k1} ${-13 - k2}`} fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+            <path d={`M10.5 -10 Q24 -16 ${44 - k1} ${-13 - k2}`} fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+            <circle cx={44 - k1} cy={-13 - k2} r="4.8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
           </g>
         );
       })() : customArmPose === 'victory' ? (
@@ -568,6 +570,21 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <line x1="-6" y1="-23" x2="-4" y2="-8" stroke="#CBD5E1" strokeWidth="1.8" strokeLinecap="round" />
           <line x1="6" y1="-23" x2="4" y2="-8" stroke="#CBD5E1" strokeWidth="1.8" strokeLinecap="round" />
           <rect x="-13.5" y="-1" width="27" height="7" rx="2.2" fill="#F8FAFC" stroke="#0F172A" strokeWidth="2.2" />
+          {goldenCrown && (
+            <g transform="translate(0, -34)">
+              <polygon
+                points="-14,4 -17,-14 -7,-4 0,-18 7,-4 17,-14 14,4"
+                fill="#FACC15"
+                stroke="#92400E"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+              <rect x="-14" y="2" width="28" height="5" rx="2" fill="#F59E0B" stroke="#92400E" strokeWidth="2" />
+              <circle cx="0" cy="-4" r="2.6" fill="#EF4444" />
+              <circle cx="-9" cy="-2" r="2" fill="#38BDF8" />
+              <circle cx="9" cy="-2" r="2" fill="#38BDF8" />
+            </g>
+          )}
         </g>
       )}
 

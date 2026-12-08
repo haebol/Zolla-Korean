@@ -1,10 +1,10 @@
 import React from 'react';
 
-export type Batchim2Key = 'ㄲ' | 'ㅅ' | 'ㅈ' | 'ㅊ' | 'ㅋ' | 'ㅌ' | 'ㅍ' | 'ㅆ' | 'ㅎ';
+export type Batchim2Key = 'ㄲ' | 'ㅅ' | 'ㅈ' | 'ㅊ' | 'ㅋ' | 'ㅌ' | 'ㅆ' | 'ㅍ';
 
 /**
  * Dynamic Scenic Backdrop for Jollaman 6 — "끝소리 3대장 변신쇼 ([ㄱ] · [ㄷ] · [ㅂ])"
- * Features twilight city walk mode + 9 word-matched comic movie sets for ㄲ ~ ㅎ.
+ * Features twilight city walk mode + 8 word-matched comic movie sets for ㅋ ~ ㅍ.
  */
 export const Batchim2Backdrop: React.FC<{
   activeChar: Batchim2Key;
@@ -461,78 +461,58 @@ export const Batchim2Backdrop: React.FC<{
     );
   }
 
-  // ㅍ (숲): Deep Emerald Pine Forest Campsite!
-  if (activeChar === 'ㅍ') {
-    return (
-      <g>
-        <defs>
-          <linearGradient id="b6ForestSky" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#022C22" />
-            <stop offset="100%" stopColor="#065F46" />
-          </linearGradient>
-        </defs>
-        <rect x="0" y="-80" width="1000" height="625" fill="url(#b6ForestSky)" />
-        {[110, 250, 440, 620, 790, 910].map((tx, idx) => (
-          <g key={tx} transform={`translate(${tx}, 352)`}>
-            <rect x="-10" y="-145" width="20" height="145" fill="#451A03" />
-            <polygon points="-50,-105 0,-215 50,-105" fill={idx % 2 === 0 ? '#064E3B' : '#047857'} />
-          </g>
-        ))}
-        {[175, 310, 515, 685, 845].map((fx, idx) => (
-          <circle
-            key={fx}
-            cx={fx + Math.sin(walkTime * 2.2 + idx) * 18}
-            cy={180 + Math.cos(walkTime * 2.8 + idx) * 22}
-            r="3.5"
-            fill="#FEF08A"
-            opacity={0.45 + Math.abs(Math.sin(walkTime * 5 + idx)) * 0.55}
-          />
-        ))}
-        <rect x="0" y="352" width="1000" height="195" fill="#064E3B" />
-        <rect x="0" y="366" width="1000" height="46" fill="#1E293B" />
-      </g>
-    );
-  }
-
-  // ㅆ (있다): Black & White Chef Arena — Dramatic Secret Broth Reveal!
+  // ㅆ (있다): Exact Same Black & White Chef Arena & Spotlight as ㅈ!
   if (activeChar === 'ㅆ') {
     return (
       <g>
         <defs>
-          <linearGradient id="b6ArenaClimax" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#090D16" />
-            <stop offset="50%" stopColor="#1E293B" />
-            <stop offset="100%" stopColor="#334155" />
+          <linearGradient id="b6ArenaClimaxBg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#0F172A" />
+            <stop offset="48%" stopColor="#1E293B" />
+            <stop offset="52%" stopColor="#E2E8F0" />
+            <stop offset="100%" stopColor="#F8FAFC" />
           </linearGradient>
         </defs>
-        <rect x="0" y="-80" width="1000" height="448" fill="url(#b6ArenaClimax)" />
-        {/* Dramatic Golden Spotlight onto Jollaman & Secret Broth Pot */}
-        <polygon points="270,-80 490,-80 570,368 190,368" fill="#FEF08A" opacity="0.2" />
+        <rect x="0" y="-80" width="1000" height="448" fill="url(#b6ArenaClimaxBg)" />
+        {/* Same Dramatic Arena Spotlight Cone as ㅈ */}
+        <polygon points="240,-80 420,-80 510,368 150,368" fill="#FEF9C3" opacity="0.16" />
 
-        {/* Muted Arena Banner & Rival Chef Counter */}
-        <g opacity="0.46">
-          <g transform="translate(500, 202)">
-            <rect x="-112" y="-18" width="224" height="36" rx="8" fill="#0F172A" stroke="#FACC15" strokeWidth="2.5" />
-            <text x="0" y="6" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FDE047">
-              결승전 · 비밀 육수 대결!
-            </text>
+        {/* Same Muted Arena Banners & Rival Black-Chef Station as ㅈ */}
+        <g opacity="0.52">
+          <g transform="translate(500, 204)">
+            <rect x="-126" y="-20" width="126" height="40" rx="6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.5" />
+            <rect x="0" y="-20" width="126" height="40" rx="6" fill="#0F172A" stroke="#FFFFFF" strokeWidth="2.5" />
+            <text x="-63" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#0F0F0F">백수저</text>
+            <text x="63" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF">흑수저</text>
           </g>
-          <g transform="translate(800, 368)">
-            <rect x="-70" y="-64" width="140" height="64" rx="4" fill="#1E293B" stroke="#475569" strokeWidth="2" />
-            <circle cx="0" cy="-102" r="12" fill="#0F172A" />
-            <path d="M-11 -114 L11 -114 L9 -134 L-9 -134 Z" fill="#0F172A" />
+          <g transform="translate(770, 368)">
+            <rect x="-80" y="-68" width="160" height="68" rx="4" fill="#1E293B" stroke="#0F172A" strokeWidth="2.5" />
+            <rect x="-86" y="-74" width="172" height="10" rx="3" fill="#475569" />
+            <circle cx="0" cy="-108" r="13" fill="#0F172A" />
+            <path d="M-12 -121 L12 -121 L10 -142 L-10 -142 Z" fill="#0F172A" />
+            <path d="M-14 -94 L14 -94 L16 -74 L-16 -74 Z" fill="#0F172A" />
           </g>
         </g>
 
-        {/* Sleek Arena Floor */}
-        <rect x="0" y="368" width="1000" height="180" fill="#334155" />
-        <rect x="0" y="368" width="1000" height="42" fill="#475569" />
-        <line x1="0" y1="368" x2="1000" y2="368" stroke="#FACC15" strokeWidth="3" />
+        {/* Same Sleek Black & White Checkered Contest Floor as ㅈ */}
+        <rect x="0" y="368" width="1000" height="180" fill="#F8FAFC" />
+        {Array.from({ length: 10 }).map((_, idx) => (
+          <rect
+            key={idx}
+            x={idx * 100}
+            y="368"
+            width="50"
+            height="180"
+            fill="#1E293B"
+            opacity="0.12"
+          />
+        ))}
+        <line x1="0" y1="368" x2="1000" y2="368" stroke="#0F172A" strokeWidth="3.5" />
       </g>
     );
   }
 
-  // ㅎ (히읗): Black & White Chef Grand Finale & Judges Tasting Stage!
+  // ㅍ (높다): Black & White Chef Grand Finale & Judges/Crowd Arena!
   return (
     <g>
       <defs>
@@ -544,20 +524,28 @@ export const Batchim2Backdrop: React.FC<{
       </defs>
       <rect x="0" y="-80" width="1000" height="448" fill="url(#b6FinaleBg)" />
       {/* Grand Golden Center Spotlight */}
-      <polygon points="290,-80 510,-80 590,368 200,368" fill="#FDE047" opacity="0.22" />
+      <polygon points="270,-80 510,-80 610,368 180,368" fill="#FDE047" opacity="0.22" />
 
-      {/* Muted Finale Judges Tasting Desk on Right (y >= 204 so balloon zone stays crisp) */}
-      <g opacity="0.54">
+      {/* Cheering Audience Silhouettes on Far Right & Back Left */}
+      <g opacity="0.46">
+        {[90, 145, 200, 620, 675, 730, 785, 840, 895].map((cx, idx) => (
+          <g key={cx} transform={`translate(${cx}, ${348 + (idx % 2) * 6})`}>
+            <circle cx="0" cy="-26" r="11" fill="#020617" />
+            <path d="M-14 20 Q-14 -12 0 -12 Q14 -12 14 20 Z" fill="#020617" />
+          </g>
+        ))}
+      </g>
+
+      {/* Judges Tasting Desk on Right (y >= 260 so scoreboard & sky balloons stay crystal clear) */}
+      <g opacity="0.72">
         <g transform="translate(745, 368)">
-          {/* Judge Silhouettes */}
           {[-68, 0, 68].map((jx, idx) => (
             <g key={jx} transform={`translate(${jx}, -86)`}>
               <circle cx="0" cy="-16" r="14" fill="#0F172A" stroke="#FACC15" strokeWidth="1.5" />
               <path d="M-18 16 Q-18 -2 0 -2 Q18 -2 18 16 Z" fill="#0F172A" />
-              {idx === 1 && <rect x="-12" y="-20" width="24" height="6" rx="2" fill="#FACC15" opacity="0.7" />}
+              {idx === 1 && <rect x="-12" y="-20" width="24" height="6" rx="2" fill="#FACC15" opacity="0.78" />}
             </g>
           ))}
-          {/* Sleek Judge Tasting Table */}
           <rect x="-112" y="-72" width="224" height="72" rx="6" fill="#1E293B" stroke="#FACC15" strokeWidth="2.5" />
           <text x="0" y="-32" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FDE047">
             FINAL JUDGES ★ ★ ★
@@ -910,59 +898,214 @@ export const ChefUniformIconSvg: React.FC = () => (
 );
 
 // ===========================================================================
-// ㅈ (빚다) — Black & White Chef Prep Table: Kneading ㅈ Dough into Dumpling!
+// ㅈ (빚다) — Pizza-Flat Dough -> Kneaded Into GIANT 3D Clay-Like King Dumpling!
 // ===========================================================================
+export const GiantClayKingDumplingSvg: React.FC<{
+  scale?: number;
+  withFlowerGarnish?: boolean;
+  label?: string;
+}> = ({ scale = 1, withFlowerGarnish = false, label = '[ㄷ]' }) => (
+  <g transform={`scale(${scale})`}>
+    <defs>
+      <radialGradient id="b6ClayDumplingGrad" cx="38%" cy="32%" r="68%">
+        <stop offset="0%" stopColor="#FFFFFF" />
+        <stop offset="48%" stopColor="#FEF3C7" />
+        <stop offset="82%" stopColor="#FDE68A" />
+        <stop offset="100%" stopColor="#D97706" />
+      </radialGradient>
+    </defs>
+    {/* 3D Contact Shadow Beneath Giant Clay Dumpling */}
+    <ellipse cx="0" cy="4" rx="52" ry="9" fill="#78350F" opacity="0.28" />
+    {/* Huge Plump 3D Clay Sphere / Bun Dumpling (WAY larger than Jollaman's face!) */}
+    <path
+      d="M-50 0 Q-56 -56 0 -64 Q56 -56 50 0 Q24 8 0 8 Q-24 8 -50 0 Z"
+      fill="url(#b6ClayDumplingGrad)"
+      stroke="#92400E"
+      strokeWidth="3.8"
+      strokeLinejoin="round"
+    />
+    {/* Soft 3D Clay Specular Highlight */}
+    <ellipse cx="-18" cy="-40" rx="16" ry="9" transform="rotate(-22, -18, -40)" fill="#FFFFFF" opacity="0.72" />
+    {/* Sculpted Clay Pleats at Top Crown */}
+    <path
+      d="M-24 -52 Q-12 -38 0 -46 Q12 -38 24 -52 M-10 -58 L0 -42 L10 -58"
+      fill="none"
+      stroke="#B45309"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Pink Edible Flower Garnish from Episode ㅊ (shown in ㅎ finale!) */}
+    {withFlowerGarnish && (
+      <g transform="translate(0, -68) scale(0.84)">
+        {[0, 60, 120, 180, 240, 300].map((deg) => (
+          <ellipse
+            key={deg}
+            cx={Math.cos((deg * Math.PI) / 180) * 14}
+            cy={Math.sin((deg * Math.PI) / 180) * 14}
+            rx="10"
+            ry="7.5"
+            transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 14}, ${Math.sin((deg * Math.PI) / 180) * 14})`}
+            fill="#F472B6"
+            stroke="#9D174D"
+            strokeWidth="2.2"
+          />
+        ))}
+        <circle cx="0" cy="0" r="8.5" fill="#FACC15" stroke="#B45309" strokeWidth="2" />
+      </g>
+    )}
+    {label && (
+      <text x="0" y="-12" textAnchor="middle" fontSize="18" fontWeight="900" fill="#B91C1C">
+        {label}
+      </text>
+    )}
+  </g>
+);
+
 export const DumplingPrepStationSvg: React.FC<{
   kneadProgress: number;
   walkTime: number;
 }> = ({ kneadProgress, walkTime }) => {
   const m = Math.max(0, Math.min(1, kneadProgress));
-  const squishX = m < 0.7 ? 1 + Math.sin(walkTime * 22) * 0.14 : 1;
-  const squishY = m < 0.7 ? 1 - Math.sin(walkTime * 22) * 0.1 : 1;
-  const formed = m >= 0.7;
+  // 10 dumplings total: #1 (0..0.14), #2 (0.14..0.28), then #3..#10 rapid-fire (0.28..0.92)!
+  const thresholds = [0, 0.14, 0.28, 0.36, 0.44, 0.52, 0.60, 0.68, 0.76, 0.84, 0.92];
+  let placedCount = 0;
+  let activeStart = 0;
+  let activeEnd = 0.14;
+  for (let i = 0; i < 10; i++) {
+    if (m >= thresholds[i + 1]) {
+      placedCount = i + 1;
+    } else {
+      activeStart = thresholds[i];
+      activeEnd = thresholds[i + 1];
+      break;
+    }
+  }
+  const localT = placedCount < 10 ? Math.max(0, Math.min(1, (m - activeStart) / (activeEnd - activeStart))) : 1;
+  const isTossing = placedCount < 10 && localT >= 0.62;
+  const tossT = isTossing ? (localT - 0.62) / 0.38 : 0;
+  const shapeT = placedCount < 10 ? Math.min(1, localT / 0.62) : 1;
+
+  // Pyramid slots inside the steamer basket (x = +96, base y = -74) -> 4 + 3 + 2 + 1 = 10 dumplings!
+  const steamerSlots: { x: number; y: number }[] = [
+    { x: 64, y: -74 },
+    { x: 85, y: -74 },
+    { x: 106, y: -74 },
+    { x: 127, y: -74 },
+    { x: 74, y: -90 },
+    { x: 95, y: -90 },
+    { x: 116, y: -90 },
+    { x: 85, y: -106 },
+    { x: 106, y: -106 },
+    { x: 95, y: -122 },
+  ];
+
+  const targetSlot = steamerSlots[Math.min(9, placedCount)];
+  const flyX = -10 + tossT * (targetSlot.x - -10);
+  const flyY = -74 + tossT * (targetSlot.y - -74) - Math.sin(tossT * Math.PI) * 58;
 
   return (
     <g>
-      {/* Sleek Stainless Steel Chef Prep Counter */}
-      <rect x="-56" y="-66" width="112" height="66" rx="4" fill="#CBD5E1" stroke="#334155" strokeWidth="3" />
-      <rect x="-64" y="-74" width="128" height="12" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="3" />
-      {/* Bold [ㄷ] Bamboo Dumpling Tray on Table */}
-      <path
-        d="M-42 -84 V-74 H42 V-84"
-        fill="none"
-        stroke="#B45309"
-        strokeWidth="6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <rect x="-40" y="-79" width="80" height="5" rx="2" fill="#FDE68A" />
+      <defs>
+        <radialGradient id="b6MiniClayGrad" cx="38%" cy="30%" r="68%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="55%" stopColor="#FEF3C7" />
+          <stop offset="88%" stopColor="#FDE68A" />
+          <stop offset="100%" stopColor="#D97706" />
+        </radialGradient>
+      </defs>
 
-      {!formed ? (
-        /* Angular ㅈ-shaped white dough being kneaded! */
-        <g transform={`translate(0, -96) scale(${squishX}, ${squishY})`}>
+      {/* Wide Stainless Steel Chef Prep Counter spanning Shaping Mat (-68..+32) + Steamer Zone (+38..+154) */}
+      <rect x="-68" y="-54" width="222" height="54" rx="4" fill="#CBD5E1" stroke="#334155" strokeWidth="3" />
+      <rect x="-74" y="-62" width="234" height="12" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="3" />
+
+      {/* Left Shaping Mat directly under Jollaman's kneading hands */}
+      <rect x="-56" y="-68" width="88" height="7" rx="3" fill="#FEF3C7" stroke="#B45309" strokeWidth="2.4" />
+      {placedCount < 10 && !isTossing && (
+        <g transform={`translate(-10, -70) scale(${1.15 - shapeT * 0.25}, ${0.65 + shapeT * 0.4})`}>
+          <ellipse cx="0" cy="2" rx="22" ry="4.5" fill="#78350F" opacity="0.22" />
           <path
-            d="M-24 18 L0 -18 L24 18 Z"
-            fill="#FFFBEB"
-            stroke="#D97706"
-            strokeWidth="3.2"
-            strokeLinejoin="round"
+            d="M-20 0 Q-22 -24 0 -28 Q22 -24 20 0 Q0 4 -20 0 Z"
+            fill="url(#b6MiniClayGrad)"
+            stroke="#B45309"
+            strokeWidth="2.8"
           />
-          <text x="0" y="12" textAnchor="middle" fontSize="24" fontWeight="900" fill="#E11D48">
-            ㅈ
+          <text x="0" y="-7" textAnchor="middle" fontSize="12" fontWeight="900" fill="#E11D48">
+            {shapeT < 0.65 ? 'ㅈ' : '[ㄷ]'}
           </text>
         </g>
-      ) : (
-        /* Plump Pleated Handmade Dumplings + [ㄷ] Badge! */
-        <g transform="translate(0, -80)">
-          {/* Two smaller finished dumplings on sides */}
-          <path d="M-32 0 Q-22 -16 -12 0 Z" fill="#FFFBEB" stroke="#B45309" strokeWidth="2.2" />
-          <path d="M12 0 Q22 -16 32 0 Z" fill="#FFFBEB" stroke="#B45309" strokeWidth="2.2" />
-          {/* Main Hero King Dumpling */}
-          <path d="M-24 2 Q-26 -24 0 -28 Q26 -24 24 2 Z" fill="#FEF3C7" stroke="#92400E" strokeWidth="3" />
-          <path d="M-10 -22 Q0 -16 10 -22 M-6 -25 L0 -16 L6 -25" fill="none" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
-          <text x="0" y="-4" textAnchor="middle" fontSize="14" fontWeight="900" fill="#E11D48">[ㄷ]</text>
-        </g>
       )}
+
+      {/* Right Side: Wide [ㄷ] Bamboo Steamer ("찜통") Filling 1 -> 2 -> 3..10 Rapidly! */}
+      <g>
+        {/* Steamer Pot Base & Burner */}
+        <rect x="52" y="-72" width="88" height="10" rx="2" fill="#475569" stroke="#0F172A" strokeWidth="2.2" />
+        {/* [ㄷ] Bamboo Steamer Rim */}
+        <path
+          d="M44 -106 V-66 H148 V-106"
+          fill="none"
+          stroke="#B45309"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <rect x="46" y="-74" width="100" height="9" rx="2" fill="#F59E0B" stroke="#78350F" strokeWidth="2.2" />
+
+        {/* Placed Plump Golden Clay Dumplings Inside Steamer (1..10!) */}
+        {steamerSlots.slice(0, placedCount).map((slot, idx) => (
+          <g key={idx} transform={`translate(${slot.x}, ${slot.y})`}>
+            <path
+              d="M-13 0 Q-14 -17 0 -20 Q14 -17 13 0 Q0 3 -13 0 Z"
+              fill="url(#b6MiniClayGrad)"
+              stroke="#92400E"
+              strokeWidth="2.3"
+            />
+            <path d="M-5 -16 Q0 -11 5 -16" fill="none" stroke="#B45309" strokeWidth="1.8" strokeLinecap="round" />
+          </g>
+        ))}
+
+        {/* Flying Newly Shaped Dumpling Arcing Into Steamer */}
+        {isTossing && (
+          <g transform={`translate(${flyX}, ${flyY}) rotate(${tossT * 360})`}>
+            <path
+              d="M-14 0 Q-15 -18 0 -21 Q15 -18 14 0 Q0 3 -14 0 Z"
+              fill="url(#b6MiniClayGrad)"
+              stroke="#92400E"
+              strokeWidth="2.4"
+            />
+          </g>
+        )}
+
+        {/* Rising Savory Steam */}
+        {placedCount > 0 &&
+          [68, 95, 122].map((sx, idx) => (
+            <circle
+              key={sx}
+              cx={sx + Math.sin(walkTime * 6 + idx) * 4}
+              cy={-136 - ((walkTime * 34 + idx * 11) % 30)}
+              r="5"
+              fill="#FFFFFF"
+              opacity="0.72"
+            />
+          ))}
+
+        {/* Live Count Badge: 1개 -> 2개 -> 3..10개!! */}
+        <g transform="translate(96, -152)">
+          <rect
+            x="-42"
+            y="-14"
+            width="84"
+            height="26"
+            rx="13"
+            fill={placedCount >= 10 ? '#E11D48' : '#0F172A'}
+            stroke="#FACC15"
+            strokeWidth="2.4"
+          />
+          <text x="0" y="4" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FFFFFF">
+            {placedCount >= 10 ? '10개 완성! [ㄷ]' : `${Math.max(1, placedCount)}개 빚기!`}
+          </text>
+        </g>
+      </g>
     </g>
   );
 };
@@ -1060,28 +1203,23 @@ export const ChieutHeroFlowerSvg: React.FC<{
           {/* Glowing Spotlight Halo when found! */}
           {foundPulse && <circle cx={sway} cy="-90" r="34" fill="#FEF08A" opacity="0.55" />}
 
-          {/* Radiant Pink Hero Blossom */}
+          {/* Radiant Pink Hero Blossom with "ㅊ" RIGHT INSIDE the Yellow Center Circle! */}
           <g transform={`translate(${sway}, -90)`}>
             {[0, 60, 120, 180, 240, 300].map((deg) => (
               <ellipse
                 key={deg}
-                cx={Math.cos((deg * Math.PI) / 180) * 17}
-                cy={Math.sin((deg * Math.PI) / 180) * 17}
-                rx="12"
-                ry="8.5"
-                transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 17}, ${Math.sin((deg * Math.PI) / 180) * 17})`}
+                cx={Math.cos((deg * Math.PI) / 180) * 21}
+                cy={Math.sin((deg * Math.PI) / 180) * 21}
+                rx="13.5"
+                ry="9.5"
+                transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 21}, ${Math.sin((deg * Math.PI) / 180) * 21})`}
                 fill="#F43F5E"
                 stroke="#881337"
                 strokeWidth="2.4"
               />
             ))}
-            <circle cx="0" cy="0" r="11" fill="#FACC15" stroke="#B45309" strokeWidth="2.4" />
-            {/* Clear "ㅊ" Signpost Tag Attached to This Exact Flower! */}
-            <g transform="translate(26, -24)">
-              <line x1="-14" y1="16" x2="-4" y2="6" stroke="#881337" strokeWidth="2.5" />
-              <circle cx="0" cy="0" r="15" fill="#FFFFFF" stroke="#E11D48" strokeWidth="3" />
-              <text x="0" y="6" textAnchor="middle" fontSize="19" fontWeight="900" fill="#E11D48">ㅊ</text>
-            </g>
+            <circle cx="0" cy="0" r="16" fill="#FEF08A" stroke="#B45309" strokeWidth="2.6" />
+            <text x="0" y="7" textAnchor="middle" fontSize="22" fontWeight="900" fill="#E11D48">ㅊ</text>
           </g>
         </g>
       ) : (
@@ -1115,22 +1253,25 @@ export const PickedChieutFlowerSvg: React.FC<{ wiltT: number }> = ({ wiltT }) =>
         strokeWidth="5"
         strokeLinecap="round"
       />
-      {/* Wilting Blossom Head */}
+      {/* Wilting Blossom Head with "ㅊ" Inside Center Circle */}
       <g transform={`translate(${bendX}, ${bendY}) rotate(${headRot})`}>
         {[0, 60, 120, 180, 240, 300].map((deg) => (
           <ellipse
             key={deg}
-            cx={Math.cos((deg * Math.PI) / 180) * 14}
-            cy={Math.sin((deg * Math.PI) / 180) * 14 + petalDrop}
-            rx="10"
-            ry={7.5 - w * 1.5}
-            transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 14}, ${Math.sin((deg * Math.PI) / 180) * 14 + petalDrop})`}
+            cx={Math.cos((deg * Math.PI) / 180) * 16}
+            cy={Math.sin((deg * Math.PI) / 180) * 16 + petalDrop}
+            rx="11"
+            ry={8 - w * 1.5}
+            transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 16}, ${Math.sin((deg * Math.PI) / 180) * 16 + petalDrop})`}
             fill={w > 0.5 ? '#FB7185' : '#F43F5E'}
             stroke="#881337"
             strokeWidth="2.2"
           />
         ))}
-        <circle cx="0" cy="0" r="9" fill="#FACC15" stroke="#B45309" strokeWidth="2.2" />
+        <circle cx="0" cy="0" r="12.5" fill="#FEF08A" stroke="#B45309" strokeWidth="2.2" />
+        <text x="0" y="5.5" textAnchor="middle" fontSize="15" fontWeight="900" fill="#E11D48">
+          {w >= 0.7 ? 'ㄷ' : 'ㅅ'}
+        </text>
       </g>
     </g>
   );
@@ -1481,57 +1622,56 @@ export const TieutFarmRidgeSvg: React.FC<{
   walkTime: number;
 }> = ({ flattenT, walkTime }) => {
   const f = Math.max(0, Math.min(1, flattenT));
-  const midFlat = Math.min(1, f / 0.72);
+  const midFill = Math.min(1, f / 0.72);
   const morphed = f >= 0.72;
-  const midScaleY = Math.max(0.06, 1 - midFlat * 0.94);
-  const midOpacity = f > 0.55 ? Math.max(0, 1 - (f - 0.55) / 0.25) : 1;
+  const midOpacity = f > 0.52 ? Math.max(0, 1 - (f - 0.52) / 0.24) : 1;
 
   return (
+    /* Strictly BELOW ground surface y=0 (GROUND_Y): y = +6 .. +106 inside the brown earth! */
     <g>
-      {/* Ground Soil Bed Base Shadow */}
-      <ellipse cx="-6" cy="18" rx="108" ry="16" fill="#451A03" opacity="0.48" />
+      {/* Flat Earth Patch Surrounding Sunken ㅌ -> ㄷ Ground Furrow */}
+      <rect x="-126" y="4" width="248" height="106" rx="18" fill="#78350F" stroke="#5C2406" strokeWidth="2.5" opacity="0.92" />
 
-      {/* 1. LEFT VERTICAL SOIL RIDGE (Spine of ㅌ / ㄷ) */}
-      <rect x="-98" y="-116" width="30" height="138" rx="13" fill="#92400E" stroke="#451A03" strokeWidth="3.8" />
-      <rect x="-91" y="-108" width="12" height="120" rx="6" fill="#B45309" opacity="0.58" />
+      {/* Ground Perspective Skewed Trench Channels Carved INTO the Earth */}
+      <g transform="translate(0, 8) skewX(-12)">
+        {/* 1. LEFT VERTICAL SUNKEN TRENCH (Spine of ㅌ / ㄷ) */}
+        <rect x="-94" y="4" width="32" height="88" rx="12" fill="#3B1603" stroke="#B45309" strokeWidth="2.6" />
+        {/* 2. TOP HORIZONTAL SUNKEN TRENCH */}
+        <rect x="-94" y="4" width="184" height="24" rx="11" fill="#3B1603" stroke="#B45309" strokeWidth="2.6" />
+        {/* 3. BOTTOM HORIZONTAL SUNKEN TRENCH */}
+        <rect x="-94" y="68" width="188" height="24" rx="11" fill="#3B1603" stroke="#B45309" strokeWidth="2.6" />
 
-      {/* 2. TOP HORIZONTAL SOIL RIDGE */}
-      <rect x="-98" y="-116" width="182" height="28" rx="13" fill="#92400E" stroke="#451A03" strokeWidth="3.8" />
-      <path d="M-82 -106 H68" stroke="#D97706" strokeWidth="5" strokeLinecap="round" opacity="0.6" />
+        {/* 4. MIDDLE HORIZONTAL SUNKEN TRENCH OF ㅌ — Smashed & Filled Flat by Falling Giant Radish -> [ㄷ]! */}
+        {midOpacity > 0.01 && (
+          <g opacity={midOpacity}>
+            <rect
+              x="-72"
+              y={36 + midFill * 6}
+              width="148"
+              height={Math.max(3, 24 * (1 - midFill * 0.88))}
+              rx="10"
+              fill="#3B1603"
+              stroke="#B45309"
+              strokeWidth="2.4"
+            />
+          </g>
+        )}
+      </g>
 
-      {/* 3. BOTTOM HORIZONTAL SOIL RIDGE */}
-      <rect x="-98" y="-6" width="186" height="28" rx="13" fill="#92400E" stroke="#451A03" strokeWidth="3.8" />
-      <path d="M-82 4 H72" stroke="#D97706" strokeWidth="5" strokeLinecap="round" opacity="0.6" />
-
-      {/* Little Farm Sprouts Growing on Ridges */}
-      <path d="M46 -116 Q42 -128 36 -126 M46 -116 Q52 -128 58 -124" fill="none" stroke="#16A34A" strokeWidth="3" strokeLinecap="round" />
-      <path d="M-40 -6 Q-44 -18 -50 -16 M-40 -6 Q-34 -18 -28 -14" fill="none" stroke="#22C55E" strokeWidth="3" strokeLinecap="round" />
-
-      {/* 4. MIDDLE HORIZONTAL SOIL RIDGE OF ㅌ — Gets Crushed Flat by Giant Radish -> Morphs into ㄷ! */}
-      {midOpacity > 0.01 && (
-        <g transform={`translate(0, ${-47 + midFlat * 22}) scale(1, ${midScaleY})`} opacity={midOpacity}>
-          <rect x="-76" y="-14" width="146" height="28" rx="13" fill="#92400E" stroke="#451A03" strokeWidth="3.8" />
-          <path d="M-62 -4 H56" stroke="#D97706" strokeWidth="4.5" strokeLinecap="round" opacity="0.6" />
-        </g>
-      )}
-
-      {/* Flying Dirt Clods While Radish Crushes Middle Ridge */}
+      {/* Dirt Splash Clods When Giant Radish Slams Down Into Ground Furrow */}
       {f > 0.04 && !morphed && (
         <g>
-          <circle cx={-35 - f * 48} cy={-44 - Math.sin(f * Math.PI) * 32} r="6.5" fill="#78350F" stroke="#451A03" strokeWidth="1.8" />
-          <circle cx={35 + f * 52} cy={-46 - Math.sin(f * Math.PI) * 38} r="7.5" fill="#92400E" stroke="#451A03" strokeWidth="1.8" />
-          <circle cx={8 + Math.sin(walkTime * 20) * 10} cy={-56 - Math.sin(f * Math.PI) * 44} r="5.5" fill="#B45309" />
-          {/* Downward Squash Arrows */}
-          <polygon points="-14,-82 4,-82 -5,-66" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.8" />
-          <polygon points="22,-82 40,-82 31,-66" fill="#EF4444" stroke="#FFFFFF" strokeWidth="1.8" />
+          <circle cx={-48 - f * 48} cy={46 - Math.sin(f * Math.PI) * 58} r="6.5" fill="#78350F" stroke="#451A03" strokeWidth="1.8" />
+          <circle cx={52 + f * 48} cy={44 - Math.sin(f * Math.PI) * 62} r="7.5" fill="#92400E" stroke="#451A03" strokeWidth="1.8" />
+          <circle cx={Math.sin(walkTime * 22) * 14} cy={38 - Math.sin(f * Math.PI) * 68} r="5.5" fill="#B45309" />
         </g>
       )}
 
-      {/* Crisp Badge Above Ridge */}
-      <g transform="translate(-4, -134)">
-        <rect x="-42" y="-12" width="84" height="24" rx="12" fill={morphed ? '#E11D48' : '#78350F'} stroke="#FFFFFF" strokeWidth="2.2" />
+      {/* Ground-Plane Badge Placed Below the Trench (inside earth, never sticking above ground!) */}
+      <g transform="translate(-8, 122)">
+        <rect x="-46" y="-12" width="92" height="24" rx="12" fill={morphed ? '#E11D48' : '#451A03'} stroke="#FDE68A" strokeWidth="2" />
         <text x="0" y="4.5" textAnchor="middle" fontSize="12.5" fontWeight="900" fill="#FFFFFF">
-          {morphed ? 'ㅌ ➔ [ㄷ] 밭!' : 'ㅌ 모양 밭이랑'}
+          {morphed ? 'ㅌ ➔ [ㄷ] 고랑!' : 'ㅌ 모양 땅고랑'}
         </text>
       </g>
     </g>
@@ -1548,47 +1688,165 @@ export const FarmDirtPitMoundSvg: React.FC = () => (
 );
 
 // ===========================================================================
-// ㅍ (숲) — Giant Pine Cone Bonks ㅍ Tent Eaves -> Folds Tightly into ㅂ Tent!
+// ㅍ (높다) — Finale! Sky-High King Dumpling Tower Crushes ㅍ Table Middle -> [ㅂ] Cradle + Scoreboard "우승!!"
 // ===========================================================================
-export const PieupForestTentSvg: React.FC<{ folded: boolean }> = ({ folded }) => (
-  <g>
-    {!folded ? (
-      /* Overhanging wide ㅍ tent frame */
-      <g>
-        <path d="M-56 0 L-44 -92 H44 L56 0 Z" fill="#10B981" fillOpacity="0.28" stroke="#047857" strokeWidth="3" />
-        {/* ㅍ overhang poles */}
-        <line x1="-68" y1="-94" x2="68" y2="-94" stroke="#92400E" strokeWidth="10" strokeLinecap="round" />
-        <line x1="-42" y1="-94" x2="-42" y2="0" stroke="#78350F" strokeWidth="8" strokeLinecap="round" />
-        <line x1="42" y1="-94" x2="42" y2="0" stroke="#78350F" strokeWidth="8" strokeLinecap="round" />
-        <line x1="-66" y1="-2" x2="66" y2="-2" stroke="#92400E" strokeWidth="9" strokeLinecap="round" />
-      </g>
-    ) : (
-      /* Folded neatly inward into sturdy square ㅂ tent! */
-      <g>
-        <rect x="-44" y="-76" width="88" height="76" rx="8" fill="#059669" fillOpacity="0.88" stroke="#ECFDF5" strokeWidth="3.5" />
-        {/* Zipper opening showing Jollaman peeking out */}
-        <polygon points="-24,0 0,-42 24,0" fill="#022C22" stroke="#A7F3D0" strokeWidth="2.5" />
-        {/* Giant ㅂ structural frame highlight */}
-        <path d="M-36 -66 V-8 H36 V-66 M-36 -38 H36" fill="none" stroke="#FDE047" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    )}
-  </g>
-);
+export const PieupHighTowerFinaleSvg: React.FC<{
+  towerProgress: number;
+  scorePhase: number;
+  collapseT: number;
+  won: boolean;
+  walkTime: number;
+}> = ({ towerProgress, scorePhase, collapseT, won, walkTime }) => {
+  const cEase = Math.min(1, Math.max(0, collapseT) / 0.78);
+  const collapsed = collapseT >= 0.78;
+  // Top horizontal tabletop of ㅍ sinks down between the 2 legs from y=-96 to mid-height y=-46 -> perfect ㅂ!
+  const barY = -96 + cEase * 50;
+  const barHalfW = 86 - cEase * 34; // 86 (wide overhanging ㅍ top) -> 52 (flush inside ㅂ pillars!)
+  const baseHalfW = 84 - cEase * 24; // 84 (wide ㅍ foot) -> 60 (neat ㅂ bottom!)
+  const shakeX = !collapsed && collapseT > 0.04 ? Math.sin(walkTime * 68) * 3.5 : 0;
 
-export const GiantPineconeSvg: React.FC = () => (
+  // Live Scoreboard Number Climbs: 85 -> 90 -> 99 -> 100 -> 999+ -> 우승!!
+  const liveScore =
+    scorePhase <= 0
+      ? 85
+      : scorePhase < 0.25
+      ? Math.round(85 + (scorePhase / 0.25) * 14) // 85..99
+      : scorePhase < 0.50
+      ? 100
+      : Math.min(999, Math.round(100 + ((scorePhase - 0.50) / 0.50) * 899));
+
+  const t = Math.max(0, Math.min(1, towerProgress));
+  const tiers = [
+    { at: 0.08, items: [-28, 0, 28], y: -12, s: 0.44 },
+    { at: 0.26, items: [-22, 0, 22], y: -36, s: 0.42 },
+    { at: 0.44, items: [-16, 16], y: -60, s: 0.40 },
+    { at: 0.62, items: [-13, 13], y: -82, s: 0.38 },
+  ];
+
+  return (
+    <g>
+      {/* Digital Arena Scoreboard ("전광판") on Upper Right */}
+      <g transform="translate(225, -182)">
+        <rect x="-86" y="-42" width="172" height="84" rx="12" fill="#020617" stroke={won ? '#FACC15' : '#38BDF8'} strokeWidth="4" />
+        <rect x="-78" y="-34" width="156" height="68" rx="8" fill="#0F172A" stroke="#334155" strokeWidth="1.5" />
+        <text x="0" y="-14" textAnchor="middle" fontSize="12" fontWeight="900" fill="#94A3B8">
+          BLACK & WHITE SCORE
+        </text>
+        {won ? (
+          <text
+            x="0"
+            y="20"
+            textAnchor="middle"
+            fontSize="26"
+            fontWeight="900"
+            fill="#FACC15"
+            transform={`scale(${1 + Math.sin(walkTime * 10) * 0.05})`}
+          >
+            🏆 우승!! 🏆
+          </text>
+        ) : (
+          <text
+            x="0"
+            y="20"
+            textAnchor="middle"
+            fontSize={liveScore >= 100 ? 27 : 24}
+            fontWeight="900"
+            fill={liveScore >= 100 ? '#F43F5E' : '#FDE047'}
+          >
+            {liveScore}점{liveScore >= 100 ? '!!' : ''}
+          </text>
+        )}
+      </g>
+
+      {/* Crowd & Judges "높다!" Shout Bubble during Sky-High Stacking */}
+      {scorePhase > 0.08 && !won && (
+        <g transform="translate(172, -104)">
+          <BigShoutBubbleSvg text="높다!" />
+        </g>
+      )}
+
+      {/* ㅍ -> ㅂ Transforming Prep Table + King Dumpling Tower */}
+      <g transform={`translate(${shakeX}, 0)`}>
+        {/* Table Structural Frame: Left Pillar + Right Pillar + Bottom Beam */}
+        <rect x="-56" y="-96" width="14" height="96" rx="4" fill="#059669" stroke="#022C22" strokeWidth="3" />
+        <rect x="42" y="-96" width="14" height="96" rx="4" fill="#059669" stroke="#022C22" strokeWidth="3" />
+        <rect
+          x={-baseHalfW}
+          y="-13"
+          width={baseHalfW * 2}
+          height="13"
+          rx="5"
+          fill="#047857"
+          stroke="#022C22"
+          strokeWidth="3"
+        />
+
+        {/* Sinking Top Shelf of ㅍ -> Drops to Mid-Height (-46) Forming Perfect [ㅂ]! */}
+        <rect
+          x={-barHalfW}
+          y={barY}
+          width={barHalfW * 2}
+          height="14"
+          rx="5"
+          fill={collapsed ? '#10B981' : '#34D399'}
+          stroke="#022C22"
+          strokeWidth="3.2"
+        />
+
+        {/* Highlighted Giant Letter Overlay (ㅍ before collapse -> [ㅂ] cradle after!) */}
+        <text
+          x="0"
+          y={collapsed ? -20 : -36}
+          textAnchor="middle"
+          fontSize="15"
+          fontWeight="900"
+          fill="#ECFDF5"
+        >
+          {collapsed ? 'ㅍ ➔ [ㅂ] 테이블!' : 'ㅍ 조리 테이블'}
+        </text>
+
+        {/* Towering Golden King Dumpling Stack Riding Straight Down With Shelf! */}
+        <g transform={`translate(0, ${barY})`}>
+          {tiers.map((tier, ti) =>
+            t >= tier.at ? (
+              <g key={ti}>
+                {tier.items.map((dx, ii) => (
+                  <g key={ii} transform={`translate(${dx}, ${tier.y}) scale(${tier.s})`}>
+                    <GiantClayKingDumplingSvg label="" />
+                  </g>
+                ))}
+              </g>
+            ) : null
+          )}
+          {/* Tier 5: Crowning Colossal Golden King Dumpling With Flower Garnish */}
+          {t >= 0.78 && (
+            <g transform="translate(0, -104)">
+              <GiantClayKingDumplingSvg scale={0.72} withFlowerGarnish={true} label={won ? '[ㅂ]' : ''} />
+            </g>
+          )}
+        </g>
+
+        {/* "우지직!" Comic Snap Indicator While ㅍ Top Collapses Into ㅂ */}
+        {collapseT > 0.04 && !collapsed && (
+          <g transform="translate(0, -76)">
+            <rect x="-42" y="-14" width="84" height="28" rx="8" fill="#FEF08A" stroke="#DC2626" strokeWidth="2.8" />
+            <text x="0" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#DC2626">
+              우지직!!
+            </text>
+          </g>
+        )}
+      </g>
+    </g>
+  );
+};
+
+export const PieupTowerIconSvg: React.FC = () => (
   <g>
-    <ellipse cx="0" cy="0" rx="22" ry="30" fill="#92400E" stroke="#451A03" strokeWidth="3.5" />
-    {[-16, -4, 8, 18].map((py, idx) => (
-      <path
-        key={py}
-        d={`M${-16 + (idx % 2) * 4} ${py} Q0 ${py + 10} ${16 - (idx % 2) * 4} ${py}`}
-        fill="none"
-        stroke="#451A03"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    ))}
-    <rect x="-4" y="-36" width="8" height="10" rx="2" fill="#78350F" />
+    {/* Compact [ㅂ] Cradle Table Holding Tall Golden Dumpling Tower */}
+    <path d="M-28 -16 V24 H28 V-16 M-28 8 H28" fill="none" stroke="#059669" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    <g transform="translate(-12, 4) scale(0.28)"><GiantClayKingDumplingSvg label="" /></g>
+    <g transform="translate(12, 4) scale(0.28)"><GiantClayKingDumplingSvg label="" /></g>
+    <g transform="translate(0, -14) scale(0.36)"><GiantClayKingDumplingSvg withFlowerGarnish={true} label="높다" /></g>
   </g>
 );
 
@@ -1668,100 +1926,6 @@ export const SecretBrothHotpotSvg: React.FC<{
   );
 };
 
-// ===========================================================================
-// ㅎ (히읗) — Finale: ㅎ-Shaped Giant Steamer Opens -> Golden King Dumpling + Victory Trophy!
-// ===========================================================================
-export const HieutKingSteamerFinaleSvg: React.FC<{
-  opened: boolean;
-  lidLift: number;
-  walkTime: number;
-}> = ({ opened, lidLift, walkTime }) => {
-  const glowPulse = opened ? 1 + Math.sin(walkTime * 6) * 0.05 : 1;
-
-  return (
-    <g>
-      {/* Championship Presentation Table */}
-      <rect x="-66" y="-62" width="132" height="62" rx="5" fill="#1E293B" stroke="#FACC15" strokeWidth="3" />
-      <rect x="-72" y="-72" width="144" height="12" rx="4" fill="#F8FAFC" stroke="#0F172A" strokeWidth="3" />
-
-      {/* Golden Radial Glory Behind King Dumpling When Opened */}
-      {opened && (
-        <g transform={`translate(0, -124) scale(${glowPulse})`} opacity="0.55">
-          <circle cx="0" cy="0" r="64" fill="#FDE047" opacity="0.45" />
-          <circle cx="0" cy="0" r="44" fill="#FEF08A" opacity="0.6" />
-        </g>
-      )}
-
-      {/* Lower Steamer Base forming sturdy [ㄷ] Tray & Round ㅇ Pot */}
-      <g transform="translate(0, -72)">
-        {/* Sturdy [ㄷ] Golden Serving Pedestal */}
-        <rect x="-54" y="-16" width="108" height="16" rx="5" fill="#F59E0B" stroke="#78350F" strokeWidth="3" />
-        <text x="0" y="-3" textAnchor="middle" fontSize="12" fontWeight="900" fill="#FFFFFF">[ㄷ] 황금 찜판</text>
-
-        {!opened ? (
-          /* Closed Giant Round Steamer Pot (ㅇ body of ㅎ) */
-          <g>
-            <ellipse cx="0" cy="-42" rx="46" ry="28" fill="#E2E8F0" stroke="#0F172A" strokeWidth="3.5" />
-            <text x="0" y="-33" textAnchor="middle" fontSize="34" fontWeight="900" fill="#B91C1C">ㅎ</text>
-          </g>
-        ) : (
-          /* Giant Radiant Golden King Dumpling Crowned with Pink Flower from ㅊ! */
-          <g transform="translate(0, -16)">
-            <path
-              d="M-48 0 Q-52 -52 0 -60 Q52 -52 48 0 Z"
-              fill="#FDE047"
-              stroke="#B45309"
-              strokeWidth="3.8"
-            />
-            {/* Dumpling Pleats */}
-            <path d="M-20 -48 Q0 -34 20 -48 M-10 -54 L0 -35 L10 -54" fill="none" stroke="#B45309" strokeWidth="3" strokeLinecap="round" />
-            {/* Pink Edible Flower Garnish on Top (from episode ㅊ 꽃!) */}
-            <g transform="translate(0, -64) scale(0.72)">
-              {[0, 60, 120, 180, 240, 300].map((deg) => (
-                <ellipse
-                  key={deg}
-                  cx={Math.cos((deg * Math.PI) / 180) * 14}
-                  cy={Math.sin((deg * Math.PI) / 180) * 14}
-                  rx="10"
-                  ry="7.5"
-                  transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 14}, ${Math.sin((deg * Math.PI) / 180) * 14})`}
-                  fill="#F472B6"
-                  stroke="#9D174D"
-                  strokeWidth="2.2"
-                />
-              ))}
-              <circle cx="0" cy="0" r="8" fill="#FACC15" stroke="#B45309" strokeWidth="2" />
-            </g>
-            <text x="0" y="-12" textAnchor="middle" fontSize="15" fontWeight="900" fill="#9A3412">
-              황금 왕만두!
-            </text>
-          </g>
-        )}
-
-        {/* Steamer Upper Lid = Top Stroke (ㅡ) + Round Knob (ㆍ) of ㅎ! */}
-        <g transform={`translate(${lidLift * 54}, ${-70 - lidLift * 68}) rotate(${lidLift * 28})`}>
-          {/* Top Knob (dot of ㅎ) */}
-          <circle cx="0" cy="-14" r="9" fill="#B91C1C" stroke="#0F172A" strokeWidth="3" />
-          {/* Horizontal Lid Bar (bar of ㅎ) */}
-          <rect x="-50" y="-4" width="100" height="14" rx="7" fill="#CBD5E1" stroke="#0F172A" strokeWidth="3.2" />
-        </g>
-
-        {/* Fluffy Billowing Steam Puffs */}
-        {[-34, -14, 16, 36].map((sx, idx) => (
-          <circle
-            key={sx}
-            cx={sx + Math.sin(walkTime * 5 + idx) * 6}
-            cy={(opened ? -92 : -84) - ((walkTime * (opened ? 42 : 24) + idx * 14) % 44)}
-            r={opened ? 10 : 6}
-            fill="#FFFFFF"
-            opacity={opened ? 0.78 : 0.45}
-          />
-        ))}
-      </g>
-    </g>
-  );
-};
-
 export const ChefVictoryTrophySvg: React.FC<{ walkTime: number }> = ({ walkTime }) => (
   <g transform={`translate(0, ${Math.sin(walkTime * 5) * 3})`}>
     <path d="M-14 -16 H14 L10 2 Q0 10 -10 2 Z" fill="#FACC15" stroke="#92400E" strokeWidth="2.6" />
@@ -1773,14 +1937,92 @@ export const ChefVictoryTrophySvg: React.FC<{ walkTime: number }> = ({ walkTime 
   </g>
 );
 
-export const HieutKingDumplingIconSvg: React.FC = () => (
+export const ThoughtCloudBubbleSvg: React.FC<{ text: string }> = ({ text }) => (
   <g>
-    <rect x="-34" y="16" width="68" height="11" rx="4" fill="#F59E0B" stroke="#78350F" strokeWidth="2.4" />
-    <path d="M-30 16 Q-32 -20 0 -26 Q32 -20 30 16 Z" fill="#FDE047" stroke="#B45309" strokeWidth="3" />
-    <path d="M-12 -18 Q0 -10 12 -18" fill="none" stroke="#B45309" strokeWidth="2.2" strokeLinecap="round" />
-    <circle cx="0" cy="-29" r="7" fill="#F472B6" stroke="#9D174D" strokeWidth="2" />
-    <circle cx="0" cy="-29" r="3" fill="#FACC15" />
-    <text x="0" y="6" textAnchor="middle" fontSize="13" fontWeight="900" fill="#78350F">[ㄷ]</text>
+    {/* Trailing Thought Dots */}
+    <circle cx="-26" cy="40" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
+    <circle cx="-16" cy="27" r="7" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
+    {/* Drop Shadow */}
+    <ellipse cx="4" cy="4" rx="74" ry="30" fill="#0F172A" opacity="0.22" />
+    {/* Fluffy Cloud Bubble */}
+    <path
+      d="M-56 14 Q-78 10 -74 -8 Q-70 -28 -44 -26 Q-26 -42 0 -34 Q28 -42 46 -26 Q74 -26 76 -6 Q78 14 54 16 Q26 24 0 18 Q-28 24 -56 14 Z"
+      fill="#FFFFFF"
+      stroke="#0F172A"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    <text x="0" y="-2" textAnchor="middle" fontSize="20" fontWeight="900" fill="#E11D48">
+      {text}
+    </text>
   </g>
 );
+
+export const BigShoutBubbleSvg: React.FC<{ text: string }> = ({ text }) => (
+  <g>
+    {/* Comic Shout Burst Tail */}
+    <polygon
+      points="-16,20 -34,42 4,22"
+      fill="#FEF08A"
+      stroke="#0F172A"
+      strokeWidth="3.2"
+      strokeLinejoin="round"
+    />
+    {/* Spiky Comic Shout Starburst */}
+    <path
+      d="M-68 -14 L-52 -28 L-34 -18 L-12 -36 L10 -20 L34 -34 L50 -16 L72 -22 L64 0 L76 16 L52 18 L34 28 L12 18 L-10 30 L-32 18 L-58 24 L-54 4 Z"
+      fill="#FEF08A"
+      stroke="#0F172A"
+      strokeWidth="3.4"
+      strokeLinejoin="round"
+    />
+    <text x="2" y="6" textAnchor="middle" fontSize="25" fontWeight="900" fill="#DC2626">
+      {text}
+    </text>
+  </g>
+);
+
+export const TossedKitchenClutterSvg: React.FC<{
+  kind: 'ladle' | 'whisk' | 'spatula' | 'radish' | 'carrot';
+}> = ({ kind }) => {
+  switch (kind) {
+    case 'ladle':
+      return (
+        <g>
+          <line x1="-22" y1="-12" x2="10" y2="8" stroke="#475569" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M6 6 Q18 18 24 6 Q18 0 6 6 Z" fill="#CBD5E1" stroke="#0F172A" strokeWidth="2.4" />
+        </g>
+      );
+    case 'whisk':
+      return (
+        <g>
+          <rect x="-22" y="-3" width="16" height="6" rx="3" fill="#0F172A" />
+          <ellipse cx="8" cy="0" rx="14" ry="8" fill="none" stroke="#94A3B8" strokeWidth="2.4" />
+          <ellipse cx="8" cy="0" rx="14" ry="4" fill="none" stroke="#64748B" strokeWidth="2" />
+        </g>
+      );
+    case 'spatula':
+      return (
+        <g>
+          <line x1="-20" y1="0" x2="4" y2="0" stroke="#334155" strokeWidth="4" strokeLinecap="round" />
+          <rect x="4" y="-8" width="16" height="16" rx="3" fill="#E2E8F0" stroke="#0F172A" strokeWidth="2.4" />
+        </g>
+      );
+    case 'radish':
+      return (
+        <g>
+          <path d="M-12 0 Q-14 -16 0 -20 Q14 -16 12 0 Q0 14 -12 0 Z" fill="#F8FAFC" stroke="#334155" strokeWidth="2.5" />
+          <path d="M-8 -18 Q0 -30 8 -18" fill="none" stroke="#16A34A" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      );
+    case 'carrot':
+      return (
+        <g>
+          <polygon points="-16,-5 16,0 -16,5" fill="#F97316" stroke="#9A3412" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M-16 0 Q-26 -6 -24 -1 M-16 0 Q-26 6 -24 1" fill="none" stroke="#16A34A" strokeWidth="3.2" strokeLinecap="round" />
+        </g>
+      );
+  }
+};
+
 

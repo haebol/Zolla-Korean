@@ -75,7 +75,7 @@ import {
   DumplingPrepIconSvg,
   GiantCastIronSkilletSvg,
   GiantFarmRadishSvg,
-  HieutKingDumplingIconSvg,
+  PieupTowerIconSvg,
 } from './JollamanSprites6';
 import {
   CrazyRoosterSvg,
@@ -479,7 +479,7 @@ const ChantCallEpisodeActor: React.FC<{
           '[옫]': { viewBox: '-40 -32 80 70', node: <ChefUniformIconSvg /> },
           '[빋따]': { viewBox: '-48 -32 96 68', node: <DumplingPrepIconSvg /> },
           '[받]': { viewBox: '-48 -58 96 130', node: <GiantFarmRadishSvg pulledOut={true} straining={false} walkTime={animClock} /> },
-          '[히읃]': { viewBox: '-42 -42 84 76', node: <HieutKingDumplingIconSvg /> },
+          '[놉따]': { viewBox: '-44 -48 88 86', node: <PieupTowerIconSvg /> },
           '[목]': { viewBox: '-36 -42 74 66', node: <PizzaSliceWithFlagSvg /> },
           '[안따]': { viewBox: '-48 -58 96 100', node: <PoolsideFlyingChairsSvg springStretch={0} /> },
           '[할따]': { viewBox: '-24 -50 48 84', node: <GiantIceCreamConeSvg licked={true} /> },

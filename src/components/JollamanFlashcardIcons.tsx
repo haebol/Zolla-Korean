@@ -57,7 +57,7 @@ import {
   DumplingPrepIconSvg,
   GiantCastIronSkilletSvg,
   GiantFarmRadishSvg,
-  HieutKingDumplingIconSvg,
+  PieupTowerIconSvg,
 } from './JollamanSprites6';
 import {
   CrazyRoosterSvg,
@@ -213,14 +213,6 @@ const MiniFlowerSvg: React.FC = () => (
       />
     ))}
     <circle cx="0" cy="-12" r="11" fill="#FACC15" stroke="#B45309" strokeWidth="2.5" />
-  </g>
-);
-
-const MiniForestSvg: React.FC = () => (
-  <g>
-    <rect x="-7" y="18" width="14" height="26" fill="#78350F" stroke="#451A03" strokeWidth="2.4" />
-    <polygon points="0,-46 -32,-2 32,-2" fill="#16A34A" stroke="#14532D" strokeWidth="2.8" strokeLinejoin="round" />
-    <polygon points="0,-24 -38,20 38,20" fill="#15803D" stroke="#14532D" strokeWidth="2.8" strokeLinejoin="round" />
   </g>
 );
 
@@ -405,7 +397,7 @@ export function getSeriesCornerIcon(
           return null;
       }
 
-    // Series 6: Batchim 2 (9) — '밖', '있다' have no standalone object icon -> null
+    // Series 6: Batchim 2 (8) — '밖', '있다' have no standalone object icon -> null
     case 6:
       switch (itemKey) {
         case 'ㄲ':
@@ -420,12 +412,10 @@ export function getSeriesCornerIcon(
           return { viewBox: '-56 -36 166 72', svg: <GiantCastIronSkilletSvg /> };
         case 'ㅌ':
           return { viewBox: '-48 -58 96 130', svg: <GiantFarmRadishSvg pulledOut={true} straining={false} walkTime={walkTime} /> };
-        case 'ㅍ':
-          return { viewBox: '-44 -52 88 102', svg: <MiniForestSvg /> };
         case 'ㅆ':
           return null;
-        case 'ㅎ':
-          return { viewBox: '-44 -42 88 78', svg: <HieutKingDumplingIconSvg /> };
+        case 'ㅍ':
+          return { viewBox: '-44 -48 88 86', svg: <PieupTowerIconSvg /> };
         default:
           return null;
       }

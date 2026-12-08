@@ -494,20 +494,20 @@ export function getBatchimTip(
 }
 
 // ============================================================================
-// 6. BATCHIM NEUTRALIZATION 9 (대표받침 변신 9종 · 끝소리 규칙)
+// 6. BATCHIM NEUTRALIZATION 8 (대표받침 변신 8종 · 끝소리 규칙)
 // ============================================================================
 const BATCHIM2_OVERVIEW: LocalizedRuleEntry = {
   badge: {
-    ko: '음절의 끝소리 규칙 (9종)',
-    en: 'Final Consonant Neutralization (9)',
-    vi: 'Quy tắc biến âm cuối (9 chữ)',
-    bn: 'পাদচিম ধ্বনি রূপান্তর (৯টি)',
+    ko: '음절의 끝소리 규칙 (8종)',
+    en: 'Final Consonant Neutralization (8)',
+    vi: 'Quy tắc biến âm cuối (8 chữ)',
+    bn: 'পাদচিম ধ্বনি রূপান্তর (৮টি)',
   },
   desc: {
-    ko: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ]! 어떤 받침도 끝에서는 7대표 소리로 바뀝니다.',
-    en: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ] — at syllable end, all turn into 7 core sounds!',
-    vi: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ] — ở cuối âm tiết đều đổi về 7 âm đại diện!',
-    bn: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ] — শব্দের শেষে সব পাদচিম ৭টি মূল ধ্বনিতে বদলায়!',
+    ko: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ → ㄷ], [ㅍ → ㅂ]! 어떤 받침도 끝에서는 7대표 소리로 바뀝니다.',
+    en: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ → ㄷ], [ㅍ → ㅂ] — at syllable end, all turn into 7 core sounds!',
+    vi: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ → ㄷ], [ㅍ → ㅂ] — ở cuối âm tiết đều đổi về 7 âm đại diện!',
+    bn: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ → ㄷ], [ㅍ → ㅂ] — শব্দের শেষে সব পাদচিম ৭টি মূল ধ্বনিতে বদলায়!',
   },
 };
 
@@ -540,13 +540,9 @@ const BATCHIM2_TIPS: Record<string, LocalizedRuleEntry> = {
     badge: { ko: 'ㅊ → [ㄷ] 대표음화 [-t]', en: 'ㅊ → [ㄷ] Final [-t]', vi: 'ㅊ → [ㄷ] Âm cuối [-t]', bn: 'ㅊ → [ㄷ] পাদচিম [-t]' },
     desc: { ko: "받침 'ㅊ'도 끝에서 바람을 터뜨리지 못해 [ㄷ](-t)으로 발음됩니다 (꽃 → [꼳]).", en: "Final 'ㅊ' stops without releasing air and sounds like [ㄷ] (-t) (꽃 → [꼳]).", vi: "Patchim 'ㅊ' không bật hơi được nên đọc thành [ㄷ] (-t) (꽃 → [꼳]).", bn: "পাদচিম 'ㅊ' বাতাস না ছেড়ে [ㄷ] (-t)-এ পরিণত হয় (꽃 → [꼳])।" },
   },
-  ㅎ: {
-    badge: { ko: 'ㅎ → [ㄷ] 대표음화 [-t]', en: 'ㅎ → [ㄷ] Final [-t]', vi: 'ㅎ → [ㄷ] Âm cuối [-t]', bn: 'ㅎ → [ㄷ] পাদচিম [-t]' },
-    desc: { ko: "단독 음절 끝의 받침 'ㅎ'은 대표음 [ㄷ](-t)으로 소리가 납니다 (히읗 → [히읃]).", en: "At the end of a standalone syllable, final 'ㅎ' neutralizes to [ㄷ] (-t) (히읗 → [히읃]).", vi: "Khi đứng độc lập cuối âm tiết, patchim 'ㅎ' phát âm như [ㄷ] (-t) (히읗 → [히읃]).", bn: "স্বতন্ত্র শব্দের শেষে পাদচিম 'ㅎ' [ㄷ] (-t) হয়ে যায় (히읗 → [히읃])।" },
-  },
   ㅍ: {
     badge: { ko: 'ㅍ → [ㅂ] 대표음화 [-p]', en: 'ㅍ → [ㅂ] Final [-p]', vi: 'ㅍ → [ㅂ] Âm cuối [-p]', bn: 'ㅍ → [ㅂ] পাদচিম [-p]' },
-    desc: { ko: "받침 'ㅍ'은 입술을 막은 채 거센 공기를 내지 않고 [ㅂ](-p)으로 발음합니다 (숲 → [숩]).", en: "Final 'ㅍ' shuts the lips without releasing aspiration, sounding like [ㅂ] (-p) (숲 → [숩]).", vi: "Patchim 'ㅍ' khép chặt môi và đọc như [ㅂ] (-p) (숲 → [숩]).", bn: "পাদচিম 'ㅍ' ঠোঁট বন্ধ করে [ㅂ] (-p)-এর মতো উচ্চারিত হয় (숲 → [숩])।" },
+    desc: { ko: "받침 'ㅍ'은 입술을 막은 채 거센 공기를 내지 않고 [ㅂ](-p)으로 발음합니다 (높다 → [놉따]).", en: "Final 'ㅍ' shuts the lips without releasing aspiration, sounding like [ㅂ] (-p) (높다 → [놉따]).", vi: "Patchim 'ㅍ' khép chặt môi và đọc như [ㅂ] (-p) (높다 → [놉따]).", bn: "পাদচিম 'ㅍ' ঠোঁট বন্ধ করে [ㅂ] (-p)-এর মতো উচ্চারিত হয় (높다 → [놉따])।" },
   },
 };
 

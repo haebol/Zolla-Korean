@@ -108,8 +108,8 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     ],
   },
   ㅊ: {
-    enGag: 'Cheeky bee snatches ㅊ top dot → [ㄷ] flower pot!',
-    sfx: '윙~ STING!',
+    enGag: 'Snaps ㅊ flower -> top dot & bar vanish into ㅅ -> wilts to [ㄷ]!',
+    sfx: '뚝~ 축! WILT!',
     pastelBg: '#FDF2F8',
     repRom: 't',
     meaning: 'flower',
@@ -120,55 +120,42 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
       { word: '몇', sound: '멷', emoji: '❓', meaning: 'how many' },
     ],
   },
-  ㅎ: {
-    enGag: 'ㅎ steamer opens -> golden king dumpling wins trophy!',
-    sfx: '짠! WINNER!',
-    pastelBg: '#FAF5FF',
-    repRom: 't',
-    meaning: "letter 'ㅎ'",
-    liaisonEx: '좋아 → [조아] (ㅎ silent!)',
-    words: [
-      { word: '히읗', sound: '히읃', emoji: '🏆', meaning: 'letter ㅎ' },
-      { word: '좋다', sound: '조타', emoji: '👍', meaning: 'good' },
-      { word: '놓다', sound: '노타', emoji: '📦', meaning: 'put down' },
-    ],
-  },
   ㅍ: {
-    enGag: 'Giant pinecone flattens ㅍ tent into box [ㅂ]!',
-    sfx: '쿵!! BONK!',
+    enGag: 'Sky-high dumpling tower crushes ㅍ table flat into [ㅂ]!',
+    sfx: '우지직!! 우승!',
     pastelBg: '#ECFDF5',
     repRom: 'p',
-    meaning: 'forest',
-    liaisonEx: '숲에 → [수페]',
+    meaning: 'to be high',
+    liaisonEx: '높아 → [노파]',
     words: [
+      { word: '높다', sound: '놉따', emoji: '👑', meaning: 'to be high' },
       { word: '숲', sound: '숩', emoji: '🌲', meaning: 'forest' },
       { word: '잎', sound: '입', emoji: '🍃', meaning: 'leaf' },
-      { word: '앞', sound: '압', emoji: '➡️', meaning: 'front' },
     ],
   },
 };
 
 const MATCH_QUIZ_ITEMS: { char: Batchim2Key; clueEn: string; clueKo: string; answerNum: number }[] = [
-  { char: 'ㅋ', clueKo: '만두피 반죽 뒤집다 막대 뚝!', clueEn: 'Kitchen skillet snap!', answerNum: 1 },
+  { char: 'ㅋ', clueKo: '반죽이 머리 위 철푸덕! 납작 [ㄱ]!', clueEn: 'Kitchen skillet splat!', answerNum: 1 },
   { char: 'ㅅ', clueKo: '흰 요리사 옷 입고 앞치마 질끈!', clueEn: 'Chef coat & apron tie!', answerNum: 2 },
-  { char: 'ㅈ', clueKo: '흑백요리사 무대! 만두 빚기!', clueEn: 'Shaping ㅈ dough dumplings!', answerNum: 3 },
-  { char: 'ㅊ', clueKo: '꿀벌이 윗점 떼고 코 쏨!', clueEn: 'Bee steals flower dot!', answerNum: 4 },
-  { char: 'ㅎ', clueKo: 'ㅎ 찜기 열자 황금 왕만두 우승!', clueEn: 'Golden king dumpling finale!', answerNum: 5 },
-  { char: 'ㅍ', clueKo: '솔방울 쿵! 텐트 납작!', clueEn: 'Pinecone squashes tent!', answerNum: 6 },
+  { char: 'ㅈ', clueKo: '만두 10개 빠르게 빚어 찜통에!', clueEn: 'Rapidly shaping 10 dumplings!', answerNum: 3 },
+  { char: 'ㅊ', clueKo: '꽃 꺾자 ㅅ 되고 축 쳐져 [ㄷ]!', clueEn: 'Picked flower wilts to [ㄷ]!', answerNum: 4 },
+  { char: 'ㅆ', clueKo: '헤매다 비밀육수 발견! "있다!!!"', clueEn: 'Secret [ㄷ] broth splash!', answerNum: 5 },
+  { char: 'ㅍ', clueKo: '만두 탑 높다! 테이블 주저앉아 [ㅂ] 우승!', clueEn: 'High dumpling tower wins!', answerNum: 6 },
 ];
 
-const MATCH_RIGHT_ORDER: Batchim2Key[] = ['ㅊ', 'ㅋ', 'ㅍ', 'ㅅ', 'ㅎ', 'ㅈ'];
+const MATCH_RIGHT_ORDER: Batchim2Key[] = ['ㅊ', 'ㅋ', 'ㅍ', 'ㅅ', 'ㅆ', 'ㅈ'];
 
 const FILL_QUIZ_12 = [
   { emoji: '🍳', word: '부엌', sound: '부억', missingTop: '어', prefix: '부', meaning: 'kitchen', rep: '[ㄱ]', color: '#0284C7' },
   { emoji: '🚪', word: '밖', sound: '박', missingTop: '바', prefix: '', meaning: 'outside', rep: '[ㄱ]', color: '#0284C7' },
-  { emoji: '🌲', word: '숲', sound: '숩', missingTop: '수', prefix: '', meaning: 'forest', rep: '[ㅂ]', color: '#059669' },
+  { emoji: '👑', word: '높', sound: '놉', missingTop: '노', prefix: '', suffix: '다', meaning: 'high', rep: '[ㅂ]', color: '#059669' },
   { emoji: '🌾', word: '밭', sound: '받', missingTop: '바', prefix: '', meaning: 'farm field', rep: '[ㄷ]', color: '#E11D48' },
   { emoji: '🌸', word: '꽃', sound: '꼳', missingTop: '꼬', prefix: '', meaning: 'flower', rep: '[ㄷ]', color: '#E11D48' },
   { emoji: '👨‍🍳', word: '옷', sound: '옫', missingTop: '오', prefix: '', meaning: 'chef coat', rep: '[ㄷ]', color: '#E11D48' },
   { emoji: '🥟', word: '빚', sound: '빋', missingTop: '비', prefix: '', suffix: '다', meaning: 'shape', rep: '[ㄷ]', color: '#E11D48' },
   { emoji: '🍲', word: '있', sound: '읻', missingTop: '이', prefix: '', suffix: '다', meaning: 'exist', rep: '[ㄷ]', color: '#E11D48' },
-  { emoji: '🏆', word: '히읗', sound: '히읃', missingTop: '으', prefix: '히', meaning: 'letter ㅎ', rep: '[ㄷ]', color: '#E11D48' },
+  { emoji: '🌲', word: '숲', sound: '숩', missingTop: '수', prefix: '', meaning: 'forest', rep: '[ㅂ]', color: '#059669' },
   { emoji: '🍃', word: '잎', sound: '입', missingTop: '이', prefix: '', meaning: 'leaf', rep: '[ㅂ]', color: '#059669' },
   { emoji: '➡️', word: '앞', sound: '압', missingTop: '아', prefix: '', meaning: 'front', rep: '[ㅂ]', color: '#059669' },
   { emoji: '🏁', word: '끝', sound: '끋', missingTop: '끄', prefix: '', meaning: 'end', rep: '[ㄷ]', color: '#E11D48' },
@@ -178,8 +165,8 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
   const [showRomanization, setShowRomanization] = useState(true);
   const [showAnswers, setShowAnswers] = useState(true);
 
-  const page1Items = BATCHIM2_ITEMS.slice(0, 4); // ㅋ ㄲ ㅌ ㅅ (2x2)
-  const page2Items = BATCHIM2_ITEMS.slice(4, 9); // ㅆ ㅈ ㅊ ㅎ ㅍ (+1 Boss Map = 3x2)
+  const page1Items = BATCHIM2_ITEMS.slice(0, 4); // ㅋ ㄲ ㅌ ㅊ (2x2)
+  const page2Items = BATCHIM2_ITEMS.slice(4, 8); // ㅅ ㅈ ㅆ ㅍ (+ Boss Map)
   const totalPages = 5;
 
   const speakWord = (text: string) => {
@@ -295,7 +282,7 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
     <div className="min-h-screen w-full bg-slate-100 print:bg-white text-slate-900 font-body pb-12 print:pb-0">
       <WorksheetTopControls
         title="6. J-받침맨 2 컬러 학습지"
-        pageBadge="5쪽 · 대표음화 9종"
+        pageBadge="5쪽 · 대표음화 8종"
         subtitle="대표음화 3대장([ㄱ][ㄷ][ㅂ]) 카드를 눌러 발음을 확인하세요!"
         showRomanization={showRomanization}
         onToggleRomanization={() => setShowRomanization((v) => !v)}
@@ -305,11 +292,11 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
       />
 
       <div className="max-w-[920px] mx-auto px-3 sm:px-4 pt-4 print:pt-0 print:px-0 flex flex-col gap-6 print:gap-0">
-        {/* PAGE 1: COVER + 4 CARDS (ㅋ ㄲ ㅌ ㅅ) */}
+        {/* PAGE 1: COVER + 4 CARDS (ㅋ ㄲ ㅌ ㅊ) */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-3 print:gap-2">
           <WorksheetCoverHeader
             title="6. J-받침맨 2 · Representative Sounds (음절의 끝소리 규칙)!"
-            subtitle="9개 고난도 받침(ㅋ·ㄲ / ㅌ·ㅅ·ㅆ·ㅈ·ㅊ·ㅎ / ㅍ)이 대표음 [ㄱ·ㄷ·ㅂ]로 변신하는 마법!"
+            subtitle="8개 고난도 받침(ㅋ·ㄲ / ㅌ·ㅊ·ㅅ·ㅈ·ㅆ / ㅍ)이 대표음 [ㄱ·ㄷ·ㅂ]로 변신하는 마법!"
             gradientClass="from-sky-50 via-rose-50 to-emerald-50"
             hpLabel="Shields:"
             hpIcons="🛡️ 🛡️ 🛡️ 🛡️ 🛡️"
@@ -322,19 +309,19 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
           <WorksheetFooter pageNum={1} totalPages={totalPages} />
         </section>
 
-        {/* PAGE 2: 5 CARDS (ㅆ ㅈ ㅊ ㅎ ㅍ) + 3-BOSS FUNNEL CARD */}
+        {/* PAGE 2: 4 CARDS (ㅅ ㅈ ㅆ ㅍ) + 3-BOSS FUNNEL CARD */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-2 print:gap-1.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2 print:gap-1.5">
             {page2Items.map((item) => renderCard(item))}
 
-            {/* 6th Card: 3 Boss Funnel */}
-            <div className="rounded-xl border-2 border-slate-900 bg-gradient-to-br from-sky-50 via-rose-50 to-emerald-50 p-3 flex flex-col justify-between gap-1.5 break-inside-avoid">
+            {/* 5th Card: 3 Boss Funnel */}
+            <div className="sm:col-span-2 print:col-span-2 rounded-xl border-2 border-slate-900 bg-gradient-to-br from-sky-50 via-rose-50 to-emerald-50 p-3 flex flex-col justify-between gap-1.5 break-inside-avoid">
               <div>
                 <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[9px] font-black">
                   <span>🎯 THE 3 BOSS FUNNEL RULE</span>
                 </div>
                 <h3 className="font-game text-base text-slate-900 mt-1 font-normal">
-                  16개 홑받침 → 오직 7개 대표음으로 합체!
+                  모든 받침 → 오직 7개 대표음으로 합체!
                 </h3>
               </div>
               <div className="space-y-1.5 text-[10px] font-extrabold">
@@ -343,7 +330,7 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
                   <span className="font-black text-sky-700">➔ [ㄱ] (-k)</span>
                 </div>
                 <div className="bg-white border-2 border-rose-500 rounded-lg px-2 py-1.5 flex items-center justify-between">
-                  <span>ㄷ · ㅌ · ㅅ · ㅆ · ㅈ · ㅊ · ㅎ</span>
+                  <span>ㄷ · ㅌ · ㅅ · ㅆ · ㅈ · ㅊ</span>
                   <span className="font-black text-rose-700">➔ [ㄷ] (-t)</span>
                 </div>
                 <div className="bg-white border-2 border-emerald-500 rounded-lg px-2 py-1.5 flex items-center justify-between">
@@ -584,15 +571,15 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
                 <span className="text-sm leading-none">🛡️</span>
                 <span className="font-game text-xs text-amber-300 mt-0.5">3 Bosses</span>
                 <span className="text-[8.5px] font-black text-white">[ㄱ] [ㄷ] [ㅂ]</span>
-                <span className="text-[7px] text-slate-300">9 Letters → 3!</span>
+                <span className="text-[7px] text-slate-300">8 Letters → 3!</span>
               </div>
             </div>
           </div>
 
           <WorksheetCertificate
             badge="🏆 OFFICIAL BATCHIM-2 NEUTRALIZATION MASTER"
-            title="I Mastered All 9 High-Level Final Consonants!"
-            subtitle="ㅋ·ㄲ·ㅌ·ㅅ·ㅆ·ㅈ·ㅊ·ㅎ·ㅍ 대표음화 완료! Next Stop: Double Batchim (겹받침)!"
+            title="I Mastered All 8 High-Level Final Consonants!"
+            subtitle="ㅋ·ㄲ·ㅌ·ㅊ·ㅅ·ㅈ·ㅆ·ㅍ 대표음화 완료! Next Stop: Double Batchim (겹받침)!"
             gradientClass="from-sky-50 via-rose-50 to-emerald-50"
             accentTextClass="text-sky-700"
             activeChar="ㅍ"
@@ -600,9 +587,9 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
 
           {showAnswers && (
             <WorksheetAnswerKey
-              mission1="1(반죽뒤집기)→ㅋ · 2(요리사옷)→ㅅ · 3(만두빚기)→ㅈ · 4(꿀벌꽃)→ㅊ · 5(황금왕만두)→ㅎ · 6(숲텐트)→ㅍ"
-              mission2="[부억] · [박] · [숩] · [받] · [꼳] · [옫] · [빋따] · [읻따] · [히읃]"
-              mission3="부엌(ㅋ) · 밖(ㄲ) · 숲(ㅍ) · 밭(ㅌ) · 꽃(ㅊ) · 옷(ㅅ) · 빚다(ㅈ) · 있다(ㅆ) · 히읗(ㅎ) · 잎(ㅍ) · 앞(ㅍ) · 끝(ㅌ)"
+              mission1="1(반죽철푸덕)→ㅋ · 2(요리사옷)→ㅅ · 3(만두10개)→ㅈ · 4(꽃시듬)→ㅊ · 5(비밀육수)→ㅆ · 6(만두탑높다)→ㅍ"
+              mission2="[부억] · [박] · [놉따] · [받] · [꼳] · [옫] · [빋따] · [읻따]"
+              mission3="부엌(ㅋ) · 밖(ㄲ) · 높다(ㅍ) · 밭(ㅌ) · 꽃(ㅊ) · 옷(ㅅ) · 빚다(ㅈ) · 있다(ㅆ) · 숲(ㅍ) · 잎(ㅍ) · 앞(ㅍ) · 끝(ㅌ)"
             />
           )}
 
@@ -612,8 +599,8 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
         {/* PAGE 5: ULTIMATE 1-PAGE MASTER SHEET */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-2 print:gap-1.5">
           <WorksheetMasterHeader
-            badge="받침 9종 → [ㄱ][ㄷ][ㅂ] 총정리"
-            title="한 장으로 끝내는 대표음화 9종 총정리 & 외국인 함정 탈출 비법!"
+            badge="받침 8종 → [ㄱ][ㄷ][ㅂ] 총정리"
+            title="한 장으로 끝내는 대표음화 8종 총정리 & 외국인 함정 탈출 비법!"
             gradientClass="from-sky-50 via-rose-50 to-emerald-50"
           />
 
@@ -669,18 +656,18 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
               );
             })}
 
-            {/* 3 Boss Cards filling the rest of the 4x3 grid */}
-            <div className="col-span-3 rounded-xl border-2 border-slate-900 bg-slate-900 text-white p-2 print:p-1.5 flex items-center justify-between gap-2">
+            {/* Boss Card filling the bottom row cleanly */}
+            <div className="col-span-2 sm:col-span-4 print:col-span-4 rounded-xl border-2 border-slate-900 bg-slate-900 text-white p-2 print:p-1.5 flex items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <div className="text-[10px] font-black text-amber-300">
-                  🎵 전체 16홑받침 ➔ 7대표음 공식 (Tap to Hear!)
+                  🎵 끝소리 변신 8종 ➔ 3대장 공식 (Tap to Hear!)
                 </div>
                 <button
                   type="button"
-                  onClick={() => speakWord('부억 박 숩 받 꼳 옫 빋따 읻따 히읃')}
+                  onClick={() => speakWord('부억 박 받 꼳 옫 빋따 읻따 놉따')}
                   className="text-left font-game text-xs sm:text-sm text-white hover:text-amber-200 cursor-pointer"
                 >
-                  부엌[부억] · 밖[박] · 숲[숩] · 밭[받] · 꽃[꼳] · 옷[옫] · 빚다[빋따]
+                  부엌[부억] · 밖[박] · 밭[받] · 꽃[꼳] · 옷[옫] · 빚다[빋따] · 있다[읻따] · 높다[놉따]
                 </button>
                 <div className="text-[8px] font-bold text-slate-300">
                   Every single final stop locks your tongue or lips silently!
@@ -693,7 +680,7 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
                 </div>
                 <div className="bg-rose-600 rounded-lg px-2 py-1">
                   <div className="font-game text-sm">[ㄷ]</div>
-                  <div className="text-[7.5px] font-bold">ㄷ·ㅌ·ㅅ·ㅆ·ㅈ·ㅊ·ㅎ</div>
+                  <div className="text-[7.5px] font-bold">ㄷ·ㅌ·ㅅ·ㅆ·ㅈ·ㅊ</div>
                 </div>
                 <div className="bg-emerald-600 rounded-lg px-2 py-1">
                   <div className="font-game text-sm">[ㅂ]</div>
@@ -716,7 +703,7 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
               </div>
               <p className="text-[9px] font-bold text-slate-700 leading-snug">
                 Foreign learners always want to hiss <strong>&ldquo;oh-s&rdquo;</strong> on <strong>옷, 꽃, 낮</strong>!
-                In Korean, you CANNOT hiss or blow air at the end of a syllable—so <strong>ㅅ, ㅆ, ㅈ, ㅊ, ㅌ, ㅎ</strong> all freeze the tongue tip silently like <strong>[t / ㄷ]</strong>!
+                In Korean, you CANNOT hiss or blow air at the end of a syllable—so <strong>ㅅ, ㅆ, ㅈ, ㅊ, ㅌ</strong> all freeze the tongue tip silently like <strong>[t / ㄷ]</strong>!
               </p>
             </div>
 
@@ -754,16 +741,16 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
             <div className="rounded-xl border-2 border-slate-900 bg-violet-50/70 p-2 print:p-1.5 flex flex-col justify-between gap-1">
               <div className="flex items-center justify-between">
                 <span className="text-[10.5px] font-black text-slate-900">
-                  4️⃣ ㅎ 받침의 3가지 얼굴 (Ghost ㅎ!)
+                  4️⃣ ㅎ 받침은 별도 규칙으로 분리! (참고)
                 </span>
                 <span className="px-1.5 py-0.5 rounded bg-violet-700 text-white text-[8px] font-black">
-                  3 Faces of ㅎ
+                  ㅎ Rule
                 </span>
               </div>
               <div className="text-[9px] font-bold text-slate-700 leading-snug space-y-0.5">
-                <div>• At word end (히읗): turns into <strong>[ㄷ]</strong> ([히읃])</div>
-                <div>• Before ㄱ·ㄷ·ㅈ (좋다): explodes into <strong>ㅋ·ㅌ·ㅊ</strong> ([조타])</div>
+                <div>• Before ㄱ·ㄷ·ㅈ (좋다): merges into <strong>ㅋ·ㅌ·ㅊ</strong> ([조타])</div>
                 <div>• Before vowel ㅇ (좋아요): <strong>vanishes silently</strong> ([조아요])!</div>
+                <div>• So standard school rules teach <strong>8</strong> core shifts here!</div>
               </div>
             </div>
           </div>
