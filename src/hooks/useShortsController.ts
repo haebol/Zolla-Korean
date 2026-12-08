@@ -438,7 +438,12 @@ export function useShortsController<T>({
   const computeViewBox = (
     focusX: number,
     focusY: number,
-    options?: { lockLeftX?: number; exactAnchor?: boolean }
+    options?: {
+      lockLeftX?: number;
+      exactAnchor?: boolean;
+      sceneZoom?: number;
+      anchorYOverride?: number;
+    }
   ): string => {
     focusPosRef.current = { x: focusX, y: focusY };
 
@@ -450,7 +455,7 @@ export function useShortsController<T>({
     const isApproaching = phase === 'approaching';
 
     const clampedStudioZoom = Math.max(0.7, Math.min(1.8, cameraZoom));
-    const effectiveZoom = shortsAspect
+    const baseZoom = shortsAspect
       ? clampedStudioZoom < 1.0
         ? clampedStudioZoom
         : phase === 'reveal' || celebrationActive
@@ -470,14 +475,20 @@ export function useShortsController<T>({
         : 1.0
       : 1.0;
 
+    const sceneZoom =
+      phase === 'reveal' || celebrationActive || !options?.sceneZoom
+        ? 1.0
+        : options.sceneZoom;
+    const effectiveZoom = Math.max(0.7, Math.min(2.3, baseZoom * sceneZoom));
+
     // Main stage is ALWAYS true 16:9 (1000 x 562.5 at 1.0x -> zero horizontal cropping); Shorts uses selected aspect + zoom
     const shortsBaseRatio = getShortsBaseRatio(stageAspectPreset);
     const shortsFrameAspect = getShortsStageAspectRatio(clampedStudioZoom, stageAspectPreset);
     const targetH = shortsAspect
       ? effectiveZoom < 1.0
         ? 460
-        : Math.max(240, Math.min(460, 460 / effectiveZoom))
-      : Math.max(240, Math.min(562.5, 562.5 / effectiveZoom));
+        : Math.max(210, Math.min(460, 460 / effectiveZoom))
+      : Math.max(220, Math.min(562.5, 562.5 / effectiveZoom));
     const targetW = shortsAspect
       ? effectiveZoom < 1.0
         ? Math.min(1000, (460 / effectiveZoom) * shortsBaseRatio)
@@ -500,7 +511,7 @@ export function useShortsController<T>({
       anchorX = 500;
     } else if (cameraMode === 'right') {
       anchorX = 715;
-    } else if (shortsAspect && options?.exactAnchor) {
+    } else if (options?.exactAnchor && (shortsAspect || sceneZoom > 1.02)) {
       anchorX = Math.max(targetW / 2, Math.min(1000 - targetW / 2, focusX));
     } else {
       const clampedJollaX = Math.max(160, Math.min(840, focusX));
@@ -512,6 +523,8 @@ export function useShortsController<T>({
     const anchorY =
       phase === 'reveal' || celebrationActive
         ? 230
+        : options?.anchorYOverride !== undefined
+        ? options.anchorYOverride
         : Math.max(170, Math.min(310, focusY * 0.45 + 240 * 0.55));
 
     const targetX = useManualLeftLock

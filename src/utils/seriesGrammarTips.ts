@@ -504,10 +504,10 @@ const BATCHIM2_OVERVIEW: LocalizedRuleEntry = {
     bn: 'পাদচিম ধ্বনি রূপান্তর (৯টি)',
   },
   desc: {
-    ko: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅅ/ㅆ/ㅈ/ㅊ/ㅎ → ㄷ], [ㅍ → ㅂ]! 어떤 받침도 끝에서는 7대표 소리로 바뀝니다.',
-    en: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅅ/ㅆ/ㅈ/ㅊ/ㅎ → ㄷ], [ㅍ → ㅂ] — at syllable end, all turn into 7 core sounds!',
-    vi: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅅ/ㅆ/ㅈ/ㅊ/ㅎ → ㄷ], [ㅍ → ㅂ] — ở cuối âm tiết đều đổi về 7 âm đại diện!',
-    bn: '[ㅋ/ㄲ → ㄱ], [ㅌ/ㅅ/ㅆ/ㅈ/ㅊ/ㅎ → ㄷ], [ㅍ → ㅂ] — শব্দের শেষে সব পাদচিম ৭টি মূল ধ্বনিতে বদলায়!',
+    ko: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ]! 어떤 받침도 끝에서는 7대표 소리로 바뀝니다.',
+    en: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ] — at syllable end, all turn into 7 core sounds!',
+    vi: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ] — ở cuối âm tiết đều đổi về 7 âm đại diện!',
+    bn: '[ㅋ/ㄲ → ㄱ], [ㅍ → ㅂ], [ㅌ/ㅊ/ㅅ/ㅈ/ㅆ/ㅎ → ㄷ] — শব্দের শেষে সব পাদচিম ৭টি মূল ধ্বনিতে বদলায়!',
   },
 };
 
@@ -534,7 +534,7 @@ const BATCHIM2_TIPS: Record<string, LocalizedRuleEntry> = {
   },
   ㅈ: {
     badge: { ko: 'ㅈ → [ㄷ] 대표음화 [-t]', en: 'ㅈ → [ㄷ] Final [-t]', vi: 'ㅈ → [ㄷ] Âm cuối [-t]', bn: 'ㅈ → [ㄷ] পাদচিম [-t]' },
-    desc: { ko: "받침 'ㅈ' 역시 끝소리에서는 대표음 [ㄷ](-t)으로 소리 납니다 (낮 → [낟]).", en: "Final 'ㅈ' neutralizes to the core stop [ㄷ] (-t) at the end (낮 → [낟]).", vi: "Patchim 'ㅈ' ở cuối âm tiết cũng quy về âm [ㄷ] (-t) (낮 → [낟]).", bn: "পাদচিম 'ㅈ' শব্দের শেষে [ㄷ] (-t) হিসেবে উচ্চারিত হয় (낮 → [낟])।" },
+    desc: { ko: "받침 'ㅈ' 역시 끝소리에서는 대표음 [ㄷ](-t)으로 소리 납니다 (빚다 → [빋따]).", en: "Final 'ㅈ' neutralizes to the core stop [ㄷ] (-t) at syllable end (빚다 → [빋따]).", vi: "Patchim 'ㅈ' ở cuối âm tiết cũng quy về âm [ㄷ] (-t) (빚다 → [빋따]).", bn: "পাদচিম 'ㅈ' শব্দের শেষে [ㄷ] (-t) হিসেবে উচ্চারিত হয় (빚다 → [빋따])।" },
   },
   ㅊ: {
     badge: { ko: 'ㅊ → [ㄷ] 대표음화 [-t]', en: 'ㅊ → [ㄷ] Final [-t]', vi: 'ㅊ → [ㄷ] Âm cuối [-t]', bn: 'ㅊ → [ㄷ] পাদচিম [-t]' },

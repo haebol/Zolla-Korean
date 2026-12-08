@@ -599,88 +599,136 @@ export function JollamanStageShell<T, K extends string = string>({
           {/* 2. Floating Sky Tokens */}
           {!shorts.hideSkyTokens && (
             <g>
-              {/* Tied string bundles uniting same-sound balloon families */}
+              {/* Tied string bundles uniting same-sound balloon families with synchronized float + giant ribbon medallion */}
               {skyTokenStyle === 'balloon' && balloonFamilyKnots && balloonFamilyKnots.length > 0 && (
                 <g className="pointer-events-none">
                   {balloonFamilyKnots.map((grp, gIdx) => {
+                    const groupFloatY = Math.sin(walkTime * 2.2 + gIdx * 1.15) * 5.2;
+                    const groupSwayX = Math.sin(walkTime * 1.5 + gIdx * 1.15) * 2.2;
+                    const kx = grp.knotX + groupSwayX;
+                    const ky = grp.knotY + groupFloatY;
+                    const tieY = ky - 16;
+
                     const members = grp.keys
                       .map((k) => {
                         const idx = items.findIndex((it) => getKey(it) === k);
                         if (idx === -1) return null;
                         const item = items[idx];
-                        const floatY = getSkyY(item) + Math.sin(walkTime * 2.2 + idx * 0.78) * 5.8;
+                        const isCurrentMember =
+                          (k === activeKey && phase !== 'walking') ||
+                          (highlightedKey != null && k === highlightedKey);
+                        const memberScale = isCurrentMember ? 1.2 : 1;
                         const ry = orbRadius * 1.06;
                         return {
                           k,
-                          x: getSkyX(item),
-                          y: floatY + ry + 5,
+                          x: getSkyX(item) + groupSwayX,
+                          y: getSkyY(item) + groupFloatY + (ry + 5.5) * memberScale,
                         };
                       })
                       .filter((m): m is { k: K; x: number; y: number } => Boolean(m));
 
                     if (members.length === 0) return null;
-                    const swayX = Math.sin(walkTime * 1.8 + gIdx * 1.3) * 2.4;
-                    const kx = grp.knotX + swayX * 0.4;
-                    const ky = grp.knotY;
 
                     return (
                       <g key={`balloon-knot-${gIdx}`}>
+                        {/* Taut converging bouquet strings */}
                         {members.map((m) => {
                           const dx = kx - m.x;
-                          const c1x = m.x + dx * 0.1;
-                          const c1y = Math.max(m.y + 24, ky - 8);
-                          const c2x = kx - dx * 0.25;
-                          const c2y = ky + 4;
+                          const dy = tieY - m.y;
+                          const ctrlX = m.x + dx * 0.28;
+                          const ctrlY = m.y + dy * 0.62;
                           return (
                             <path
                               key={String(m.k)}
-                              d={`M${m.x} ${m.y} C${c1x} ${c1y}, ${c2x} ${c2y}, ${kx} ${ky}`}
+                              d={`M${m.x} ${m.y} Q${ctrlX} ${ctrlY}, ${kx} ${tieY}`}
                               fill="none"
                               stroke={grp.color}
-                              strokeOpacity="0.72"
+                              strokeOpacity="0.78"
                               strokeWidth="2.1"
                               strokeLinecap="round"
                             />
                           );
                         })}
-                        <path
-                          d={`M${kx - 1} ${ky + 2} Q${kx - 9 + swayX} ${ky + 14} ${kx - 13 + swayX * 1.3} ${ky + 24}`}
-                          fill="none"
-                          stroke={grp.color}
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          opacity="0.82"
-                        />
-                        <path
-                          d={`M${kx + 1} ${ky + 2} Q${kx + 9 + swayX} ${ky + 13} ${kx + 13 + swayX * 1.3} ${ky + 22}`}
-                          fill="none"
-                          stroke={grp.color}
-                          strokeWidth="2.2"
-                          strokeLinecap="round"
-                          opacity="0.82"
-                        />
-                        <circle
-                          cx={kx}
-                          cy={ky}
-                          r={grp.label ? 12 : 6}
-                          fill="#FFFFFF"
-                          stroke={grp.color}
-                          strokeWidth="2.4"
-                        />
-                        {grp.label ? (
-                          <text
-                            x={kx}
-                            y={ky + 4}
-                            textAnchor="middle"
-                            fontSize="11.5"
-                            fontWeight="900"
+
+                        {/* Compact Bow-Ribbon + Large High-Readability Medallion Circle */}
+                        <g transform={`translate(${kx}, ${ky})`}>
+                          {/* Compact notched ribbon tails */}
+                          <path
+                            d="M -4 8 L -15 26 L -8 22 L -4 28 L -1 12 Z"
                             fill={grp.color}
-                          >
-                            {grp.label}
-                          </text>
-                        ) : (
-                          <circle cx={kx} cy={ky} r="3" fill={grp.color} />
-                        )}
+                            stroke="#0F172A"
+                            strokeWidth="1.4"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M 4 8 L 15 26 L 8 22 L 4 28 L 1 12 Z"
+                            fill={grp.color}
+                            stroke="#0F172A"
+                            strokeWidth="1.4"
+                            strokeLinejoin="round"
+                          />
+
+                          {/* Compact Left & Right Bow Loops */}
+                          <path
+                            d="M -6 -2 C -16 -13, -31 -10, -29 0 C -31 10, -16 13, -6 2 Z"
+                            fill={grp.color}
+                            stroke="#0F172A"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M -14 -4 C -20 -7, -25 -5, -25 0 C -25 4, -20 5, -14 3"
+                            fill="#FFFFFF"
+                            fillOpacity="0.24"
+                          />
+
+                          <path
+                            d="M 6 -2 C 16 -13, 31 -10, 29 0 C 31 10, 16 13, 6 2 Z"
+                            fill={grp.color}
+                            stroke="#0F172A"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M 14 -4 C 20 -7, 25 -5, 25 0 C 25 4, 20 5, 14 3"
+                            fill="#FFFFFF"
+                            fillOpacity="0.24"
+                          />
+
+                          {/* Enlarged Center Medallion Circle for Crisp [ㄱ]/[ㄷ]/[ㅂ] Readability */}
+                          <circle cx="1" cy="2" r={grp.label ? 19.5 : 8} fill="#0F172A" opacity="0.16" />
+                          <circle
+                            cx="0"
+                            cy="0"
+                            r={grp.label ? 19.5 : 8}
+                            fill="#FFFFFF"
+                            stroke={grp.color}
+                            strokeWidth="3.4"
+                          />
+                          <circle
+                            cx="0"
+                            cy="0"
+                            r={grp.label ? 16.2 : 5}
+                            fill="none"
+                            stroke="#0F172A"
+                            strokeOpacity="0.12"
+                            strokeWidth="1"
+                          />
+                          {grp.label ? (
+                            <text
+                              x="0"
+                              y="6"
+                              textAnchor="middle"
+                              fontSize="17.5"
+                              fontWeight="900"
+                              fill={grp.color}
+                            >
+                              {grp.label}
+                            </text>
+                          ) : (
+                            <circle cx="0" cy="0" r="3.5" fill={grp.color} />
+                          )}
+                        </g>
                       </g>
                     );
                   })}
@@ -689,8 +737,19 @@ export function JollamanStageShell<T, K extends string = string>({
 
               {items.map((item, idx) => {
                 const k = getKey(item);
+                const familyGroupIdx =
+                  skyTokenStyle === 'balloon' && balloonFamilyKnots && balloonFamilyKnots.length > 0
+                    ? balloonFamilyKnots.findIndex((g) => g.keys.includes(k))
+                    : -1;
                 const floatAmp = isLeftBubbleMode ? 1.5 : 5.8;
-                const floatY = getSkyY(item) + Math.sin(walkTime * 2.2 + idx * 0.78) * floatAmp;
+                const floatY =
+                  familyGroupIdx !== -1
+                    ? getSkyY(item) + Math.sin(walkTime * 2.2 + familyGroupIdx * 1.15) * 5.2
+                    : getSkyY(item) + Math.sin(walkTime * 2.2 + idx * 0.78) * floatAmp;
+                const floatX =
+                  familyGroupIdx !== -1
+                    ? getSkyX(item) + Math.sin(walkTime * 1.5 + familyGroupIdx * 1.15) * 2.2
+                    : getSkyX(item);
                 const isCurrent =
                   (k === activeKey && phase !== 'walking') ||
                   (highlightedKey != null && k === highlightedKey);
@@ -853,7 +912,7 @@ export function JollamanStageShell<T, K extends string = string>({
                   return (
                     <g
                       key={k}
-                      transform={`translate(${getSkyX(item)}, ${floatY}) scale(${isCurrent ? 1.2 : 1})`}
+                      transform={`translate(${floatX}, ${floatY}) scale(${isCurrent ? 1.2 : 1})`}
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectItem(item);

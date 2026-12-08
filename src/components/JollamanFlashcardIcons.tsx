@@ -53,11 +53,11 @@ import {
   SnowAvalancheMoundSvg,
 } from './JollamanSprites5';
 import {
-  BlazingDaySunSvg,
-  FlyingShirtSvg,
+  ChefUniformIconSvg,
+  DumplingPrepIconSvg,
   GiantCastIronSkilletSvg,
   GiantFarmRadishSvg,
-  ShyHieutGhostSvg,
+  HieutKingDumplingIconSvg,
 } from './JollamanSprites6';
 import {
   CrazyRoosterSvg,
@@ -411,9 +411,9 @@ export function getSeriesCornerIcon(
         case 'ㄲ':
           return null;
         case 'ㅅ':
-          return { viewBox: '-40 -30 80 64', svg: <FlyingShirtSvg stretchY={1} /> };
+          return { viewBox: '-42 -32 84 68', svg: <ChefUniformIconSvg /> };
         case 'ㅈ':
-          return { viewBox: '-64 -64 128 128', svg: <BlazingDaySunSvg heating={false} walkTime={walkTime} /> };
+          return { viewBox: '-48 -34 96 68', svg: <DumplingPrepIconSvg /> };
         case 'ㅊ':
           return { viewBox: '-36 -38 72 90', svg: <MiniFlowerSvg /> };
         case 'ㅋ':
@@ -425,7 +425,7 @@ export function getSeriesCornerIcon(
         case 'ㅆ':
           return null;
         case 'ㅎ':
-          return { viewBox: '-38 -74 76 102', svg: <ShyHieutGhostSvg armored={true} walkTime={walkTime} /> };
+          return { viewBox: '-44 -42 88 78', svg: <HieutKingDumplingIconSvg /> };
         default:
           return null;
       }
@@ -589,7 +589,7 @@ export function getSeriesCornerIcon(
         case 'hanteseo-from':
           return { viewBox: '-42 -58 96 86', svg: <SpringGiftBoxSvg sprung={false} progress={0} /> };
         case 'mada-every':
-          return { viewBox: '-64 -64 128 128', svg: <BlazingDaySunSvg heating={false} walkTime={walkTime} /> };
+          return { viewBox: '-46 -46 92 92', svg: <BlazingSunSvg pulse={1} /> };
         default:
           return null;
       }
@@ -644,7 +644,7 @@ export function getSeriesCornerIcon(
         case 'sequence':
           return { viewBox: '-80 -112 128 174', svg: <GiantBobaCupSvg drainLevel={0.15} /> };
         case 'because':
-          return { viewBox: '-64 -64 128 128', svg: <BlazingDaySunSvg heating={false} walkTime={walkTime} /> };
+          return { viewBox: '-46 -46 92 92', svg: <BlazingSunSvg pulse={1} /> };
         default:
           return null;
       }
@@ -700,7 +700,7 @@ export function getSeriesCornerIcon(
         case 'oops':
           return { viewBox: '-46 -80 92 140', svg: <ShatteredVasePedestalSvg broken={true} progress={1} /> };
         case 'wow':
-          return { viewBox: '-64 -64 128 128', svg: <BlazingDaySunSvg heating={false} walkTime={walkTime} /> };
+          return { viewBox: '-46 -46 92 92', svg: <BlazingSunSvg pulse={1} /> };
         case 'decide':
           return { viewBox: '-54 -52 108 108', svg: <FlippingCalendarPagesSvg t={0.35} /> };
         default:
@@ -721,7 +721,7 @@ export function getSeriesCornerIcon(
         case 'formal':
           return { viewBox: '-54 -66 108 112', svg: <PoetryMicStandSvg hasMicHead={true} /> };
         case 'reason_fin':
-          return { viewBox: '-64 -64 128 128', svg: <BlazingDaySunSvg heating={false} walkTime={walkTime} /> };
+          return { viewBox: '-46 -46 92 92', svg: <BlazingSunSvg pulse={1} /> };
         case 'confirm_fin':
           return { viewBox: '-36 -64 72 126', svg: <BuddyJollamanSvg walkTime={walkTime} /> };
         case 'guess_fin':
@@ -744,7 +744,7 @@ export function getSeriesCornerIcon(
         case 'seems':
           return { viewBox: '-54 -82 108 132', svg: <CrystalFortuneOrbSvg walkTime={walkTime} /> };
         case 'evidence':
-          return { viewBox: '-64 -64 128 128', svg: <BlazingDaySunSvg heating={false} walkTime={walkTime} /> };
+          return { viewBox: '-46 -46 92 92', svg: <BlazingSunSvg pulse={1} /> };
         case 'might':
           return { viewBox: '-42 -58 96 86', svg: <SpringGiftBoxSvg sprung={true} progress={0.6} /> };
         case 'when_time':

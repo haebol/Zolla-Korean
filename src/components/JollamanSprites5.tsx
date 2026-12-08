@@ -29,8 +29,6 @@ export const BatchimBackdrop: React.FC<{
         </defs>
 
         <rect x="0" y="-80" width="1000" height="352" fill="url(#b5WalkSky)" />
-        <circle cx="885" cy="145" r="36" fill="#FEF08A" opacity="0.45" />
-        <circle cx="885" cy="145" r="26" fill="#FDE047" />
         <rect x="0" y="268" width="1000" height="84" fill="url(#b5WalkSea)" />
 
         {[120, 310, 520, 740, 900].map((wx, idx) => (
@@ -85,15 +83,6 @@ export const BatchimBackdrop: React.FC<{
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b5WatermelonSky)" />
-        <circle cx="885" cy="115" r="42" fill="#FEF08A" opacity="0.5" />
-        <circle cx="885" cy="115" r="28" fill="#FDE047" />
-        {[170, 520, 770].map((cx, idx) => (
-          <g key={cx} transform={`translate(${wrap(cx) + Math.sin(walkTime * 0.4 + idx) * 10}, ${74 + (idx % 2) * 18})`} opacity="0.9">
-            <circle cx="-18" cy="6" r="16" fill="#FFFFFF" />
-            <circle cx="0" cy="0" r="22" fill="#FFFFFF" />
-            <circle cx="20" cy="6" r="16" fill="#FFFFFF" />
-          </g>
-        ))}
 
         {/* Distant Barn & Green Rolling Hills */}
         <path d="M0 320 Q260 258 550 308 T1000 296 L1000 356 L0 356 Z" fill="#86EFAC" />
@@ -351,15 +340,6 @@ export const BatchimBackdrop: React.FC<{
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b5DigSky)" />
-
-        {/* Fluff clouds */}
-        {[200, 620, 860].map((cx, idx) => (
-          <g key={cx} transform={`translate(${wrap(cx) + Math.sin(walkTime * 0.35 + idx) * 8}, ${82 + (idx % 2) * 18})`} opacity="0.9">
-            <circle cx="-16" cy="5" r="14" fill="#FFFFFF" />
-            <circle cx="0" cy="0" r="20" fill="#FFFFFF" />
-            <circle cx="18" cy="5" r="14" fill="#FFFFFF" />
-          </g>
-        ))}
 
         {/* Distant Yellow Construction Crane Silhouette */}
         <g transform="translate(810, 290)" opacity="0.82">

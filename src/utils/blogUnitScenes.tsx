@@ -137,13 +137,13 @@ const BATCHIM_MEANINGS: Record<string, string> = {
 const BATCHIM2_MEANINGS: Record<string, string> = {
   'ㅋ': 'Kitchen',
   'ㄲ': 'Outside',
-  'ㅌ': 'Farm Field',
-  'ㅅ': 'Clothes',
-  'ㅆ': 'To Exist / Have',
-  'ㅈ': 'Daytime',
-  'ㅊ': 'Flower',
-  'ㅎ': 'Letter ㅎ',
   'ㅍ': 'Forest',
+  'ㅌ': 'Farm Field',
+  'ㅊ': 'Flower',
+  'ㅅ': 'Chef Coat (Clothes)',
+  'ㅈ': 'To Shape (Dumplings)',
+  'ㅆ': 'To Exist / Have',
+  'ㅎ': 'Letter ㅎ',
 };
 
 const DOUBLE_BATCHIM_MEANINGS: Record<string, string> = {

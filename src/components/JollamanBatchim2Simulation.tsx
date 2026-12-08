@@ -24,28 +24,24 @@ import {
 import {
   Batchim2Key,
   Batchim2Backdrop,
-  SlammedPorchDoorSvg,
-  FreezingWindAndMorphSvg,
-  FrozenJollamanIceCubeSvg,
-  StiffStarchedShirtSvg,
-  BlazingDaySunSvg,
-  MeltingJieutCanopySvg,
-  GiantBloomingFlowerPotSvg,
-  CheekyFlowerBeeSvg,
-  ScatteredPetalsMoundSvg,
-  KitchenFlipPanSvg,
-  GiantCastIronSkilletSvg,
-  KieukDoughAndSnapSvg,
-  ChefHatSvg,
-  GiantFarmRadishSvg,
-  FarmDirtPitMoundSvg,
+  HouseFrontDoorSvg,
+  WinterParkedTruckSvg,
+  PinchedSsangGiyeokSvg,
+  ChefGarmentRackSvg,
+  DumplingPrepStationSvg,
+  FlowerMeadowFieldSvg,
+  ChieutHeroFlowerSvg,
+  PickedChieutFlowerSvg,
+  ChieutToSiotToDigeutSvg,
+  LarvaChefPanSvg,
+  LarvaKieukDoughSvg,
+  ColossalFarmRadishSvg,
+  TieutFarmRidgeSvg,
   PieupForestTentSvg,
   GiantPineconeSvg,
-  TreasureChestGiantDigutSvg,
-  TreasureCrashPileSvg,
-  MagicHangulMirrorSvg,
-  ShyHieutGhostSvg,
-  DigutKnightHelmSvg,
+  SecretBrothHotpotSvg,
+  HieutKingSteamerFinaleSvg,
+  ChefVictoryTrophySvg,
 } from './JollamanSprites6';
 
 const BATCHIM2_FINAL_ROMAN: Record<string, string> = {
@@ -55,13 +51,13 @@ const BATCHIM2_FINAL_ROMAN: Record<string, string> = {
 };
 
 const SERIES6_MEANINGS: Record<Batchim2Key, string> = {
-  'ㄲ': 'Outside',
-  'ㅅ': 'Clothes',
-  'ㅈ': 'Daytime',
-  'ㅊ': 'Flower',
   'ㅋ': 'Kitchen',
-  'ㅌ': 'Farm Field',
+  'ㄲ': 'Outside',
   'ㅍ': 'Forest',
+  'ㅌ': 'Farm Field',
+  'ㅊ': 'Flower',
+  'ㅅ': 'Chef Coat (Clothes)',
+  'ㅈ': 'To Shape (Dumplings)',
   'ㅆ': 'To Exist / Have',
   'ㅎ': "Hieut (Letter 'ㅎ')",
 };
@@ -153,10 +149,10 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '부엌',
     pronunciation: '부억',
     sampleSyllable: '엌',
-    gagSummary: '팬케이크 뒤집다 ㅋ 막대 뚝! [ㄱ]으로 철푸덕!!',
+    gagSummary: '왕후라이팬 스냅에 ㅋ 반죽 붕! 머리 위 철푸덕하며 가로줄이 납작 [ㄱ]!',
     color: '#0284C7',
     skyX: 90,
-    skyY: 62,
+    skyY: 42,
   },
   {
     char: 'ㄲ',
@@ -165,82 +161,10 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '밖',
     pronunciation: '박',
     sampleSyllable: '밖',
-    gagSummary: '현관 밖 눈보라에 ㄲ이 얼어붙어 [ㄱ] 하나로 합체!',
+    gagSummary: '울며 부엌 밖 나갔다 트럭과 쿵! 문·트럭 사이에 ㄲ이 찡겨 [ㄱ] 되고 트럭 전단지 발견!',
     color: '#0284C7',
-    skyX: 192,
-    skyY: 84,
-  },
-  {
-    char: 'ㅌ',
-    soundLabel: '받침 ㅌ → [ㄷ]',
-    repSound: 'ㄷ',
-    triggerWord: '밭',
-    pronunciation: '받',
-    sampleSyllable: '밭',
-    gagSummary: '무 뽑다 ㅌ 가운데 줄 뻥! [ㄷ]으로 밭고랑에 푹!!',
-    color: '#E11D48',
-    skyX: 295,
-    skyY: 60,
-  },
-  {
-    char: 'ㅅ',
-    soundLabel: '받침 ㅅ → [ㄷ]',
-    repSound: 'ㄷ',
-    triggerWord: '옷',
-    pronunciation: '옫',
-    sampleSyllable: '옷',
-    gagSummary: '빳빳한 새 옷 ㅅ이 네모 [ㄷ]처럼 굳어 통나무 쿵!',
-    color: '#E11D48',
-    skyX: 397,
-    skyY: 84,
-  },
-  {
-    char: 'ㅆ',
-    soundLabel: '받침 ㅆ → [ㄷ]',
-    repSound: 'ㄷ',
-    triggerWord: '있다',
-    pronunciation: '읻따',
-    sampleSyllable: '있',
-    gagSummary: '보물상자 속 대왕 [ㄷ] 스탬프가 ㅆ을 쾅! 찍어버림!',
-    color: '#E11D48',
-    skyX: 500,
-    skyY: 60,
-  },
-  {
-    char: 'ㅈ',
-    soundLabel: '받침 ㅈ → [ㄷ]',
-    repSound: 'ㄷ',
-    triggerWord: '낮',
-    pronunciation: '낟',
-    sampleSyllable: '낮',
-    gagSummary: '대낮 태양열에 ㅈ 지붕이 녹아 납작한 [ㄷ] 변신!',
-    color: '#E11D48',
-    skyX: 602,
-    skyY: 84,
-  },
-  {
-    char: 'ㅊ',
-    soundLabel: '받침 ㅊ → [ㄷ]',
-    repSound: 'ㄷ',
-    triggerWord: '꽃',
-    pronunciation: '꼳',
-    sampleSyllable: '꽃',
-    gagSummary: '꿀벌이 ㅊ 윗점을 떼고 윙~ 코 쏘여 [ㄷ] 화분에 푹!',
-    color: '#E11D48',
-    skyX: 705,
-    skyY: 62,
-  },
-  {
-    char: 'ㅎ',
-    soundLabel: '받침 ㅎ → [ㄷ]',
-    repSound: 'ㄷ',
-    triggerWord: '히읗',
-    pronunciation: '히읃',
-    sampleSyllable: '읗',
-    gagSummary: '마법 거울 앞 유령 ㅎ이 황금 [ㄷ] 기사 투구 장착!',
-    color: '#E11D48',
-    skyX: 807,
-    skyY: 84,
+    skyX: 166,
+    skyY: 58,
   },
   {
     char: 'ㅍ',
@@ -249,10 +173,82 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '숲',
     pronunciation: '숩',
     sampleSyllable: '숲',
-    gagSummary: '솔방울 쿵! 숲속 ㅍ 텐트가 접혀 네모 [ㅂ] 텐트 변신!',
+    gagSummary: '숲속 비법 향신료 찾다 솔방울 쿵! ㅍ 텐트가 [ㅂ]으로 착!',
     color: '#059669',
-    skyX: 910,
-    skyY: 62,
+    skyX: 274,
+    skyY: 48,
+  },
+  {
+    char: 'ㅌ',
+    soundLabel: '받침 ㅌ → [ㄷ]',
+    repSound: 'ㄷ',
+    triggerWord: '밭',
+    pronunciation: '받',
+    sampleSyllable: '밭',
+    gagSummary: '두 손으로 대왕 무 쑥 뽑자 땅에 쿵! ㅌ 모양 밭이랑이 납작 [ㄷ]!',
+    color: '#E11D48',
+    skyX: 400,
+    skyY: 42,
+  },
+  {
+    char: 'ㅊ',
+    soundLabel: '받침 ㅊ → [ㄷ]',
+    repSound: 'ㄷ',
+    triggerWord: '꽃',
+    pronunciation: '꼳',
+    sampleSyllable: '꽃',
+    gagSummary: '꽃밭서 ㅊ 꽃 꺾자 윗꼭지·ㅡ 쏙 빠져 ㅅ 되고, 축 쳐져 [ㄷ]!',
+    color: '#E11D48',
+    skyX: 476,
+    skyY: 58,
+  },
+  {
+    char: 'ㅅ',
+    soundLabel: '받침 ㅅ → [ㄷ]',
+    repSound: 'ㄷ',
+    triggerWord: '옷',
+    pronunciation: '옫',
+    sampleSyllable: '옷',
+    gagSummary: '결승 위해 흰 요리사 옷 입고 앞치마 허리띠 질끈! 결연한 다짐!',
+    color: '#E11D48',
+    skyX: 552,
+    skyY: 40,
+  },
+  {
+    char: 'ㅈ',
+    soundLabel: '받침 ㅈ → [ㄷ]',
+    repSound: 'ㄷ',
+    triggerWord: '빚다',
+    pronunciation: '빋따',
+    sampleSyllable: '빚',
+    gagSummary: '흑백요리사 무대! 땀 뻘뻘 ㅈ 반죽을 [ㄷ] 쟁반에 둥글게 빚다!',
+    color: '#E11D48',
+    skyX: 628,
+    skyY: 58,
+  },
+  {
+    char: 'ㅆ',
+    soundLabel: '받침 ㅆ → [ㄷ]',
+    repSound: 'ㄷ',
+    triggerWord: '있다',
+    pronunciation: '읻따',
+    sampleSyllable: '있',
+    gagSummary: '"비장의 육수가 있다!" 황금 [ㄷ] 육수 팩이 전골 냄비에 쏙!',
+    color: '#E11D48',
+    skyX: 704,
+    skyY: 42,
+  },
+  {
+    char: 'ㅎ',
+    soundLabel: '받침 ㅎ → [ㄷ]',
+    repSound: 'ㄷ',
+    triggerWord: '히읗',
+    pronunciation: '히읃',
+    sampleSyllable: '읗',
+    gagSummary: 'ㅎ 찜기 뚜껑 열자 [ㄷ] 찜판 위 황금 왕만두 완성! 감격 우승!',
+    color: '#E11D48',
+    skyX: 780,
+    skyY: 58,
   },
 ];
 
@@ -266,37 +262,37 @@ const ACTION_SPOT_X = 320;
 const GROUND_Y = 368;
 
 const IMPACT_AT: Record<Batchim2Key, number> = {
-  'ㄲ': 0.36,
-  'ㅅ': 0.34,
-  'ㅈ': 0.34,
-  'ㅊ': 0.42,
-  'ㅋ': 0.46,
-  'ㅌ': 0.40,
+  'ㅋ': 0.52,
+  'ㄲ': 0.46,
   'ㅍ': 0.40,
-  'ㅆ': 0.44,
-  'ㅎ': 0.44,
+  'ㅌ': 0.46,
+  'ㅊ': 0.40,
+  'ㅅ': 0.36,
+  'ㅈ': 0.66,
+  'ㅆ': 0.36,
+  'ㅎ': 0.38,
 };
 
 const getActionDuration = (char: Batchim2Key): number => {
   switch (char) {
-    case 'ㄲ':
-      return 2.4;
-    case 'ㅅ':
-      return 2.4;
-    case 'ㅈ':
-      return 2.35;
-    case 'ㅊ':
-      return 2.35;
     case 'ㅋ':
-      return 2.55;
-    case 'ㅌ':
-      return 2.5;
+      return 2.95;
+    case 'ㄲ':
+      return 5.20;
     case 'ㅍ':
+      return 2.45;
+    case 'ㅌ':
+      return 3.60;
+    case 'ㅊ':
+      return 4.20;
+    case 'ㅅ':
+      return 2.3;
+    case 'ㅈ':
       return 2.45;
     case 'ㅆ':
       return 2.45;
     case 'ㅎ':
-      return 2.4;
+      return 2.65;
   }
 };
 
@@ -339,6 +335,16 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       item.char === 'ㅎ'
         ? '받침 히으슨 ㄷ 소리, 히읗!'
         : `받침 ${item.char}은 ${item.repSound} 소리, ${item.triggerWord}!`,
+    getTargetStartX: (item) =>
+      item.char === 'ㄲ'
+        ? 185
+        : item.char === 'ㅋ'
+        ? 280
+        : item.char === 'ㅌ'
+        ? 324
+        : item.char === 'ㅊ'
+        ? 260
+        : ACTION_SPOT_X,
     getActionDuration: (item) => getActionDuration(item.char),
     onStartAction: (item, audioOn) => {
       if (audioOn) {
@@ -354,68 +360,70 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         markImpact();
         if (audioOn) {
           playBatchim2Sfx(item.char, 'impact');
-          if (item.char === 'ㅅ' || item.char === 'ㅋ' || item.char === 'ㅍ' || item.char === 'ㅆ' || item.char === 'ㅎ') {
+          if (item.char === 'ㅋ') {
+            playCartoonSplat();
+          } else if (item.char === 'ㄲ' || item.char === 'ㅍ' || item.char === 'ㅊ') {
             playCartoonImpact();
-          } else {
+          } else if (item.char === 'ㅌ') {
             playCartoonSplat();
           }
         }
       }
 
-      if (item.char === 'ㅅ' && t >= 0.64 && !secondaryTriggered) {
+      if (item.char === 'ㅊ' && t >= 0.68 && !secondaryTriggered) {
+        markSecondary();
+        if (audioOn) playCartoonSplat();
+      } else if (item.char === 'ㅌ' && t >= 0.66 && !secondaryTriggered) {
         markSecondary();
         if (audioOn) playCartoonImpact();
-      } else if (item.char === 'ㅈ' && t >= 0.68 && !secondaryTriggered) {
-        markSecondary();
-        if (audioOn) playCartoonSplat();
-      } else if (item.char === 'ㅊ' && t >= 0.68 && !secondaryTriggered) {
-        markSecondary();
-        if (audioOn) playCartoonSplat();
-      } else if (item.char === 'ㅌ' && t >= 0.72 && !secondaryTriggered) {
+      } else if (item.char === 'ㄲ' && t >= 0.70 && !secondaryTriggered) {
         markSecondary();
         if (audioOn) playCartoonSplat();
       }
     },
     onAftermathStart: (item, audioOn) => {
-      if (audioOn && (item.char === 'ㅆ' || item.char === 'ㅋ')) {
+      if (audioOn && item.char === 'ㅋ') {
         playCartoonSplat();
       }
     },
   });
 
   const activeChar = selectedItem.char;
-  const isUpsideDownKick =
-    activeChar === 'ㅌ' &&
-    ((phase === 'action' && anim.actionT >= 0.72) || phase === 'aftermath' || phase === 'reveal');
+  const isKkWalkingOut =
+    activeChar === 'ㄲ' &&
+    phase === 'action' &&
+    ((anim.actionT >= 0.24 && anim.actionT < 0.46) || (anim.actionT >= 0.76 && anim.actionT < 0.85));
+  const isChWalkingSearch =
+    activeChar === 'ㅊ' && phase === 'action' && anim.actionT < 0.24;
   const isWalkingMotion =
     phase === 'walking' ||
     phase === 'approaching' ||
-    (activeChar === 'ㄲ' && phase === 'action' && anim.actionT < 0.18) ||
-    (activeChar === 'ㅅ' && phase === 'action' && anim.actionT >= 0.34 && anim.actionT < 0.64) ||
-    isUpsideDownKick;
+    isKkWalkingOut ||
+    isChWalkingSearch;
 
-  const legSwing = isUpsideDownKick
-    ? Math.sin(anim.walkTime * 22) * 14
-    : activeChar === 'ㅅ' && phase === 'action' && anim.actionT >= 0.34 && anim.actionT < 0.64
-    ? Math.sin(anim.actionT * 24) * 5 // Stiff awkward robot waddle
-    : isWalkingMotion
-    ? Math.sin(walkCycle) * 18
+  const legSwing = isWalkingMotion ? Math.sin(walkCycle) * 18 : 0;
+  const armSwing = isWalkingMotion
+    ? Math.sin(walkCycle + Math.PI) * 16
     : 0;
-  const armSwing =
-    activeChar === 'ㅅ' && phase === 'action' && anim.actionT >= 0.34 && anim.actionT < 0.64
-      ? 0
-      : isWalkingMotion
-      ? Math.sin(walkCycle + Math.PI) * 16
-      : 0;
   const bounceY =
-    phase === 'walking' || phase === 'approaching' || (activeChar === 'ㄲ' && phase === 'action' && anim.actionT < 0.18)
+    phase === 'walking' || phase === 'approaching' || isKkWalkingOut || isChWalkingSearch
       ? Math.abs(Math.sin(walkCycle)) * 4
       : 0;
+  const targetStartX =
+    activeChar === 'ㄲ'
+      ? 185
+      : activeChar === 'ㅋ'
+      ? 280
+      : activeChar === 'ㅌ'
+      ? 324
+      : activeChar === 'ㅊ'
+      ? 260
+      : ACTION_SPOT_X;
   const jollaFacing =
     phase === 'walking'
       ? anim.walkDir
       : phase === 'approaching'
-      ? ACTION_SPOT_X >= anim.approachStartX
+      ? targetStartX >= anim.approachStartX
         ? 1
         : -1
       : 1;
@@ -436,122 +444,124 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
     const t = anim.actionT;
     switch (activeChar) {
       case 'ㄲ': {
-        if (t < 0.18) {
-          jollaX = ACTION_SPOT_X - 65 + (t / 0.18) * 65;
-          jollaFaceMode = 'happy';
-        } else if (t < 0.36) {
-          jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + Math.sin(t * 72) * 4;
+        if (t < 0.24) {
+          // Inside kitchen: peels squashed dough off head while crying!
+          jollaX = 185;
+          jollaFaceMode = 'crying';
+        } else if (t < 0.46) {
+          // Opens door and rushes outside crying -> collides with parked truck at x=468!
+          const walkT = (t - 0.24) / 0.22;
+          jollaX = 185 + walkT * 261;
+          jollaFaceMode = 'crying';
+        } else if (t < 0.76) {
+          // Rebounds slightly while ㄲ is slowly crushed between door & truck into ㄱ!
+          const rebT = Math.min(1, (t - 0.46) / 0.10);
+          jollaX = 446 - rebT * 54;
+          jollaFaceMode = t < 0.56 ? 'panic' : 'crying';
+          showHeadBump = true;
+        } else if (t < 0.85) {
+          // Steps toward truck side and spots the giant Black & White Chef flyer right on the truck!
+          const stepT = (t - 0.76) / 0.09;
+          jollaX = 392 + stepT * 82;
+          jollaFaceMode = stepT > 0.4 ? 'determined' : 'crying';
         } else {
-          // Shivering inside solid ice cube, bent slightly in 'ㄱ' chill!
-          jollaFaceMode = 'dizzy';
-          jollaX = ACTION_SPOT_X - 18 + Math.sin(t * 50) * 1.8;
-          jollaRot = -14;
+          // Looks up at the giant Black & White Chef flyer on the truck with determination!
+          jollaX = 474;
+          jollaFaceMode = 'determined';
         }
         break;
       }
       case 'ㅅ': {
-        if (t < 0.34) {
+        if (t < 0.36) {
           jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X;
-        } else if (t < 0.64) {
-          // Stiff boxy 'ㄷ' shirt locks arms & torso -> waddles stiffly!
-          jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + Math.sin(t * 28) * 4;
-          jollaRot = Math.sin(t * 16) * 5;
-        } else if (t < 0.78) {
-          const fallT = (t - 0.64) / 0.14;
-          jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X;
-          jollaY = GROUND_Y - 52 + fallT * 34;
-          jollaRot = fallT * 88;
+          jollaX = ACTION_SPOT_X - 18;
         } else {
-          jollaFaceMode = 'dizzy';
-          showHeadBump = true;
+          // Puts on crisp white chef coat & ties apron waist belt tightly with determined gaze!
+          jollaFaceMode = 'determined';
           jollaX = ACTION_SPOT_X;
-          jollaY = GROUND_Y - 18;
-          jollaRot = 88;
+          jollaY = GROUND_Y - 52;
         }
         break;
       }
       case 'ㅈ': {
-        if (t < 0.34) {
-          jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X;
-        } else if (t < 0.68) {
-          // Intense noon heat melts 'ㅈ' roof downward; Jollaman sweats & chars slightly!
-          jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + Math.sin(t * 48) * 3;
-          jollaY = GROUND_Y - 52 + ((t - 0.34) / 0.34) * 12;
-        } else {
-          // Flopped exhausted underneath the new flat [ㄷ] shade shelter!
-          jollaFaceMode = 'burnt';
-          jollaX = ACTION_SPOT_X - 4;
-          jollaY = GROUND_Y - 18;
-          jollaRot = -86;
-        }
+        // Kneading white dough into round dumpling on contest prep counter with sweat drop!
+        jollaFaceMode = 'determined';
+        jollaX = ACTION_SPOT_X - 24;
+        jollaY = GROUND_Y - 52;
         break;
       }
       case 'ㅊ': {
         if (t < 0.24) {
-          // Leans in happily to sniff the flower
+          // Searches through dense flower meadow looking for the "ㅊ" flower!
+          const sT = t / 0.24;
           jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X + 20;
-          jollaRot = 12;
-        } else if (t < 0.42) {
-          jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + 10;
-          jollaRot = -6;
+          jollaX = 260 + sT * 138;
+          jollaRot = Math.sin(sT * Math.PI * 3) * 8;
+        } else if (t < 0.40) {
+          // Spots the ㅊ flower and reaches forward to snap it!
+          jollaFaceMode = 'determined';
+          jollaX = 398;
+          jollaRot = 6;
         } else if (t < 0.68) {
-          // Booped by bee -> vaults backward and lands in pot!
-          const flyT = (t - 0.42) / 0.26;
+          // Snaps flower! Watches ㅊ top dot & ㅡ vanish -> ㅅ!
           jollaFaceMode = 'panic';
-          showHeadBump = true;
-          jollaX = ACTION_SPOT_X + 10 - flyT * 44;
-          jollaY = GROUND_Y - 52 - Math.sin(flyT * Math.PI) * 76 + flyT * 34;
-          jollaRot = -260 * flyT;
+          jollaX = 396;
+          jollaRot = -4;
         } else {
+          // Holds drooping wilted flower as ㅅ wilts into [ㄷ]!
           jollaFaceMode = 'dizzy';
-          showHeadBump = true;
-          jollaX = ACTION_SPOT_X - 34;
-          jollaY = GROUND_Y - 18;
-          jollaRot = -86;
+          jollaX = 396;
+          jollaRot = 0;
         }
         break;
       }
       case 'ㅋ': {
-        if (t < 0.30) {
+        jollaX = 280;
+        if (t < 0.34) {
           jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X;
-        } else if (t < 0.46) {
+        } else if (t < 0.52) {
           jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + Math.sin(t * 45) * 3;
+          jollaX = 280 + Math.sin(t * 48) * 3;
         } else {
-          // Squashed pancake-flat with steaming butter pancake hat!
-          const sq = Math.min((t - 0.46) / 0.14, 1);
+          // Splat! Giant Larva dough lands right on head, squashing ㅋ's 2 bars into ㄱ!
+          const impactBounce = Math.sin(Math.min(1, (t - 0.52) / 0.18) * Math.PI);
           jollaFaceMode = 'squashed';
-          jollaY = GROUND_Y - 52 + sq * 37;
-          jollaScaleX = 1 + sq * 0.68;
-          jollaScaleY = 1 - sq * 0.72;
+          jollaY = GROUND_Y - 52 + 8 + impactBounce * 6;
+          jollaScaleX = 1.18 + impactBounce * 0.1;
+          jollaScaleY = 0.84 - impactBounce * 0.08;
         }
         break;
       }
       case 'ㅌ': {
-        if (t < 0.40) {
-          jollaFaceMode = 'headClutch';
-          jollaX = ACTION_SPOT_X + Math.sin(t * 50) * 5;
-          jollaRot = -22;
-        } else if (t < 0.72) {
-          const ft = (t - 0.40) / 0.32;
+        if (t < 0.08) {
+          // Reaches forward with both hands to grip the giant radish stem collar
+          const reachT = t / 0.08;
+          jollaFaceMode = 'determined';
+          jollaX = 324 + reachT * 4;
+          jollaRot = reachT * 6;
+        } else if (t < 0.46) {
+          // Grips radish with BOTH hands & strains backward pulling hard!
+          const pullP = (t - 0.08) / 0.38;
+          const tugShake = Math.sin(pullP * Math.PI * 5) * 4;
+          jollaFaceMode = 'straining';
+          jollaX = 328 - pullP * 14 + tugShake * 0.4;
+          jollaY = GROUND_Y - 52 + pullP * 4;
+          jollaRot = -10 - pullP * 18 + tugShake;
+        } else if (t < 0.66) {
+          // POP! Radish shoots out -> Jollaman tumbles backward onto the dirt!
+          const recT = (t - 0.46) / 0.20;
           jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X - ft * 110;
-          jollaY = GROUND_Y - 52 - Math.sin(ft * Math.PI) * 145 + ft * 30;
-          jollaRot = -540 * ft;
+          showHeadBump = true;
+          jollaX = 314 - recT * 62;
+          jollaY = GROUND_Y - 52 - Math.sin(recT * Math.PI) * 32 + recT * 32;
+          jollaRot = -28 - recT * 58;
         } else {
+          // Watches amazed/dizzy as colossal radish crushes ㅌ ridge flat into [ㄷ]!
           jollaFaceMode = 'dizzy';
-          jollaX = ACTION_SPOT_X - 110;
-          jollaY = GROUND_Y - 22;
-          jollaRot = 180;
+          showHeadBump = true;
+          jollaX = 252;
+          jollaY = GROUND_Y - 20;
+          jollaRot = -86;
         }
         break;
       }
@@ -573,43 +583,27 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         break;
       }
       case 'ㅆ': {
-        if (t < 0.28) {
-          jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X + 12;
-        } else if (t < 0.44) {
-          jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + 4;
-          jollaRot = -10;
-        } else if (t < 0.78) {
-          const flyT = (t - 0.44) / 0.34;
-          jollaFaceMode = 'dizzy';
-          showHeadBump = true;
-          jollaX = ACTION_SPOT_X + 4 - flyT * 165;
-          jollaY = GROUND_Y - 52 - Math.sin(flyT * Math.PI) * 116 + flyT * 36;
-          jollaRot = -760 * flyT;
+        if (t < 0.32) {
+          // Tense rival pressure before revealing secret broth!
+          jollaFaceMode = 'determined';
+          jollaX = ACTION_SPOT_X - 38;
         } else {
-          jollaFaceMode = 'dizzy';
-          showHeadBump = true;
-          jollaX = ACTION_SPOT_X - 161;
-          jollaY = GROUND_Y - 16;
-          jollaRot = -42;
+          // "비장의 육수가 있다!" — Celebrates as golden [ㄷ] broth splashes into hotpot!
+          jollaFaceMode = 'determined';
+          jollaX = ACTION_SPOT_X - 38;
+          jollaY = GROUND_Y - 52 - (t < 0.56 ? Math.abs(Math.sin((t - 0.32) * 14)) * 16 : 0);
         }
         break;
       }
       case 'ㅎ': {
-        if (t < 0.30) {
-          jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X - 14;
-        } else if (t < 0.44) {
-          // Cheers on the shy ㅎ ghost before mirror flash!
-          jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X - 8;
-          jollaY = GROUND_Y - 52 - Math.abs(Math.sin(t * 24)) * 14;
+        if (t < 0.38) {
+          jollaFaceMode = 'determined';
+          jollaX = ACTION_SPOT_X - 44;
         } else {
-          // [ㄷ] Knight Helmet drops *CLANG* onto Jollaman too!
-          jollaFaceMode = 'dizzy';
-          jollaX = ACTION_SPOT_X - 8;
-          jollaY = GROUND_Y - 52;
+          // Giant golden king dumpling revealed -> celebrates championship trophy!
+          jollaFaceMode = 'determined';
+          jollaX = ACTION_SPOT_X - 44;
+          jollaY = GROUND_Y - 52 - (t < 0.72 ? Math.abs(Math.sin((t - 0.38) * 14)) * 18 : 0);
         }
         break;
       }
@@ -617,42 +611,38 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
   } else if (phase === 'aftermath' || phase === 'reveal') {
     switch (activeChar) {
       case 'ㄲ':
-        jollaFaceMode = 'dizzy';
-        jollaX = ACTION_SPOT_X - 18;
+        jollaFaceMode = 'determined';
+        jollaX = 474;
         jollaY = GROUND_Y - 52;
-        jollaRot = -14;
         break;
       case 'ㅅ':
-        jollaFaceMode = 'dizzy';
-        showHeadBump = true;
+        jollaFaceMode = 'determined';
         jollaX = ACTION_SPOT_X;
-        jollaY = GROUND_Y - 18;
-        jollaRot = 88;
+        jollaY = GROUND_Y - 52;
         break;
       case 'ㅈ':
-        jollaFaceMode = 'burnt';
-        jollaX = ACTION_SPOT_X - 4;
-        jollaY = GROUND_Y - 18;
-        jollaRot = -86;
+        jollaFaceMode = 'determined';
+        jollaX = ACTION_SPOT_X - 24;
+        jollaY = GROUND_Y - 52;
         break;
       case 'ㅊ':
         jollaFaceMode = 'dizzy';
-        showHeadBump = true;
-        jollaX = ACTION_SPOT_X - 34;
-        jollaY = GROUND_Y - 18;
-        jollaRot = -86;
+        jollaX = 396;
+        jollaY = GROUND_Y - 52;
         break;
       case 'ㅋ':
         jollaFaceMode = 'squashed';
-        jollaY = GROUND_Y - 15;
-        jollaScaleX = 1.68;
-        jollaScaleY = 0.28;
+        jollaX = 280;
+        jollaY = GROUND_Y - 44;
+        jollaScaleX = 1.18;
+        jollaScaleY = 0.84;
         break;
       case 'ㅌ':
         jollaFaceMode = 'dizzy';
-        jollaX = ACTION_SPOT_X - 110;
-        jollaY = GROUND_Y - 22;
-        jollaRot = 180;
+        showHeadBump = true;
+        jollaX = 252;
+        jollaY = GROUND_Y - 20;
+        jollaRot = -86;
         break;
       case 'ㅍ':
         jollaFaceMode = 'dizzy';
@@ -661,22 +651,68 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         jollaY = GROUND_Y - 30;
         break;
       case 'ㅆ':
-        jollaFaceMode = 'dizzy';
-        showHeadBump = true;
-        jollaX = ACTION_SPOT_X - 161;
-        jollaY = GROUND_Y - 16;
-        jollaRot = -42;
+        jollaFaceMode = 'determined';
+        jollaX = ACTION_SPOT_X - 38;
+        jollaY = GROUND_Y - 52;
         break;
       case 'ㅎ':
-        jollaFaceMode = 'dizzy';
-        jollaX = ACTION_SPOT_X - 8;
+        jollaFaceMode = 'determined';
+        jollaX = ACTION_SPOT_X - 44;
         jollaY = GROUND_Y - 52;
         break;
     }
   }
 
   const revealSubtitle = tRevealSubtitle(6, selectedItem.char, selectedItem.gagSummary);
-  const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
+  const isKieukCloseup =
+    activeChar === 'ㅋ' && ((phase === 'action' && anim.actionT >= 0.48) || phase === 'aftermath');
+  const isKkCrushCloseup =
+    activeChar === 'ㄲ' && phase === 'action' && anim.actionT >= 0.46 && anim.actionT < 0.76;
+  const isKkFlyerCloseup =
+    activeChar === 'ㄲ' && ((phase === 'action' && anim.actionT >= 0.76) || phase === 'aftermath');
+  const isTieutPullCloseup =
+    activeChar === 'ㅌ' && phase === 'action' && anim.actionT >= 0.08 && anim.actionT < 0.46;
+  const isTieutCrushCloseup =
+    activeChar === 'ㅌ' && ((phase === 'action' && anim.actionT >= 0.60) || phase === 'aftermath');
+  const isChieutMorphCloseup =
+    activeChar === 'ㅊ' && ((phase === 'action' && anim.actionT >= 0.34) || phase === 'aftermath');
+  const cameraViewBox = isKieukCloseup
+    ? shorts.computeViewBox(jollaX + 10, GROUND_Y - 96, {
+        exactAnchor: true,
+        sceneZoom: 1.72,
+        anchorYOverride: GROUND_Y - 96,
+      })
+    : isKkCrushCloseup
+    ? shorts.computeViewBox(426, 276, {
+        exactAnchor: true,
+        sceneZoom: 1.38,
+        anchorYOverride: 276,
+      })
+    : isKkFlyerCloseup
+    ? shorts.computeViewBox(635, 266, {
+        exactAnchor: true,
+        sceneZoom: 1.56,
+        anchorYOverride: 266,
+      })
+    : isTieutPullCloseup
+    ? shorts.computeViewBox(358, 294, {
+        exactAnchor: true,
+        sceneZoom: 1.32,
+        anchorYOverride: 294,
+      })
+    : isTieutCrushCloseup
+    ? shorts.computeViewBox(512, 286, {
+        exactAnchor: true,
+        sceneZoom: 1.40,
+        anchorYOverride: 286,
+      })
+    : isChieutMorphCloseup
+    ? shorts.computeViewBox(436, 266, {
+        exactAnchor: true,
+        sceneZoom: 1.46,
+        anchorYOverride: 266,
+      })
+    : shorts.computeViewBox(jollaX, jollaY);
 
   return (
     <JollamanStageShell
@@ -710,9 +746,9 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       orbFontSize={32}
       getTokenText={(item) => item.char}
       balloonFamilyKnots={[
-        { keys: ['ㅋ', 'ㄲ'], knotX: 141, knotY: 152, label: '[ㄱ]', color: '#0284C7' },
-        { keys: ['ㅌ', 'ㅅ', 'ㅆ', 'ㅈ', 'ㅊ', 'ㅎ'], knotX: 551, knotY: 162, label: '[ㄷ]', color: '#E11D48' },
-        { keys: ['ㅍ'], knotX: 910, knotY: 150, label: '[ㅂ]', color: '#059669' },
+        { keys: ['ㅋ', 'ㄲ'], knotX: 128, knotY: 128, label: '[ㄱ]', color: '#0284C7' },
+        { keys: ['ㅍ'], knotX: 274, knotY: 126, label: '[ㅂ]', color: '#059669' },
+        { keys: ['ㅌ', 'ㅊ', 'ㅅ', 'ㅈ', 'ㅆ', 'ㅎ'], knotX: 590, knotY: 132, label: '[ㄷ]', color: '#E11D48' },
       ]}
       hideComicBubble={true}
       tabGroups={[
@@ -722,14 +758,14 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
           keys: ['ㅋ', 'ㄲ'],
         },
         {
-          anchorChar: 'ㄷ',
-          anchorTitle: '대표음 [ㄷ] (클릭 불가 · 받침1에서 학습)',
-          keys: ['ㅌ', 'ㅅ', 'ㅆ', 'ㅈ', 'ㅊ', 'ㅎ'],
-        },
-        {
           anchorChar: 'ㅂ',
           anchorTitle: '대표음 [ㅂ] (클릭 불가 · 받침1에서 학습)',
           keys: ['ㅍ'],
+        },
+        {
+          anchorChar: 'ㄷ',
+          anchorTitle: '대표음 [ㄷ] (클릭 불가 · 받침1에서 학습)',
+          keys: ['ㅌ', 'ㅊ', 'ㅅ', 'ㅈ', 'ㅆ', 'ㅎ'],
         },
       ]}
       onSelectItem={handleItemClick}
@@ -801,7 +837,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       backdropSlot={
         <Batchim2Backdrop
           activeChar={phase === 'walking' ? BATCHIM2_ITEMS[0].char : activeChar}
-          isWalkingMode={phase === 'walking'}
+          isWalkingMode={false}
           walkTime={anim.walkTime}
           scrollOffset={anim.worldScrollX}
         />
@@ -810,202 +846,313 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       {/* 3. SCENARIO PROPS & TRANSFORM GAGS */}
       {phase !== 'walking' && (
         <g opacity={phase === 'approaching' ? Math.min(1, anim.objectAppear * 1.2) : 1}>
-          {/* ㄲ (밖): Slammed house door + freezing snowstorm fuses ㄲ -> ㄱ! */}
+          {/* ㄲ (밖): Peels dough crying -> opens door outside -> hits giant truck -> slow ㄲ crush into ㄱ -> discovers flyer on truck! */}
           {activeChar === 'ㄲ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const slammed = phase === 'aftermath' || phase === 'reveal' || t >= 0.18;
-            const freezing = phase === 'action' && t >= 0.18 && t < 0.36;
-            const frozen = phase === 'aftermath' || phase === 'reveal' || t >= 0.36;
-            return (
-              <g>
-                <g transform={`translate(105, ${GROUND_Y - 65})`}>
-                  <SlammedPorchDoorSvg slammed={slammed} />
-                </g>
-                <g transform={`translate(${ACTION_SPOT_X + 95}, ${GROUND_Y - 46})`}>
-                  <FreezingWindAndMorphSvg freezing={freezing} frozen={frozen} walkTime={anim.walkTime} />
-                </g>
-              </g>
-            );
-          })()}
+            const doorOpenRatio =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.22
+                ? Math.min(1, (t - 0.22) / 0.12)
+                : 0;
+            const bumpShake =
+              phase === 'action' && t >= 0.46 && t < 0.64
+                ? Math.sin((t - 0.46) * 85) * 6 * (1 - (t - 0.46) / 0.18)
+                : 0;
+            const showPinchBlock = phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && t >= 0.34);
+            const pinchT =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.46
+                ? Math.min(1, (t - 0.46) / 0.26)
+                : 0;
+            const showPeelDough = phase === 'approaching' || (phase === 'action' && t < 0.19);
+            const peelOffset = phase === 'action' && t >= 0.10 ? (t - 0.10) / 0.09 : 0;
 
-          {/* ㅅ (옷): Super-stiff starched 'ㅅ' shirt locks into rigid 'ㄷ' frame! */}
-          {activeChar === 'ㅅ' && (() => {
-            const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
             return (
               <g>
-                {phase === 'action' && t >= 0.34 && t < 0.56 && (
-                  <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 96})`}>
-                    <ComicImpactBurstSvg scale={0.95} fill="#FDE047" stroke="#E11D48" />
+                {/* Peeled-off [ㄱ] dough blob from Ep 1 being tossed aside in kitchen */}
+                {showPeelDough && (
+                  <g
+                    transform={`translate(${185 - peelOffset * 68}, ${GROUND_Y - 122 - Math.sin(peelOffset * Math.PI) * 28 + peelOffset * 55}) rotate(${-peelOffset * 120}) scale(0.76)`}
+                    opacity={1 - peelOffset * 0.85}
+                  >
+                    <LarvaKieukDoughSvg squashT={1} splatted={true} />
+                  </g>
+                )}
+
+                {/* Hinged House Door ("문") at x = 338 */}
+                <g transform={`translate(338, ${GROUND_Y})`}>
+                  <HouseFrontDoorSvg openRatio={doorOpenRatio} />
+                </g>
+
+                {/* Giant Parked Truck ("트럭" with Black & White Chef Flyer) right outside at x = 468 */}
+                <g transform={`translate(468, ${GROUND_Y})`}>
+                  <WinterParkedTruckSvg bumpShake={bumpShake} walkTime={anim.walkTime} />
+                </g>
+
+                {/* Giant ㄲ Block Slowly Pinched Between Door (x=392) & Truck (x=468) -> [ㄱ]! */}
+                {showPinchBlock && (
+                  <g transform={`translate(426, ${GROUND_Y - 88})`}>
+                    <PinchedSsangGiyeokSvg pinchT={pinchT} walkTime={anim.walkTime} />
+                  </g>
+                )}
+
+                {/* Truck Collision Comic Impact Burst */}
+                {phase === 'action' && t >= 0.46 && t < 0.62 && (
+                  <g transform={`translate(458, ${GROUND_Y - 66})`}>
+                    <ComicImpactBurstSvg scale={1.2} fill="#FEF08A" stroke="#EF4444" />
                   </g>
                 )}
               </g>
             );
           })()}
 
-          {/* ㅈ (낮): 12:00 Blazing Sun melts sharp 'ㅈ' awning flat into wide 'ㄷ' sun-shade! */}
+          {/* ㅅ (옷): Crisp white chef uniform waiting on rack -> Jollaman puts on coat & ties apron belt! */}
+          {activeChar === 'ㅅ' && (() => {
+            const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+            const dressed = phase === 'aftermath' || phase === 'reveal' || t >= 0.36;
+            return (
+              <g>
+                <g transform={`translate(${ACTION_SPOT_X + 76}, ${GROUND_Y})`}>
+                  <ChefGarmentRackSvg dressed={dressed} />
+                </g>
+                {phase === 'action' && t >= 0.36 && t < 0.68 && (
+                  <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 46})`}>
+                    <SparkleBurstSvg progress={(t - 0.36) / 0.32} color="#E11D48" />
+                  </g>
+                )}
+              </g>
+            );
+          })()}
+
+          {/* ㅈ (빚다): Black & White Chef Arena! Kneading ㅈ dough into round dumplings on [ㄷ] tray! */}
           {activeChar === 'ㅈ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const heating = phase === 'action' && t >= 0.18 && t < 0.72;
-            const meltProgress =
+            const kneadProgress =
               phase === 'aftermath' || phase === 'reveal'
                 ? 1
-                : phase === 'action' && t >= 0.34
-                ? Math.min(1, (t - 0.34) / 0.34)
+                : phase === 'action' && t >= 0.22
+                ? Math.min(1, (t - 0.22) / 0.48)
                 : 0;
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 18}, 115)`}>
-                  <BlazingDaySunSvg heating={heating} walkTime={anim.walkTime} />
+                <g transform={`translate(${ACTION_SPOT_X + 46}, ${GROUND_Y})`}>
+                  <DumplingPrepStationSvg kneadProgress={kneadProgress} walkTime={anim.walkTime} />
                 </g>
-                <g transform={`translate(${ACTION_SPOT_X + 8}, ${GROUND_Y})`}>
-                  <MeltingJieutCanopySvg meltProgress={meltProgress} walkTime={anim.walkTime} />
-                </g>
+                {phase === 'action' && t >= 0.66 && t < 0.88 && (
+                  <g transform={`translate(${ACTION_SPOT_X + 46}, ${GROUND_Y - 96})`}>
+                    <SparkleBurstSvg progress={(t - 0.66) / 0.22} color="#F59E0B" />
+                  </g>
+                )}
               </g>
             );
           })()}
 
-          {/* ㅊ (꽃): Sniffing giant flower -> cheeky bee steals top dot of ㅊ, leaving ㄷ pot! */}
+          {/* ㅊ (꽃): Endless flower meadow -> finds "ㅊ" flower & snaps it -> ㅊ loses top dot & ㅡ (ㅅ) -> wilts into [ㄷ]! */}
           {activeChar === 'ㅊ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const stung = phase === 'aftermath' || phase === 'reveal' || t >= 0.42;
-            let beeX = ACTION_SPOT_X + 92;
-            let beeY = GROUND_Y - 122;
-            if (phase === 'action') {
-              if (t < 0.24) {
-                beeY = GROUND_Y - 122 + Math.sin(t * 25) * 4;
-              } else if (t < 0.42) {
-                const zt = (t - 0.24) / 0.18;
-                beeX = ACTION_SPOT_X + 92 - zt * 58;
-                beeY = GROUND_Y - 122 + zt * 54;
-              } else if (t < 0.7) {
-                const ft = (t - 0.42) / 0.28;
-                beeX = ACTION_SPOT_X + 34 - ft * 90;
-                beeY = GROUND_Y - 68 - ft * 50;
-              } else {
-                beeX = ACTION_SPOT_X + 140;
-                beeY = GROUND_Y - 140 + Math.sin(anim.walkTime * 8) * 8;
-              }
-            } else if (phase === 'aftermath' || phase === 'reveal') {
-              beeX = ACTION_SPOT_X + 138;
-              beeY = GROUND_Y - 135 + Math.sin(anim.walkTime * 6) * 8;
-            }
+            const picked = phase === 'aftermath' || phase === 'reveal' || t >= 0.40;
+            const foundPulse = phase === 'action' && t >= 0.20 && t < 0.40;
+            const snapT =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.40
+                ? Math.min(1, (t - 0.40) / 0.20)
+                : 0;
+            const wiltT =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.68
+                ? Math.min(1, (t - 0.68) / 0.26)
+                : 0;
+            const showMorphCard = phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && t >= 0.24);
+
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 92}, ${GROUND_Y - 42})`}>
-                  <GiantBloomingFlowerPotSvg stung={stung} />
+                {/* Dense Colorful Flower Meadow ("엄청 꽃이 많은 꽃밭") */}
+                <g transform={`translate(0, ${GROUND_Y})`}>
+                  <FlowerMeadowFieldSvg walkTime={anim.walkTime} />
                 </g>
-                <g transform={`translate(${beeX}, ${beeY})`}>
-                  <CheekyFlowerBeeSvg walkTime={anim.walkTime} />
+
+                {/* Hero "ㅊ"-marked Flower (turns into snapped stem stump once picked!) */}
+                <g transform={`translate(435, ${GROUND_Y})`}>
+                  <ChieutHeroFlowerSvg picked={picked} foundPulse={foundPulse} walkTime={anim.walkTime} />
                 </g>
-                {phase === 'action' && t >= 0.42 && t < 0.65 && (
-                  <g transform={`translate(${ACTION_SPOT_X + 10}, ${GROUND_Y - 76})`}>
-                    <ComicImpactBurstSvg scale={1} fill="#FDE047" stroke="#DB2777" />
+
+                {/* Snap Impact Burst ("뚝!") right on Stem Cut */}
+                {phase === 'action' && t >= 0.39 && t < 0.56 && (
+                  <g transform={`translate(433, ${GROUND_Y - 30})`}>
+                    <ComicImpactBurstSvg scale={0.95} fill="#FEF08A" stroke="#E11D48" />
+                  </g>
+                )}
+
+                {/* Crystal-Clear 3-Stage Morph Card: ㅊ -> ㅅ -> [ㄷ] */}
+                {showMorphCard && (
+                  <g transform={`translate(495, ${GROUND_Y - 134})`}>
+                    <ChieutToSiotToDigeutSvg snapT={snapT} wiltT={wiltT} />
                   </g>
                 )}
               </g>
             );
           })()}
 
-          {/* ㅋ (부엌): Pan flip snaps middle stroke off ㅋ -> ㄱ + skillet pancake splat! */}
+          {/* ㅋ (부엌): ONE oversized Larva skillet held by left handle -> high toss -> splat on head -> ㅋ horizontal bars flatten into ㄱ! */}
           {activeChar === 'ㅋ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const snapped = phase === 'aftermath' || phase === 'reveal' || t >= 0.46;
-            let doughX = ACTION_SPOT_X + 54;
-            let doughY = GROUND_Y - 58;
-            let strokeFlyX = ACTION_SPOT_X + 54;
-            let strokeFlyY = GROUND_Y - 165;
-            let panX = ACTION_SPOT_X + 74;
-            let panY = GROUND_Y - 155;
-            let panRot = -18;
+            const splatted = phase === 'aftermath' || phase === 'reveal' || t >= 0.52;
+            const panDir = jollaFacing;
+            const handX = jollaX + panDir * 24 * jollaScaleX;
+            const handY = jollaY - 5 * jollaScaleY;
 
+            let panTiltDeg = 0;
             if (phase === 'action') {
-              if (t < 0.30) {
-                doughY = GROUND_Y - 58 - (t / 0.30) * 125;
-                panRot = -18 - (t / 0.30) * 24;
-              } else if (t < 0.46) {
-                const st = (t - 0.30) / 0.16;
-                doughX = ACTION_SPOT_X + 54 - st * 54;
-                doughY = GROUND_Y - 183 + st * 125;
-                panX = ACTION_SPOT_X + 74 - st * 74;
-                panY = GROUND_Y - 155 + st * 124;
-                panRot = -42 + st * 42;
+              if (t < 0.16) {
+                panTiltDeg = 12 * Math.sin((t / 0.16) * Math.PI);
+              } else if (t < 0.25) {
+                panTiltDeg = -38 * ((t - 0.16) / 0.09);
+              } else if (t < 0.44) {
+                panTiltDeg = -38 * (1 - (t - 0.25) / 0.19);
               } else {
-                doughX = ACTION_SPOT_X;
-                doughY = GROUND_Y - 56;
-                panX = ACTION_SPOT_X;
-                panY = GROUND_Y - 31;
-                panRot = 0;
-                const ft = Math.min(1, (t - 0.46) / 0.4);
-                strokeFlyX = ACTION_SPOT_X + 20 + ft * 160;
-                strokeFlyY = GROUND_Y - 110 - Math.sin(ft * Math.PI) * 75 + ft * 45;
+                panTiltDeg = 22;
               }
             } else if (phase === 'aftermath' || phase === 'reveal') {
-              panX = ACTION_SPOT_X;
-              panY = GROUND_Y - 31;
-              panRot = 0;
-              strokeFlyX = ACTION_SPOT_X + 180;
-              strokeFlyY = GROUND_Y - 10;
+              panTiltDeg = 22;
+            }
+
+            const panRad = (panTiltDeg * Math.PI) / 180;
+            let doughX = handX + panDir * 132 * Math.cos(panRad);
+            let doughY = handY - 12 + 132 * Math.sin(panRad);
+            let doughRot = panTiltDeg;
+            let doughScaleX = 1;
+            let doughScaleY = 1;
+
+            if (phase === 'action') {
+              if (t >= 0.20 && t < 0.52) {
+                const arcT = (t - 0.20) / 0.32;
+                const startX = 280 + 24 + 132;
+                const startY = GROUND_Y - 68;
+                const endX = 280;
+                const endY = GROUND_Y - 120;
+                doughX = startX + (endX - startX) * arcT;
+                doughY = startY + (endY - startY) * arcT - Math.sin(arcT * Math.PI) * 215;
+                doughRot = arcT * 360;
+                doughScaleX = 0.88 + Math.sin(arcT * Math.PI) * 0.16;
+                doughScaleY = 1.18 - Math.sin(arcT * Math.PI) * 0.14;
+              } else if (t >= 0.52) {
+                doughX = jollaX;
+                doughY = jollaY - 68 * jollaScaleY;
+                doughRot = 0;
+              }
+            } else if (phase === 'aftermath' || phase === 'reveal') {
+              doughX = jollaX;
+              doughY = jollaY - 68 * jollaScaleY;
+              doughRot = 0;
             }
 
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 54}, ${GROUND_Y - 46})`}>
-                  <KitchenFlipPanSvg />
+                {/* Single Exaggerated Frying Pan held directly by its left handle */}
+                <g transform={`translate(${handX}, ${handY}) scale(${panDir}, 1) rotate(${panTiltDeg})`}>
+                  <LarvaChefPanSvg />
                 </g>
-                {!snapped && (
-                  <g transform={`translate(${doughX}, ${doughY})`}>
-                    <KieukDoughAndSnapSvg snapped={false} />
+
+                {/* Exaggerated Giant Larva-style ㅋ Dough (in flight) — when splatted, drawn above Jollaman's hat! */}
+                {!splatted && (
+                  <g transform={`translate(${doughX}, ${doughY}) rotate(${doughRot}) scale(${doughScaleX}, ${doughScaleY})`}>
+                    <LarvaKieukDoughSvg squashT={0} splatted={false} />
                   </g>
                 )}
-                {/* Snapped off middle bar flying out! */}
-                {snapped && (
-                  <g transform={`translate(${strokeFlyX}, ${strokeFlyY}) rotate(${phase === 'action' ? anim.actionT * 720 : 28})`}>
-                    <rect x="-14" y="-4" width="28" height="8" rx="3" fill="#0284C7" stroke="#0F172A" strokeWidth="2" />
-                  </g>
-                )}
-                <g transform={`translate(${panX}, ${panY}) rotate(${panRot})`}>
-                  <GiantCastIronSkilletSvg />
-                </g>
-                {phase === 'action' && t >= 0.46 && t < 0.70 && (
-                  <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 68})`}>
-                    <ComicImpactBurstSvg scale={1.1} />
+
+                {phase === 'action' && t >= 0.52 && t < 0.72 && (
+                  <g transform={`translate(${jollaX}, ${jollaY - 68 * jollaScaleY})`}>
+                    <ComicImpactBurstSvg scale={1.2} fill="#FEF08A" stroke="#D97706" />
                   </g>
                 )}
               </g>
             );
           })()}
 
-          {/* ㅌ (밭): Yanks Giant Radish -> snaps ㅌ middle bar off -> ㄷ + upside-down pit! */}
+          {/* ㅌ (밭): Giant ㅌ-shaped farm furrow + Jollaman grabs radish with BOTH hands, yanks it out -> colossal radish slams onto ㅌ furrow flattening it into [ㄷ]! */}
           {activeChar === 'ㅌ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const straining = phase === 'action' && t < 0.40;
-            const pulledOut = t >= 0.40 || phase === 'aftermath' || phase === 'reveal';
-            let rx = ACTION_SPOT_X + 76;
-            let ry = GROUND_Y - 22;
+            const straining = phase === 'action' && t >= 0.08 && t < 0.46;
+            const pulledOut = phase === 'aftermath' || phase === 'reveal' || t >= 0.46;
+            const flattenT =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.66
+                ? Math.min(1, (t - 0.66) / 0.26)
+                : 0;
+
+            // Exact world position of Jollaman's gripped hands (local (31.5, -7.5))
+            const rotRad = (jollaRot * Math.PI) / 180;
+            const gripWorldX = jollaX + 31.5 * Math.cos(rotRad) - (-7.5) * Math.sin(rotRad);
+            const gripWorldY = jollaY + 31.5 * Math.sin(rotRad) + (-7.5) * Math.cos(rotRad);
+
+            let rx = 366;
+            let ry = GROUND_Y - 56;
             let rrot = 0;
 
-            if (phase === 'action' && t >= 0.40) {
-              const pt = (t - 0.40) / 0.60;
-              rx = ACTION_SPOT_X + 76 + pt * 52;
-              ry = GROUND_Y - 22 - Math.sin(pt * Math.PI) * 145 - (1 - Math.cos(pt * Math.PI * 0.5)) * 18;
-              rrot = pt * 360;
+            if (phase === 'action') {
+              if (t < 0.08) {
+                const blend = t / 0.08;
+                rx = 366 + (gripWorldX - 366) * blend;
+                ry = (GROUND_Y - 56) + (gripWorldY - (GROUND_Y - 56)) * blend;
+                rrot = -6 * blend;
+              } else if (t < 0.46) {
+                // Locked mathematically to Jollaman's two hands while yanking out!
+                const pullP = (t - 0.08) / 0.38;
+                rx = gripWorldX;
+                ry = gripWorldY;
+                rrot = -6 - pullP * 14;
+              } else if (t < 0.66) {
+                // Pops free & shoots high in arc directly onto the giant ㅌ farm furrow!
+                const arcT = (t - 0.46) / 0.20;
+                const startX = 338;
+                const startY = GROUND_Y - 69;
+                const endX = 532;
+                const endY = GROUND_Y - 38;
+                rx = startX + (endX - startX) * arcT;
+                ry = startY + (endY - startY) * arcT - Math.sin(arcT * Math.PI) * 165;
+                rrot = -20 - arcT * 68;
+              } else {
+                // Resting heavy on flattened bottom edge so [ㄷ] furrow reads clearly!
+                const settleT = Math.min(1, (t - 0.66) / 0.16);
+                rx = 532 + settleT * 26;
+                ry = (GROUND_Y - 38) + settleT * 22;
+                rrot = -86;
+              }
             } else if (phase === 'aftermath' || phase === 'reveal') {
-              rx = ACTION_SPOT_X + 128;
-              ry = GROUND_Y - 44;
-              rrot = 20;
+              rx = 558;
+              ry = GROUND_Y - 16;
+              rrot = -86;
             }
 
             return (
               <g>
-                {straining && (
-                  <line x1={jollaX + 12} y1={jollaY + 6} x2={rx} y2={ry - 14} stroke="#D97706" strokeWidth="4.5" strokeLinecap="round" />
-                )}
-                <g transform={`translate(${rx}, ${ry}) rotate(${rrot})`}>
-                  <GiantFarmRadishSvg pulledOut={pulledOut} straining={straining} walkTime={anim.walkTime} />
+                {/* Soil Planting Pocket where Giant Radish Emerges */}
+                <ellipse cx="368" cy={GROUND_Y - 2} rx="44" ry="11" fill="#451A03" />
+
+                {/* Giant ㅌ-Shaped Farm Soil Furrow ("밭 이랑") -> Flattens into [ㄷ]! */}
+                <g transform={`translate(525, ${GROUND_Y})`}>
+                  <TieutFarmRidgeSvg flattenT={flattenT} walkTime={anim.walkTime} />
                 </g>
-                {phase === 'action' && t >= 0.40 && t < 0.64 && (
-                  <g transform={`translate(${ACTION_SPOT_X + 55}, ${GROUND_Y - 76})`}>
-                    <ComicImpactBurstSvg scale={1.1} />
+
+                {/* Colossal Radish (Hand-locked during pull, arcing & slamming onto ㅌ ridge!) */}
+                <g transform={`translate(${rx}, ${ry}) rotate(${rrot})`}>
+                  <ColossalFarmRadishSvg pulledOut={pulledOut} straining={straining} walkTime={anim.walkTime} />
+                </g>
+
+                {/* Pop Burst & Ridge Smash Impact Burst */}
+                {phase === 'action' && t >= 0.46 && t < 0.60 && (
+                  <g transform={`translate(356, ${GROUND_Y - 64})`}>
+                    <ComicImpactBurstSvg scale={1.05} fill="#FEF08A" stroke="#16A34A" />
+                  </g>
+                )}
+                {phase === 'action' && t >= 0.66 && t < 0.86 && (
+                  <g transform={`translate(525, ${GROUND_Y - 46})`}>
+                    <ComicImpactBurstSvg scale={1.25} fill="#FDE047" stroke="#DC2626" />
                   </g>
                 )}
               </g>
@@ -1047,53 +1194,82 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
             );
           })()}
 
-          {/* ㅆ (있다): Treasure Chest pops giant [ㄷ] mascot stamp */}
+          {/* ㅆ (있다): Secret chest pops Golden [ㄷ] Broth Pack cleanly into Jeon-gol Hotpot! */}
           {activeChar === 'ㅆ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const teasing = phase === 'action' && t >= 0.18 && t < 0.44;
-            const popped = t >= 0.44 || phase === 'aftermath' || phase === 'reveal';
-            const popScale =
-              phase === 'action' && t >= 0.44 ? Math.min((t - 0.44) / 0.14, 1) : 1;
+            const teasing = phase === 'action' && t >= 0.12 && t < 0.36;
+            const opened = t >= 0.36 || phase === 'aftermath' || phase === 'reveal';
+            const splashProgress =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.36
+                ? Math.min((t - 0.36) / 0.34, 1)
+                : 0;
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 125}, ${GROUND_Y - 32})`}>
-                  <TreasureChestGiantDigutSvg
-                    popped={popped}
+                <g transform={`translate(${ACTION_SPOT_X + 115}, ${GROUND_Y})`}>
+                  <SecretBrothHotpotSvg
+                    opened={opened}
                     teasing={teasing}
-                    popScale={popScale}
+                    splashProgress={splashProgress}
                     walkTime={anim.walkTime}
                   />
                 </g>
-                {phase === 'action' && t >= 0.44 && t < 0.70 && (
-                  <g transform={`translate(${ACTION_SPOT_X + 18}, ${GROUND_Y - 82})`}>
-                    <ComicImpactBurstSvg scale={1.15} fill="#FACC15" stroke="#DC2626" />
+                {phase === 'action' && t >= 0.65 && t < 0.90 && (
+                  <g transform={`translate(${ACTION_SPOT_X + 157}, ${GROUND_Y - 92})`}>
+                    <SparkleBurstSvg progress={(t - 0.65) / 0.25} color="#FACC15" />
                   </g>
                 )}
               </g>
             );
           })()}
 
-          {/* ㅎ (히읗): Magic Mirror beams golden [ㄷ] knight helmet onto shy ㅎ ghost -> [히읃]! */}
+          {/* ㅎ (히읗): Finale! Giant ㅎ Steamer opens -> Radiant Golden King Dumpling + Flower Garnish + Victory! */}
           {activeChar === 'ㅎ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const armored = phase === 'aftermath' || phase === 'reveal' || t >= 0.44;
+            const opened = phase === 'aftermath' || phase === 'reveal' || t >= 0.38;
+            const lidLift =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.38
+                ? Math.min(1, (t - 0.38) / 0.30)
+                : 0;
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 115}, ${GROUND_Y})`}>
-                  <MagicHangulMirrorSvg glowing={armored} walkTime={anim.walkTime} />
+                <g transform={`translate(${ACTION_SPOT_X + 58}, ${GROUND_Y})`}>
+                  <HieutKingSteamerFinaleSvg opened={opened} lidLift={lidLift} walkTime={anim.walkTime} />
                 </g>
-                <g transform={`translate(${ACTION_SPOT_X + 46}, ${GROUND_Y - 68})`}>
-                  <ShyHieutGhostSvg armored={armored} walkTime={anim.walkTime} />
-                </g>
-                {armored && (
-                  <g transform={`translate(${ACTION_SPOT_X + 46}, ${GROUND_Y - 68})`}>
-                    <SparkleBurstSvg progress={(anim.walkTime * 1.4) % 1} color="#FDE047" />
-                  </g>
-                )}
-                {phase === 'action' && t >= 0.44 && t < 0.68 && (
-                  <g transform={`translate(${ACTION_SPOT_X + 20}, ${GROUND_Y - 82})`}>
-                    <ComicImpactBurstSvg scale={1.1} fill="#FDE047" stroke="#B91C1C" />
-                  </g>
+                {opened && (
+                  <>
+                    <g transform={`translate(${ACTION_SPOT_X + 58}, ${GROUND_Y - 125})`}>
+                      <SparkleBurstSvg progress={(anim.walkTime * 1.3) % 1} color="#FDE047" />
+                    </g>
+                    {/* Judge 100-Point Praise Badge + Confetti */}
+                    <g transform={`translate(${ACTION_SPOT_X + 205}, ${GROUND_Y - 135})`}>
+                      <rect x="-38" y="-18" width="76" height="34" rx="10" fill="#FFFFFF" stroke="#FACC15" strokeWidth="3" />
+                      <text x="0" y="5" textAnchor="middle" fontSize="15" fontWeight="900" fill="#B91C1C">
+                        ★ 100점!
+                      </text>
+                    </g>
+                    {[
+                      { x: -110, c: '#FACC15', sp: 28 },
+                      { x: -55, c: '#F472B6', sp: 34 },
+                      { x: 18, c: '#38BDF8', sp: 24 },
+                      { x: 96, c: '#4ADE80', sp: 32 },
+                      { x: 155, c: '#FB7185', sp: 26 },
+                    ].map((cf, idx) => (
+                      <rect
+                        key={idx}
+                        x={ACTION_SPOT_X + cf.x + Math.sin(anim.walkTime * 4 + idx) * 10}
+                        y={205 + ((anim.walkTime * cf.sp + idx * 25) % 140)}
+                        width="8"
+                        height="5"
+                        rx="1"
+                        transform={`rotate(${anim.walkTime * 120 + idx * 45}, ${ACTION_SPOT_X + cf.x}, ${205 + ((anim.walkTime * cf.sp + idx * 25) % 140)})`}
+                        fill={cf.c}
+                      />
+                    ))}
+                  </>
                 )}
               </g>
             );
@@ -1101,32 +1277,89 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         </g>
       )}
 
-      {/* ClipPaths so buried upside-down/coin bodies stay cleanly behind foreground ground/piles */}
-      <defs>
-        <clipPath id="b6FloorBurialClip" clipPathUnits="userSpaceOnUse">
-          <rect x="0" y="-80" width="1000" height={GROUND_Y + 82} />
-        </clipPath>
-      </defs>
-
-      {/* 4. JOLLAMAN STICK FIGURE */}
+      {/* 4. CHEF JOLLAMAN STICK FIGURE */}
       {(() => {
-        const isBuried =
-          (activeChar === 'ㅌ' && isUpsideDownKick) ||
-          (activeChar === 'ㅆ' && (phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && anim.actionT >= 0.78)));
+        const wearingChefUniform =
+          (activeChar === 'ㅅ' &&
+            ((phase === 'action' && anim.actionT >= 0.36) || phase === 'aftermath' || phase === 'reveal')) ||
+          activeChar === 'ㅈ' ||
+          activeChar === 'ㅆ' ||
+          activeChar === 'ㅎ';
 
-        const isFrozenCube =
-          activeChar === 'ㄲ' && (phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && anim.actionT >= 0.36));
+        const apronTied =
+          (activeChar === 'ㅅ' &&
+            ((phase === 'action' && anim.actionT >= 0.56) || phase === 'aftermath' || phase === 'reveal')) ||
+          activeChar === 'ㅈ' ||
+          activeChar === 'ㅆ' ||
+          activeChar === 'ㅎ';
 
-        const wearingStiffShirt =
-          activeChar === 'ㅅ' && phase !== 'walking';
-        const stiffLocked =
-          activeChar === 'ㅅ' && (phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && anim.actionT >= 0.34));
+        const customArmPose =
+          activeChar === 'ㅋ' &&
+          (phase === 'approaching' || phase === 'action' || phase === 'aftermath' || phase === 'reveal')
+            ? 'panHold'
+            : activeChar === 'ㄲ' && phase === 'action' && anim.actionT < 0.16
+            ? 'peelHead'
+            : activeChar === 'ㅌ' && phase === 'action' && anim.actionT < 0.46
+            ? 'pullRadish'
+            : activeChar === 'ㅊ' &&
+              ((phase === 'action' && anim.actionT >= 0.24) || phase === 'aftermath' || phase === 'reveal')
+            ? 'pickFlower'
+            : activeChar === 'ㅅ' && phase === 'action' && anim.actionT >= 0.36 && anim.actionT < 0.78
+            ? 'apronTie'
+            : activeChar === 'ㅈ' && phase === 'action' && anim.actionT >= 0.16 && anim.actionT < 0.78
+            ? 'kneading'
+            : (activeChar === 'ㅆ' &&
+                ((phase === 'action' && anim.actionT >= 0.36) || phase === 'aftermath' || phase === 'reveal')) ||
+              (activeChar === 'ㅎ' &&
+                ((phase === 'action' && anim.actionT >= 0.38) || phase === 'aftermath' || phase === 'reveal'))
+            ? 'victory'
+            : undefined;
 
-        const wearingKnightHelm =
-          activeChar === 'ㅎ' && (phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && anim.actionT >= 0.44));
+        const showChefSweat =
+          (activeChar === 'ㅈ' && phase !== 'walking') ||
+          (activeChar === 'ㅌ' && phase === 'action' && anim.actionT >= 0.08 && anim.actionT < 0.46);
+        const showTrophy =
+          activeChar === 'ㅎ' &&
+          ((phase === 'action' && anim.actionT >= 0.44) || phase === 'aftermath' || phase === 'reveal');
+        const showDizzy =
+          (phase === 'aftermath' || phase === 'reveal') &&
+          activeChar !== 'ㅋ' &&
+          activeChar !== 'ㄲ' &&
+          activeChar !== 'ㅅ' &&
+          activeChar !== 'ㅈ' &&
+          activeChar !== 'ㅆ' &&
+          activeChar !== 'ㅎ';
+
+        const kieukSquashT =
+          activeChar === 'ㅋ'
+            ? phase === 'aftermath' || phase === 'reveal'
+              ? 1
+              : phase === 'action' && anim.actionT >= 0.52
+              ? Math.min(1, (anim.actionT - 0.52) / 0.30)
+              : 0
+            : 0;
+        const kieukSplatted =
+          activeChar === 'ㅋ' &&
+          phase !== 'walking' &&
+          phase !== 'approaching' &&
+          ((phase === 'action' && anim.actionT >= 0.52) || phase === 'aftermath' || phase === 'reveal');
+
+        const holdingPickedFlower =
+          activeChar === 'ㅊ' &&
+          phase !== 'walking' &&
+          phase !== 'approaching' &&
+          ((phase === 'action' && anim.actionT >= 0.40) || phase === 'aftermath' || phase === 'reveal');
+        const pickedFlowerWiltT =
+          activeChar === 'ㅊ'
+            ? phase === 'aftermath' || phase === 'reveal'
+              ? 1
+              : phase === 'action' && anim.actionT >= 0.68
+              ? Math.min(1, (anim.actionT - 0.68) / 0.26)
+              : 0
+            : 0;
 
         return (
-          <g clipPath={isBuried ? 'url(#b6FloorBurialClip)' : undefined}>
+          <g>
             <g
               transform={`translate(${jollaX}, ${jollaY}) rotate(${jollaRot}, 0, 0) scale(${
                 jollaFacing * jollaScaleX
@@ -1134,8 +1367,8 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
               onClick={toggleJollaPause}
               className="cursor-pointer"
             >
-              <rect x="-28" y="-76" width="56" height="132" fill="transparent" />
-              {jollaRot === 0 && jollaScaleY > 0.5 && !isBuried && (
+              <rect x="-28" y="-88" width="56" height="144" fill="transparent" />
+              {jollaRot === 0 && jollaScaleY > 0.5 && (
                 <ellipse cx="0" cy={52 + bounceY} rx="18" ry="5" fill="#1E293B" opacity="0.24" />
               )}
               <JollamanCharacterSvg
@@ -1148,74 +1381,45 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 headOnFire={headOnFire}
                 walkTime={anim.walkTime}
                 activeChar={activeChar}
+                chefHat={true}
+                chefUniform={wearingChefUniform}
+                chefApronTied={apronTied}
+                sweatDrop={showChefSweat}
+                customArmPose={customArmPose}
               />
 
-              {/* ㄲ (밖): Translucent ice block freezing Jollaman stiff! */}
-              {isFrozenCube && <FrozenJollamanIceCubeSvg />}
-
-              {/* ㅅ (옷): Crisp 'ㅅ' shirt -> snaps into rigid boxy 'ㄷ' frame! */}
-              {wearingStiffShirt && (
-                <g transform="translate(0, 6)">
-                  <StiffStarchedShirtSvg stiffLocked={stiffLocked} />
+              {/* ㅋ (부엌): Giant splatted Larva dough atop Chef Hat showing ㅋ horizontal bars flattening into ㄱ! */}
+              {kieukSplatted && (
+                <g transform="translate(0, -68)">
+                  <LarvaKieukDoughSvg squashT={kieukSquashT} splatted={true} />
                 </g>
               )}
 
-              {/* ㅋ (부엌): Chef Hat before flip -> Steaming Butter Pancake Hat after snap! */}
-              {activeChar === 'ㅋ' && phase !== 'walking' && (() => {
-                const snapped =
-                  (phase === 'action' && anim.actionT >= 0.46) ||
-                  phase === 'aftermath' ||
-                  phase === 'reveal';
-                if (snapped) {
-                  return (
-                    <g transform="translate(0, -48)">
-                      <ellipse cx="0" cy="0" rx="34" ry="11" fill="#FDE68A" stroke="#D97706" strokeWidth="3" />
-                      <text x="0" y="5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#0284C7">ㄱ</text>
-                    </g>
-                  );
-                }
-                return (
-                  <g transform="translate(0, -54)">
-                    <ChefHatSvg />
-                  </g>
-                );
-              })()}
-
-              {/* ㅎ (히읗): Golden [ㄷ] knight helmet bonks onto Jollaman! */}
-              {wearingKnightHelm && (
-                <g transform="translate(0, -48)">
-                  <DigutKnightHelmSvg />
+              {/* ㅊ (꽃): Picked flower held right in Jollaman's hand -> wilts & droops downward ("축 쳐짐")! */}
+              {holdingPickedFlower && (
+                <g transform="translate(29, -10)">
+                  <PickedChieutFlowerSvg wiltT={pickedFlowerWiltT} />
                 </g>
               )}
 
-              {/* Spinning Vector Dizzy Star in aftermath/reveal */}
-              {(phase === 'aftermath' || phase === 'reveal') && (
+              {/* ㅎ (히읗): Golden 1st-Place Victory Trophy held aloft! */}
+              {showTrophy && (
+                <g transform="translate(-26, -50)">
+                  <ChefVictoryTrophySvg walkTime={anim.walkTime} />
+                </g>
+              )}
+
+              {/* Spinning Vector Dizzy Star in aftermath/reveal (only for comic mishap episodes) */}
+              {showDizzy && (
                 <DizzyStarOrbitSvg
                   walkTime={anim.walkTime}
-                  cy={wearingKnightHelm || isFrozenCube ? -78 : -66}
+                  cy={-84}
                 />
               )}
             </g>
           </g>
         );
       })()}
-
-      {/* 5. FOREGROUND BURIAL & TENT OVERLAYS */}
-      {phase !== 'walking' && activeChar === 'ㅊ' && (phase === 'aftermath' || phase === 'reveal' || anim.actionT >= 0.42) && (
-        <g transform={`translate(${ACTION_SPOT_X - 30}, ${GROUND_Y})`}>
-          <ScatteredPetalsMoundSvg />
-        </g>
-      )}
-      {phase !== 'walking' && activeChar === 'ㅌ' && isUpsideDownKick && (
-        <g transform={`translate(${ACTION_SPOT_X - 110}, ${GROUND_Y})`}>
-          <FarmDirtPitMoundSvg />
-        </g>
-      )}
-      {phase !== 'walking' && activeChar === 'ㅆ' && (phase === 'aftermath' || phase === 'reveal' || anim.actionT >= 0.78) && (
-        <g transform={`translate(${ACTION_SPOT_X - 161}, ${GROUND_Y})`}>
-          <TreasureCrashPileSvg />
-        </g>
-      )}
     </JollamanStageShell>
   );
 };

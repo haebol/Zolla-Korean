@@ -71,11 +71,11 @@ import {
   SnowAvalancheMoundSvg,
 } from './JollamanSprites5';
 import {
-  BlazingDaySunSvg,
-  FlyingShirtSvg,
+  ChefUniformIconSvg,
+  DumplingPrepIconSvg,
   GiantCastIronSkilletSvg,
   GiantFarmRadishSvg,
-  ShyHieutGhostSvg,
+  HieutKingDumplingIconSvg,
 } from './JollamanSprites6';
 import {
   CrazyRoosterSvg,
@@ -476,10 +476,10 @@ const ChantCallEpisodeActor: React.FC<{
           곰: { viewBox: '-64 -98 128 166', node: <BigShakingBearSvg walkTime={animClock} shaking={false} /> },
           공: { viewBox: '-56 -56 112 112', node: <GiantBowlingBallSvg rotationDeg={animClock * 90} /> },
           '[부억]': { viewBox: '-56 -36 166 72', node: <GiantCastIronSkilletSvg /> },
-          '[옫]': { viewBox: '-40 -30 80 64', node: <FlyingShirtSvg stretchY={1} /> },
-          '[낟]': { viewBox: '-64 -64 128 128', node: <BlazingDaySunSvg heating={false} walkTime={animClock} /> },
+          '[옫]': { viewBox: '-40 -32 80 70', node: <ChefUniformIconSvg /> },
+          '[빋따]': { viewBox: '-48 -32 96 68', node: <DumplingPrepIconSvg /> },
           '[받]': { viewBox: '-48 -58 96 130', node: <GiantFarmRadishSvg pulledOut={true} straining={false} walkTime={animClock} /> },
-          '[히읃]': { viewBox: '-38 -74 76 102', node: <ShyHieutGhostSvg armored={true} walkTime={animClock} /> },
+          '[히읃]': { viewBox: '-42 -42 84 76', node: <HieutKingDumplingIconSvg /> },
           '[목]': { viewBox: '-36 -42 74 66', node: <PizzaSliceWithFlagSvg /> },
           '[안따]': { viewBox: '-48 -58 96 100', node: <PoolsideFlyingChairsSvg springStretch={0} /> },
           '[할따]': { viewBox: '-24 -50 48 84', node: <GiantIceCreamConeSvg licked={true} /> },

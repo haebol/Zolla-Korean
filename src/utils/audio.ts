@@ -1903,13 +1903,13 @@ export function playBatchim2Sfx(char: string, stage: 'setup' | 'impact' = 'impac
           playTone('square', 680, 320, 0.08, 0.14, 0);
           playTone('sine', 340, 620, 0.44, 0.12, 0.12);
           break;
-        case 'ㅅ': // Zipping up super-stiff starched shirt ("지이익~")
-          playTone('sawtooth', 420, 1280, 0.34, 0.12, 0);
-          playTone('triangle', 680, 1040, 0.18, 0.1, 0.22);
+        case 'ㅅ': // Crisp chef coat snap ("착~")
+          playTone('triangle', 440, 880, 0.2, 0.12, 0);
           break;
-        case 'ㅈ': // 12:00 blazing solar heat shimmer hum ("지글지글~")
-          playTone('sine', 420, 740, 0.42, 0.12, 0);
-          playTone('triangle', 260, 480, 0.28, 0.09, 0.14);
+        case 'ㅈ': // Rhythmic dumpling dough kneading ("조물조물~")
+          playTone('sine', 240, 320, 0.14, 0.14, 0);
+          playTone('sine', 280, 360, 0.14, 0.14, 0.16);
+          playTone('sine', 300, 420, 0.16, 0.14, 0.32);
           break;
         case 'ㅊ': // Sniffing flower + cheeky bee buzz ("킁~ 윙~~")
           playTone('sine', 380, 520, 0.14, 0.11, 0);
@@ -1927,13 +1927,13 @@ export function playBatchim2Sfx(char: string, stage: 'setup' | 'impact' = 'impac
           playTone('sawtooth', 250, 175, 0.26, 0.13, 0);
           playTone('triangle', 460, 700, 0.14, 0.14, 0.22);
           break;
-        case 'ㅆ': // Treasure chest rattle tease ("달그락~ 반짝!")
+        case 'ㅆ': // Secret broth chest rattle tease ("달그락~")
           playTone('sine', 780, 1180, 0.12, 0.14, 0);
-          playTone('sawtooth', 200, 360, 0.22, 0.12, 0.14);
+          playTone('sawtooth', 200, 360, 0.2, 0.12, 0.14);
           break;
-        case 'ㅎ': // Shy ㅎ ghost eerie tremble + mirror shimmer ("오들오들~ 띠링!")
-          playTone('sine', 460, 380, 0.28, 0.12, 0);
-          playTone('triangle', 740, 1180, 0.22, 0.12, 0.22);
+        case 'ㅎ': // Steaming bamboo steamer simmer hiss ("쉬이이익~ 두근두근!")
+          playTone('sine', 440, 620, 0.3, 0.12, 0);
+          playTone('triangle', 320, 480, 0.24, 0.11, 0.18);
           break;
         default:
           break;
@@ -1947,13 +1947,13 @@ export function playBatchim2Sfx(char: string, stage: 'setup' | 'impact' = 'impac
         playTone('sine', 1680, 960, 0.22, 0.18, 0.08);
         playTone('sawtooth', 220, 62, 0.24, 0.26, 0.14);
         break;
-      case 'ㅅ': // Stiff armor snap clank + plank fall thud ("딱! 쿵!")
-        playTone('square', 760, 420, 0.12, 0.2, 0);
-        playTone('triangle', 220, 58, 0.28, 0.3, 0.26);
+      case 'ㅅ': // Heroic apron waist-tie pull & sparkle chime ("질끈!! 샤방!")
+        playTone('triangle', 523, 784, 0.16, 0.2, 0);
+        playTone('sine', 784, 1046, 0.22, 0.22, 0.12);
         break;
-      case 'ㅈ': // Heat melt squish plop + tired sizzle ("주르륵~ 푸욱!")
-        playTone('sine', 740, 220, 0.34, 0.18, 0);
-        playTone('sawtooth', 320, 140, 0.24, 0.14, 0.18);
+      case 'ㅈ': // Crisp dumpling shape finish pop & sparkle ("탁! 짠~")
+        playTone('sine', 420, 880, 0.16, 0.2, 0);
+        playTone('triangle', 660, 1180, 0.2, 0.18, 0.14);
         break;
       case 'ㅊ': // Bee sting BOOP + cartoon spring + pot crash ("아야! 띠용~ 쨍그랑!")
         playTone('sine', 520, 1280, 0.14, 0.22, 0);
@@ -1974,18 +1974,19 @@ export function playBatchim2Sfx(char: string, stage: 'setup' | 'impact' = 'impac
         playTone('sawtooth', 240, 54, 0.24, 0.32, 0);
         playTone('square', 640, 320, 0.14, 0.22, 0.08);
         break;
-      case 'ㅆ': // Giant [ㄷ] stamp POW + coin jingle ("쾅!! 짤랑!")
-        playTone('sine', 280, 1120, 0.16, 0.24, 0);
-        playTone('triangle', 240, 42, 0.28, 0.34, 0.12);
-        [0.24, 0.31, 0.38].forEach((d, idx) => {
-          playTone('sine', 1120 + idx * 180, 1680 + idx * 120, 0.08, 0.15, d);
+      case 'ㅆ': // Secret broth pack launch + golden hotpot splash sparkle ("슈웅~ 풍덩! 띠리링!")
+        playTone('sine', 340, 980, 0.18, 0.2, 0);
+        playTone('triangle', 480, 220, 0.18, 0.22, 0.22);
+        [0.32, 0.40, 0.48].forEach((d, idx) => {
+          playTone('sine', 880 + idx * 220, 1320 + idx * 180, 0.1, 0.16, d);
         });
         break;
-      case 'ㅎ': // Magic mirror sparkle fanfare + royal knight helmet CLANG! ("샤라랑~ 챙!!")
-        [0, 0.07, 0.14].forEach((d, idx) => {
-          playTone('sine', 660 + idx * 220, 990 + idx * 240, 0.16, 0.16, d);
+      case 'ㅎ': // Steamer lid POP + Grand Championship Victory Fanfare! ("펑! 빠밤~ 1위!!")
+        playTone('sine', 380, 920, 0.16, 0.24, 0);
+        [0.12, 0.22, 0.32, 0.46].forEach((d, idx) => {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          playTone('triangle', notes[idx], notes[idx] * 1.02, idx === 3 ? 0.38 : 0.14, 0.22, d);
         });
-        playTone('square', 820, 480, 0.22, 0.24, 0.2);
         break;
       default:
         break;

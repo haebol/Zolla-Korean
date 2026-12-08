@@ -69,40 +69,40 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     ],
   },
   ㅅ: {
-    enGag: 'Stiff starched shirt freezes straight into [ㄷ]!',
-    sfx: '빳빳! STIFF!',
+    enGag: 'Chef puts on crisp white coat & ties apron belt!',
+    sfx: '질끈! TIE!',
     pastelBg: '#FEF2F2',
     repRom: 't',
-    meaning: 'clothes',
+    meaning: 'chef clothes',
     liaisonEx: '옷이 → [오시]',
     words: [
-      { word: '옷', sound: '옫', emoji: '👕', meaning: 'clothes' },
+      { word: '옷', sound: '옫', emoji: '👨‍🍳', meaning: 'chef coat' },
       { word: '빗', sound: '빋', emoji: '🪮', meaning: 'comb' },
       { word: '다섯', sound: '다섣', emoji: '5️⃣', meaning: 'five' },
     ],
   },
   ㅆ: {
-    enGag: 'Giant treasure [ㄷ] stamp crushes ㅆ flat!',
-    sfx: '쾅!! STAMP!',
+    enGag: 'Secret box pops golden [ㄷ] broth pack into hotpot!',
+    sfx: '쏙!! SPLASH!',
     pastelBg: '#FFE4E6',
     repRom: 't',
     meaning: 'to exist',
     liaisonEx: '있어 → [이써]',
     words: [
-      { word: '있다', sound: '읻따', emoji: '💎', meaning: 'exist / have' },
+      { word: '있다', sound: '읻따', emoji: '🍲', meaning: 'exist / have' },
       { word: '갔다', sound: '갇따', emoji: '🏃', meaning: 'went' },
       { word: '맛있다', sound: '마싣따', emoji: '😋', meaning: 'delicious' },
     ],
   },
   ㅈ: {
-    enGag: 'Blazing sun melts ㅈ roof flat into [ㄷ]!',
-    sfx: '찌글! MELT!',
+    enGag: 'Chef shapes angular ㅈ dough into plump [ㄷ] dumpling!',
+    sfx: '조물! SHAPE!',
     pastelBg: '#FFFBEB',
     repRom: 't',
-    meaning: 'daytime',
-    liaisonEx: '낮에 → [나제]',
+    meaning: 'shape dumplings',
+    liaisonEx: '빚어 → [비저]',
     words: [
-      { word: '낮', sound: '낟', emoji: '☀️', meaning: 'daytime' },
+      { word: '빚다', sound: '빋따', emoji: '🥟', meaning: 'shape' },
       { word: '맞다', sound: '맏따', emoji: '⭕', meaning: 'correct' },
       { word: '찾다', sound: '찯따', emoji: '🔍', meaning: 'find' },
     ],
@@ -121,14 +121,14 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
     ],
   },
   ㅎ: {
-    enGag: 'Magic mirror crowns ghost ㅎ with golden [ㄷ] helm!',
-    sfx: '짠! HELM!',
+    enGag: 'ㅎ steamer opens -> golden king dumpling wins trophy!',
+    sfx: '짠! WINNER!',
     pastelBg: '#FAF5FF',
     repRom: 't',
     meaning: "letter 'ㅎ'",
     liaisonEx: '좋아 → [조아] (ㅎ silent!)',
     words: [
-      { word: '히읗', sound: '히읃', emoji: '👻', meaning: 'letter ㅎ' },
+      { word: '히읗', sound: '히읃', emoji: '🏆', meaning: 'letter ㅎ' },
       { word: '좋다', sound: '조타', emoji: '👍', meaning: 'good' },
       { word: '놓다', sound: '노타', emoji: '📦', meaning: 'put down' },
     ],
@@ -149,11 +149,11 @@ const BATCHIM2_EXTRAS: Record<Batchim2Key, Batchim2Extra> = {
 };
 
 const MATCH_QUIZ_ITEMS: { char: Batchim2Key; clueEn: string; clueKo: string; answerNum: number }[] = [
-  { char: 'ㅋ', clueKo: '팬케이크 뒤집기 막대 뚝!', clueEn: 'Kitchen skillet snap!', answerNum: 1 },
-  { char: 'ㅅ', clueKo: '빳빳한 새 옷 네모 변신!', clueEn: 'Stiff starched shirt!', answerNum: 2 },
-  { char: 'ㅈ', clueKo: '대낮 태양에 지붕 녹음!', clueEn: 'Blazing sun melts roof!', answerNum: 3 },
+  { char: 'ㅋ', clueKo: '만두피 반죽 뒤집다 막대 뚝!', clueEn: 'Kitchen skillet snap!', answerNum: 1 },
+  { char: 'ㅅ', clueKo: '흰 요리사 옷 입고 앞치마 질끈!', clueEn: 'Chef coat & apron tie!', answerNum: 2 },
+  { char: 'ㅈ', clueKo: '흑백요리사 무대! 만두 빚기!', clueEn: 'Shaping ㅈ dough dumplings!', answerNum: 3 },
   { char: 'ㅊ', clueKo: '꿀벌이 윗점 떼고 코 쏨!', clueEn: 'Bee steals flower dot!', answerNum: 4 },
-  { char: 'ㅎ', clueKo: '마법 거울 앞 기사 투구!', clueEn: 'Mirror knight ghost!', answerNum: 5 },
+  { char: 'ㅎ', clueKo: 'ㅎ 찜기 열자 황금 왕만두 우승!', clueEn: 'Golden king dumpling finale!', answerNum: 5 },
   { char: 'ㅍ', clueKo: '솔방울 쿵! 텐트 납작!', clueEn: 'Pinecone squashes tent!', answerNum: 6 },
 ];
 
@@ -162,13 +162,13 @@ const MATCH_RIGHT_ORDER: Batchim2Key[] = ['ㅊ', 'ㅋ', 'ㅍ', 'ㅅ', 'ㅎ', '�
 const FILL_QUIZ_12 = [
   { emoji: '🍳', word: '부엌', sound: '부억', missingTop: '어', prefix: '부', meaning: 'kitchen', rep: '[ㄱ]', color: '#0284C7' },
   { emoji: '🚪', word: '밖', sound: '박', missingTop: '바', prefix: '', meaning: 'outside', rep: '[ㄱ]', color: '#0284C7' },
-  { emoji: '🌾', word: '밭', sound: '받', missingTop: '바', prefix: '', meaning: 'farm field', rep: '[ㄷ]', color: '#E11D48' },
-  { emoji: '👕', word: '옷', sound: '옫', missingTop: '오', prefix: '', meaning: 'clothes', rep: '[ㄷ]', color: '#E11D48' },
-  { emoji: '💎', word: '있', sound: '읻', missingTop: '이', prefix: '', suffix: '다', meaning: 'exist', rep: '[ㄷ]', color: '#E11D48' },
-  { emoji: '☀️', word: '낮', sound: '낟', missingTop: '나', prefix: '', meaning: 'daytime', rep: '[ㄷ]', color: '#E11D48' },
-  { emoji: '🌸', word: '꽃', sound: '꼳', missingTop: '꼬', prefix: '', meaning: 'flower', rep: '[ㄷ]', color: '#E11D48' },
-  { emoji: '👻', word: '히읗', sound: '히읃', missingTop: '으', prefix: '히', meaning: 'letter ㅎ', rep: '[ㄷ]', color: '#E11D48' },
   { emoji: '🌲', word: '숲', sound: '숩', missingTop: '수', prefix: '', meaning: 'forest', rep: '[ㅂ]', color: '#059669' },
+  { emoji: '🌾', word: '밭', sound: '받', missingTop: '바', prefix: '', meaning: 'farm field', rep: '[ㄷ]', color: '#E11D48' },
+  { emoji: '🌸', word: '꽃', sound: '꼳', missingTop: '꼬', prefix: '', meaning: 'flower', rep: '[ㄷ]', color: '#E11D48' },
+  { emoji: '👨‍🍳', word: '옷', sound: '옫', missingTop: '오', prefix: '', meaning: 'chef coat', rep: '[ㄷ]', color: '#E11D48' },
+  { emoji: '🥟', word: '빚', sound: '빋', missingTop: '비', prefix: '', suffix: '다', meaning: 'shape', rep: '[ㄷ]', color: '#E11D48' },
+  { emoji: '🍲', word: '있', sound: '읻', missingTop: '이', prefix: '', suffix: '다', meaning: 'exist', rep: '[ㄷ]', color: '#E11D48' },
+  { emoji: '🏆', word: '히읗', sound: '히읃', missingTop: '으', prefix: '히', meaning: 'letter ㅎ', rep: '[ㄷ]', color: '#E11D48' },
   { emoji: '🍃', word: '잎', sound: '입', missingTop: '이', prefix: '', meaning: 'leaf', rep: '[ㅂ]', color: '#059669' },
   { emoji: '➡️', word: '앞', sound: '압', missingTop: '아', prefix: '', meaning: 'front', rep: '[ㅂ]', color: '#059669' },
   { emoji: '🏁', word: '끝', sound: '끋', missingTop: '끄', prefix: '', meaning: 'end', rep: '[ㄷ]', color: '#E11D48' },
@@ -600,9 +600,9 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
 
           {showAnswers && (
             <WorksheetAnswerKey
-              mission1="1(팬케이크)→ㅋ · 2(새옷)→ㅅ · 3(태양)→ㅈ · 4(꿀벌)→ㅊ · 5(거울투구)→ㅎ · 6(숲텐트)→ㅍ"
-              mission2="[부억] · [박] · [받] · [옫] · [읻따] · [낟] · [꼳] · [히읃] · [숩]"
-              mission3="부엌(ㅋ) · 밖(ㄲ) · 밭(ㅌ) · 옷(ㅅ) · 있다(ㅆ) · 낮(ㅈ) · 꽃(ㅊ) · 히읗(ㅎ) · 숲(ㅍ) · 잎(ㅍ) · 앞(ㅍ) · 끝(ㅌ)"
+              mission1="1(반죽뒤집기)→ㅋ · 2(요리사옷)→ㅅ · 3(만두빚기)→ㅈ · 4(꿀벌꽃)→ㅊ · 5(황금왕만두)→ㅎ · 6(숲텐트)→ㅍ"
+              mission2="[부억] · [박] · [숩] · [받] · [꼳] · [옫] · [빋따] · [읻따] · [히읃]"
+              mission3="부엌(ㅋ) · 밖(ㄲ) · 숲(ㅍ) · 밭(ㅌ) · 꽃(ㅊ) · 옷(ㅅ) · 빚다(ㅈ) · 있다(ㅆ) · 히읗(ㅎ) · 잎(ㅍ) · 앞(ㅍ) · 끝(ㅌ)"
             />
           )}
 
@@ -677,10 +677,10 @@ export const Batchim2WorksheetView: React.FC<Batchim2WorksheetViewProps> = ({ on
                 </div>
                 <button
                   type="button"
-                  onClick={() => speakWord('부억 박 받 옫 읻 낟 꼳 히읃 숩')}
+                  onClick={() => speakWord('부억 박 숩 받 꼳 옫 빋따 읻따 히읃')}
                   className="text-left font-game text-xs sm:text-sm text-white hover:text-amber-200 cursor-pointer"
                 >
-                  부엌[부억] · 밖[박] · 밭[받] · 옷[옫] · 낮[낟] · 꽃[꼳] · 숲[숩]
+                  부엌[부억] · 밖[박] · 숲[숩] · 밭[받] · 꽃[꼳] · 옷[옫] · 빚다[빋따]
                 </button>
                 <div className="text-[8px] font-bold text-slate-300">
                   Every single final stop locks your tongue or lips silently!

@@ -43,6 +43,8 @@ const WORD_ROMAN_OVERRIDES: Record<string, string> = {
   밭: 'bat',
   옷: 'ot',
   있다: 'it-tta',
+  빚다: 'bit-tta',
+  빋따: 'bit-tta',
   낮: 'nat',
   꽃: 'kkot',
   히읗: 'hi-eut',
@@ -965,15 +967,15 @@ export function buildComicBubbleLine(
     if (actionT < 0.72) {
       if (repSound && charKey) {
         const batchim2Bubbles: Record<string, string> = {
-          ㄲ: '얼어서 [ㄱ] 합체!',
-          ㅅ: '옷이 ㄷ처럼 뻣뻣!',
-          ㅈ: '낮 해에 녹아 [ㄷ]!',
-          ㅊ: '아야! 벌에 쏘여 꼳!',
           ㅋ: '막대 뚝! 부억!',
-          ㅌ: '무 뽑다 밭→받!',
+          ㄲ: '얼어서 [ㄱ] 합체!',
           ㅍ: '텐트가 네모 [ㅂ]!',
-          ㅆ: '대왕 [ㄷ]이 있다!',
-          ㅎ: 'ㅎ이 [ㄷ] 투구 썼다!',
+          ㅌ: '무 뽑다 밭→받!',
+          ㅊ: '아야! 벌에 쏘여 꼳!',
+          ㅅ: '앞치마 질끈! 결승!',
+          ㅈ: '만두 빚다 [빋따]!',
+          ㅆ: '비장의 [ㄷ] 육수!',
+          ㅎ: '황금 왕만두 우승!',
         };
         if (batchim2Bubbles[charKey]) return batchim2Bubbles[charKey];
       }

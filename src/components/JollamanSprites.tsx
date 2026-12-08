@@ -77,7 +77,9 @@ export type JollamanFaceMode =
   | 'fainted'
   | 'crying'
   | 'parentTeary'
-  | 'headClutch';
+  | 'headClutch'
+  | 'determined'
+  | 'straining';
 
 export interface JollamanCharacterProps {
   faceMode: JollamanFaceMode;
@@ -93,6 +95,11 @@ export interface JollamanCharacterProps {
   activeChar: string;
   taekwondoDobok?: boolean;
   clarkGlasses?: boolean;
+  chefHat?: boolean;
+  chefUniform?: boolean;
+  chefApronTied?: boolean;
+  sweatDrop?: boolean;
+  customArmPose?: 'kneading' | 'apronTie' | 'victory' | 'panHold' | 'peelHead' | 'pullRadish' | 'pickFlower';
 }
 
 /**
@@ -113,6 +120,11 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
   activeChar,
   taekwondoDobok = false,
   clarkGlasses = false,
+  chefHat = false,
+  chefUniform = false,
+  chefApronTied = false,
+  sweatDrop = false,
+  customArmPose,
 }) => {
   // Shivering terrified Jollaman keeping full stickman silhouette for ㅅ lion roar!
   if (faceMode === 'jellyMelt') {
@@ -261,8 +273,8 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         strokeWidth="2.2"
       />
 
-      {/* Back Arm when wearing Taekwondo Dobok (starts cleanly at outer shoulder below neck) */}
-      {taekwondoDobok && faceMode !== 'headClutch' && (() => {
+      {/* Back Arm when wearing Taekwondo Dobok or Chef Uniform */}
+      {(taekwondoDobok || chefUniform) && faceMode !== 'headClutch' && !customArmPose && (() => {
         const armY = isWalking ? 11 : -24;
         const sx = -10.5;
         const sy = -10;
@@ -291,6 +303,42 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <line x1="0" y1="9" x2="0" y2="15" stroke={limbColor} strokeWidth="6.5" strokeLinecap="round" />
           <circle cx="0" cy="-1" r="10" fill="#BAE6FD" stroke="#0F172A" strokeWidth="3.5" strokeDasharray="4 3" />
         </g>
+      ) : chefUniform ? (
+        <g>
+          {/* Neck */}
+          <line x1="0" y1="-19" x2="0" y2="-13" stroke={limbColor} strokeWidth="5.8" strokeLinecap="round" />
+          {/* Crisp White Double-Breasted Chef Coat */}
+          <path
+            d="M-11.5 -14 L11.5 -14 L13 19 Q0 22 -13 19 Z"
+            fill="#FFFFFF"
+            stroke="#0F172A"
+            strokeWidth="2.8"
+            strokeLinejoin="round"
+          />
+          {/* Crisp Chef Collar Fold */}
+          <path d="M-7 -14 L0 -7 L7 -14" fill="none" stroke="#334155" strokeWidth="2.1" strokeLinejoin="round" />
+          {/* Double-Breasted Chef Buttons */}
+          <circle cx="-3.8" cy="-3" r="1.4" fill="#0F172A" />
+          <circle cx="3.8" cy="-3" r="1.4" fill="#0F172A" />
+          <circle cx="-3.8" cy="2.5" r="1.4" fill="#0F172A" />
+          <circle cx="3.8" cy="2.5" r="1.4" fill="#0F172A" />
+          {/* Crisp Chef Apron Skirt + Waist Sash */}
+          <path
+            d="M-10.5 7 L10.5 7 L12.5 28 Q0 31 -12.5 28 Z"
+            fill="#F8FAFC"
+            stroke="#475569"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Apron Sash / Waist Tie */}
+          <rect x="-12" y="6" width="24" height="4.4" rx="1.6" fill="#0F172A" />
+          {chefApronTied && (
+            <g transform="translate(0, 8.5)">
+              <path d="M-2 0 L-10 -4 L-9 3 Z M2 0 L10 -4 L9 3 Z" fill="#0F172A" />
+              <path d="M-1 1 L-7 11 M1 1 L7 11" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
+            </g>
+          )}
+        </g>
       ) : taekwondoDobok ? (
         <g>
           {/* Visible neck connecting head (-19) cleanly down to dobok shoulder line (-13) */}
@@ -316,10 +364,80 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         </g>
       )}
 
-      {/* Left & Right Arms with White Cartoon Gloves (clutching head or normal swing) */}
-      {faceMode === 'headClutch' ? (
+      {/* Left & Right Arms with White Cartoon Gloves (custom chef poses, headClutch, uniform, or standard) */}
+      {customArmPose === 'apronTie' ? (
+        <g>
+          {/* Pulling apron waist ties tightly outward to lock belt! */}
+          <path d="M-11 -10 Q-22 2 -20 9" fill="none" stroke="#0F172A" strokeWidth={chefUniform ? 8.6 : 4.6} strokeLinecap="round" />
+          {chefUniform && <path d="M-11 -10 Q-22 2 -20 9" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />}
+          <line x1="-20" y1="9" x2="-8" y2="8" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="-20" cy="9" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+
+          <path d="M11 -10 Q22 2 20 9" fill="none" stroke="#0F172A" strokeWidth={chefUniform ? 8.6 : 4.6} strokeLinecap="round" />
+          {chefUniform && <path d="M11 -10 Q22 2 20 9" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />}
+          <line x1="20" y1="9" x2="8" y2="8" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="20" cy="9" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'kneading' ? (() => {
+        const k1 = Math.sin(walkTime * 18) * 5;
+        const k2 = Math.cos(walkTime * 18) * 5;
+        return (
+          <g>
+            <path d={`M-10.5 -10 Q6 -4 ${22 + k1} ${4 + k2}`} fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+            <path d={`M-10.5 -10 Q6 -4 ${22 + k1} ${4 + k2}`} fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+            <circle cx={22 + k1} cy={4 + k2} r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+
+            <path d={`M10.5 -10 Q18 -2 ${26 - k1} ${9 - k2}`} fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+            <path d={`M10.5 -10 Q18 -2 ${26 - k1} ${9 - k2}`} fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+            <circle cx={26 - k1} cy={9 - k2} r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          </g>
+        );
+      })() : customArmPose === 'victory' ? (
+        <g>
+          <path d="M-11 -10 Q-22 -22 -24 -36" fill="none" stroke="#0F172A" strokeWidth={chefUniform ? 8.6 : 4.6} strokeLinecap="round" />
+          {chefUniform && <path d="M-11 -10 Q-22 -22 -24 -36" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />}
+          <circle cx="-24" cy="-36" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+
+          <path d="M11 -10 Q22 -22 24 -36" fill="none" stroke="#0F172A" strokeWidth={chefUniform ? 8.6 : 4.6} strokeLinecap="round" />
+          {chefUniform && <path d="M11 -10 Q22 -22 24 -36" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />}
+          <circle cx="24" cy="-36" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'panHold' ? (
+        <g>
+          {/* Back arm assisting grip on skillet handle */}
+          <path d="M-1 -12 Q10 -12 18 -7" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="18" cy="-7" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          {/* Front arm gripping pan handle firmly at (24, -5) */}
+          <path d="M2 -10 Q14 -6 24 -5" fill="none" stroke={limbColor} strokeWidth="4.8" strokeLinecap="round" />
+          <circle cx="24" cy="-5" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'peelHead' ? (
+        <g>
+          {/* Both hands reaching up to peel squashed dough off chef hat */}
+          <path d="M-2 -12 Q-26 -28 -18 -58" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-18" cy="-58" r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -12 Q26 -28 18 -58" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="18" cy="-58" r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'pullRadish' ? (
+        <g>
+          {/* Both arms stretched taut forward gripping the radish stem collar at (31, -8) */}
+          <path d="M-1 -12 L30 -11" fill="none" stroke={limbColor} strokeWidth="4.8" strokeLinecap="round" />
+          <circle cx="30" cy="-11" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
+          <path d="M2 -9 L33 -4" fill="none" stroke={limbColor} strokeWidth="4.8" strokeLinecap="round" />
+          <circle cx="33" cy="-4" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
+        </g>
+      ) : customArmPose === 'pickFlower' ? (
+        <g>
+          {/* Left arm steadying + right hand reaching forward to snap/hold flower stem at (28, -9) */}
+          <path d="M-2 -12 Q10 -4 23 -6" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="23" cy="-6" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -10 Q16 -14 29 -10" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="29" cy="-10" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : faceMode === 'headClutch' ? (
         <>
-          {taekwondoDobok ? (
+          {(taekwondoDobok || chefUniform) ? (
             <>
               <path d="M-10.5 -10 Q-28 -19 -18 -36" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
               <path d="M-10.5 -10 Q-28 -19 -18 -36" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
@@ -337,7 +455,7 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
             </>
           )}
         </>
-      ) : taekwondoDobok ? (() => {
+      ) : (taekwondoDobok || chefUniform) ? (() => {
         const armY = isWalking ? 11 : -24;
         const sx = 10.5;
         const sy = -10;
@@ -345,7 +463,7 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         const ey = sy + (armY - sy) * 0.86;
         return (
           <g>
-            {/* Front dobok arm starting cleanly from outer right shoulder */}
+            {/* Front uniform arm starting cleanly from outer right shoulder */}
             <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
             <line x1={sx} y1={sy} x2={ex} y2={ey} stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
             <circle
@@ -428,11 +546,29 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
       {taekwondoDobok && (
         <rect x="-15.8" y="-45.5" width="31.6" height="5.5" rx="2.5" fill="#EF4444" stroke="#0F172A" strokeWidth="1.5" />
       )}
-      {/* Cute Jollaman hair tuft (spiky when burnt!) */}
-      {faceMode === 'burnt' ? (
-        <path d="M-8 -50 L-12 -60 L-3 -53 L2 -62 L7 -52 L14 -58 L9 -49" fill="none" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
-      ) : (
-        <path d="M-2 -51 Q3 -60 8 -53" fill="none" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
+      {/* Cute Jollaman hair tuft (spiky when burnt, hidden when wearing chefHat!) */}
+      {!chefHat && (
+        faceMode === 'burnt' ? (
+          <path d="M-8 -50 L-12 -60 L-3 -53 L2 -62 L7 -52 L14 -58 L9 -49" fill="none" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
+        ) : (
+          <path d="M-2 -51 Q3 -60 8 -53" fill="none" stroke="#0F172A" strokeWidth="3" strokeLinecap="round" />
+        )
+      )}
+
+      {/* Signature White Chef Hat worn throughout the culinary episode */}
+      {chefHat && (
+        <g transform="translate(0, -52)">
+          <path
+            d="M-13 4 L-15 -10 Q-23 -18 -13 -27 Q-5 -34 0 -32 Q5 -34 13 -27 Q23 -18 15 -10 L13 4 Z"
+            fill="#FFFFFF"
+            stroke="#0F172A"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          <line x1="-6" y1="-23" x2="-4" y2="-8" stroke="#CBD5E1" strokeWidth="1.8" strokeLinecap="round" />
+          <line x1="6" y1="-23" x2="4" y2="-8" stroke="#CBD5E1" strokeWidth="1.8" strokeLinecap="round" />
+          <rect x="-13.5" y="-1" width="27" height="7" rx="2.2" fill="#F8FAFC" stroke="#0F172A" strokeWidth="2.2" />
+        </g>
       )}
 
       {/* Red Cartoon Head Bump ("혹") */}
@@ -483,6 +619,41 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <path d="M2 -43 L9 -42" stroke="#0F172A" strokeWidth="1.8" strokeLinecap="round" />
           <path d="M1 -29 Q7 -25 12 -30" fill="none" stroke="#0F172A" strokeWidth="2.3" strokeLinecap="round" />
         </>
+      )}
+      {faceMode === 'determined' && (
+        <>
+          {/* Sharp focused anime/comic chef brows & determined eyes */}
+          <path d="M-9 -43 L-1.5 -39.5" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M9.5 -43 L2 -39.5" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+          <circle cx="-4.5" cy="-37" r="2.6" fill="#0F172A" />
+          <circle cx="5.5" cy="-37" r="2.6" fill="#0F172A" />
+          <circle cx="-5.2" cy="-37.8" r="0.9" fill="#FFFFFF" />
+          <circle cx="4.8" cy="-37.8" r="0.9" fill="#FFFFFF" />
+          {/* Resolute firm confident smile */}
+          <path d="M-3 -28 Q2 -26 7 -30" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+        </>
+      )}
+      {faceMode === 'straining' && (
+        <>
+          {/* Rosy effort cheeks */}
+          <ellipse cx="-8.5" cy="-32" rx="3.4" ry="2.2" fill="#FCA5A5" opacity="0.85" />
+          <ellipse cx="9" cy="-32" rx="3.4" ry="2.2" fill="#FCA5A5" opacity="0.85" />
+          {/* Tightly squeezed > < eyes */}
+          <path d="M-8 -41 L-2 -38 L-8 -35" fill="none" stroke="#0F172A" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M8.5 -41 L2.5 -38 L8.5 -35" fill="none" stroke="#0F172A" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
+          {/* Clenched grit teeth mouth */}
+          <rect x="-5.5" y="-29" width="11" height="5" rx="2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.9" />
+          <line x1="-2" y1="-29" x2="-2" y2="-24" stroke="#0F172A" strokeWidth="1.3" />
+          <line x1="2" y1="-29" x2="2" y2="-24" stroke="#0F172A" strokeWidth="1.3" />
+        </>
+      )}
+      {sweatDrop && (
+        <path
+          d={`M-12 ${-44 + ((walkTime * 18) % 8)} Q-15 ${-39 + ((walkTime * 18) % 8)} -12 ${-36 + ((walkTime * 18) % 8)} Q-9 ${-39 + ((walkTime * 18) % 8)} -12 ${-44 + ((walkTime * 18) % 8)} Z`}
+          fill="#38BDF8"
+          stroke="#0284C7"
+          strokeWidth="1.2"
+        />
       )}
       {clarkGlasses && (
         <g>

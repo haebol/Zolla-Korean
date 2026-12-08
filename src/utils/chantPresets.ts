@@ -397,16 +397,16 @@ export const BATCHIM_SEEDS: ExtraChantSeed[] = [
   { char: '받침 ㅂ', line: '받침 ㅂ | 비읍, 읍, 읍 / 사, 읍, 삽 | final [p] · shovel', meaning: 'final [p] · shovel', group: 'batchim1', color: '#EC4899', sceneKey: '삽' },
   { char: '받침 ㅇ', line: '받침 ㅇ | 이응, 응, 응 / 고, 응, 공 | final [ng] · bowling ball', meaning: 'final [ng] · bowling ball', group: 'batchim1', color: '#EF4444', sceneKey: 'prop:🎳|공' },
 
-  // Sim 6: 받침2 (끝소리 3대장 변신 9종 — ㄱ: 부엌·밖 / ㄷ: 밭·옷·있다·낮·꽃·히읗 / ㅂ: 숲)
+  // Sim 6: 받침2 (끝소리 3대장 변신 9종 — ㄱ: 부엌·밖 / ㅂ: 숲 / ㄷ: 밭·꽃·옷·빚다·있다·히읗)
   { char: '부엌', line: '부엌 | 부, 억, [부억] | ㅋ→[k] · kitchen', meaning: 'ㅋ→[k] · kitchen', group: 'batchim2', color: '#0284C7', sceneKey: 'prop:🍳|[부억]' },
   { char: '밖', line: '밖 | 밖, 밖, [박] | ㄲ→[k] · outside', meaning: 'ㄲ→[k] · outside', group: 'batchim2', color: '#2563EB', sceneKey: 'prop:❄️|[박]' },
-  { char: '밭', line: '밭 | 밭, 밭, [받] | ㅌ→[t] · field', meaning: 'ㅌ→[t] · field', group: 'batchim2', color: '#D97706', sceneKey: 'prop:🥬|[받]' },
-  { char: '옷', line: '옷 | 옷, 옷, [옫] | ㅅ→[t] · clothes', meaning: 'ㅅ→[t] · clothes', group: 'batchim2', color: '#E11D48', sceneKey: 'prop:👕|[옫]' },
-  { char: '있다', line: '있다 | 있, 다, [읻따] | ㅆ→[t] · exist', meaning: 'ㅆ→[t] · exist', group: 'batchim2', color: '#DC2626', sceneKey: 'prop:📦|[읻따]' },
-  { char: '낮', line: '낮 | 낮, 낮, [낟] | ㅈ→[t] · daytime', meaning: 'ㅈ→[t] · daytime', group: 'batchim2', color: '#EA580C', sceneKey: 'prop:☀️|[낟]' },
-  { char: '꽃', line: '꽃 | 꽃, 꽃, [꼳] | ㅊ→[t] · flower', meaning: 'ㅊ→[t] · flower', group: 'batchim2', color: '#DB2777', sceneKey: 'prop:🌸|[꼳]' },
-  { char: '히읗', line: '히읗 | 히, 읃, [히읃] | ㅎ→[t] · hieut', meaning: 'ㅎ→[t] · hieut', group: 'batchim2', color: '#B91C1C', sceneKey: 'prop:🪞|[히읃]' },
   { char: '숲', line: '숲 | 숲, 숲, [숩] | ㅍ→[p] · forest', meaning: 'ㅍ→[p] · forest', group: 'batchim2', color: '#059669', sceneKey: 'prop:⛺|[숩]' },
+  { char: '밭', line: '밭 | 밭, 밭, [받] | ㅌ→[t] · field', meaning: 'ㅌ→[t] · field', group: 'batchim2', color: '#D97706', sceneKey: 'prop:🥬|[받]' },
+  { char: '꽃', line: '꽃 | 꽃, 꽃, [꼳] | ㅊ→[t] · flower', meaning: 'ㅊ→[t] · flower', group: 'batchim2', color: '#DB2777', sceneKey: 'prop:🌸|[꼳]' },
+  { char: '옷', line: '옷 | 옷, 옷, [옫] | ㅅ→[t] · chef coat', meaning: 'ㅅ→[t] · chef coat', group: 'batchim2', color: '#E11D48', sceneKey: 'prop:👨‍🍳|[옫]' },
+  { char: '빚다', line: '빚다 | 빚, 다, [빋따] | ㅈ→[t] · shape dumplings', meaning: 'ㅈ→[t] · shape dumplings', group: 'batchim2', color: '#EA580C', sceneKey: 'prop:🥟|[빋따]' },
+  { char: '있다', line: '있다 | 있, 다, [읻따] | ㅆ→[t] · exist', meaning: 'ㅆ→[t] · exist', group: 'batchim2', color: '#DC2626', sceneKey: 'prop:🍲|[읻따]' },
+  { char: '히읗', line: '히읗 | 히, 읃, [히읃] | ㅎ→[t] · golden dumpling', meaning: 'ㅎ→[t] · golden dumpling', group: 'batchim2', color: '#B91C1C', sceneKey: 'prop:🏆|[히읃]' },
 
   // Sim 7-1: 겹받침 앞자음 8종 (몫, 앉다, 많다, 여덟, 외곬, 핥다, 싫다, 없다)
   { char: '몫', line: '몫 | 몫, 몫, [목] | ㄳ→ㄱ · share', meaning: 'ㄳ→ㄱ · share', group: 'double_front', color: '#EA580C', sceneKey: 'prop:🍕|[목]' },
