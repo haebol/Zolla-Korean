@@ -54,6 +54,99 @@ export const CompoundSceneBackdrop: React.FC<{
     return <PastelHouseBackdrop walkTime={walkTime} />;
   }
 
+  if (activeChar === 'ㅞ') {
+    return (
+      <g>
+        <defs>
+          <linearGradient id="c4WeddingWall" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="65%" stopColor="#F8FAFC" />
+            <stop offset="100%" stopColor="#F1F5F9" />
+          </linearGradient>
+          <linearGradient id="c4WeddingFloor" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="45%" stopColor="#F8FAFC" />
+            <stop offset="100%" stopColor="#E2E8F0" />
+          </linearGradient>
+        </defs>
+
+        {/* Refined Ivory-White Ballroom Wall */}
+        <rect x="0" y="-460" width="1000" height="828" fill="url(#c4WeddingWall)" />
+
+        {/* Classical Tall Arched Ballroom Wall Panels */}
+        {[95, 255, 745, 905].map((px) => (
+          <g key={px}>
+            <path
+              d={`M${px - 44} 346 L${px - 44} 195 A44 44 0 0 1 ${px + 44} 195 L${px + 44} 346 Z`}
+              fill="#FFFFFF"
+              stroke="#E2E8F0"
+              strokeWidth="2.5"
+            />
+            <path
+              d={`M${px - 32} 336 L${px - 32} 200 A32 32 0 0 1 ${px + 32} 200 L${px + 32} 336 Z`}
+              fill="#F8FAFC"
+              stroke="#CBD5E1"
+              strokeWidth="1.6"
+              opacity="0.7"
+            />
+          </g>
+        ))}
+
+        {/* Soft Sheer White Side Drapes */}
+        <path
+          d="M0 118 Q48 220 18 346 L0 346 Z"
+          fill="#FFFFFF"
+          stroke="#E2E8F0"
+          strokeWidth="2"
+          opacity="0.92"
+        />
+        <path
+          d="M1000 118 Q952 220 982 346 L1000 346 Z"
+          fill="#FFFFFF"
+          stroke="#E2E8F0"
+          strokeWidth="2"
+          opacity="0.92"
+        />
+
+        {/* Delicate Ballroom Fairy-Light Swags (tucked neatly below sky vowel orbs) */}
+        <path d="M0 144 Q250 184 500 148 T1000 144" fill="none" stroke="#CBD5E1" strokeWidth="1.8" />
+        {[80, 175, 275, 415, 585, 725, 825, 920].map((lx, idx) => (
+          <circle
+            key={lx}
+            cx={lx}
+            cy={158 + Math.sin(idx * 1.1) * 10}
+            r="3.6"
+            fill="#FDE68A"
+            stroke="#E2E8F0"
+            strokeWidth="1"
+            opacity={0.7 + Math.sin(walkTime * 4 + idx) * 0.25}
+          />
+        ))}
+
+        {/* Marble Baseboard Molding */}
+        <rect x="0" y="344" width="1000" height="24" fill="#F1F5F9" />
+        <line x1="0" y1="344" x2="1000" y2="344" stroke="#CBD5E1" strokeWidth="2.5" />
+        <line x1="0" y1="368" x2="1000" y2="368" stroke="#CBD5E1" strokeWidth="2.5" />
+
+        {/* Polished White Marble Floor with Perspective Tile Lines */}
+        <rect x="0" y="368" width="1000" height="176" fill="url(#c4WeddingFloor)" />
+        {[120, 260, 400, 540, 680, 820].map((tx) => (
+          <line
+            key={tx}
+            x1={tx}
+            y1="368"
+            x2={tx + (tx - 500) * 0.22}
+            y2="544"
+            stroke="#E2E8F0"
+            strokeWidth="1.8"
+          />
+        ))}
+        <line x1="0" y1="414" x2="1000" y2="414" stroke="#E2E8F0" strokeWidth="1.8" />
+        <line x1="0" y1="468" x2="1000" y2="468" stroke="#E2E8F0" strokeWidth="1.8" />
+      </g>
+    );
+  }
+
   if (theme === 'beach') {
     const waveShift = Math.sin(walkTime * 3) * 14;
     return (
@@ -263,12 +356,50 @@ export const CompoundSceneBackdrop: React.FC<{
       </g>
 
       {theme !== 'pond' && (
-        <>
-          <rect x="0" y="346" width="1000" height="22" fill="#22C55E" />
-          <rect x="0" y="368" width="1000" height="176" fill="#CBD5E1" />
-          <line x1="0" y1="368" x2="1000" y2="368" stroke="#1E293B" strokeWidth="3" opacity="0.35" />
-          <line x1="0" y1="414" x2="1000" y2="414" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="24 22" opacity="0.6" />
-        </>
+        activeChar === 'ㅖ' ? (
+          <g>
+            {/* ㅖ: Seamless lush green grass continuous with the green chicken hill */}
+            <rect x="0" y="346" width="1000" height="198" fill="#22C55E" />
+            <path d="M0 412 Q240 392 490 416 T1000 404 L1000 544 L0 544 Z" fill="#16A34A" opacity="0.45" />
+            {[85, 195, 325, 445, 560].map((gx, idx) => (
+              <path
+                key={gx}
+                d={`M${gx} ${386 + (idx % 3) * 14} l-4 -9 M${gx} ${386 + (idx % 3) * 14} l3 -10`}
+                fill="none"
+                stroke="#15803D"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                opacity="0.6"
+              />
+            ))}
+          </g>
+        ) : activeChar === 'ㅘ' || activeChar === 'ㅝ' ? (
+          <g>
+            {/* ㅘ · ㅝ: Light-green / lime meadow floor replacing gray cement */}
+            <rect x="0" y="346" width="1000" height="22" fill="#4ADE80" />
+            <rect x="0" y="368" width="1000" height="176" fill="#BEF264" />
+            <path d="M0 402 Q260 386 520 404 T1000 396 L1000 544 L0 544 Z" fill="#86EFAC" opacity="0.65" />
+            <line x1="0" y1="368" x2="1000" y2="368" stroke="#65A30D" strokeWidth="2.5" opacity="0.45" />
+            {[90, 210, 340, 470, 610, 745, 885].map((gx, idx) => (
+              <path
+                key={gx}
+                d={`M${gx} ${384 + (idx % 3) * 15} l-4 -9 M${gx} ${384 + (idx % 3) * 15} l3 -10`}
+                fill="none"
+                stroke="#65A30D"
+                strokeWidth="2"
+                strokeLinecap="round"
+                opacity="0.65"
+              />
+            ))}
+          </g>
+        ) : (
+          <>
+            <rect x="0" y="346" width="1000" height="22" fill="#22C55E" />
+            <rect x="0" y="368" width="1000" height="176" fill="#CBD5E1" />
+            <line x1="0" y1="368" x2="1000" y2="368" stroke="#1E293B" strokeWidth="3" opacity="0.35" />
+            <line x1="0" y1="414" x2="1000" y2="414" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="24 22" opacity="0.6" />
+          </>
+        )
       )}
     </g>
   );
@@ -815,7 +946,14 @@ export const HillChickenSvg: React.FC<{
   const bob = laying ? Math.abs(Math.sin(walkTime * 22)) * 5 : 0;
   return (
     <g>
-      <path d="M-210 124 Q-105 118 -65 24 Q10 -12 186 8 L202 124 Z" fill="#22C55E" stroke="#15803D" strokeWidth="3.5" />
+      <path d="M-210 124 Q-105 118 -65 24 Q10 -12 186 8 L202 124 Z" fill="#22C55E" />
+      <path
+        d="M-210 124 Q-105 118 -65 24 Q10 -12 186 8"
+        fill="none"
+        stroke="#15803D"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+      />
       {!hideChicken && (
         <g transform={`translate(${16 + chickenOffsetX}, ${-bob + chickenOffsetY}) scale(${chickenFacingRight ? -1 : 1}, 1)`}>
           <path d="M18 -6 Q36 -24 38 -8 Q44 -14 34 2 Z" fill="#F97316" stroke="#9A3412" strokeWidth="2" />

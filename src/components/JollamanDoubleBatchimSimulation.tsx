@@ -31,16 +31,17 @@ const SERIES7_MEANINGS: Record<DoubleBatchimKey, string> = {
   '읽고': 'Read and...',
   '많아': 'Is A Lot',
   '많고': 'Many and...',
+  'ㅎ': 'Let Go (ㅎ Drop)',
+  '놓는': 'Put Down (ㅎ→ㄴ)',
+  '싫다': 'Dislike (ㅀ+ㄷ→ㅌ)',
 };
 
 const FRONT_DROPOUT_PAIR: Record<string, { kept: string; dropped: string }> = {
   'ㄳ': { kept: 'ㄱ', dropped: 'ㅅ' },
   'ㄵ': { kept: 'ㄴ', dropped: 'ㅈ' },
-  'ㄶ': { kept: 'ㄴ', dropped: 'ㅎ' },
   '짧다': { kept: 'ㄹ', dropped: 'ㅂ' },
   'ㄽ': { kept: 'ㄹ', dropped: 'ㅅ' },
   'ㄾ': { kept: 'ㄹ', dropped: 'ㅌ' },
-  'ㅀ': { kept: 'ㄹ', dropped: 'ㅎ' },
   'ㅄ': { kept: 'ㅂ', dropped: 'ㅅ' },
 };
 
@@ -132,6 +133,9 @@ import {
   MagicSpellbookIlkkoSvg,
   HieutGhostManaSvg,
   HieutCannonballMankoSvg,
+  HieutBalloonNoaSvg,
+  HieutCloneNonneunSvg,
+  RieulHieutShieldSiltaSvg,
 } from './JollamanSprites7';
 
 export interface DoubleBatchimItem {
@@ -148,8 +152,10 @@ export interface DoubleBatchimItem {
 }
 
 /**
- * PART 1 (앞소리 8종 — J-man & 친구 둘의 겹받침 놀이공원 대모험!):
- * ㄳ→ㄱ, ㄵ→ㄴ, ㄶ→ㄴ, ㄼ→ㄹ(원칙 짧다!), ㄽ→ㄹ, ㄾ→ㄹ, ㅀ→ㄹ(연음), ㅄ→ㅂ
+ * PART 1 (겹받침 11종 완전 정복 — 앞소리 6 + 뒷소리 3 + 핵심 예외 2):
+ * 앞소리 6: ㄳ(몫), ㄵ(앉다), ㄼ(짧다), ㄽ(외곬), ㄾ(핥다), ㅄ(없다)
+ * 뒷소리 3: ㄺ(닭), ㄻ(굶다), ㄿ(읊다)
+ * 예외 2: ㄼ(밟다), 읽고(ㄺ+ㄱ→ㄹ)
  */
 export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
   {
@@ -161,7 +167,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '몫',
     gagSummary: '순삭된 피자 6조각 중 마지막 한 조각 "내 몫!!"',
     color: '#EA580C',
-    skyX: 88,
+    skyX: 72,
     skyY: 60,
   },
   {
@@ -173,20 +179,8 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '앉',
     gagSummary: '플라잉체어가 띠용 발사! 수영장에 빠져 ㄴ만 남음!',
     color: '#0EA5E9',
-    skyX: 206,
+    skyX: 158,
     skyY: 84,
-  },
-  {
-    char: 'ㄶ',
-    repSound: 'ㄴ',
-    soundLabel: '앞소리 · ㄶ → [ㄴ]',
-    triggerWord: '많네 [만네]',
-    pronunciation: '만네',
-    sampleSyllable: '많',
-    gagSummary: '공이 너무 많은 볼풀장에 폭 파묻혀 ㄴ만 빼꼼!',
-    color: '#2563EB',
-    skyX: 324,
-    skyY: 60,
   },
   {
     char: '짧다',
@@ -197,8 +191,8 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '짧',
     gagSummary: '0.1초 만에 끝난 초단축 롤러코스터! ㄹ만 남음!',
     color: '#EC4899',
-    skyX: 442,
-    skyY: 84,
+    skyX: 244,
+    skyY: 60,
   },
   {
     char: 'ㄽ',
@@ -209,8 +203,8 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '곬',
     gagSummary: '유턴 금지 외길 레일카! ㅅ 떨어지고 ㄹ만 직진!',
     color: '#B91C1C',
-    skyX: 560,
-    skyY: 60,
+    skyX: 330,
+    skyY: 84,
   },
   {
     char: 'ㄾ',
@@ -221,19 +215,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '핥',
     gagSummary: '아이스크림을 강아지가 낼름 핥아먹어 ㄹ만 남음!',
     color: '#D97706',
-    skyX: 678,
-    skyY: 84,
-  },
-  {
-    char: 'ㅀ',
-    repSound: 'ㄹ',
-    soundLabel: '앞소리 · ㅀ → [ㄹ] (연음)',
-    triggerWord: '싫어 [시러]',
-    pronunciation: '시러',
-    sampleSyllable: '싫',
-    gagSummary: '귀신 퍼레이드에 "싫어!!" 외치고 [시러]로 연음!',
-    color: '#16A34A',
-    skyX: 796,
+    skyX: 416,
     skyY: 60,
   },
   {
@@ -245,16 +227,9 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '없',
     gagSummary: '"출구 없음" 표지판 앞 ㅅ이 사라지고 ㅂ만 덩그러니!',
     color: '#4F46E5',
-    skyX: 912,
+    skyX: 502,
     skyY: 84,
   },
-];
-
-/**
- * PART 2 (뒷소리 3종 + 핵심 예외 2종 + ㅎ 규칙 2종 = 7종 균형!):
- * ㄺ(닭), ㄻ(굶다), ㄿ(읊다), 밟다(ㄼ 예외→ㅂ), 읽고(ㄺ+ㄱ 예외→ㄹ), 많아(ㅎ+모음 탈락연음), 많고(ㅎ+파열음 축약)
- */
-export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
   {
     char: 'ㄺ',
     repSound: 'ㄱ',
@@ -264,7 +239,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '닭',
     gagSummary: '화난 대왕 수탉에게 쪼여 둥지 위 황금알을 퐁!!',
     color: '#DC2626',
-    skyX: 102,
+    skyX: 588,
     skyY: 60,
   },
   {
@@ -276,7 +251,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '굶',
     gagSummary: '텅 빈 냉장고 앞 굶주린 배꼽에서 회오리 바람 윙!',
     color: '#0284C7',
-    skyX: 234,
+    skyX: 674,
     skyY: 84,
   },
   {
@@ -288,7 +263,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '읊',
     gagSummary: '시를 읊다 벌린 입에 낙엽과 파리가 쏙! 마이크 삼킴!',
     color: '#EA580C',
-    skyX: 366,
+    skyX: 760,
     skyY: 60,
   },
   {
@@ -300,7 +275,7 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '밟',
     gagSummary: '밟다만 예외 [밥따]! 대왕 풍선껌 밟고 얼굴에 펑!!',
     color: '#DB2777',
-    skyX: 500,
+    skyX: 846,
     skyY: 84,
   },
   {
@@ -312,30 +287,99 @@ export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
     sampleSyllable: '읽',
     gagSummary: 'ㄺ+ㄱ 만나면 예외! ㄱ 튕겨나가고 슈퍼 ㄹ [일꼬]!',
     color: '#059669',
-    skyX: 634,
+    skyX: 930,
+    skyY: 60,
+  },
+];
+
+/**
+ * PART 2 (ㅎ · ㄶ · ㅀ 받침 특별편 — 7종 완전 정리):
+ * 단독 ㅎ: ㅎ(놓아 [노아]), 놓는(ㅎ+ㄴ→[논는])
+ * 겹받침 ㄶ: ㄶ(많네 [만네]), 많아(ㅎ탈락+연음 [마나]), 많고(ㅎ+ㄱ→[만코])
+ * 겹받침 ㅀ: ㅀ(싫어 [시러]), 싫다(ㅎ+ㄷ→[실타])
+ */
+export const DOUBLE_BATCHIM_BACK_ITEMS: DoubleBatchimItem[] = [
+  {
+    char: 'ㅎ',
+    repSound: 'ㅎ탈락',
+    soundLabel: '단독 ㅎ · 모음 앞 탈락',
+    triggerWord: '놓아 [노아]',
+    pronunciation: '노아',
+    sampleSyllable: '놓',
+    gagSummary: '들고 있던 헬륨 ㅎ 풍선을 놓자 하늘로 둥실~ [노아]!',
+    color: '#0284C7',
+    skyX: 102,
+    skyY: 60,
+  },
+  {
+    char: '놓는',
+    repSound: 'ㅎ→ㄴ',
+    soundLabel: '단독 ㅎ · ㄴ 앞 [ㄴ]',
+    triggerWord: '놓는 [논는]',
+    pronunciation: '논는',
+    sampleSyllable: '놓',
+    gagSummary: '뒤의 ㄴ 자석이 앞 ㅎ을 찌릿 복제! 쌍둥이 [논는]!',
+    color: '#0D9488',
+    skyX: 234,
+    skyY: 84,
+  },
+  {
+    char: 'ㄶ',
+    repSound: 'ㄴ',
+    soundLabel: '겹받침 ㄶ → [ㄴ]',
+    triggerWord: '많네 [만네]',
+    pronunciation: '만네',
+    sampleSyllable: '많',
+    gagSummary: '공이 너무 많은 볼풀장에 폭 파묻혀 ㄴ만 빼꼼!',
+    color: '#2563EB',
+    skyX: 366,
     skyY: 60,
   },
   {
     char: '많아',
     repSound: 'ㅎ탈락+연음',
-    soundLabel: 'ㅎ 탈락·연음 → [마나]',
+    soundLabel: 'ㄶ + 모음 → [마나]',
     triggerWord: '많아 [마나]',
     pronunciation: '마나',
-    sampleSyllable: '마나',
+    sampleSyllable: '마',
     gagSummary: 'ㅎ이 모음 만나 투명 탈락! ㄴ이 점프해 [마나] 연음!',
-    color: '#0284C7',
-    skyX: 766,
+    color: '#0EA5E9',
+    skyX: 500,
     skyY: 84,
   },
   {
     char: '많고',
     repSound: 'ㅎ+ㄱ→ㅋ',
-    soundLabel: 'ㅎ+ㄱ 축약 → [ㅋ]',
+    soundLabel: 'ㄶ + ㄱ → [만코]',
     triggerWord: '많고 [만코]',
     pronunciation: '만코',
     sampleSyllable: '코',
-    gagSummary: 'ㅎ+ㄱ·ㄷ·ㅈ 충돌! 불꽃 대포처럼 ㅋ·ㅌ·ㅊ 폭발!!',
+    gagSummary: 'ㅎ+ㄱ 충돌! 불꽃 대포처럼 거센소리 [ㅋ] 폭발!!',
     color: '#B91C1C',
+    skyX: 634,
+    skyY: 60,
+  },
+  {
+    char: 'ㅀ',
+    repSound: 'ㄹ',
+    soundLabel: 'ㅀ + 모음 → [시러]',
+    triggerWord: '싫어 [시러]',
+    pronunciation: '시러',
+    sampleSyllable: '싫',
+    gagSummary: '귀신 퍼레이드에 "싫어!!" 외치고 [시러]로 연음!',
+    color: '#16A34A',
+    skyX: 766,
+    skyY: 84,
+  },
+  {
+    char: '싫다',
+    repSound: 'ㅎ+ㄷ→ㅌ',
+    soundLabel: 'ㅀ + ㄷ → [실타]',
+    triggerWord: '싫다 [실타]',
+    pronunciation: '실타',
+    sampleSyllable: '실',
+    gagSummary: '거대 브로콜리 등장! ㅎ+ㄷ가 ㅌ으로 로켓 변신 [실타]!',
+    color: '#EA580C',
     skyX: 898,
     skyY: 60,
   },
@@ -383,6 +427,12 @@ const getActionDuration = (char: DoubleBatchimKey): number => {
       return 2.45;
     case '많고':
       return 2.5;
+    case 'ㅎ':
+      return 2.45;
+    case '놓는':
+      return 2.45;
+    case '싫다':
+      return 2.5;
   }
 };
 
@@ -393,15 +443,18 @@ const REVEAL_VOICE_LINES: Record<DoubleBatchimKey, string> = {
   '짧다': '리을비읍 원칙, 앞소리 을, 짤따!',
   'ㄽ': '리을시옷 앞소리 을, 외골!',
   'ㄾ': '리을티읕 앞소리 을, 할따!',
-  'ㅀ': '리을히읗 앞소리, ㄹ 연음, 시러!',
+  'ㅀ': '리을히읗 모음 앞, 시러!',
   'ㅄ': '비읍시옷 앞소리 읍, 업따!',
   'ㄺ': '리을기역 뒷소리 윽, 닭!',
   'ㄻ': '리을미음 뒷소리 음, 굼따!',
   'ㄿ': '리을피읖 뒷소리 읍, 읍따!',
   'ㄼ': '밟다 예외, 뒷소리 읍, 밥따!',
   '읽고': '기역 앞 예외, 앞소리 을, 일꼬!',
-  '많아': '히읗 탈락 연음, 마나!',
+  '많아': '니은히읗 탈락 연음, 마나!',
   '많고': '히읗 거센소리 축약, 만코!',
+  'ㅎ': '단독 히읗 탈락, 노아!',
+  '놓는': '히읗 뒤에 니은, 논는!',
+  '싫다': '리을히읗 거센소리 축약, 실타!',
 };
 
 export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimulationProps> = ({
@@ -412,8 +465,8 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   const activeItems = part === 'back' ? DOUBLE_BATCHIM_BACK_ITEMS : DOUBLE_BATCHIM_FRONT_ITEMS;
   const partTitle =
     part === 'back'
-      ? '7-2. J-겹자음맨 (뒷소리 겹받침)'
-      : '7-1. J-겹자음맨 (앞소리 겹받침)';
+      ? '7-2. J-ㅎ받침맨 (ㅎ·ㄶ·ㅀ 특별편)'
+      : '7-1. J-겹자음맨 (겹받침 앞6·뒤3·예외2)';
 
   const {
     phase,
@@ -473,6 +526,9 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         '읽고': 0.4,
         '많아': 0.38,
         '많고': 0.44,
+        'ㅎ': 0.38,
+        '놓는': 0.4,
+        '싫다': 0.42,
       };
       const beat2At: Record<DoubleBatchimKey, number> = {
         'ㄳ': 0.68,
@@ -490,13 +546,16 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         '읽고': 0.7,
         '많아': 0.68,
         '많고': 0.72,
+        'ㅎ': 0.68,
+        '놓는': 0.7,
+        '싫다': 0.72,
       };
 
       if (t >= impactAt[item.char] && !impactTriggered) {
         markImpact();
         if (audioOn) {
           playDoubleBatchimSfx(item.char, 'impact');
-          if (item.char === 'ㄵ' || item.char === 'ㄺ' || item.char === 'ㄽ' || item.char === '읽고' || item.char === '많고') {
+          if (item.char === 'ㄵ' || item.char === 'ㄺ' || item.char === 'ㄽ' || item.char === '읽고' || item.char === '많고' || item.char === '싫다') {
             playCartoonImpact();
           } else if (item.char === 'ㄶ' || item.char === 'ㄼ' || item.char === '짧다') {
             playCartoonSplat();
@@ -507,7 +566,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       if (t >= beat2At[item.char] && !secondaryTriggered) {
         markSecondary();
         if (audioOn) {
-          if (item.char === 'ㄺ' || item.char === '많고' || item.char === 'ㅀ') {
+          if (item.char === 'ㄺ' || item.char === '많고' || item.char === 'ㅀ' || item.char === '싫다') {
             playCartoonImpact();
           } else if (item.char === 'ㄵ' || item.char === 'ㄼ' || item.char === 'ㄿ') {
             playCartoonSplat();
@@ -827,6 +886,47 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         }
         break;
       }
+      case 'ㅎ': {
+        if (t < 0.38) {
+          jollaFaceMode = 'happy';
+          jollaX = ACTION_SPOT_X - 36;
+        } else if (t < 0.68) {
+          jollaFaceMode = 'happy';
+          jollaX = ACTION_SPOT_X - 36;
+          jollaY = GROUND_Y - 52 - Math.sin(((t - 0.38) / 0.3) * Math.PI) * 20;
+        } else {
+          jollaFaceMode = 'happy';
+          jollaX = ACTION_SPOT_X - 24;
+        }
+        break;
+      }
+      case '놓는': {
+        if (t < 0.4) {
+          jollaFaceMode = 'happy';
+          jollaX = ACTION_SPOT_X - 40;
+        } else if (t < 0.7) {
+          jollaFaceMode = 'panic';
+          jollaX = ACTION_SPOT_X - 40 + Math.sin(t * 40) * 4;
+        } else {
+          jollaFaceMode = 'happy';
+          jollaX = ACTION_SPOT_X - 44;
+        }
+        break;
+      }
+      case '싫다': {
+        if (t < 0.42) {
+          jollaFaceMode = 'panic';
+          jollaX = ACTION_SPOT_X - 38;
+        } else if (t < 0.72) {
+          jollaFaceMode = 'panic';
+          jollaX = ACTION_SPOT_X - 50 + Math.sin(t * 56) * 5;
+        } else {
+          jollaFaceMode = 'dizzy';
+          jollaX = ACTION_SPOT_X - 56;
+          jollaY = GROUND_Y - 52;
+        }
+        break;
+      }
     }
   } else if (phase === 'aftermath' || phase === 'reveal') {
     switch (activeChar) {
@@ -909,6 +1009,18 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         jollaFaceMode = 'dizzy';
         jollaX = ACTION_SPOT_X - 58;
         break;
+      case 'ㅎ':
+        jollaFaceMode = 'happy';
+        jollaX = ACTION_SPOT_X - 24;
+        break;
+      case '놓는':
+        jollaFaceMode = 'happy';
+        jollaX = ACTION_SPOT_X - 44;
+        break;
+      case '싫다':
+        jollaFaceMode = 'dizzy';
+        jollaX = ACTION_SPOT_X - 56;
+        break;
     }
   }
 
@@ -943,29 +1055,34 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       getSkyY={(item) => item.skyY}
       getColor={(item) => item.color}
       skyTokenStyle="balloon"
+      softBalloonStyle={true}
       getTokenText={(item) => {
         if (item.char === '짧다') return 'ㄼ';
-        if (part === 'back' && item.char === 'ㄼ') return '밟다';
+        if (item.char === 'ㄼ') return '밟다';
         return item.char;
       }}
       getTabLabel={(item) => {
         if (item.char === '짧다') return 'ㄼ';
-        if (item.char === 'ㄼ' && part === 'back') return '밟다';
+        if (item.char === 'ㄼ') return '밟다';
         return item.char;
       }}
       tabGroups={
         part === 'back'
           ? [
-              { prefixLabel: '뒷자음으로 발음', keys: ['ㄺ', 'ㄻ', 'ㄿ'] },
-              { prefixLabel: '예외·ㅎ', keys: ['ㄼ', '읽고', '많아', '많고'] },
+              { prefixLabel: '단독 ㅎ', keys: ['ㅎ', '놓는'] },
+              { prefixLabel: '겹받침 ㄶ', keys: ['ㄶ', '많아', '많고'] },
+              { prefixLabel: '겹받침 ㅀ', keys: ['ㅀ', '싫다'] },
             ]
           : [
-              { prefixLabel: '앞자음으로 발음', keys: ['ㄳ', 'ㄵ', 'ㄶ', '짧다', 'ㄽ', 'ㄾ', 'ㅀ', 'ㅄ'] },
+              { prefixLabel: '앞소리 6', keys: ['ㄳ', 'ㄵ', '짧다', 'ㄽ', 'ㄾ', 'ㅄ'] },
+              { prefixLabel: '뒷소리 3', keys: ['ㄺ', 'ㄻ', 'ㄿ'] },
+              { prefixLabel: '예외 2', keys: ['ㄼ', '읽고'] },
             ]
       }
       isSkyTokenGolden={(item) =>
-        part === 'back' &&
-        (item.char === 'ㄼ' || item.char === '읽고' || item.char === '많아' || item.char === '많고')
+        part === 'front'
+          ? item.char === 'ㄼ' || item.char === '읽고'
+          : item.char === '많고' || item.char === '싫다'
       }
       orbRadius={31}
       orbFontSize={32}
@@ -975,8 +1092,8 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       captionBarWidth={580}
       walkingHint={
         part === 'back'
-          ? '하늘의 뒷소리·예외·ㅎ 카드를 눌러보세요!'
-          : '놀이공원 하늘의 겹받침 풍선 (ㄳ ~ ㅄ)을 눌러보세요!'
+          ? '하늘의 ㅎ · ㄶ · ㅀ 풍선을 눌러 발음 변화를 확인하세요!'
+          : '놀이공원 하늘의 겹받침 풍선 (앞6 · 뒤3 · 예외2)을 눌러보세요!'
       }
       activeCaption={`${selectedItem.triggerWord} (${selectedItem.soundLabel})`}
       revealAriaLabel={`${selectedItem.soundLabel}, ${selectedItem.triggerWord} 학습 화면`}
@@ -1031,7 +1148,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       backdropSlot={
         <DoubleBatchimBackdrop
           activeChar={phase === 'walking' ? activeItems[0].char : activeChar}
-          isWalkingMode={part === 'front' && phase === 'walking'}
+          isWalkingMode={phase === 'walking'}
           walkTime={anim.walkTime}
           scrollOffset={anim.worldScrollX}
         />
@@ -1468,6 +1585,47 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
                 {fused && (
                   <g transform="translate(12, -104)">
                     <ComicImpactBurstSvg scale={0.95} fill="#FEF08A" stroke="#DC2626" />
+                  </g>
+                )}
+              </g>
+            );
+          })()}
+
+          {/* 16. ㅎ (놓아): Helium ㅎ Balloon Floats Away -> [노아]! */}
+          {activeChar === 'ㅎ' && (() => {
+            const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+            const released = t >= 0.38 || phase === 'aftermath' || phase === 'reveal';
+            const resolved = t >= 0.68 || phase === 'aftermath' || phase === 'reveal';
+            return (
+              <g transform={`translate(${ACTION_SPOT_X + 68}, ${GROUND_Y - 18})`}>
+                <HieutBalloonNoaSvg released={released} resolved={resolved} walkTime={anim.walkTime} />
+              </g>
+            );
+          })()}
+
+          {/* 17. 놓는 (ㅎ+ㄴ→[ㄴ]): Magnet ㄴ Clones ㅎ -> [논는]! */}
+          {activeChar === '놓는' && (() => {
+            const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+            const zapping = t >= 0.4 || phase === 'aftermath' || phase === 'reveal';
+            const cloned = t >= 0.7 || phase === 'aftermath' || phase === 'reveal';
+            return (
+              <g transform={`translate(${ACTION_SPOT_X + 68}, ${GROUND_Y - 18})`}>
+                <HieutCloneNonneunSvg zapping={zapping} cloned={cloned} walkTime={anim.walkTime} />
+              </g>
+            );
+          })()}
+
+          {/* 18. 싫다 (ㅀ+ㄷ→[ㅌ]): Giant Broccoli Attack -> ㅎ+ㄷ=[ㅌ] [실타]! */}
+          {activeChar === '싫다' && (() => {
+            const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+            const clashing = t >= 0.25 || phase === 'aftermath' || phase === 'reveal';
+            const fused = t >= 0.72 || phase === 'aftermath' || phase === 'reveal';
+            return (
+              <g transform={`translate(${ACTION_SPOT_X + 68}, ${GROUND_Y - 18})`}>
+                <RieulHieutShieldSiltaSvg clashing={clashing} fused={fused} walkTime={anim.walkTime} />
+                {fused && (
+                  <g transform="translate(10, -104)">
+                    <ComicImpactBurstSvg scale={0.95} fill="#FEF08A" stroke="#EA580C" />
                   </g>
                 )}
               </g>

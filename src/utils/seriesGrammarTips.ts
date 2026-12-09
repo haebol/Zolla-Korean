@@ -576,31 +576,31 @@ export function getBatchim2Tip(
 // ============================================================================
 const DOUBLE_FRONT_OVERVIEW: LocalizedRuleEntry = {
   badge: {
-    ko: '겹받침 앞소리 8종',
-    en: 'Double Finals (Front Sound)',
-    vi: 'Patchim đôi (Âm trước)',
-    bn: 'যুক্ত পাদচিম (প্রথম ধ্বনি)',
+    ko: '겹받침 11종 (앞6 · 뒤3 · 예외2)',
+    en: 'Double Finals (6 Front · 3 Back · 2 Exc.)',
+    vi: 'Patchim đôi (6 Trước · 3 Sau · 2 Ngoại lệ)',
+    bn: 'যুক্ত পাদচিম (৬ প্রথম · ৩ দ্বিতীয় · ২ ব্যতিক্রম)',
   },
   desc: {
-    ko: '[ㄳ, ㄵ, ㄶ, ㄼ, ㄽ, ㄾ, ㅀ, ㅄ]은 원칙적으로 두 자음 중 앞의 자음만 대표 소리로 읽습니다.',
-    en: 'For [ㄳ, ㄵ, ㄶ, ㄼ, ㄽ, ㄾ, ㅀ, ㅄ], generally only the first consonant is pronounced.',
-    vi: 'Với [ㄳ, ㄵ, ㄶ, ㄼ, ㄽ, ㄾ, ㅀ, ㅄ], thông thường chỉ phát âm phụ âm đứng trước.',
-    bn: '[ㄳ, ㄵ, ㄶ, ㄼ, ㄽ, ㄾ, ㅀ, ㅄ] ক্ষেত্রে সাধারণত প্রথম ব্যঞ্জনবর্ণটিই উচ্চারিত হয়।',
+    ko: '앞소리 6종[ㄳ·ㄵ·ㄼ·ㄽ·ㄾ·ㅄ], 뒷소리 3종[ㄺ·ㄻ·ㄿ], 필수 예외[밟다·읽고]까지 한 번에 정리합니다!',
+    en: 'Master all 6 front finals [ㄳ·ㄵ·ㄼ·ㄽ·ㄾ·ㅄ], 3 back finals [ㄺ·ㄻ·ㄿ], and 2 core exceptions [밟다·읽고]!',
+    vi: 'Nắm trọn 6 âm trước [ㄳ·ㄵ·ㄼ·ㄽ·ㄾ·ㅄ], 3 âm sau [ㄺ·ㄻ·ㄿ] và 2 ngoại lệ [밟다·읽고]!',
+    bn: 'একসাথে ৬টি প্রথম [ㄳ·ㄵ·ㄼ·ㄽ·ㄾ·ㅄ], ৩টি দ্বিতীয় [ㄺ·ㄻ·ㄿ] এবং ২টি ব্যতিক্রম [밟다·읽고] শিখুন!',
   },
 };
 
 const DOUBLE_BACK_OVERVIEW: LocalizedRuleEntry = {
   badge: {
-    ko: '겹받침 뒷소리, 예외, ㅎ규칙',
-    en: 'Double Finals (Back / Exceptions)',
-    vi: 'Patchim đôi (Âm sau & Ngoại lệ)',
-    bn: 'যুক্ত পাদচিম (দ্বিতীয় ও ব্যতিক্রম)',
+    ko: 'ㅎ · ㄶ · ㅀ 받침 특별편',
+    en: 'Final ㅎ · ㄶ · ㅀ Special Rules',
+    vi: 'Quy tắc đặc biệt ㅎ · ㄶ · ㅀ',
+    bn: 'শেষ ㅎ · ㄶ · ㅀ বিশেষ নিয়ম',
   },
   desc: {
-    ko: '[ㄺ/ㄻ/ㄿ → 뒷자음], [밟다 → 밥따], [읽고 → 일꼬] 예외와 [ㅎ 탈락/축약]을 익혀 보세요!',
-    en: '[ㄺ/ㄻ/ㄿ → Back sound], exceptions [밟다 → 밥따], [읽고 → 일꼬], and [ㅎ drop/aspiration]!',
-    vi: '[ㄺ/ㄻ/ㄿ → Âm sau], ngoại lệ [밟다 → 밥따], [읽고 → 일꼬] và [lược/bật hơi ㅎ]!',
-    bn: '[ㄺ/ㄻ/ㄿ → পরের ধ্বনি], ব্যতিক্রম [밟다 → 밥따], [읽고 → 일꼬] এবং [ㅎ লোপ/মিশ্রণ]!',
+    ko: '[ㅎ, ㄶ, ㅀ] 받침은 뒤 음절에 따라 ㅎ 탈락(노아/마나/시러), ㄴ 동화(논는), 거센소리 축약(만코/실타)으로 변합니다!',
+    en: 'Finals [ㅎ, ㄶ, ㅀ] drop before vowels (노아/마나/시러), assimilate to ㄴ (논는), or aspirate [ㄱ/ㄷ/ㅈ] (만코/실타)!',
+    vi: 'Các âm cuối [ㅎ, ㄶ, ㅀ] biến mất trước nguyên âm (노아/마나/시러), biến thành ㄴ (논는) hoặc bật hơi (만코/실타)!',
+    bn: 'শেষ [ㅎ, ㄶ, ㅀ] স্বরবর্ণের আগে লোপ পায় (노아/마나/시러), ㄴ হয় (논는) বা মহাপ্রাণ হয় (만코/실타)!',
   },
 };
 
@@ -614,7 +614,7 @@ const DOUBLE_BATCHIM_TIPS: Record<string, LocalizedRuleEntry> = {
     desc: { ko: "겹받침 'ㄵ'은 뒤 'ㅈ'을 빼고 앞소리 [ㄴ]으로 발음하며 뒤 자음은 된소리가 됩니다 (앉다 → [안따]).", en: "Front [ㄴ] is kept and triggers tensification on the following consonant (앉다 → [안따]).", vi: "Giữ lại âm trước [ㄴ] và làm căng phụ âm theo sau (앉다 → [안따]).", bn: "প্রথম ধ্বনি [ㄴ] থাকে এবং পরের বর্ণকে শক্ত করে (앉다 → [안따])।" },
   },
   ㄶ: {
-    badge: { ko: '앞소리 ㄶ → [ㄴ]', en: 'Front Sound ㄶ → [ㄴ]', vi: 'Âm trước ㄶ → [ㄴ]', bn: 'প্রথম ধ্বনি ㄶ → [ㄴ]' },
+    badge: { ko: '겹받침 ㄶ → [ㄴ]', en: 'Final ㄶ → [ㄴ]', vi: 'Âm cuối ㄶ → [ㄴ]', bn: 'পাদচিম ㄶ → [ㄴ]' },
     desc: { ko: "겹받침 'ㄶ'은 'ㅎ'이 소리를 잃고 앞소리 [ㄴ]으로 발음됩니다 (많네 → [만네]).", en: "Final 'ㄶ' drops 'ㅎ' and reads as front [ㄴ] (많네 → [만네]).", vi: "Patchim 'ㄶ' bỏ âm 'ㅎ' và chỉ đọc âm trước [ㄴ] (많네 → [만네]).", bn: "'ㄶ'-এ 'ㅎ' নীরব থাকে এবং সামনের [ㄴ] পড়া হয় (많네 → [만네])।" },
   },
   짧다: {
@@ -630,7 +630,7 @@ const DOUBLE_BATCHIM_TIPS: Record<string, LocalizedRuleEntry> = {
     desc: { ko: "겹받침 'ㄾ'은 뒤 'ㅌ'이 탈락하고 앞소리 [ㄹ]로 발음됩니다 (핥다 → [할따]).", en: "In 'ㄾ', 'ㅌ' drops and front [ㄹ] is pronounced (핥다 → [할따]).", vi: "Với 'ㄾ', lược bỏ 'ㅌ' và phát âm âm trước [ㄹ] (핥다 → [할따]).", bn: "'ㄾ'-এ 'ㅌ' লোপ পেয়ে সামনের [ㄹ] পড়া হয় (핥다 → [할따])।" },
   },
   ㅀ: {
-    badge: { ko: '앞소리 ㅀ → [ㄹ] (모음 앞 ㅎ탈락)', en: 'Front Sound ㅀ → [ㄹ] (ㅎ Drop)', vi: 'Âm trước ㅀ → [ㄹ] (Bỏ ㅎ)', bn: 'প্রথম ধ্বনি ㅀ → [ㄹ] (ㅎ লোপ)' },
+    badge: { ko: 'ㅀ + 모음 → [ㄹ] 연음', en: 'ㅀ + Vowel → [ㄹ] Liaison', vi: 'ㅀ + Nguyên âm → [ㄹ]', bn: 'ㅀ + স্বরবর্ণ → [ㄹ] যুক্ত' },
     desc: { ko: "모음이 오면 'ㅎ'이 탈락하고 'ㄹ'이 뒤로 연음됩니다 (싫어 → [시러]).", en: "Before a vowel, 'ㅎ' drops silently and 'ㄹ' carries over smoothly (싫어 → [시러]).", vi: "Trước nguyên âm, 'ㅎ' rụng đi và 'ㄹ' nối âm sang chữ sau (싫어 → [시러]).", bn: "স্বরবর্ণের আগে 'ㅎ' লোপ পায় এবং 'ㄹ' পরের ঘরে যুক্ত হয় (싫어 → [시러])।" },
   },
   ㅄ: {
@@ -664,6 +664,18 @@ const DOUBLE_BATCHIM_TIPS: Record<string, LocalizedRuleEntry> = {
   많고: {
     badge: { ko: 'ㅎ + ㄱ → [ㅋ] 거센소리', en: 'ㅎ + ㄱ → [ㅋ] Aspiration', vi: 'ㅎ + ㄱ → [ㅋ] Bật hơi', bn: 'ㅎ + ㄱ → [ㅋ] মহাপ্রাণ' },
     desc: { ko: "받침 'ㅎ'과 뒤 자음 [ㄱ, ㄷ, ㅈ]이 합쳐지면 거센소리 [ㅋ, ㅌ, ㅊ]가 됩니다 (많고 → [만코]).", en: "Final 'ㅎ' fuses with [ㄱ, ㄷ, ㅈ] to create aspirated [ㅋ, ㅌ, ㅊ] (많고 → [만코]).", vi: "Patchim 'ㅎ' kết hợp với [ㄱ, ㄷ, ㅈ] tạo thành âm bật hơi [ㅋ, ㅌ, ㅊ] (많고 → [만코]).", bn: "পাদচিম 'ㅎ' ও পরের [ㄱ, ㄷ, ㅈ] মিলে [ㅋ, ㅌ, ㅊ] হয় (많고 → [만코])।" },
+  },
+  ㅎ: {
+    badge: { ko: '단독 ㅎ + 모음 → ㅎ 탈락', en: 'Final ㅎ + Vowel → Drop', vi: 'Âm cuối ㅎ + Nguyên âm → Bỏ', bn: 'শেষ ㅎ + স্বরবর্ণ → লোপ' },
+    desc: { ko: "단독 받침 'ㅎ' 뒤에 모음이 오면 'ㅎ' 소리가 깨끗이 탈락합니다 (놓아 → [노아]).", en: "When standalone final 'ㅎ' meets a vowel, 'ㅎ' drops silently (놓아 → [노아]).", vi: "Khi âm cuối 'ㅎ' gặp nguyên âm, 'ㅎ' rụng hoàn toàn không phát âm (놓아 → [노아]).", bn: "একক শেষ 'ㅎ'-এর পরে স্বরবর্ণ এলে 'ㅎ' লোপ পায় (놓아 → [노아])।" },
+  },
+  놓는: {
+    badge: { ko: '단독 ㅎ + ㄴ → [ㄴ] 동화', en: 'Final ㅎ + ㄴ → [ㄴ]', vi: 'Âm cuối ㅎ + ㄴ → [ㄴ]', bn: 'শেষ ㅎ + ㄴ → [ㄴ]' },
+    desc: { ko: "받침 'ㅎ' 뒤에 'ㄴ'이 오면 앞 'ㅎ'도 [ㄴ]으로 변해 발음됩니다 (놓는 → [논는]).", en: "When 'ㄴ' follows final 'ㅎ', 'ㅎ' turns into [ㄴ] as well (놓는 → [논는]).", vi: "Khi 'ㄴ' đi sau 'ㅎ', âm 'ㅎ' cũng biến đổi thành [ㄴ] (놓는 → [논는]).", bn: "শেষ 'ㅎ'-এর পরে 'ㄴ' এলে 'ㅎ'-ও [ㄴ] হয়ে যায় (놓는 → [논는])।" },
+  },
+  싫다: {
+    badge: { ko: 'ㅀ + ㄷ → [실타] 축약', en: 'ㅀ + ㄷ → [실타] Aspiration', vi: 'ㅀ + ㄷ → [실타] Bật hơi', bn: 'ㅀ + ㄷ → [실타] মহাপ্রাণ' },
+    desc: { ko: "겹받침 'ㅀ'의 'ㅎ'과 뒤 'ㄷ'이 합쳐져 거센소리 [ㅌ]이 됩니다 (싫다 → [실타]).", en: "In '싫다', 'ㄹ' stays while 'ㅎ' fuses with 'ㄷ' into [ㅌ] → [실타]!", vi: "Trong '싫다', 'ㄹ' ở lại còn 'ㅎ' kết hợp 'ㄷ' thành [ㅌ] → [실타]!", bn: "'싫다'-এ 'ㄹ' থাকে এবং 'ㅎ'+'ㄷ' মিলে [ㅌ] হয় → [실타]!" },
   },
 };
 

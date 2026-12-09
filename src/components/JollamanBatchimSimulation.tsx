@@ -562,6 +562,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
       getSkyY={(item) => item.skyY}
       getColor={(item) => item.color}
       skyTokenStyle="balloon"
+      softBalloonStyle={true}
       orbRadius={31}
       orbFontSize={32}
       getTokenText={(item) => item.char}

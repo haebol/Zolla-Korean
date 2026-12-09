@@ -78,8 +78,9 @@ export const BatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b5WatermelonSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0284C7" />
-            <stop offset="100%" stopColor="#BAE6FD" />
+            <stop offset="0%" stopColor="#CFEAFE" />
+            <stop offset="55%" stopColor="#E8F4FE" />
+            <stop offset="100%" stopColor="#F8FAFC" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b5WatermelonSky)" />
@@ -129,18 +130,20 @@ export const BatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b5SnowSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#64748B" />
-            <stop offset="65%" stopColor="#CBD5E1" />
-            <stop offset="100%" stopColor="#F1F5F9" />
+            <stop offset="0%" stopColor="#CBD5E1" />
+            <stop offset="60%" stopColor="#E2E8F0" />
+            <stop offset="100%" stopColor="#F8FAFC" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="440" fill="url(#b5SnowSky)" />
 
         {/* Towering Snowy Mountain Peaks & Steep Right Avalanche Slope */}
-        <polygon points="40,352 210,165 390,352" fill="#94A3B8" stroke="#64748B" strokeWidth="2" />
-        <polygon points="210,165 152,228 210,215 268,228" fill="#FFFFFF" />
-        <polygon points="340,352 540,140 760,352" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2" />
-        <polygon points="540,140 472,214 540,200 608,214" fill="#FFFFFF" />
+        <g opacity="0.65">
+          <polygon points="40,352 210,165 390,352" fill="#94A3B8" stroke="#64748B" strokeWidth="2" />
+          <polygon points="210,165 152,228 210,215 268,228" fill="#FFFFFF" />
+          <polygon points="340,352 540,140 760,352" fill="#CBD5E1" stroke="#94A3B8" strokeWidth="2" />
+          <polygon points="540,140 472,214 540,200 608,214" fill="#FFFFFF" />
+        </g>
         {/* Steep Snowy Slope sweeping down from right! */}
         <path d="M560 352 Q760 295 1000 135 L1000 366 L560 366 Z" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="3" />
 
@@ -183,8 +186,8 @@ export const BatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b5KitchenWall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FEF3C7" />
-            <stop offset="100%" stopColor="#FDE68A" />
+            <stop offset="0%" stopColor="#FFFDF5" />
+            <stop offset="100%" stopColor="#FEF3C7" />
           </linearGradient>
           <linearGradient id="b5KitchenTable" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#D97706" />
@@ -200,17 +203,19 @@ export const BatchimBackdrop: React.FC<{
         <line x1="0" y1="264" x2="1000" y2="264" stroke="#FDE68A" strokeWidth="2" />
         <line x1="0" y1="308" x2="1000" y2="308" stroke="#FDE68A" strokeWidth="2" />
 
-        {/* Kitchen Window & Hanging Utensils */}
-        <g transform="translate(740, 128)">
-          <rect x="0" y="0" width="145" height="92" rx="10" fill="#BAE6FD" stroke="#92400E" strokeWidth="5" />
-          <line x1="72.5" y1="0" x2="72.5" y2="92" stroke="#FFFFFF" strokeWidth="4" />
-          <line x1="0" y1="46" x2="145" y2="46" stroke="#FFFFFF" strokeWidth="4" />
+        {/* Kitchen Window & Hanging Utensils (Muted so upper balloons pop) */}
+        <g opacity="0.48">
+          <g transform="translate(740, 128)">
+            <rect x="0" y="0" width="145" height="92" rx="10" fill="#BAE6FD" stroke="#92400E" strokeWidth="5" />
+            <line x1="72.5" y1="0" x2="72.5" y2="92" stroke="#FFFFFF" strokeWidth="4" />
+            <line x1="0" y1="46" x2="145" y2="46" stroke="#FFFFFF" strokeWidth="4" />
+          </g>
+          {/* Wall Shelf with Spice Jars */}
+          <rect x="115" y="182" width="190" height="10" rx="4" fill="#B45309" />
+          <rect x="140" y="150" width="22" height="32" rx="5" fill="#EF4444" stroke="#7F1D1D" strokeWidth="2" />
+          <rect x="180" y="154" width="20" height="28" rx="4" fill="#22C55E" stroke="#14532D" strokeWidth="2" />
+          <rect x="222" y="148" width="24" height="34" rx="5" fill="#FACC15" stroke="#854D0E" strokeWidth="2" />
         </g>
-        {/* Wall Shelf with Spice Jars */}
-        <rect x="115" y="182" width="190" height="10" rx="4" fill="#B45309" />
-        <rect x="140" y="150" width="22" height="32" rx="5" fill="#EF4444" stroke="#7F1D1D" strokeWidth="2" />
-        <rect x="180" y="154" width="20" height="28" rx="4" fill="#22C55E" stroke="#14532D" strokeWidth="2" />
-        <rect x="222" y="148" width="24" height="34" rx="5" fill="#FACC15" stroke="#854D0E" strokeWidth="2" />
 
         {/* Giant Warm Wood Dining Table Surface */}
         <rect x="0" y="352" width="1000" height="195" fill="url(#b5KitchenTable)" />
@@ -245,20 +250,22 @@ export const BatchimBackdrop: React.FC<{
         {/* Distant Misty Mountain Silhouette */}
         <path d="M0 330 L180 230 L340 310 L560 218 L760 302 L1000 235 L1000 356 L0 356 Z" fill="#334155" opacity="0.72" />
 
-        {/* Swaying Bamboo Grove Silhouettes */}
-        {[85, 138, 690, 748, 865, 928].map((bx, idx) => {
-          const sway = Math.sin(walkTime * 1.4 + idx) * 3;
-          return (
-            <g key={bx} transform={`translate(${bx}, 352)`}>
-              <path d={`M0 0 Q${sway} -140 ${sway * 1.6} -290`} fill="none" stroke="#14532D" strokeWidth="10" />
-              {[-60, -120, -180, -240].map((ny) => (
-                <line key={ny} x1={sway * 0.6 - 7} y1={ny} x2={sway * 0.6 + 7} y2={ny} stroke="#86EFAC" strokeWidth="2.5" opacity="0.65" />
-              ))}
-              <ellipse cx={sway + 18} cy="-155" rx="20" ry="6" transform={`rotate(-18, ${sway + 18}, -155)`} fill="#16A34A" opacity="0.85" />
-              <ellipse cx={sway - 16} cy="-205" rx="18" ry="5.5" transform={`rotate(20, ${sway - 16}, -205)`} fill="#22C55E" opacity="0.82" />
-            </g>
-          );
-        })}
+        {/* Swaying Bamboo Grove Silhouettes (softened so upper balloons remain legible) */}
+        <g opacity="0.34">
+          {[85, 138, 690, 748, 865, 928].map((bx, idx) => {
+            const sway = Math.sin(walkTime * 1.4 + idx) * 3;
+            return (
+              <g key={bx} transform={`translate(${bx}, 352)`}>
+                <path d={`M0 0 Q${sway} -140 ${sway * 1.6} -290`} fill="none" stroke="#14532D" strokeWidth="10" />
+                {[-60, -120, -180, -240].map((ny) => (
+                  <line key={ny} x1={sway * 0.6 - 7} y1={ny} x2={sway * 0.6 + 7} y2={ny} stroke="#86EFAC" strokeWidth="2.5" opacity="0.65" />
+                ))}
+                <ellipse cx={sway + 18} cy="-155" rx="20" ry="6" transform={`rotate(-18, ${sway + 18}, -155)`} fill="#16A34A" opacity="0.85" />
+                <ellipse cx={sway - 16} cy="-205" rx="18" ry="5.5" transform={`rotate(20, ${sway - 16}, -205)`} fill="#22C55E" opacity="0.82" />
+              </g>
+            );
+          })}
+        </g>
 
         {/* Dojo Wooden Railing */}
         <rect x="0" y="324" width="1000" height="7" fill="#78350F" />
@@ -283,26 +290,28 @@ export const BatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b5ForestSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#14532D" />
-            <stop offset="55%" stopColor="#166534" />
+            <stop offset="0%" stopColor="#DCFCE7" />
+            <stop offset="55%" stopColor="#BBF7D0" />
             <stop offset="100%" stopColor="#86EFAC" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="436" fill="url(#b5ForestSky)" />
 
         {/* Golden Sunbeams filtering through trees */}
-        <polygon points="180,-80 300,-80 440,352 290,352" fill="#FEF08A" opacity="0.14" />
-        <polygon points="530,-80 640,-80 820,352 670,352" fill="#FEF08A" opacity="0.12" />
+        <polygon points="180,-80 300,-80 440,352 290,352" fill="#FEF08A" opacity="0.16" />
+        <polygon points="530,-80 640,-80 820,352 670,352" fill="#FEF08A" opacity="0.14" />
 
-        {/* Tall Pine & Oak Tree Trunks */}
-        {[90, 245, 590, 765, 920].map((tx, idx) => (
-          <g key={tx} transform={`translate(${tx}, 0)`}>
-            <rect x="-18" y="80" width="36" height="276" fill={idx % 2 === 0 ? '#78350F' : '#92400E'} />
-            <circle cx="0" cy="70" r="64" fill={idx % 2 === 0 ? '#15803D' : '#16A34A'} />
-            <circle cx="-36" cy="95" r="46" fill="#166534" />
-            <circle cx="38" cy="92" r="46" fill="#22C55E" />
-          </g>
-        ))}
+        {/* Tall Pine & Oak Tree Trunks (softened in sky canopy so balloons stay readable) */}
+        <g opacity="0.34">
+          {[90, 245, 590, 765, 920].map((tx, idx) => (
+            <g key={tx} transform={`translate(${tx}, 0)`}>
+              <rect x="-18" y="80" width="36" height="276" fill={idx % 2 === 0 ? '#78350F' : '#92400E'} />
+              <circle cx="0" cy="70" r="64" fill={idx % 2 === 0 ? '#15803D' : '#16A34A'} />
+              <circle cx="-36" cy="95" r="46" fill="#166534" />
+              <circle cx="38" cy="92" r="46" fill="#22C55E" />
+            </g>
+          ))}
+        </g>
 
         {/* Hanging Golden Beehive with Buzzing Bees on Tree Branch! */}
         <g transform="translate(590, 148)">
@@ -335,14 +344,14 @@ export const BatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b5DigSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38BDF8" />
-            <stop offset="100%" stopColor="#E0F2FE" />
+            <stop offset="0%" stopColor="#CFEAFE" />
+            <stop offset="100%" stopColor="#F0F9FF" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b5DigSky)" />
 
-        {/* Distant Yellow Construction Crane Silhouette */}
-        <g transform="translate(810, 290)" opacity="0.82">
+        {/* Distant Yellow Construction Crane Silhouette (softened) */}
+        <g transform="translate(810, 290)" opacity="0.45">
           <rect x="-8" y="-120" width="16" height="182" fill="#EAB308" stroke="#A16207" strokeWidth="2" />
           <rect x="-95" y="-124" width="145" height="12" rx="3" fill="#FACC15" stroke="#A16207" strokeWidth="2" />
           <line x1="-65" y1="-112" x2="-65" y2="-75" stroke="#475569" strokeWidth="2.5" />

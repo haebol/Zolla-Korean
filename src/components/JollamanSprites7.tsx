@@ -15,7 +15,10 @@ export type DoubleBatchimKey =
   | '짧다'
   | '읽고'
   | '많아'
-  | '많고';
+  | '많고'
+  | 'ㅎ'
+  | '놓는'
+  | '싫다';
 
 /**
  * Dynamic Scenic Backdrop for Jollaman 7 (11 Double Batchim Slapstick Edition)
@@ -46,9 +49,9 @@ const PARK_SKY_PALETTES: Record<
   }
 > = {
   morning: {
-    top: '#38BDF8',
-    mid: '#BAE6FD',
-    bot: '#FEF9C3',
+    top: '#CFEAFE',
+    mid: '#E8F4FE',
+    bot: '#FFFBEB',
     isDark: false,
     starOpacity: 0,
     lightsOn: false,
@@ -57,8 +60,8 @@ const PARK_SKY_PALETTES: Record<
     promenadeStroke: '#EA580C',
   },
   sunset: {
-    top: '#6D28D9',
-    mid: '#F97316',
+    top: '#A78BFA',
+    mid: '#FDBA74',
     bot: '#FDE047',
     isDark: false,
     starOpacity: 0.25,
@@ -146,7 +149,7 @@ const AmusementParkBackdrop: React.FC<{
         </g>
       )}
 
-      {/* Daytime Sun / Clouds */}
+      {/* Daytime Sun / Clouds (softened so upper sky balloons read clearly) */}
       {!pal.isDark && (
         <g>
           <circle
@@ -154,19 +157,20 @@ const AmusementParkBackdrop: React.FC<{
             cy={timeOfDay === 'sunset' ? 205 : 122}
             r="34"
             fill={timeOfDay === 'sunset' ? '#FB923C' : '#FEF08A'}
-            opacity="0.45"
+            opacity="0.24"
           />
           <circle
             cx="890"
             cy={timeOfDay === 'sunset' ? 205 : 122}
             r="23"
             fill={timeOfDay === 'sunset' ? '#FDBA74' : '#FDE047'}
+            opacity="0.46"
           />
           {[165, 495, 740].map((cx, idx) => (
             <g
               key={cx}
               transform={`translate(${wrap(cx)}, ${94 + (idx % 2) * 18})`}
-              opacity={timeOfDay === 'sunset' ? 0.55 : 0.85}
+              opacity={timeOfDay === 'sunset' ? 0.28 : 0.34}
             >
               <circle cx="-18" cy="6" r="14" fill="#FFFFFF" />
               <circle cx="0" cy="0" r="20" fill="#FFFFFF" />
@@ -229,8 +233,8 @@ const AmusementParkBackdrop: React.FC<{
         <line x1="22" y1="-6" x2="22" y2="0" stroke="#334155" strokeWidth="4" />
       </g>
 
-      {/* RIGHT: Original Rotating Giant Ferris Wheel (관람차) — Clean, No Sign Clutter */}
-      <g transform="translate(835, 220)" opacity={pal.isDark ? 0.94 : 0.9}>
+      {/* RIGHT: Original Rotating Giant Ferris Wheel (관람차) — Softened upper silhouette */}
+      <g transform="translate(835, 220)" opacity={pal.isDark ? 0.58 : 0.44}>
         <line x1="-42" y1="132" x2="0" y2="0" stroke="#94A3B8" strokeWidth="5.5" />
         <line x1="42" y1="132" x2="0" y2="0" stroke="#94A3B8" strokeWidth="5.5" />
         <g transform={`rotate(${ferrisRot})`}>
@@ -309,43 +313,45 @@ const PizzeriaInteriorBackdrop: React.FC<{ walkTime: number }> = ({ walkTime }) 
         <line key={idx} x1={idx * 75 + 20} y1="250" x2={idx * 75 + 20} y2="352" stroke="#92400E" strokeWidth="2.5" />
       ))}
 
-      {/* Arched Pizzeria Window Looking Out at Sunny Park Ferris Wheel */}
-      <g transform="translate(175, 118)">
-        <path d="M-78 96 V-24 A78 68 0 0 1 78 -24 V96 Z" fill="#7DD3FC" stroke="#78350F" strokeWidth="6" />
-        {/* Tiny distant Ferris wheel visible outside */}
-        <g transform={`translate(28, 32) rotate(${ferrisRot})`} opacity="0.55">
-          <circle cx="0" cy="0" r="30" fill="none" stroke="#F43F5E" strokeWidth="2.5" />
-          {[0, 60, 120, 180, 240, 300].map((d) => (
-            <line
-              key={d}
-              x1="0"
-              y1="0"
-              x2={Math.cos((d * Math.PI) / 180) * 30}
-              y2={Math.sin((d * Math.PI) / 180) * 30}
-              stroke="#FFFFFF"
-              strokeWidth="1.5"
-            />
+      {/* Arched Pizzeria Window & Hanging Pendant Lamps (softened so top balloons stay crisp) */}
+      <g opacity="0.48">
+        <g transform="translate(175, 118)">
+          <path d="M-78 96 V-24 A78 68 0 0 1 78 -24 V96 Z" fill="#7DD3FC" stroke="#78350F" strokeWidth="6" />
+          {/* Tiny distant Ferris wheel visible outside */}
+          <g transform={`translate(28, 32) rotate(${ferrisRot})`} opacity="0.55">
+            <circle cx="0" cy="0" r="30" fill="none" stroke="#F43F5E" strokeWidth="2.5" />
+            {[0, 60, 120, 180, 240, 300].map((d) => (
+              <line
+                key={d}
+                x1="0"
+                y1="0"
+                x2={Math.cos((d * Math.PI) / 180) * 30}
+                y2={Math.sin((d * Math.PI) / 180) * 30}
+                stroke="#FFFFFF"
+                strokeWidth="1.5"
+              />
+            ))}
+          </g>
+          {/* Window Mullions */}
+          <line x1="0" y1="-90" x2="0" y2="96" stroke="#78350F" strokeWidth="4" />
+          <line x1="-78" y1="22" x2="78" y2="22" stroke="#78350F" strokeWidth="4" />
+          {/* Red & White Striped Interior Awning Valance */}
+          <rect x="-86" y="-96" width="172" height="22" rx="4" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2.5" />
+          {[-60, -20, 20, 60].map((sx) => (
+            <rect key={sx} x={sx - 8} y="-94" width="16" height="18" fill="#FFFFFF" opacity="0.9" />
           ))}
         </g>
-        {/* Window Mullions */}
-        <line x1="0" y1="-90" x2="0" y2="96" stroke="#78350F" strokeWidth="4" />
-        <line x1="-78" y1="22" x2="78" y2="22" stroke="#78350F" strokeWidth="4" />
-        {/* Red & White Striped Interior Awning Valance */}
-        <rect x="-86" y="-96" width="172" height="22" rx="4" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2.5" />
-        {[-60, -20, 20, 60].map((sx) => (
-          <rect key={sx} x={sx - 8} y="-94" width="16" height="18" fill="#FFFFFF" opacity="0.9" />
+
+        {/* Warm Hanging Pendant Lamps */}
+        {[365, 585].map((lx) => (
+          <g key={lx} transform={`translate(${lx}, 98)`}>
+            <line x1="0" y1="-178" x2="0" y2="0" stroke="#475569" strokeWidth="3" />
+            <polygon points="-24,18 24,18 14,0 -14,0" fill="#EA580C" stroke="#7C2D12" strokeWidth="2.5" />
+            <circle cx="0" cy="20" r="7" fill="#FEF08A" />
+            <polygon points="-18,22 18,22 52,155 -52,155" fill="#FEF08A" opacity="0.12" />
+          </g>
         ))}
       </g>
-
-      {/* Warm Hanging Pendant Lamps */}
-      {[365, 585].map((lx) => (
-        <g key={lx} transform={`translate(${lx}, 98)`}>
-          <line x1="0" y1="-178" x2="0" y2="0" stroke="#475569" strokeWidth="3" />
-          <polygon points="-24,18 24,18 14,0 -14,0" fill="#EA580C" stroke="#7C2D12" strokeWidth="2.5" />
-          <circle cx="0" cy="20" r="7" fill="#FEF08A" />
-          <polygon points="-18,22 18,22 52,155 -52,155" fill="#FEF08A" opacity="0.12" />
-        </g>
-      ))}
 
       {/* Classic Brick Pizza Oven on Right */}
       <g transform="translate(815, 224)">
@@ -389,8 +395,8 @@ const SwimmingPoolBackdrop: React.FC<{ walkTime: number }> = ({ walkTime }) => (
   <g>
     <defs>
       <linearGradient id="b7PoolWallSky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#BAE6FD" />
-        <stop offset="100%" stopColor="#E0F2FE" />
+        <stop offset="0%" stopColor="#E0F2FE" />
+        <stop offset="100%" stopColor="#F8FAFC" />
       </linearGradient>
       <linearGradient id="b7PoolDeepWater" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#0EA5E9" />
@@ -401,23 +407,27 @@ const SwimmingPoolBackdrop: React.FC<{ walkTime: number }> = ({ walkTime }) => (
     {/* Upper Pool Hall Wall */}
     <rect x="0" y="-80" width="1000" height="295" fill="url(#b7PoolWallSky)" />
 
-    {/* Tall Arched Pool Hall Skylight Windows + Sunbeams */}
-    {[140, 470, 800].map((wx) => (
-      <g key={wx} transform={`translate(${wx}, 115)`}>
-        <path d="M-64 96 V-18 A64 56 0 0 1 64 -18 V96 Z" fill="#F0F9FF" stroke="#38BDF8" strokeWidth="4" />
-        <line x1="0" y1="-74" x2="0" y2="96" stroke="#BAE6FD" strokeWidth="3" />
-        <line x1="-64" y1="22" x2="64" y2="22" stroke="#BAE6FD" strokeWidth="3" />
-        <polygon points="-50,96 64,96 130,235 -10,235" fill="#FFFFFF" opacity="0.18" />
-      </g>
-    ))}
+    {/* Tall Arched Pool Hall Skylight Windows + Sunbeams (softened for balloon contrast) */}
+    <g opacity="0.45">
+      {[140, 470, 800].map((wx) => (
+        <g key={wx} transform={`translate(${wx}, 115)`}>
+          <path d="M-64 96 V-18 A64 56 0 0 1 64 -18 V96 Z" fill="#F0F9FF" stroke="#38BDF8" strokeWidth="4" />
+          <line x1="0" y1="-74" x2="0" y2="96" stroke="#BAE6FD" strokeWidth="3" />
+          <line x1="-64" y1="22" x2="64" y2="22" stroke="#BAE6FD" strokeWidth="3" />
+          <polygon points="-50,96 64,96 130,235 -10,235" fill="#FFFFFF" opacity="0.18" />
+        </g>
+      ))}
+    </g>
 
-    {/* Festive Waterpark Triangle Pennants Overhead */}
-    <path d="M30 84 Q500 116 970 84" fill="none" stroke="#0284C7" strokeWidth="2.2" opacity="0.6" />
-    {[90, 165, 240, 315, 390, 465, 540, 615, 690, 765, 840, 910].map((px, idx) => {
-      const py = 86 + Math.sin(((px - 30) / 940) * Math.PI) * 18;
-      const cols = ['#0EA5E9', '#FACC15', '#F43F5E', '#22C55E'];
-      return <polygon key={px} points={`${px - 10},${py} ${px + 10},${py} ${px},${py + 18}`} fill={cols[idx % 4]} />;
-    })}
+    {/* Festive Waterpark Triangle Pennants Overhead (softened) */}
+    <g opacity="0.28">
+      <path d="M30 84 Q500 116 970 84" fill="none" stroke="#0284C7" strokeWidth="2.2" opacity="0.6" />
+      {[90, 165, 240, 315, 390, 465, 540, 615, 690, 765, 840, 910].map((px, idx) => {
+        const py = 86 + Math.sin(((px - 30) / 940) * Math.PI) * 18;
+        const cols = ['#0EA5E9', '#FACC15', '#F43F5E', '#22C55E'];
+        return <polygon key={px} points={`${px - 10},${py} ${px + 10},${py} ${px},${py + 18}`} fill={cols[idx % 4]} />;
+      })}
+    </g>
 
     {/* Aqua Ceramic Tiled Lower Pool Wall */}
     <rect x="0" y="212" width="1000" height="140" fill="#E0F2FE" />
@@ -606,13 +616,15 @@ const BallpitPlayroomBackdrop: React.FC<{ walkTime: number }> = ({ walkTime }) =
       );
     })}
 
-    {/* Festive Rainbow Playroom Bunting */}
-    <path d="M40 94 Q500 132 960 94" fill="none" stroke="#94A3B8" strokeWidth="2.5" />
-    {[100, 175, 250, 325, 400, 475, 550, 625, 700, 775, 850, 915].map((bx, idx) => {
-      const by = 96 + Math.sin(((bx - 40) / 920) * Math.PI) * 20;
-      const cols = ['#EF4444', '#FACC15', '#3B82F6', '#EC4899', '#22C55E', '#A855F7'];
-      return <polygon key={bx} points={`${bx - 11},${by} ${bx + 11},${by} ${bx},${by + 20}`} fill={cols[idx % cols.length]} />;
-    })}
+    {/* Festive Rainbow Playroom Bunting (softened) */}
+    <g opacity="0.28">
+      <path d="M40 94 Q500 132 960 94" fill="none" stroke="#94A3B8" strokeWidth="2.5" />
+      {[100, 175, 250, 325, 400, 475, 550, 625, 700, 775, 850, 915].map((bx, idx) => {
+        const by = 96 + Math.sin(((bx - 40) / 920) * Math.PI) * 20;
+        const cols = ['#EF4444', '#FACC15', '#3B82F6', '#EC4899', '#22C55E', '#A855F7'];
+        return <polygon key={bx} points={`${bx - 11},${by} ${bx + 11},${by} ${bx},${by + 20}`} fill={cols[idx % cols.length]} />;
+      })}
+    </g>
 
     {/* Indoor Curved Play Slide Feeding Into Ballpit on Left */}
     <g transform="translate(55, 212)">
@@ -633,18 +645,20 @@ const BallpitPlayroomBackdrop: React.FC<{ walkTime: number }> = ({ walkTime }) =
       />
     </g>
 
-    {/* Floating Indoor Party Balloons */}
-    {[
-      { x: 96, y: 158, c: '#EC4899' },
-      { x: 895, y: 150, c: '#3B82F6' },
-      { x: 932, y: 174, c: '#FACC15' },
-    ].map((bl, idx) => (
-      <g key={bl.x} transform={`translate(${bl.x}, ${bl.y + Math.sin(walkTime * 3 + idx) * 6})`}>
-        <line x1="0" y1="22" x2="0" y2="64" stroke="#94A3B8" strokeWidth="1.8" />
-        <ellipse cx="0" cy="0" rx="18" ry="22" fill={bl.c} stroke="#0F172A" strokeWidth="2" />
-        <ellipse cx="-6" cy="-7" rx="4" ry="7" fill="#FFFFFF" opacity="0.5" />
-      </g>
-    ))}
+    {/* Floating Indoor Party Balloons (softened) */}
+    <g opacity="0.34">
+      {[
+        { x: 96, y: 158, c: '#EC4899' },
+        { x: 895, y: 150, c: '#3B82F6' },
+        { x: 932, y: 174, c: '#FACC15' },
+      ].map((bl, idx) => (
+        <g key={bl.x} transform={`translate(${bl.x}, ${bl.y + Math.sin(walkTime * 3 + idx) * 6})`}>
+          <line x1="0" y1="22" x2="0" y2="64" stroke="#94A3B8" strokeWidth="1.8" />
+          <ellipse cx="0" cy="0" rx="18" ry="22" fill={bl.c} stroke="#0F172A" strokeWidth="2" />
+          <ellipse cx="-6" cy="-7" rx="4" ry="7" fill="#FFFFFF" opacity="0.5" />
+        </g>
+      ))}
+    </g>
 
     {/* Soft Cushioned Playmat Floor */}
     <rect x="0" y="352" width="1000" height="195" fill="#93C5FD" />
@@ -694,13 +708,14 @@ export const DoubleBatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b7FarmSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0EA5E9" />
-            <stop offset="100%" stopColor="#E0F2FE" />
+            <stop offset="0%" stopColor="#CFEAFE" />
+            <stop offset="55%" stopColor="#E8F4FE" />
+            <stop offset="100%" stopColor="#F8FAFC" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b7FarmSky)" />
-        <circle cx="885" cy="118" r="36" fill="#FEF08A" opacity="0.45" />
-        <circle cx="885" cy="118" r="25" fill="#FDE047" />
+        <circle cx="885" cy="118" r="36" fill="#FEF08A" opacity="0.22" />
+        <circle cx="885" cy="118" r="25" fill="#FDE047" opacity="0.46" />
         <path d="M0 326 Q250 264 540 318 T1000 302 L1000 356 L0 356 Z" fill="#86EFAC" />
         {/* Red Country Chicken Barn on Right */}
         <g transform="translate(770, 260)">
@@ -765,13 +780,13 @@ export const DoubleBatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b7CandySky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#38BDF8" />
+            <stop offset="0%" stopColor="#CFEAFE" />
             <stop offset="100%" stopColor="#FDF2F8" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b7CandySky)" />
         {[160, 520, 840].map((cx, idx) => (
-          <g key={cx} transform={`translate(${wrap(cx)}, ${86 + (idx % 2) * 18})`} opacity="0.9">
+          <g key={cx} transform={`translate(${wrap(cx)}, ${86 + (idx % 2) * 18})`} opacity="0.34">
             <circle cx="-18" cy="6" r="16" fill="#FFFFFF" />
             <circle cx="0" cy="0" r="22" fill="#FFFFFF" />
             <circle cx="20" cy="6" r="16" fill="#FFFFFF" />
@@ -813,16 +828,16 @@ export const DoubleBatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b7PoetrySky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7C2D12" />
-            <stop offset="55%" stopColor="#EA580C" />
-            <stop offset="100%" stopColor="#FEF3C7" />
+            <stop offset="0%" stopColor="#FED7AA" />
+            <stop offset="55%" stopColor="#FFEDD5" />
+            <stop offset="100%" stopColor="#FFFBEB" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="436" fill="url(#b7PoetrySky)" />
-        <polygon points="255,-80 405,-80 475,368 185,368" fill="#FEF08A" opacity="0.2" />
+        <polygon points="255,-80 405,-80 475,368 185,368" fill="#FEF08A" opacity="0.22" />
         <path d="M0 340 Q260 278 560 334 T1000 318 L1000 368 L0 368 Z" fill="#FDBA74" />
         {[110, 845].map((tx, idx) => (
-          <g key={tx} transform={`translate(${tx}, 352)`}>
+          <g key={tx} transform={`translate(${tx}, 352)`} opacity="0.52">
             <rect x="-8" y="-120" width="16" height="120" fill="#78350F" />
             <circle cx="0" cy="-134" r="42" fill={idx === 0 ? '#DC2626' : '#F59E0B'} />
             <circle cx="-26" cy="-114" r="28" fill="#EA580C" />
@@ -838,6 +853,7 @@ export const DoubleBatchimBackdrop: React.FC<{
             ry="5"
             transform={`rotate(${walkTime * 90 + idx * 45}, ${lx + Math.sin(walkTime * 2.5 + idx) * 20}, ${((walkTime * 54 + idx * 75) % 290) + 50})`}
             fill={idx % 2 === 0 ? '#DC2626' : '#F59E0B'}
+            opacity="0.45"
           />
         ))}
         <rect x="0" y="352" width="1000" height="195" fill="#B45309" />
@@ -908,8 +924,8 @@ export const DoubleBatchimBackdrop: React.FC<{
       <g>
         <defs>
           <linearGradient id="b7ManaSky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0284C7" />
-            <stop offset="100%" stopColor="#E0F2FE" />
+            <stop offset="0%" stopColor="#CFEAFE" />
+            <stop offset="100%" stopColor="#F0F9FF" />
           </linearGradient>
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b7ManaSky)" />
@@ -934,7 +950,7 @@ export const DoubleBatchimBackdrop: React.FC<{
         </defs>
         <rect x="0" y="-80" width="1000" height="432" fill="url(#b7ThunderBg)" />
         {/* Anime Lightning Speed Lines */}
-        <g opacity="0.28">
+        <g opacity="0.16">
           <polygon points="500,190 0,-20 0,70" fill="#FACC15" />
           <polygon points="500,190 1000,-30 1000,65" fill="#FACC15" />
           <polygon points="500,190 150,-80 245,-80" fill="#FB923C" />
@@ -944,6 +960,70 @@ export const DoubleBatchimBackdrop: React.FC<{
         <rect x="0" y="366" width="1000" height="46" fill="#FDE047" opacity="0.72" />
       </g>
     );
+  }
+
+  // -------------------------------------------------------------------------
+  // 16. ㅎ (놓아): Breezy Sunny Balloon Meadow!
+  // -------------------------------------------------------------------------
+  if (activeChar === 'ㅎ') {
+    return (
+      <g>
+        <defs>
+          <linearGradient id="b7NoaSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#BAE6FD" />
+            <stop offset="65%" stopColor="#E0F2FE" />
+            <stop offset="100%" stopColor="#F0FDF4" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="-80" width="1000" height="432" fill="url(#b7NoaSky)" />
+        {[170, 520, 820].map((cx, idx) => (
+          <g key={cx} transform={`translate(${wrap(cx)}, ${92 + (idx % 2) * 20})`} opacity="0.42">
+            <circle cx="-18" cy="6" r="15" fill="#FFFFFF" />
+            <circle cx="0" cy="0" r="21" fill="#FFFFFF" />
+            <circle cx="18" cy="6" r="15" fill="#FFFFFF" />
+          </g>
+        ))}
+        <path d="M0 330 Q260 272 520 322 T1000 306 V356 H0 Z" fill="#86EFAC" opacity="0.75" />
+        <rect x="0" y="352" width="1000" height="195" fill="#4ADE80" />
+        <rect x="0" y="366" width="1000" height="46" fill="#DCFCE7" />
+      </g>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // 17. 놓는 (ㅎ+ㄴ→[ㄴ]): Clean Pastel Magnet Clone Lab!
+  // -------------------------------------------------------------------------
+  if (activeChar === '놓는') {
+    return (
+      <g>
+        <defs>
+          <linearGradient id="b7LabWall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ECFDF5" />
+            <stop offset="100%" stopColor="#E0F2FE" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="-80" width="1000" height="432" fill="url(#b7LabWall)" />
+        {/* Subtle lab wall grid */}
+        <g opacity="0.35">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <line key={i} x1={i * 90 + 20} y1="-80" x2={i * 90 + 20} y2="352" stroke="#99F6E4" strokeWidth="2" />
+          ))}
+          {[140, 220, 300].map((y) => (
+            <line key={y} x1="0" y1={y} x2="1000" y2={y} stroke="#99F6E4" strokeWidth="2" />
+          ))}
+        </g>
+        <rect x="0" y="352" width="1000" height="195" fill="#A7F3D0" />
+        <rect x="0" y="366" width="1000" height="46" fill="#F0FDFA" />
+        <line x1="0" y1="352" x2="1000" y2="352" stroke="#0D9488" strokeWidth="3" />
+      </g>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // 18. 싫다 (ㅀ+ㄷ→[ㅌ]): Twilight Veggie-Shield Arena!
+  // -------------------------------------------------------------------------
+  if (activeChar === '싫다') {
+    return <AmusementParkBackdrop timeOfDay="dusk" walkTime={walkTime} wrap={wrap} />;
   }
 
   // -------------------------------------------------------------------------
@@ -1875,6 +1955,157 @@ export const HieutCannonballMankoSvg: React.FC<{
           <rect x="-64" y="-18" width="128" height="36" rx="12" fill="#FACC15" stroke="#0F172A" strokeWidth="3" />
           <text x="0" y="6" textAnchor="middle" fontSize="18" fontWeight="900" fill="#B91C1C">
             ㅎ+ㄱ = ㅋ!!
+          </text>
+        </g>
+      )}
+    </g>
+  );
+};
+
+// ===========================================================================
+// 16. ㅎ (놓아 [노아]) — Floating Helium 'ㅎ' Balloon Released Into Sky!
+// ===========================================================================
+export const HieutBalloonNoaSvg: React.FC<{
+  released: boolean;
+  resolved: boolean;
+  walkTime: number;
+}> = ({ released, resolved, walkTime }) => {
+  const floatY = released ? -185 - Math.sin(walkTime * 6) * 8 : -88;
+  return (
+    <g>
+      {/* Left Syllable Card: 놓 -> 노 */}
+      <g transform="translate(-44, -104)">
+        <rect x="-38" y="-42" width="76" height="84" rx="14" fill={resolved ? '#E0F2FE' : '#FFFFFF'} stroke="#0284C7" strokeWidth="3.5" />
+        <text x="0" y="10" textAnchor="middle" fontSize="42" fontWeight="900" fill={resolved ? '#0369A1' : '#0F172A'}>
+          {resolved ? '노' : '놓'}
+        </text>
+      </g>
+
+      {/* Right Syllable Card: 아 */}
+      <g transform="translate(64, -104)">
+        <rect x="-38" y="-42" width="76" height="84" rx="14" fill="#FEF9C3" stroke="#D97706" strokeWidth="3.5" />
+        <text x="0" y="10" textAnchor="middle" fontSize="42" fontWeight="900" fill="#0F172A">
+          아
+        </text>
+      </g>
+
+      {/* Floating Helium 'ㅎ' Balloon */}
+      <g transform={`translate(-44, ${floatY})`} opacity={resolved ? 0.35 : 0.96}>
+        <line x1="0" y1="24" x2="0" y2="52" stroke="#64748B" strokeWidth="2" strokeDasharray={released ? '3 3' : undefined} />
+        <ellipse cx="0" cy="0" rx="22" ry="26" fill="#38BDF8" stroke="#0369A1" strokeWidth="3" />
+        <text x="0" y="8" textAnchor="middle" fontSize="22" fontWeight="900" fill="#FFFFFF">
+          ㅎ
+        </text>
+        {released && (
+          <text x="32" y="-12" fontSize="15" fontWeight="900" fill="#0284C7" stroke="#FFFFFF" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
+            놓아! ㅎ 탈락~
+          </text>
+        )}
+      </g>
+    </g>
+  );
+};
+
+// ===========================================================================
+// 17. 놓는 [논는] — Magnet 'ㄴ' Clones 'ㅎ' Into Twin [ㄴ]!
+// ===========================================================================
+export const HieutCloneNonneunSvg: React.FC<{
+  zapping: boolean;
+  cloned: boolean;
+  walkTime: number;
+}> = ({ zapping, cloned, walkTime }) => {
+  const pulse = Math.sin(walkTime * 22) * 3;
+  return (
+    <g>
+      {/* Left Syllable Card: 놓 -> 논 */}
+      <g transform="translate(-46, -104)">
+        <rect x="-38" y="-42" width="76" height="84" rx="14" fill={cloned ? '#CCFBF1' : '#FFFFFF'} stroke="#0D9488" strokeWidth="3.5" />
+        <text x="0" y="10" textAnchor="middle" fontSize="42" fontWeight="900" fill={cloned ? '#0F766E' : '#0F172A'}>
+          {cloned ? '논' : '놓'}
+        </text>
+      </g>
+
+      {/* Right Syllable Card: 는 */}
+      <g transform="translate(64, -104)">
+        <rect x="-38" y="-42" width="76" height="84" rx="14" fill="#E0F2FE" stroke="#0284C7" strokeWidth="3.5" />
+        <text x="0" y="10" textAnchor="middle" fontSize="42" fontWeight="900" fill="#0369A1">
+          는
+        </text>
+      </g>
+
+      {/* Magnet Beam from 는's ㄴ converting ㅎ -> ㄴ */}
+      {zapping && !cloned && (
+        <g>
+          <path
+            d={`M28 -90 Q-8 ${-118 + pulse} -34 -88`}
+            fill="none"
+            stroke="#14B8A6"
+            strokeWidth="5"
+            strokeDasharray="6 4"
+            strokeLinecap="round"
+          />
+          <circle cx="-10" cy="-94" r="14" fill="#FACC15" stroke="#0F766E" strokeWidth="2.5" />
+          <text x="-10" y="-89" textAnchor="middle" fontSize="14" fontWeight="900" fill="#0F172A">
+            ㄴ!
+          </text>
+        </g>
+      )}
+
+      {cloned && (
+        <g transform="translate(9, -162)">
+          <rect x="-66" y="-17" width="132" height="34" rx="12" fill="#CCFBF1" stroke="#0F766E" strokeWidth="3" />
+          <text x="0" y="6" textAnchor="middle" fontSize="17" fontWeight="900" fill="#0F766E">
+            ㅎ+ㄴ = [논는]!!
+          </text>
+        </g>
+      )}
+    </g>
+  );
+};
+
+// ===========================================================================
+// 18. 싫다 [실타] — Giant Broccoli Attack + ㄹ Shield + ㅎ+ㄷ→ㅌ Rocket!
+// ===========================================================================
+export const RieulHieutShieldSiltaSvg: React.FC<{
+  clashing: boolean;
+  fused: boolean;
+  walkTime: number;
+}> = ({ clashing, fused, walkTime }) => {
+  const wobble = clashing && !fused ? Math.sin(walkTime * 28) * 4 : 0;
+  return (
+    <g>
+      {/* Left Syllable Card: 싫 -> 실 */}
+      <g transform="translate(-44, -104)">
+        <rect x="-38" y="-42" width="76" height="84" rx="14" fill="#FFFFFF" stroke="#16A34A" strokeWidth="3.5" />
+        <text x="0" y="10" textAnchor="middle" fontSize="42" fontWeight="900" fill="#15803D">
+          {fused ? '실' : '싫'}
+        </text>
+      </g>
+
+      {/* Right Syllable Card: 다 -> 타 */}
+      <g transform={`translate(${64 + wobble}, -104)`}>
+        <rect x="-38" y="-42" width="76" height="84" rx="14" fill={fused ? '#FEF08A' : '#FEE2E2'} stroke="#EA580C" strokeWidth="4" />
+        <text x="0" y="10" textAnchor="middle" fontSize="44" fontWeight="900" fill={fused ? '#DC2626' : '#0F172A'}>
+          {fused ? '타' : '다'}
+        </text>
+      </g>
+
+      {/* Comical Giant Broccoli Boss waving on right */}
+      <g transform={`translate(154, ${-40 + Math.sin(walkTime * 6) * 5})`}>
+        <rect x="-10" y="-12" width="20" height="46" rx="6" fill="#84CC16" stroke="#365314" strokeWidth="2.5" />
+        <circle cx="-18" cy="-24" r="18" fill="#16A34A" stroke="#14532D" strokeWidth="2.5" />
+        <circle cx="16" cy="-22" r="17" fill="#22C55E" stroke="#14532D" strokeWidth="2.5" />
+        <circle cx="0" cy="-34" r="21" fill="#15803D" stroke="#14532D" strokeWidth="2.5" />
+        <circle cx="-6" cy="-32" r="2.5" fill="#FFFFFF" />
+        <circle cx="6" cy="-32" r="2.5" fill="#FFFFFF" />
+      </g>
+
+      {/* Fused Badge */}
+      {fused && (
+        <g transform="translate(10, -162)">
+          <rect x="-64" y="-18" width="128" height="36" rx="12" fill="#FACC15" stroke="#0F172A" strokeWidth="3" />
+          <text x="0" y="6" textAnchor="middle" fontSize="18" fontWeight="900" fill="#B91C1C">
+            ㅎ+ㄷ = ㅌ!!
           </text>
         </g>
       )}

@@ -29,7 +29,8 @@ export const DynamicEpisode3Backdrop: React.FC<{
   scrollOffset: number;
   walkTime: number;
   terrainMode?: 'road' | 'river';
-}> = ({ theme, scrollOffset, walkTime, terrainMode = 'road' }) => {
+  sunsetStage?: 0 | 1 | 2 | 3 | 4;
+}> = ({ theme, scrollOffset, walkTime, terrainMode = 'road', sunsetStage = 0 }) => {
   const skyColors: Record<Episode3ThemeKey, [string, string]> = {
     default: ['#7DD3FC', '#E0F2FE'],
     sunset: ['#F97316', '#FDE047'],
@@ -50,31 +51,136 @@ export const DynamicEpisode3Backdrop: React.FC<{
     disco: ['#090517', '#1E1B4B'],
   };
 
-  const [skyTop, skyBot] = skyColors[theme];
+  const sunsetPalettes: Record<
+    0 | 1 | 2 | 3 | 4,
+    {
+      skyTop: string;
+      skyBot: string;
+      orbFill: string;
+      orbOpacity: number;
+      trunkFill: string;
+      canopyFill: string;
+      grassFill: string;
+      pathBorder: string;
+      pathFill: string;
+      pathSpeck: string;
+      starOpacity: number;
+    }
+  > = {
+    0: {
+      skyTop: '#F97316',
+      skyBot: '#FDE047',
+      orbFill: '#FDE047',
+      orbOpacity: 0.88,
+      trunkFill: '#451A03',
+      canopyFill: '#7C2D12',
+      grassFill: '#4ADE80',
+      pathBorder: '#16A34A',
+      pathFill: '#D6B58B',
+      pathSpeck: '#B48E5E',
+      starOpacity: 0,
+    },
+    1: {
+      skyTop: '#DC2626',
+      skyBot: '#FBBF24',
+      orbFill: '#FB923C',
+      orbOpacity: 0.85,
+      trunkFill: '#3F1606',
+      canopyFill: '#6B210B',
+      grassFill: '#22C55E',
+      pathBorder: '#15803D',
+      pathFill: '#C29B6B',
+      pathSpeck: '#9A7448',
+      starOpacity: 0,
+    },
+    2: {
+      skyTop: '#831843',
+      skyBot: '#FB7185',
+      orbFill: '#F97316',
+      orbOpacity: 0.78,
+      trunkFill: '#2D1014',
+      canopyFill: '#4C1D24',
+      grassFill: '#16A34A',
+      pathBorder: '#166534',
+      pathFill: '#A8896C',
+      pathSpeck: '#7E644C',
+      starOpacity: 0.15,
+    },
+    3: {
+      skyTop: '#1E1B4B',
+      skyBot: '#9D174D',
+      orbFill: '#FB7185',
+      orbOpacity: 0.55,
+      trunkFill: '#1E1B4B',
+      canopyFill: '#3B1D36',
+      grassFill: '#15803D',
+      pathBorder: '#14532D',
+      pathFill: '#7C6E69',
+      pathSpeck: '#57534E',
+      starOpacity: 0.55,
+    },
+    4: {
+      skyTop: '#090D1F',
+      skyBot: '#1E1B4B',
+      orbFill: '#FEF08A',
+      orbOpacity: 0.92,
+      trunkFill: '#0F172A',
+      canopyFill: '#1E1B4B',
+      grassFill: '#166534',
+      pathBorder: '#14532D',
+      pathFill: '#475569',
+      pathSpeck: '#334155',
+      starOpacity: 0.9,
+    },
+  };
+
+  const activeSunset = sunsetPalettes[sunsetStage];
+  const [skyTop, skyBot] =
+    theme === 'sunset' ? [activeSunset.skyTop, activeSunset.skyBot] : skyColors[theme];
+  const gradId = `ep3Sky-${theme}-${theme === 'sunset' ? sunsetStage : 0}`;
 
   return (
     <g>
       <defs>
-        <linearGradient id={`ep3Sky-${theme}`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={skyTop} />
           <stop offset="100%" stopColor={skyBot} />
         </linearGradient>
       </defs>
 
       {/* Sky Canvas */}
-      <rect x="0" y="-80" width="1000" height="452" fill={`url(#ep3Sky-${theme})`} />
+      <rect x="0" y="-80" width="1000" height="452" fill={`url(#${gradId})`} />
 
       {/* Theme-specific Distant Background Layer */}
       {theme === 'sunset' && (
         <g>
-          <circle cx="880" cy="240" r="64" fill="#FDE047" opacity="0.88" />
+          {activeSunset.starOpacity > 0 &&
+            [65, 165, 290, 410, 535, 650, 780, 915].map((sx, idx) => (
+              <circle
+                key={sx}
+                cx={sx}
+                cy={28 + (idx % 4) * 32}
+                r={idx % 2 === 0 ? 2.4 : 1.7}
+                fill="#FEF9C3"
+                opacity={
+                  activeSunset.starOpacity * (0.55 + Math.abs(Math.sin(walkTime * 3.5 + idx)) * 0.45)
+                }
+              />
+            ))}
+          <circle
+            cx="880"
+            cy={sunsetStage === 4 ? 95 : 240}
+            r={sunsetStage === 4 ? 36 : 64}
+            fill={activeSunset.orbFill}
+            opacity={activeSunset.orbOpacity}
+          />
           <g transform={`translate(${-(scrollOffset * 0.18) % 1000}, 0)`}>
             {[0, 1000].map((off) => (
               <g key={off} transform={`translate(${off}, 0)`}>
                 {[90, 210, 350, 520, 680, 840].map((tx, idx) => (
                   <g key={idx} transform={`translate(${tx}, 330)`}>
-                    <rect x="-8" y="-85" width="16" height="85" fill="#451A03" />
-                    <circle cx="0" cy="-95" r="34" fill="#7C2D12" />
+                    <rect x="-8" y="-85" width="16" height="85" fill={activeSunset.trunkFill} />
+                    <circle cx="0" cy="-95" r="34" fill={activeSunset.canopyFill} />
                   </g>
                 ))}
               </g>
@@ -392,6 +498,122 @@ export const DynamicEpisode3Backdrop: React.FC<{
             strokeLinecap="round"
           />
         </g>
+      ) : theme === 'railway' ? (
+        <g>
+          {/* ㄱ: Lush grass verge + gravel railway ballast + scrolling wooden sleepers & twin steel rails */}
+          <rect x="0" y="332" width="1000" height="24" fill="#4ADE80" />
+          <rect x="0" y="354" width="1000" height="36" fill="#A8A29E" />
+          <rect x="0" y="354" width="1000" height="5" fill="#78716C" />
+          <rect x="0" y="385" width="1000" height="5" fill="#78716C" />
+          {/* Wooden Crossties (Sleepers) */}
+          {Array.from({ length: 34 }).map((_, i) => {
+            const tx = i * 34 - (scrollOffset % 34);
+            return (
+              <polygon
+                key={i}
+                points={`${tx + 4},357 ${tx + 14},357 ${tx + 10},386 ${tx},386`}
+                fill="#78350F"
+                stroke="#451A03"
+                strokeWidth="1.2"
+              />
+            );
+          })}
+          {/* Twin Steel Train Rails */}
+          <rect x="0" y="361" width="1000" height="4.5" fill="#475569" />
+          <rect x="0" y="361" width="1000" height="1.8" fill="#E2E8F0" />
+          <rect x="0" y="376" width="1000" height="5" fill="#334155" />
+          <rect x="0" y="376" width="1000" height="2" fill="#F1F5F9" />
+          {/* Natural Green Meadow Below the Track */}
+          <rect x="0" y="390" width="1000" height="154" fill="#22C55E" />
+          <path d="M0 422 Q260 406 520 424 T1000 416 L1000 544 L0 544 Z" fill="#16A34A" opacity="0.55" />
+          {Array.from({ length: 16 }).map((_, i) => {
+            const gx = i * 70 - (scrollOffset % 70);
+            return (
+              <path
+                key={i}
+                d={`M${gx} ${414 + (i % 3) * 16} l-4 -9 M${gx} ${414 + (i % 3) * 16} l3 -10`}
+                fill="none"
+                stroke="#15803D"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                opacity="0.65"
+              />
+            );
+          })}
+        </g>
+      ) : theme === 'jungle' ? (
+        <g>
+          {/* ㅁ: Deep tropical mossy jungle floor */}
+          <rect x="0" y="332" width="1000" height="36" fill="#16A34A" />
+          <rect x="0" y="364" width="1000" height="7" fill="#22C55E" opacity="0.7" />
+          <rect x="0" y="370" width="1000" height="174" fill="#15803D" />
+          <path d="M0 404 Q240 388 480 406 T1000 398 L1000 544 L0 544 Z" fill="#166534" opacity="0.6" />
+          {Array.from({ length: 18 }).map((_, i) => {
+            const fx = i * 62 - (scrollOffset % 62);
+            return (
+              <g key={i} transform={`translate(${fx}, ${394 + (i % 3) * 16})`}>
+                <path d="M0 0 l-5 -10 M0 0 l4 -11 M0 0 l9 -7" stroke="#4ADE80" strokeWidth="2.2" strokeLinecap="round" opacity="0.6" />
+              </g>
+            );
+          })}
+        </g>
+      ) : theme === 'farm' ? (
+        <g>
+          {/* ㅇ: Fresh pasture grass & warm farm dirt trail */}
+          <rect x="0" y="332" width="1000" height="34" fill="#4ADE80" />
+          <rect x="0" y="364" width="1000" height="6" fill="#22C55E" opacity="0.75" />
+          <rect x="0" y="370" width="1000" height="58" fill="#E6C697" />
+          <rect x="0" y="424" width="1000" height="120" fill="#86EFAC" />
+          <line x1="0" y1="424" x2="1000" y2="424" stroke="#4ADE80" strokeWidth="4" />
+          {Array.from({ length: 18 }).map((_, i) => {
+            const px = i * 62 - (scrollOffset % 62);
+            return (
+              <g key={i}>
+                <ellipse cx={px} cy={392 + (i % 2) * 14} rx="5" ry="2.2" fill="#C49A6C" opacity="0.55" />
+                <path d={`M${px + 18} 444 l-3 -8 M${px + 18} 444 l3 -9`} stroke="#16A34A" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
+              </g>
+            );
+          })}
+        </g>
+      ) : theme === 'savannah' ? (
+        <g>
+          {/* ㅅ·ㅋ: Warm golden savannah plains */}
+          <rect x="0" y="332" width="1000" height="34" fill="#EAB308" />
+          <rect x="0" y="364" width="1000" height="6" fill="#CA8A04" opacity="0.75" />
+          <rect x="0" y="370" width="1000" height="174" fill="#D4A373" />
+          <path d="M0 406 Q260 392 520 408 T1000 400 L1000 544 L0 544 Z" fill="#C28D58" opacity="0.55" />
+          {Array.from({ length: 18 }).map((_, i) => {
+            const sx = i * 62 - (scrollOffset % 62);
+            return (
+              <g key={i}>
+                <ellipse cx={sx} cy={392 + (i % 3) * 14} rx="5" ry="2.2" fill="#9A6B3E" opacity="0.45" />
+                <path d={`M${sx + 20} 374 l-3 -9 M${sx + 20} 374 l3 -10`} stroke="#A16207" strokeWidth="2" strokeLinecap="round" opacity="0.65" />
+              </g>
+            );
+          })}
+        </g>
+      ) : theme === 'sunset' ? (
+        <g>
+          {/* ㅎ & 쌍자음: Natural forest/park dirt path with lush grass verge matching sunsetStage tone */}
+          <rect x="0" y="332" width="1000" height="34" fill={activeSunset.grassFill} />
+          <rect x="0" y="364" width="1000" height="6" fill={activeSunset.pathBorder} opacity="0.75" />
+          <rect x="0" y="370" width="1000" height="174" fill={activeSunset.pathFill} />
+          <rect x="0" y="438" width="1000" height="106" fill={activeSunset.grassFill} opacity="0.65" />
+          {Array.from({ length: 18 }).map((_, i) => {
+            const sx = i * 62 - (scrollOffset % 62);
+            return (
+              <ellipse
+                key={i}
+                cx={sx}
+                cy={394 + (i % 3) * 13}
+                rx="5.5"
+                ry="2.2"
+                fill={activeSunset.pathSpeck}
+                opacity="0.5"
+              />
+            );
+          })}
+        </g>
       ) : (
         <g>
           <rect
@@ -410,8 +632,6 @@ export const DynamicEpisode3Backdrop: React.FC<{
                 ? '#FDBA74'
                 : theme === 'waterpark'
                 ? '#22D3EE'
-                : theme === 'savannah'
-                ? '#FACC15'
                 : theme === 'thunderstorm' || theme === 'disco'
                 ? '#334155'
                 : '#4ADE80'

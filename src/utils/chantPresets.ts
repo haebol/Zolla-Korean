@@ -141,14 +141,14 @@ export const CHANT_PRESET_OPTIONS: ChantPresetOption[] = [
     id: 'batchim_chant',
     tier: 'sim_match',
     seriesBadge: '시뮬 5~7',
-    label: '🎯 2탄 · 받침·겹받침 (31)',
-    titleForExport: '2탄 · 받침·겹받침 31종 챈트송 (시뮬 5~7 1:1)',
+    label: '🎯 2탄 · 받침·겹받침 (33)',
+    titleForExport: '2탄 · 받침·겹받침 33종 챈트송 (시뮬 5~7 1:1)',
     groups: [
-      { id: 'all', label: '전체 31' },
+      { id: 'all', label: '전체 33' },
       { id: 'batchim1', label: '대표받침 7종 (7)' },
       { id: 'batchim2', label: '끝소리 변신 (8)' },
-      { id: 'double_front', label: '앞소리 겹받침 (8)' },
-      { id: 'double_back', label: '뒷소리 겹받침 (7)' },
+      { id: 'double_front', label: '겹받침 11종 (11)' },
+      { id: 'double_back', label: 'ㅎ·ㄶ·ㅀ 받침 (7)' },
     ],
   },
   {
@@ -407,24 +407,27 @@ export const BATCHIM_SEEDS: ExtraChantSeed[] = [
   { char: '있다', line: '있다 | 있, 다, [읻따] | ㅆ→[t] · exist', meaning: 'ㅆ→[t] · exist', group: 'batchim2', color: '#DC2626', sceneKey: 'prop:🍲|[읻따]' },
   { char: '높다', line: '높다 | 높, 다, [놉따] | ㅍ→[p] · high', meaning: 'ㅍ→[p] · high', group: 'batchim2', color: '#059669', sceneKey: 'prop:👑|[놉따]' },
 
-  // Sim 7-1: 겹받침 앞자음 8종 (몫, 앉다, 많다, 여덟, 외곬, 핥다, 싫다, 없다)
+  // Sim 7-1: 겹받침 11종 (앞6: 몫, 앉다, 짧다, 외곬, 핥다, 없다 · 뒤3: 닭, 굶다, 읊다 · 예외2: 밟다, 읽고)
   { char: '몫', line: '몫 | 몫, 몫, [목] | ㄳ→ㄱ · share', meaning: 'ㄳ→ㄱ · share', group: 'double_front', color: '#EA580C', sceneKey: 'prop:🍕|[목]' },
-  { char: '앉다', line: '앉다 | 앉, 다, [안따] | ㄵ→ㄴ · sit', meaning: 'ㄵ→ㄴ · sit', group: 'double_front', color: '#D97706', sceneKey: 'prop:🪑|[안따]' },
-  { char: '많다', line: '많다 | 많, 다, [만타] | ㄶ→ㄴ · many', meaning: 'ㄶ→ㄴ · many', group: 'double_front', color: '#2563EB', sceneKey: 'prop:🍦|[만타]' },
-  { char: '여덟', line: '여덟 | 여, 덜, [여덜] | ㄼ→ㄹ · eight', meaning: 'ㄼ→ㄹ · eight', group: 'double_front', color: '#EC4899', sceneKey: 'prop:🥧|[여덜]' },
+  { char: '앉다', line: '앉다 | 앉, 다, [안따] | ㄵ→ㄴ · sit', meaning: 'ㄵ→ㄴ · sit', group: 'double_front', color: '#0EA5E9', sceneKey: 'prop:🪑|[안따]' },
+  { char: '짧다', line: '짧다 | 짧, 다, [짤따] | ㄼ→ㄹ · short', meaning: 'ㄼ→ㄹ · short', group: 'double_front', color: '#EC4899', sceneKey: 'prop:🎢|[짤따]' },
   { char: '외곬', line: '외곬 | 외, 골, [외골] | ㄽ→ㄹ · one-way', meaning: 'ㄽ→ㄹ · one-way', group: 'double_front', color: '#B91C1C', sceneKey: 'prop:🧱|[외골]' },
   { char: '핥다', line: '핥다 | 핥, 다, [할따] | ㄾ→ㄹ · lick', meaning: 'ㄾ→ㄹ · lick', group: 'double_front', color: '#D97706', sceneKey: 'prop:🐶|[할따]' },
-  { char: '싫다', line: '싫다 | 싫, 다, [실타] | ㅀ→ㄹ · dislike', meaning: 'ㅀ→ㄹ · dislike', group: 'double_front', color: '#16A34A', sceneKey: 'prop:🥦|[실타]' },
   { char: '없다', line: '없다 | 없, 다, [업따] | ㅄ→ㅂ · none', meaning: 'ㅄ→ㅂ · none', group: 'double_front', color: '#4F46E5', sceneKey: 'prop:🕸️|[업따]' },
+  { char: '닭', line: '닭 | 닭, 닭, [닥] | ㄺ→ㄱ · chicken', meaning: 'ㄺ→ㄱ · chicken', group: 'double_front', color: '#DC2626', sceneKey: 'prop:🐓|[닥]' },
+  { char: '굶다', line: '굶다 | 굶, 다, [굼따] | ㄻ→ㅁ · starve', meaning: 'ㄻ→ㅁ · starve', group: 'double_front', color: '#0284C7', sceneKey: 'prop:🌀|[굼따]' },
+  { char: '읊다', line: '읊다 | 읊, 다, [읍따] | ㄿ→ㅂ · recite', meaning: 'ㄿ→ㅂ · recite', group: 'double_front', color: '#EA580C', sceneKey: 'prop:🎤|[읍따]' },
+  { char: '밟다', line: '밟다 | 밟, 다, [밥따] | EXCEPTION ㄼ→ㅂ · step', meaning: 'EXCEPTION ㄼ→ㅂ · step', group: 'double_front', color: '#DB2777', sceneKey: 'ㄸ' },
+  { char: '읽고', line: '읽고 | 읽, 고, [일꼬] | EXCEPTION ㄺ+ㄱ→ㄹ · read', meaning: 'EXCEPTION ㄺ+ㄱ→ㄹ · read', group: 'double_front', color: '#059669', sceneKey: 'prop:📖|[일꼬]' },
 
-  // Sim 7-2: 겹받침 뒷자음 3종 + 예외 2종 + ㅎ규칙 2종 = 7종 (닭, 굶다, 읊다, 밟다, 읽고, 많아, 많고)
-  { char: '닭', line: '닭 | 닭, 닭, [닥] | ㄺ→ㄱ · chicken', meaning: 'ㄺ→ㄱ · chicken', group: 'double_back', color: '#DC2626', sceneKey: 'prop:🐓|[닥]' },
-  { char: '굶다', line: '굶다 | 굶, 다, [굼따] | ㄻ→ㅁ · starve', meaning: 'ㄻ→ㅁ · starve', group: 'double_back', color: '#0284C7', sceneKey: 'prop:🌀|[굼따]' },
-  { char: '읊다', line: '읊다 | 읊, 다, [읍따] | ㄿ→ㅂ · recite', meaning: 'ㄿ→ㅂ · recite', group: 'double_back', color: '#EA580C', sceneKey: 'prop:🎤|[읍따]' },
-  { char: '밟다', line: '밟다 | 밟, 다, [밥따] | EXCEPTION ㄼ→ㅂ · step', meaning: 'EXCEPTION ㄼ→ㅂ · step', group: 'double_back', color: '#DB2777', sceneKey: 'ㄸ' },
-  { char: '읽고', line: '읽고 | 읽, 고, [일꼬] | EXCEPTION ㄺ+ㄱ→ㄹ · read', meaning: 'EXCEPTION ㄺ+ㄱ→ㄹ · read', group: 'double_back', color: '#059669', sceneKey: 'prop:📖|[일꼬]' },
-  { char: '많아', line: '많아 | 많, 아, [마나] | ㅎ+vowel drop · many', meaning: 'ㅎ+vowel drop · many', group: 'double_back', color: '#0284C7', sceneKey: 'prop:👻|[마나]' },
-  { char: '많고', line: '많고 | 많, 고, [만코] | ㅎ+ㄱ→ㅋ · many+and', meaning: 'ㅎ+ㄱ→ㅋ · many+and', group: 'double_back', color: '#B91C1C', sceneKey: 'prop:💣|[만코]' },
+  // Sim 7-2: ㅎ·ㄶ·ㅀ 받침 특별편 7종 (놓아, 놓는, 많네, 많아, 많고, 싫어, 싫다)
+  { char: '놓아', line: '놓아 | 놓, 아, [노아] | ㅎ+vowel drop · let go', meaning: 'ㅎ+vowel drop · let go', group: 'double_back', color: '#0284C7', sceneKey: 'prop:🎈|[노아]' },
+  { char: '놓는', line: '놓는 | 놓, 는, [논는] | ㅎ+ㄴ→ㄴ · put down', meaning: 'ㅎ+ㄴ→ㄴ · put down', group: 'double_back', color: '#0D9488', sceneKey: 'prop:🧲|[논는]' },
+  { char: '많네', line: '많네 | 많, 네, [만네] | ㄶ→ㄴ · so many', meaning: 'ㄶ→ㄴ · so many', group: 'double_back', color: '#2563EB', sceneKey: 'prop:🟡|[만네]' },
+  { char: '많아', line: '많아 | 많, 아, [마나] | ㄶ+vowel drop · many', meaning: 'ㄶ+vowel drop · many', group: 'double_back', color: '#0EA5E9', sceneKey: 'prop:👻|[마나]' },
+  { char: '많고', line: '많고 | 많, 고, [만코] | ㄶ+ㄱ→ㅋ · many+and', meaning: 'ㄶ+ㄱ→ㅋ · many+and', group: 'double_back', color: '#B91C1C', sceneKey: 'prop:💣|[만코]' },
+  { char: '싫어', line: '싫어 | 싫, 어, [시러] | ㅀ+vowel drop · dislike', meaning: 'ㅀ+vowel drop · dislike', group: 'double_back', color: '#16A34A', sceneKey: 'prop:👻|[시러]' },
+  { char: '싫다', line: '싫다 | 싫, 다, [실타] | ㅀ+ㄷ→ㅌ · dislike', meaning: 'ㅀ+ㄷ→ㅌ · dislike', group: 'double_back', color: '#EA580C', sceneKey: 'prop:🥦|[실타]' },
 ];
 
 // Series 3 (Sim 8 + Sim 9 + Sim 11 + Sim 17 + Sim 10 = 45 Exact 1:1 Items!)

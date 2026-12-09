@@ -975,7 +975,7 @@ export function buildComicBubbleLine(
           ㅊ: '꽃 꺾으니 ㅅ➔[ㄷ]!',
           ㅅ: '앞치마 질끈! 결승!',
           ㅈ: '만두 10개 빠르게 빚다!',
-          ㅆ: '비장의 [ㄷ] 육수 있다!',
+          ㅆ: '비장의 비법육수 있다!',
           ㅍ: '만두 탑 높다! [ㅂ] 우승!',
         };
         if (batchim2Bubbles[charKey]) return batchim2Bubbles[charKey];

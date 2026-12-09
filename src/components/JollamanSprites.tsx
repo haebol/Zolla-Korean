@@ -112,7 +112,8 @@ export interface JollamanCharacterProps {
     | 'pickFlower'
     | 'openDoor'
     | 'openSteamer'
-    | 'carryDumpling';
+    | 'carryDumpling'
+    | 'reachBehind';
 }
 
 /**
@@ -353,40 +354,40 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
               <path d="M-1 1 L-7 11 M1 1 L7 11" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
             </g>
           )}
-          {/* Golden glowing ㄷ shape along waist belt + apron left edge + apron bottom edge (ㅅ -> [ㄷ] foreshadowing!) */}
+          {/* Vivid intense RED glowing ㄷ shape along waist belt + apron left edge + apron bottom edge (ㅅ -> [ㄷ] emphasis!) */}
           {chefApronDigeutGlow && (() => {
-            const glowPulse = 0.65 + Math.sin(walkTime * 9) * 0.25;
+            const glowPulse = 0.72 + Math.sin(walkTime * 9) * 0.24;
             return (
               <g>
                 <path
                   d="M 11.5 8.2 L -11.2 8.2 L -12.3 28.4 L 12.2 28.4"
                   fill="none"
-                  stroke="#FACC15"
-                  strokeWidth="6.2"
+                  stroke="#FCA5A5"
+                  strokeWidth="7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity={glowPulse * 0.45}
+                  opacity={glowPulse * 0.52}
                 />
                 <path
                   d="M 11.5 8.2 L -11.2 8.2 L -12.3 28.4 L 12.2 28.4"
                   fill="none"
-                  stroke="#F59E0B"
-                  strokeWidth="3.4"
+                  stroke="#DC2626"
+                  strokeWidth="3.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity={0.95}
+                  opacity={0.98}
                 />
                 <path
                   d="M 11.5 8.2 L -11.2 8.2 L -12.3 28.4 L 12.2 28.4"
                   fill="none"
-                  stroke="#FEF08A"
-                  strokeWidth="1.7"
+                  stroke="#EF4444"
+                  strokeWidth="2.1"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity={0.95}
+                  opacity={0.98}
                 />
-                <circle cx="-11.5" cy="8.2" r={2.2 + glowPulse * 0.8} fill="#FEF08A" opacity={glowPulse} />
-                <circle cx="-12.3" cy="28.4" r={2.2 + glowPulse * 0.8} fill="#FEF08A" opacity={glowPulse} />
+                <circle cx="-11.5" cy="8.2" r={2.3 + glowPulse * 0.9} fill="#FFE4E6" opacity={glowPulse} />
+                <circle cx="-12.3" cy="28.4" r={2.3 + glowPulse * 0.9} fill="#FFE4E6" opacity={glowPulse} />
               </g>
             );
           })()}
@@ -514,6 +515,16 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <path d="M10.5 -10 Q20 -8 32 -10" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
           <path d="M10.5 -10 Q20 -8 32 -10" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
           <circle cx="32" cy="-10" r="4.6" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'reachBehind' ? (
+        <g>
+          {/* Stretching arm far forward/down behind the prep counter searching for hidden [ㄷ] broth */}
+          <path d="M-10.5 -10 Q-20 -2 -26 6" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+          <path d="M-10.5 -10 Q-20 -2 -26 6" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+          <circle cx="-26" cy="6" r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M10.5 -10 Q28 -6 46 2" fill="none" stroke="#0F172A" strokeWidth="8.6" strokeLinecap="round" />
+          <path d="M10.5 -10 Q28 -6 46 2" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
+          <circle cx="46" cy="2" r="4.8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
         </g>
       ) : faceMode === 'headClutch' ? (
         <>
@@ -762,16 +773,57 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         />
       )}
       {clarkGlasses && (
-        <g>
-          {/* Clark Kent black-framed glasses worn before Superman suit-up */}
-          <rect x="-11.5" y="-41.5" width="9.5" height="7.5" rx="2" fill="#E0F2FE" fillOpacity="0.45" stroke="#0F172A" strokeWidth="2.3" />
-          <rect x="1.5" y="-41.5" width="9.5" height="7.5" rx="2" fill="#E0F2FE" fillOpacity="0.45" stroke="#0F172A" strokeWidth="2.3" />
-          <line x1="-2" y1="-38.5" x2="1.5" y2="-38.5" stroke="#0F172A" strokeWidth="2.2" />
-          <line x1="-15" y1="-38.5" x2="-11.5" y2="-38.5" stroke="#0F172A" strokeWidth="2" />
-          <line x1="11" y1="-38.5" x2="14.5" y2="-38.5" stroke="#0F172A" strokeWidth="2" />
-          <line x1="-9.5" y1="-39.5" x2="-6.5" y2="-36.5" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
-          <line x1="3.5" y1="-39.5" x2="6.5" y2="-36.5" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
-        </g>
+        faceMode === 'happy' ? (
+          <g>
+            {/* Side-profile Clark Kent black-framed glasses aligned to walking profile eye (5.5, -37) */}
+            <path
+              d="M-12.5 -34.5 Q-13 -38.5 -9.5 -38.5 L1.5 -38.5"
+              fill="none"
+              stroke="#0F172A"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect
+              x="1.5"
+              y="-41.5"
+              width="9.5"
+              height="8"
+              rx="2"
+              fill="#E0F2FE"
+              fillOpacity="0.48"
+              stroke="#0F172A"
+              strokeWidth="2.3"
+            />
+            <path
+              d="M11 -38.5 L13.2 -39.2"
+              fill="none"
+              stroke="#0F172A"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M12.8 -41.2 Q15.3 -37.5 12.8 -33.8"
+              fill="#E0F2FE"
+              fillOpacity="0.35"
+              stroke="#0F172A"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <line x1="3.4" y1="-39.6" x2="6.2" y2="-36.4" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.9" />
+          </g>
+        ) : (
+          <g>
+            {/* Front-facing Clark Kent black-framed glasses */}
+            <rect x="-11.5" y="-41.5" width="9.5" height="7.5" rx="2" fill="#E0F2FE" fillOpacity="0.45" stroke="#0F172A" strokeWidth="2.3" />
+            <rect x="1.5" y="-41.5" width="9.5" height="7.5" rx="2" fill="#E0F2FE" fillOpacity="0.45" stroke="#0F172A" strokeWidth="2.3" />
+            <line x1="-2" y1="-38.5" x2="1.5" y2="-38.5" stroke="#0F172A" strokeWidth="2.2" />
+            <line x1="-15" y1="-38.5" x2="-11.5" y2="-38.5" stroke="#0F172A" strokeWidth="2" />
+            <line x1="11" y1="-38.5" x2="14.5" y2="-38.5" stroke="#0F172A" strokeWidth="2" />
+            <line x1="-9.5" y1="-39.5" x2="-6.5" y2="-36.5" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
+            <line x1="3.5" y1="-39.5" x2="6.5" y2="-36.5" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.85" />
+          </g>
+        )
       )}
       {(faceMode === 'panic' || faceMode === 'swollenRed' || faceMode === 'iceCreamSplat' || faceMode === 'headClutch') && (
         <>

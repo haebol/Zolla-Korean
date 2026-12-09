@@ -11,17 +11,15 @@ export const Batchim2Backdrop: React.FC<{
   isWalkingMode: boolean;
   walkTime: number;
   scrollOffset?: number;
-  pieupScore?: number;
-  pieupWon?: boolean;
   kkIndoorKitchen?: boolean;
+  hideKieukSign?: boolean;
 }> = ({
   activeChar,
   isWalkingMode,
   walkTime,
   scrollOffset = 0,
-  pieupScore = 0,
-  pieupWon = false,
   kkIndoorKitchen = false,
+  hideKieukSign = false,
 }) => {
   const wrap = (x: number, span = 1100) => (((x - scrollOffset * 0.28) % span) + span) % span - 50;
 
@@ -159,6 +157,11 @@ export const Batchim2Backdrop: React.FC<{
         <rect x="338" y="368" width="662" height="180" fill="#BAE6FD" />
         <rect x="338" y="368" width="662" height="44" fill="#E0F2FE" />
         <line x1="0" y1="368" x2="1000" y2="368" stroke="#7DD3FC" strokeWidth="3.2" />
+
+        {/* Unified Big Word Highlight: "밖" in right blue winter sky */}
+        <g transform="translate(868, 206)">
+          <BatchimWordHighlightSignSvg target="밖" fontSize={42} scale={1.12} />
+        </g>
       </g>
     );
   }
@@ -186,11 +189,11 @@ export const Batchim2Backdrop: React.FC<{
             <line x1="-22" y1="42" x2="14" y2="78" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" opacity="0.75" />
             <line x1="-22" y1="62" x2="-4" y2="80" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" opacity="0.75" />
           </g>
-          {/* Contest Locker Sign */}
-          <g transform="translate(495, 206)">
-            <rect x="-86" y="-18" width="172" height="36" rx="8" fill="#0F172A" stroke="#FACC15" strokeWidth="2.5" />
-            <text x="0" y="6" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FFFFFF">
-              흑백요리사 · 결승 대기실
+          {/* Contest Locker Sign (Right Open Space Next to Mirror/Door) */}
+          <g transform="translate(835, 228)">
+            <rect x="-74" y="-18" width="148" height="36" rx="8" fill="#0F172A" stroke="#FACC15" strokeWidth="2.5" />
+            <text x="0" y="5.5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FFFFFF">
+              흑백요리사 대기실
             </text>
           </g>
         </g>
@@ -248,63 +251,23 @@ export const Batchim2Backdrop: React.FC<{
           opacity={isFinale ? 0.22 : 0.15}
         />
 
-        {/* LARGE UPPER WALL MARGIN BANNERS: 백수저 (Far Left) & 흑수저 (Far Right) */}
-        <g>
-          <g transform="translate(242, 168)">
-            <rect x="-98" y="-24" width="196" height="48" rx="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3.5" />
-            <text x="0" y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#0F172A">
-              백수저
-            </text>
+        {/* LARGE UPPER WALL MARGIN BANNERS: 백수저 & 흑수저 (hidden in ㅈ per layout focus) */}
+        {activeChar !== 'ㅈ' && (
+          <g>
+            <g transform="translate(242, 168)">
+              <rect x="-98" y="-24" width="196" height="48" rx="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3.5" />
+              <text x="0" y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#0F172A">
+                백수저
+              </text>
+            </g>
+            <g transform="translate(758, 168)">
+              <rect x="-98" y="-24" width="196" height="48" rx="8" fill="#0F172A" stroke="#FACC15" strokeWidth="3.5" />
+              <text x="0" y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#FFFFFF">
+                흑수저
+              </text>
+            </g>
           </g>
-          <g transform="translate(758, 168)">
-            <rect x="-98" y="-24" width="196" height="48" rx="8" fill="#0F172A" stroke="#FACC15" strokeWidth="3.5" />
-            <text x="0" y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#FFFFFF">
-              흑수저
-            </text>
-          </g>
-        </g>
-
-        {/* PERMANENT ARENA DIGITAL SCOREBOARD (Always visible from ㅈ onward starting at 0점!) */}
-        <g transform="translate(658, 232)">
-          <rect
-            x="-84"
-            y="-40"
-            width="168"
-            height="80"
-            rx="12"
-            fill="#020617"
-            stroke={pieupWon ? '#FACC15' : '#38BDF8'}
-            strokeWidth="3.8"
-          />
-          <rect x="-76" y="-32" width="152" height="64" rx="8" fill="#0F172A" stroke="#334155" strokeWidth="1.5" />
-          <text x="0" y="-13" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#94A3B8">
-            BLACK & WHITE SCORE
-          </text>
-          {pieupWon ? (
-            <text
-              x="0"
-              y="19"
-              textAnchor="middle"
-              fontSize="24"
-              fontWeight="900"
-              fill="#FACC15"
-              transform={`scale(${1 + Math.sin(walkTime * 10) * 0.05})`}
-            >
-              🏆 우승!! 🏆
-            </text>
-          ) : (
-            <text
-              x="0"
-              y="20"
-              textAnchor="middle"
-              fontSize={pieupScore >= 100 ? 26 : 24}
-              fontWeight="900"
-              fill={pieupScore >= 100 ? '#F43F5E' : pieupScore > 0 ? '#FDE047' : '#38BDF8'}
-            >
-              {pieupScore}점{pieupScore >= 100 ? '!!' : ''}
-            </text>
-          )}
-        </g>
+        )}
 
         {/* Distant Rival Black-Chef Station on Far Right */}
         <g opacity="0.46" transform="translate(868, 306)">
@@ -438,7 +401,7 @@ export const Batchim2Backdrop: React.FC<{
           { x: 560, y: 316, c: '#FB7185' }, { x: 630, y: 308, c: '#C084FC' }, { x: 700, y: 314, c: '#FACC15' },
           { x: 775, y: 304, c: '#F472B6' }, { x: 845, y: 312, c: '#38BDF8' }, { x: 925, y: 306, c: '#FB7185' },
         ].map((dot, idx) => (
-          <circle key={`hill-fl-${idx}`} cx={dot.x} cy={dot.y} r="5.5" fill={dot.c} opacity="0.75" />
+          <circle key={`hill-fl-${idx}`} cx={dot.x} cy={dot.y} r="5.5" fill={dot.c} opacity="0.34" />
         ))}
         {/* Lush Garden Grass Ground */}
         <rect x="0" y="346" width="1000" height="202" fill="#22C55E" />
@@ -515,18 +478,6 @@ export const Batchim2Backdrop: React.FC<{
             </g>
           </g>
 
-          {/* Center-Right Sunny Kitchen Window with Gingham Curtains */}
-          <g transform="translate(415, 186)">
-            <rect x="0" y="0" width="140" height="96" rx="8" fill="#BAE6FD" stroke="#64748B" strokeWidth="4.5" />
-            <path d="M4 76 Q36 56 72 72 T136 66 L136 92 L4 92 Z" fill="#86EFAC" />
-            <circle cx="106" cy="28" r="11" fill="#FEF08A" />
-            <line x1="70" y1="0" x2="70" y2="96" stroke="#FFFFFF" strokeWidth="4" />
-            <line x1="0" y1="48" x2="140" y2="48" stroke="#FFFFFF" strokeWidth="4" />
-            <path d="M4 4 L34 4 L22 48 L30 92 L4 92 Z" fill="#FCA5A5" opacity="0.78" />
-            <path d="M136 4 L106 4 L118 48 L110 92 L136 92 Z" fill="#FCA5A5" opacity="0.78" />
-            <rect x="-8" y="94" width="156" height="9" rx="3" fill="#94A3B8" stroke="#64748B" strokeWidth="1.8" />
-          </g>
-
           {!showExitDoorway && (
             <>
               {/* Kitchen Range Hood & Stove Countertop */}
@@ -566,6 +517,40 @@ export const Batchim2Backdrop: React.FC<{
           )}
         </g>
 
+        {/* Frameless Interior Wall Lettering "J-man 부엌" (left start edge begins directly behind red [ㄷ] ribbon knot) */}
+        {!showExitDoorway && !hideKieukSign && (
+          <g transform="translate(502, 166)">
+            <text
+              x="2"
+              y="2.5"
+              textAnchor="start"
+              fontSize="40"
+              fontWeight="900"
+              letterSpacing="1"
+              fill="#CBD5E1"
+              opacity="0.55"
+            >
+              J-man 부엌
+            </text>
+            <text
+              x="0"
+              y="0"
+              textAnchor="start"
+              fontSize="40"
+              fontWeight="900"
+              letterSpacing="1"
+              stroke="#FFFFFF"
+              strokeWidth="4.5"
+              style={{ paintOrder: 'stroke fill' }}
+            >
+              <tspan fill="#1E293B">J-man 부</tspan>
+              <tspan fill="#E11D48" fontSize="44">
+                엌
+              </tspan>
+            </text>
+          </g>
+        )}
+
         {/* Snowy Winter Exterior Cutaway Behind Right Exit Doorway during ㄲ Indoor Start */}
         {showExitDoorway && (
           <g>
@@ -578,8 +563,11 @@ export const Batchim2Backdrop: React.FC<{
             })}
             <path d="M595 352 Q720 330 850 348 T1000 338 L1000 368 L595 368 Z" fill="#E0F2FE" />
             {/* Kitchen Right Cutaway Wall Header above Door */}
-            <rect x="588" y="160" width="16" height="66" fill="#475569" stroke="#1E293B" strokeWidth="2.5" />
-            <polygon points="0,168 595,168 608,182 0,182" fill="#EF4444" stroke="#991B1B" strokeWidth="2.5" />
+            <rect x="588" y="168" width="16" height="58" fill="#475569" stroke="#1E293B" strokeWidth="2.5" />
+            {/* Large "밖" Sign Centered on Right Blue Winter Exterior */}
+            <g transform="translate(795, 246)">
+              <BatchimWordHighlightSignSvg target="밖" fontSize={54} scale={1.18} />
+            </g>
           </g>
         )}
 
@@ -627,25 +615,23 @@ export const Batchim2Backdrop: React.FC<{
         </defs>
         <rect x="0" y="-80" width="1000" height="440" fill="url(#b6FarmSky)" />
         <path d="M0 342 Q260 282 540 338 T1000 324 L1000 368 L0 368 Z" fill="#86EFAC" />
-        {/* Wooden Farm Fence in Background */}
-        <g opacity="0.55">
+        {/* Wooden Farm Fence in Background (Softened) */}
+        <g opacity="0.22">
           <rect x="40" y="324" width="920" height="6" rx="2" fill="#B45309" />
           {[70, 180, 290, 680, 790, 900].map((fx) => (
             <rect key={`ff-${fx}`} x={fx} y="304" width="10" height="48" rx="3" fill="#92400E" />
           ))}
         </g>
-        {/* Scarecrow on Far Right */}
-        <g transform="translate(845, 352)">
+        {/* Scarecrow on Far Right (Softened) */}
+        <g transform="translate(845, 352)" opacity="0.32">
           <line x1="0" y1="0" x2="0" y2="-115" stroke="#78350F" strokeWidth="6" />
           <line x1="-38" y1="-82" x2="38" y2="-82" stroke="#78350F" strokeWidth="5" />
           <rect x="-18" y="-84" width="36" height="40" rx="4" fill="#EF4444" stroke="#991B1B" strokeWidth="2" />
           <circle cx="0" cy="-102" r="14" fill="#FDE68A" stroke="#92400E" strokeWidth="2.5" />
           <polygon points="-24,-110 24,-110 0,-130" fill="#F59E0B" stroke="#92400E" strokeWidth="2" />
         </g>
-        {/* Rich Plowed Soil Ground */}
+        {/* Seamless Natural Plowed Soil Ground (no horizontal flowerpot-like rim/line) */}
         <rect x="0" y="352" width="1000" height="195" fill="#92400E" />
-        <rect x="0" y="366" width="1000" height="48" fill="#78350F" />
-        <line x1="0" y1="368" x2="1000" y2="368" stroke="#451A03" strokeWidth="2.5" opacity="0.6" />
       </g>
     );
   }
@@ -759,11 +745,6 @@ export const HouseFrontDoorSvg: React.FC<{ openRatio: number }> = ({ openRatio }
             strokeWidth="1.8"
           />
           <circle cx={swingW - 7} cy="-56" r="4" fill="#FACC15" stroke="#451A03" strokeWidth="1.4" />
-          {/* Clear "문" label badge */}
-          <g transform={`translate(${swingW * 0.52}, -150)`}>
-            <rect x="-15" y="-11" width="30" height="22" rx="6" fill="#78350F" stroke="#FFFFFF" strokeWidth="2" />
-            <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FEF3C7">문</text>
-          </g>
         </g>
       )}
     </g>
@@ -788,44 +769,16 @@ export const WinterParkedTruckSvg: React.FC<{
     {/* Snow Piled on Cargo Roof */}
     <path d="M-2 -182 Q58 -196 116 -184 Q174 -196 232 -182 Z" fill="#FFFFFF" stroke="#BAE6FD" strokeWidth="2.2" />
 
-    {/* GIANT "흑백요리사" CONTEST FLYER PASTED ON THE TRUCK CARGO SIDE! */}
+    {/* CLEAN UNIFIED BLACK "흑백요리사 / 요리대회 개최!" SIGN ON TRUCK SIDE */}
     <g transform="translate(12, -168)">
       <rect x="3" y="4" width="208" height="114" rx="10" fill="#0F172A" opacity="0.22" />
-      <rect x="0" y="0" width="208" height="114" rx="10" fill="#FFFFFF" stroke="#FACC15" strokeWidth="4" />
-      <path d="M10 0 H100 V114 H10 Q0 114 0 104 V10 Q0 0 10 0 Z" fill="#0F172A" />
-
-      {/* Masking Tape Corners */}
-      <rect x="-5" y="4" width="20" height="8" rx="2" fill="#FDE68A" transform="rotate(-24, 5, 8)" opacity="0.92" />
-      <rect x="193" y="4" width="20" height="8" rx="2" fill="#FDE68A" transform="rotate(24, 203, 8)" opacity="0.92" />
-
-      {/* Top Bold Gold Header: 흑백요리사 */}
-      <rect x="12" y="8" width="184" height="30" rx="7" fill="#FACC15" stroke="#0F172A" strokeWidth="2.5" />
-      <text x="104" y="30" textAnchor="middle" fontSize="20" fontWeight="900" fill="#0F172A">
+      <rect x="0" y="0" width="208" height="114" rx="10" fill="#0F172A" stroke="#334155" strokeWidth="3" />
+      <text x="104" y="49" textAnchor="middle" fontSize="27" fontWeight="900" fill="#FFFFFF">
         흑백요리사
       </text>
-
-      {/* Left Emblem: Golden King Dumpling Badge */}
-      <g transform="translate(50, 74)">
-        <circle cx="0" cy="0" r="24" fill="#1E293B" stroke="#FACC15" strokeWidth="2.5" />
-        <path d="M-14 10 Q-15 -9 0 -13 Q15 -9 14 10 Z" fill="#FDE047" stroke="#B45309" strokeWidth="2" />
-        <path d="M-5 -8 Q0 -3 5 -8" fill="none" stroke="#B45309" strokeWidth="1.8" />
-        <text x="0" y="6" textAnchor="middle" fontSize="10.5" fontWeight="900" fill="#92400E">왕만두</text>
-      </g>
-
-      {/* Right Contest Callout */}
-      <text x="154" y="60" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#E11D48">
+      <text x="104" y="84" textAnchor="middle" fontSize="18" fontWeight="900" fill="#FACC15">
         요리대회 개최!
       </text>
-      <text x="154" y="78" textAnchor="middle" fontSize="11" fontWeight="900" fill="#0F172A">
-        전설의 만두왕
-      </text>
-      <rect x="110" y="86" width="88" height="21" rx="10" fill="#E11D48" />
-      <text x="154" y="100.5" textAnchor="middle" fontSize="11" fontWeight="900" fill="#FFFFFF">
-        우승 트로피 🏆
-      </text>
-
-      <circle cx="195" cy="18" r={3 + Math.abs(Math.sin(walkTime * 6)) * 2.5} fill="#FEF08A" />
-      <circle cx="12" cy="96" r={2.5 + Math.abs(Math.cos(walkTime * 5)) * 2.5} fill="#FACC15" />
     </g>
 
     {/* Compact Front Truck Cab (x = 232..328) */}
@@ -1277,23 +1230,6 @@ export const DumplingPrepStationSvg: React.FC<{
               opacity="0.72"
             />
           ))}
-
-        {/* Live Count Badge: 1개 -> 2개 -> 3..10개!! */}
-        <g transform="translate(96, -166)">
-          <rect
-            x="-46"
-            y="-14"
-            width="92"
-            height="28"
-            rx="14"
-            fill={placedCount >= 10 ? '#E11D48' : '#0F172A'}
-            stroke="#FACC15"
-            strokeWidth="2.6"
-          />
-          <text x="0" y="4.5" textAnchor="middle" fontSize="14" fontWeight="900" fill="#FFFFFF">
-            {placedCount >= 10 ? '10개! [ㄷ]' : `${Math.max(1, placedCount)}개 빚기!`}
-          </text>
-        </g>
       </g>
     </g>
   );
@@ -1331,7 +1267,7 @@ const MEADOW_FLOWERS = [
 ];
 
 export const FlowerMeadowFieldSvg: React.FC<{ walkTime: number }> = ({ walkTime }) => (
-  <g>
+  <g opacity="0.36">
     {/* Lush Grass Tufts Across Meadow */}
     {[136, 214, 298, 378, 492, 572, 656, 742, 830].map((gx, i) => (
       <path
@@ -1344,12 +1280,12 @@ export const FlowerMeadowFieldSvg: React.FC<{ walkTime: number }> = ({ walkTime 
         opacity={0.75 + (i % 2) * 0.15}
       />
     ))}
-    {/* Dense Colorful Blooming Flowers */}
+    {/* Softened Background Meadow Flowers (no harsh dark outlines) */}
     {MEADOW_FLOWERS.map((fl, idx) => {
       const sway = Math.sin(walkTime * 2.6 + idx * 0.9) * 3.5;
       return (
         <g key={fl.x} transform={`translate(${fl.x}, ${fl.y}) scale(${fl.s})`}>
-          <path d={`M0 0 Q${sway * 0.6} ${-fl.h * 0.5} ${sway} ${-fl.h}`} fill="none" stroke="#16A34A" strokeWidth="4.5" strokeLinecap="round" />
+          <path d={`M0 0 Q${sway * 0.6} ${-fl.h * 0.5} ${sway} ${-fl.h}`} fill="none" stroke="#16A34A" strokeWidth="4" strokeLinecap="round" />
           <ellipse cx="-8" cy={-fl.h * 0.38} rx="8" ry="4" transform={`rotate(-26, -8, ${-fl.h * 0.38})`} fill="#22C55E" />
           <ellipse cx="9" cy={-fl.h * 0.52} rx="8" ry="4" transform={`rotate(24, 9, ${-fl.h * 0.52})`} fill="#22C55E" />
           <g transform={`translate(${sway}, ${-fl.h})`}>
@@ -1362,11 +1298,9 @@ export const FlowerMeadowFieldSvg: React.FC<{ walkTime: number }> = ({ walkTime 
                 ry="6"
                 transform={`rotate(${deg}, ${Math.cos((deg * Math.PI) / 180) * 11}, ${Math.sin((deg * Math.PI) / 180) * 11})`}
                 fill={fl.petal}
-                stroke="#0F172A"
-                strokeWidth="1.5"
               />
             ))}
-            <circle cx="0" cy="0" r="6.5" fill={fl.core} stroke="#0F172A" strokeWidth="1.5" />
+            <circle cx="0" cy="0" r="6.5" fill={fl.core} />
           </g>
         </g>
       );
@@ -1755,20 +1689,24 @@ export const ColossalFarmRadishSvg: React.FC<{
   pulledOut: boolean;
   straining?: boolean;
   walkTime?: number;
-}> = ({ pulledOut, straining = false, walkTime = 0 }) => {
+  subtleOutline?: boolean;
+}> = ({ pulledOut, straining = false, walkTime = 0, subtleOutline = false }) => {
   const vib = straining ? Math.sin(walkTime * 52) * 2.5 : 0;
+  const leafStroke = subtleOutline ? 'none' : '#15803D';
+  const bodyStroke = subtleOutline ? '#E2E8F0' : '#334155';
+  const bodyStrokeW = subtleOutline ? 1.5 : 4.2;
   return (
     /* (0, 0) = thick green leaf collar gripped directly by Jollaman's two hands! Enlarged Larva scale! */
     <g transform={`translate(${vib}, 0) scale(1.16)`}>
       {/* Giant Lush Leaf Plume Above Collar */}
       <path d="M0 0 Q-28 -44 -50 -28 M0 0 Q28 -44 50 -28 M0 0 L-10 -56 M0 0 L12 -52" fill="none" stroke="#15803D" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="-46" cy="-30" r="14" fill="#22C55E" stroke="#15803D" strokeWidth="2.2" />
-      <circle cx="46" cy="-30" r="14" fill="#22C55E" stroke="#15803D" strokeWidth="2.2" />
-      <circle cx="-10" cy="-58" r="15" fill="#4ADE80" stroke="#15803D" strokeWidth="2.2" />
-      <circle cx="14" cy="-54" r="14" fill="#22C55E" stroke="#15803D" strokeWidth="2.2" />
+      <circle cx="-46" cy="-30" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
+      <circle cx="46" cy="-30" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
+      <circle cx="-10" cy="-58" r="15" fill="#4ADE80" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
+      <circle cx="14" cy="-54" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
 
       {/* Thick Leaf Grip Collar right at (0, 0) */}
-      <rect x="-15" y="-9" width="30" height="16" rx="6" fill="#4ADE80" stroke="#14532D" strokeWidth="2.8" />
+      <rect x="-15" y="-9" width="30" height="16" rx="6" fill="#4ADE80" stroke={subtleOutline ? '#16A34A' : '#14532D'} strokeWidth={subtleOutline ? 1.2 : 2.8} />
 
       {straining && (
         <g>
@@ -1783,20 +1721,20 @@ export const ColossalFarmRadishSvg: React.FC<{
           <path
             d="M-38 14 Q-52 66 0 104 Q52 66 38 14 Q0 -2 -38 14 Z"
             fill="#F8FAFC"
-            stroke="#334155"
-            strokeWidth="4.2"
+            stroke={bodyStroke}
+            strokeWidth={bodyStrokeW}
             strokeLinejoin="round"
           />
           <path d="M-35 16 Q0 0 35 16 Q30 34 -30 34 Z" fill="#4ADE80" opacity="0.58" />
           {/* Soil specks & tiny roots */}
-          <path d="M-22 52 H-10 M12 68 H24 M0 104 L-4 118" fill="none" stroke="#64748B" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M-22 52 H-10 M12 68 H24 M0 104 L-4 118" fill="none" stroke={subtleOutline ? '#94A3B8' : '#64748B'} strokeWidth="2.4" strokeLinecap="round" />
           <circle cx="-18" cy="72" r="3" fill="#78350F" opacity="0.7" />
           <circle cx="16" cy="54" r="3.5" fill="#92400E" opacity="0.7" />
         </g>
       ) : (
         /* Exposed Radish Shoulder Emerging from Soil */
         <g>
-          <path d="M-34 18 Q0 -2 34 18 L40 46 L-40 46 Z" fill="#F8FAFC" stroke="#334155" strokeWidth="3.8" />
+          <path d="M-34 18 Q0 -2 34 18 L40 46 L-40 46 Z" fill="#F8FAFC" stroke={bodyStroke} strokeWidth={subtleOutline ? 1.5 : 3.8} />
           <path d="M-32 20 Q0 2 32 20 Q28 32 -28 32 Z" fill="#4ADE80" opacity="0.55" />
         </g>
       )}
@@ -1816,11 +1754,8 @@ export const TieutFarmRidgeSvg: React.FC<{
   const spineTopY = 4 + smash * 30;
 
   return (
-    /* Strictly BELOW ground surface y=0 (GROUND_Y): y = +4 .. +108 inside the brown earth! */
+    /* Strictly BELOW ground surface y=0 (GROUND_Y): y = +4 .. +108 carved directly into the brown earth! */
     <g>
-      {/* Flat Earth Patch Surrounding Sunken ㅌ -> ㄷ Ground Furrow */}
-      <rect x="-128" y="2" width="254" height="108" rx="18" fill="#78350F" stroke="#5C2406" strokeWidth="2.5" opacity="0.92" />
-
       {/* Ground Perspective Skewed Trench Channels Carved INTO the Earth */}
       <g transform="translate(0, 8) skewX(-12)">
         {/* 1. LEFT VERTICAL SUNKEN TRENCH (Top portion compresses down with crushed top bar -> [ㄷ] spine!) */}
@@ -1870,14 +1805,6 @@ export const TieutFarmRidgeSvg: React.FC<{
           <circle cx={Math.sin(walkTime * 22) * 14} cy={28 - Math.sin(f * Math.PI) * 68} r="6" fill="#B45309" />
         </g>
       )}
-
-      {/* Ground-Plane Badge Placed Below the Trench */}
-      <g transform="translate(-8, 122)">
-        <rect x="-44" y="-12" width="88" height="24" rx="12" fill={morphed ? '#E11D48' : '#451A03'} stroke="#FDE68A" strokeWidth="2" />
-        <text x="0" y="4.5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#FFFFFF">
-          {morphed ? 'ㅌ ➔ [ㄷ]' : 'ㅌ'}
-        </text>
-      </g>
     </g>
   );
 };
@@ -1965,26 +1892,26 @@ export const PieupHighTowerFinaleSvg: React.FC<{
 
   return (
     <g>
-      {/* Crowd & Judges "높다!" Shout Bubble during Sky-High 10-Layer Single-Column Stacking */}
-      {scorePhase > 0.04 && !won && (
-        <g transform="translate(116, -218)">
-          <BigShoutBubbleSvg text="높다!" />
+      {/* Crowd & Judges "높다!!" Shout Bubble (Emphasized with red "높") */}
+      {scorePhase > 0.04 && (
+        <g transform="translate(136, -234)">
+          <BigShoutBubbleSvg prefix="" target="높" suffix="다!!" scale={1.36} tailSide="left" />
         </g>
       )}
 
-      {/* ㅍ -> ㅂ Transforming Prep Table + Single-Column 10-Layer King Dumpling Tower */}
+      {/* ㅍ -> ㅂ Transforming Prep Table (Vibrant Red for High Contrast) + Single-Column 10-Layer King Dumpling Tower */}
       <g transform={`translate(${shakeX}, 0)`}>
         {/* Table Structural Frame: Left Pillar + Right Pillar + Bottom Beam */}
-        <rect x="-56" y="-96" width="14" height="96" rx="4" fill="#059669" stroke="#022C22" strokeWidth="3" />
-        <rect x="42" y="-96" width="14" height="96" rx="4" fill="#059669" stroke="#022C22" strokeWidth="3" />
+        <rect x="-56" y="-96" width="14" height="96" rx="4" fill="#DC2626" stroke="#7F1D1D" strokeWidth="3" />
+        <rect x="42" y="-96" width="14" height="96" rx="4" fill="#DC2626" stroke="#7F1D1D" strokeWidth="3" />
         <rect
           x={-baseHalfW}
           y="-13"
           width={baseHalfW * 2}
           height="13"
           rx="5"
-          fill="#047857"
-          stroke="#022C22"
+          fill="#B91C1C"
+          stroke="#7F1D1D"
           strokeWidth="3"
         />
 
@@ -1995,8 +1922,8 @@ export const PieupHighTowerFinaleSvg: React.FC<{
           width={barHalfW * 2}
           height="14"
           rx="5"
-          fill={collapsed ? '#10B981' : '#34D399'}
-          stroke="#022C22"
+          fill={collapsed ? '#EF4444' : '#F87171'}
+          stroke="#7F1D1D"
           strokeWidth="3.2"
         />
 
@@ -2007,7 +1934,10 @@ export const PieupHighTowerFinaleSvg: React.FC<{
           textAnchor="middle"
           fontSize="16"
           fontWeight="900"
-          fill="#ECFDF5"
+          fill="#FFFFFF"
+          stroke="#7F1D1D"
+          strokeWidth="2.4"
+          style={{ paintOrder: 'stroke fill' }}
         >
           {collapsed ? 'ㅍ ➔ [ㅂ]' : 'ㅍ'}
         </text>
@@ -2054,77 +1984,111 @@ export const PieupTowerIconSvg: React.FC = () => (
 );
 
 // ===========================================================================
-// ㅆ (있다) — Secret Ingredient Chest + Golden [ㄷ] Broth Pack Flying Into Hotpot!
+// ㅆ (있다) — Pulls [ㄷ] Broth From Behind Countertop Slab -> Jollaman Carries & Drops Into Pot!
 // ===========================================================================
+export const SecretBrothPackSvg: React.FC<{
+  scale?: number;
+  glowHalo?: boolean;
+  walkTime?: number;
+}> = ({ scale = 1, glowHalo = false, walkTime = 0 }) => (
+  <g transform={`scale(${scale})`}>
+    {glowHalo && (
+      <circle cx="0" cy="0" r="34" fill="#FEF08A" opacity={0.55 + Math.sin(walkTime * 12) * 0.2} />
+    )}
+    <rect x="-26" y="-18" width="52" height="36" rx="8" fill="#FACC15" stroke="#92400E" strokeWidth="3.2" />
+    <path d="M-26 -8 H26" stroke="#FEF08A" strokeWidth="3" />
+    <text x="0" y="5.5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#B91C1C">
+      비법육수
+    </text>
+  </g>
+);
+
 export const SecretBrothHotpotSvg: React.FC<{
-  opened: boolean;
-  teasing: boolean;
+  reaching: boolean;
+  emerging: boolean;
+  pullT: number;
   splashProgress: number;
   walkTime: number;
-}> = ({ opened, teasing, splashProgress, walkTime }) => {
-  const shake = teasing && !opened ? Math.sin(walkTime * 36) * 3.5 : 0;
-  const landed = splashProgress >= 0.85;
-  // Broth pack arc from chest (x = -95, y = -35) into hotpot center (x = 42, y = -62)
-  const flyX = -95 + splashProgress * 137;
-  const flyY = -35 - Math.sin(splashProgress * Math.PI) * 95 - splashProgress * 22;
+}> = ({ reaching, emerging, pullT, splashProgress, walkTime }) => {
+  const landed = splashProgress >= 0.72;
+  const p = Math.max(0, Math.min(1, pullT));
+  const shake = reaching && !emerging ? Math.sin(walkTime * 38) * 3 : 0;
+
+  // Starts hidden BELOW countertop top edge (y = -62 -> starts at -28 clipped at -62), rises cleanly OVER the lip to -82!
+  const emergeY = -28 - p * 54;
 
   return (
     <g>
-      {/* Left: Secret Ingredient Box with ㅆ Lock */}
-      <g transform={`translate(${-95 + shake}, -24)`}>
-        <rect x="-32" y="-14" width="64" height="38" rx="6" fill="#1E293B" stroke="#FACC15" strokeWidth="3" />
-        <rect x="-32" y="-2" width="64" height="7" fill="#FACC15" />
-        {!opened ? (
-          <>
-            <path d="M-34 -14 Q0 -34 34 -14 Z" fill="#0F172A" stroke="#FACC15" strokeWidth="3" />
-            <text x="0" y="15" textAnchor="middle" fontSize="20" fontWeight="900" fill="#FEF08A">ㅆ</text>
-          </>
-        ) : (
-          <g transform="translate(26, -16) rotate(56)">
-            <path d="M-56 0 Q-28 -22 0 0 Z" fill="#0F172A" stroke="#FACC15" strokeWidth="3" />
+      <defs>
+        {/* Clips strictly ABOVE countertop top surface (local y <= -62) so broth emerges from BEHIND the counter slab! */}
+        <clipPath id="b6AboveCounterClip">
+          <rect x="-260" y="-320" width="520" height="258" />
+        </clipPath>
+      </defs>
+
+      {/* Left: Behind-Counter Rear Gap Divider resting right on the countertop top edge (y = -62) */}
+      <g transform={`translate(${-116 + shake}, -62)`}>
+        {/* Rear counter gap / stash rim on top of the stainless slab */}
+        <rect x="-46" y="-6" width="92" height="6" rx="2.5" fill="#475569" stroke="#0F172A" strokeWidth="2.2" />
+        {!emerging && splashProgress === 0 && (
+          <g opacity="0.55">
+            <rect x="-26" y="-16" width="14" height="10" rx="2" fill="#94A3B8" stroke="#334155" strokeWidth="1.5" />
+            <rect x="8" y="-18" width="16" height="12" rx="2" fill="#CBD5E1" stroke="#334155" strokeWidth="1.5" />
           </g>
         )}
       </g>
 
-      {/* Right: Steaming Jeon-gol Hotpot on Counter Burner */}
-      <g transform="translate(42, 0)">
-        {/* Portable Chef Table + Burner */}
-        <rect x="-54" y="-44" width="108" height="44" rx="4" fill="#CBD5E1" stroke="#334155" strokeWidth="2.8" />
-        <rect x="-58" y="-52" width="116" height="10" rx="3" fill="#F8FAFC" stroke="#0F172A" strokeWidth="2.6" />
-        <rect x="-36" y="-60" width="72" height="8" rx="2" fill="#334155" />
-        {/* Hotpot Body */}
-        <path d="M-40 -90 H40 L34 -60 H-34 Z" fill={landed ? '#F59E0B' : '#475569'} stroke="#0F172A" strokeWidth="3" strokeLinejoin="round" />
-        <ellipse cx="-43" cy="-82" rx="6" ry="4" fill="none" stroke="#0F172A" strokeWidth="2.8" />
-        <ellipse cx="43" cy="-82" rx="6" ry="4" fill="none" stroke="#0F172A" strokeWidth="2.8" />
+      {/* Broth Pack Physically Emerging UPWARD From Behind Countertop Slab (clipped cleanly along y = -62!) */}
+      {emerging && (
+        <g clipPath="url(#b6AboveCounterClip)">
+          <g transform={`translate(-116, ${emergeY})`}>
+            <SecretBrothPackSvg scale={0.95 + p * 0.22} glowHalo={p > 0.6} walkTime={walkTime} />
+          </g>
+        </g>
+      )}
+
+      {/* Right: Steaming Pot/Steamer-Kettle Sitting Flush on Countertop (y = -62) */}
+      <g transform="translate(48, -62)">
+        {/* Gas Burner Base */}
+        <rect x="-38" y="-8" width="76" height="8" rx="2" fill="#334155" stroke="#0F172A" strokeWidth="2" />
+        {/* Pot Body */}
+        <path
+          d="M-46 -44 H46 L38 -8 H-38 Z"
+          fill={landed ? '#F59E0B' : '#CBD5E1'}
+          stroke="#0F172A"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        <ellipse cx="-49" cy="-32" rx="7" ry="4.5" fill="none" stroke="#0F172A" strokeWidth="3" />
+        <ellipse cx="49" cy="-32" rx="7" ry="4.5" fill="none" stroke="#0F172A" strokeWidth="3" />
         {/* Broth Surface */}
-        <ellipse cx="0" cy="-90" rx="38" ry="8" fill={landed ? '#FACC15' : '#94A3B8'} stroke="#0F172A" strokeWidth="2" />
+        <ellipse cx="0" cy="-44" rx="43" ry="9" fill={landed ? '#FACC15' : '#94A3B8'} stroke="#0F172A" strokeWidth="2.4" />
+        {splashProgress > 0.05 && splashProgress < 0.9 && (
+          <g>
+            <circle cx={-16 * splashProgress} cy={-50 - Math.sin(splashProgress * Math.PI) * 28} r="5.5" fill="#FDE047" />
+            <circle cx={16 * splashProgress} cy={-50 - Math.sin(splashProgress * Math.PI) * 32} r="6" fill="#FACC15" />
+            <circle cx="0" cy={-54 - Math.sin(splashProgress * Math.PI) * 36} r="7" fill="#FEF08A" />
+          </g>
+        )}
         {landed && (
           <>
-            <text x="0" y="-69" textAnchor="middle" fontSize="16" fontWeight="900" fill="#FFFFFF">
-              [ㄷ] 육수!
+            <text x="0" y="-19" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FFFFFF" stroke="#92400E" strokeWidth="2" style={{ paintOrder: 'stroke fill' }}>
+              비법육수!
             </text>
             {/* Savory Rising Golden Steam */}
-            {[-18, 0, 18].map((sx, idx) => (
+            {[-20, 0, 20].map((sx, idx) => (
               <circle
                 key={sx}
                 cx={sx + Math.sin(walkTime * 6 + idx) * 4}
-                cy={-106 - ((walkTime * 28 + idx * 9) % 24)}
-                r="5.5"
+                cy={-60 - ((walkTime * 28 + idx * 9) % 26)}
+                r="6"
                 fill="#FEF08A"
-                opacity="0.72"
+                opacity="0.78"
               />
             ))}
           </>
         )}
       </g>
-
-      {/* Flying Golden [ㄷ] Broth Pack */}
-      {opened && !landed && (
-        <g transform={`translate(${flyX}, ${flyY}) rotate(${splashProgress * 360})`}>
-          <rect x="-20" y="-14" width="40" height="28" rx="6" fill="#FACC15" stroke="#92400E" strokeWidth="3" />
-          <text x="0" y="6" textAnchor="middle" fontSize="18" fontWeight="900" fill="#B91C1C">[ㄷ]</text>
-        </g>
-      )}
     </g>
   );
 };
@@ -2140,47 +2104,175 @@ export const ChefVictoryTrophySvg: React.FC<{ walkTime: number }> = ({ walkTime 
   </g>
 );
 
-export const ThoughtCloudBubbleSvg: React.FC<{ text: string }> = ({ text }) => (
-  <g>
+export const BatchimWordHighlightSignSvg: React.FC<{
+  prefix?: string;
+  target: string;
+  suffix?: string;
+  arrowTo?: [number, number];
+  scale?: number;
+  fontSize?: number;
+}> = ({ prefix, target, suffix, arrowTo, scale = 1, fontSize = 36 }) => {
+  const fullLen = (prefix?.length ?? 0) + target.length + (suffix?.length ?? 0);
+  const approxW = Math.max(82, fullLen * fontSize * 0.92 + 34);
+  const boxH = fontSize * 1.48 + 14;
+  const halfW = approxW / 2;
+  const halfH = boxH / 2;
+
+  let arrowEls: React.ReactNode = null;
+  if (arrowTo) {
+    const [tx, ty] = arrowTo;
+    const angle = Math.atan2(ty, tx);
+    const startX = Math.cos(angle) * (halfW * 0.68);
+    const startY = Math.sin(angle) * (halfH * 0.86);
+    const ux = Math.cos(angle);
+    const uy = Math.sin(angle);
+    const px = -uy;
+    const py = ux;
+    const tipBack = 14;
+    const p1x = tx - ux * tipBack + px * 8;
+    const p1y = ty - uy * tipBack + py * 8;
+    const p2x = tx - ux * tipBack - px * 8;
+    const p2y = ty - uy * tipBack - py * 8;
+    const lineEndX = tx - ux * (tipBack - 3);
+    const lineEndY = ty - uy * (tipBack - 3);
+    arrowEls = (
+      <g>
+        <line x1={startX} y1={startY} x2={lineEndX} y2={lineEndY} stroke="#0F172A" strokeWidth="8" strokeLinecap="round" />
+        <line x1={startX} y1={startY} x2={lineEndX} y2={lineEndY} stroke="#E11D48" strokeWidth="4.4" strokeLinecap="round" />
+        <polygon points={`${tx},${ty} ${p1x},${p1y} ${p2x},${p2y}`} fill="#E11D48" stroke="#0F172A" strokeWidth="2.4" strokeLinejoin="round" />
+      </g>
+    );
+  }
+
+  return (
+    <g transform={`scale(${scale})`}>
+      {arrowEls}
+      <rect x={-halfW + 3} y={-halfH + 4} width={approxW} height={boxH} rx="16" fill="#0F172A" opacity="0.24" />
+      <rect
+        x={-halfW}
+        y={-halfH}
+        width={approxW}
+        height={boxH}
+        rx="16"
+        fill="#FFFFFF"
+        stroke="#0F172A"
+        strokeWidth="3.6"
+      />
+      <rect
+        x={-halfW + 4}
+        y={-halfH + 4}
+        width={approxW - 8}
+        height={boxH - 8}
+        rx="12"
+        fill="none"
+        stroke="#FACC15"
+        strokeWidth="2.2"
+      />
+      <text x="0" y={fontSize * 0.34} textAnchor="middle" fontSize={fontSize} fontWeight="900">
+        {prefix && <tspan fill="#0F172A">{prefix}</tspan>}
+        <tspan fill="#E11D48" fontSize={fontSize * 1.12}>
+          {target}
+        </tspan>
+        {suffix && <tspan fill="#0F172A">{suffix}</tspan>}
+      </text>
+    </g>
+  );
+};
+
+export const ThoughtCloudBubbleSvg: React.FC<{
+  text?: string;
+  prefix?: string;
+  target?: string;
+  suffix?: string;
+  tailSide?: 'left' | 'right';
+  scale?: number;
+}> = ({ text, prefix, target, suffix, tailSide = 'left', scale = 1 }) => (
+  <g transform={`scale(${scale})`}>
     {/* Trailing Thought Dots */}
-    <circle cx="-26" cy="40" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
-    <circle cx="-16" cy="27" r="7" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
+    {tailSide === 'right' ? (
+      <>
+        <circle cx="58" cy="46" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
+        <circle cx="40" cy="31" r="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.6" />
+      </>
+    ) : (
+      <>
+        <circle cx="-26" cy="40" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
+        <circle cx="-16" cy="27" r="7" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
+      </>
+    )}
     {/* Drop Shadow */}
-    <ellipse cx="4" cy="4" rx="74" ry="30" fill="#0F172A" opacity="0.22" />
+    <ellipse cx="4" cy="4" rx="88" ry="34" fill="#0F172A" opacity="0.22" />
     {/* Fluffy Cloud Bubble */}
     <path
-      d="M-56 14 Q-78 10 -74 -8 Q-70 -28 -44 -26 Q-26 -42 0 -34 Q28 -42 46 -26 Q74 -26 76 -6 Q78 14 54 16 Q26 24 0 18 Q-28 24 -56 14 Z"
+      d="M-66 16 Q-92 12 -88 -10 Q-84 -32 -52 -30 Q-30 -48 0 -39 Q32 -48 54 -30 Q86 -30 88 -8 Q90 16 64 18 Q30 28 0 21 Q-32 28 -66 16 Z"
       fill="#FFFFFF"
-      stroke="#0F172A"
-      strokeWidth="3.2"
-      strokeLinejoin="round"
-    />
-    <text x="0" y="-2" textAnchor="middle" fontSize="20" fontWeight="900" fill="#E11D48">
-      {text}
-    </text>
-  </g>
-);
-
-export const BigShoutBubbleSvg: React.FC<{ text: string }> = ({ text }) => (
-  <g>
-    {/* Comic Shout Burst Tail */}
-    <polygon
-      points="-16,20 -34,42 4,22"
-      fill="#FEF08A"
-      stroke="#0F172A"
-      strokeWidth="3.2"
-      strokeLinejoin="round"
-    />
-    {/* Spiky Comic Shout Starburst */}
-    <path
-      d="M-68 -14 L-52 -28 L-34 -18 L-12 -36 L10 -20 L34 -34 L50 -16 L72 -22 L64 0 L76 16 L52 18 L34 28 L12 18 L-10 30 L-32 18 L-58 24 L-54 4 Z"
-      fill="#FEF08A"
       stroke="#0F172A"
       strokeWidth="3.4"
       strokeLinejoin="round"
     />
-    <text x="2" y="6" textAnchor="middle" fontSize="25" fontWeight="900" fill="#DC2626">
-      {text}
+    <text x="0" y="1" textAnchor="middle" fontSize="24" fontWeight="900">
+      {target ? (
+        <>
+          {prefix && <tspan fill="#0F172A">{prefix}</tspan>}
+          <tspan fill="#E11D48" fontSize="27">
+            {target}
+          </tspan>
+          {suffix && <tspan fill="#0F172A">{suffix}</tspan>}
+        </>
+      ) : (
+        <tspan fill="#E11D48">{text}</tspan>
+      )}
+    </text>
+  </g>
+);
+
+export const BigShoutBubbleSvg: React.FC<{
+  text?: string;
+  prefix?: string;
+  target?: string;
+  suffix?: string;
+  tailSide?: 'left' | 'right';
+  scale?: number;
+}> = ({ text, prefix, target, suffix, tailSide = 'left', scale = 1 }) => (
+  <g transform={`scale(${scale})`}>
+    {/* Comic Shout Burst Tail */}
+    {tailSide === 'right' ? (
+      <polygon
+        points="16,20 38,44 -4,22"
+        fill="#FEF08A"
+        stroke="#0F172A"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+    ) : (
+      <polygon
+        points="-16,20 -34,42 4,22"
+        fill="#FEF08A"
+        stroke="#0F172A"
+        strokeWidth="3.2"
+        strokeLinejoin="round"
+      />
+    )}
+    {/* Spiky Comic Shout Starburst */}
+    <path
+      d="M-76 -16 L-58 -32 L-38 -20 L-14 -40 L12 -22 L38 -38 L56 -18 L80 -24 L72 0 L84 18 L58 20 L38 32 L14 20 L-12 34 L-36 20 L-64 26 L-60 4 Z"
+      fill="#FEF08A"
+      stroke="#0F172A"
+      strokeWidth="3.6"
+      strokeLinejoin="round"
+    />
+    <text x="2" y="8" textAnchor="middle" fontSize="28" fontWeight="900">
+      {target ? (
+        <>
+          {prefix && <tspan fill="#0F172A">{prefix}</tspan>}
+          <tspan fill="#E11D48" fontSize="32">
+            {target}
+          </tspan>
+          {suffix && <tspan fill="#0F172A">{suffix}</tspan>}
+        </>
+      ) : (
+        <tspan fill="#DC2626">{text}</tspan>
+      )}
     </text>
   </g>
 );

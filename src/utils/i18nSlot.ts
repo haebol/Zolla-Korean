@@ -1,6 +1,9 @@
 // Lightweight Translation Slot for External Multi-Language Integration (e.g., 7-language system)
 // By default, returns Korean strings cleanly with zero bundle or token overhead.
 
+import type { UiLang } from '../context/I18nContext';
+import { getLocalizedWordMeaning } from '../constants/wordMeanings';
+
 export interface JollamanTranslationProvider {
   getSummary?: (seriesNum: number, key: string, fallbackKo: string) => string;
   getSubtitle?: (seriesNum: number, key: string, fallbackKo: string) => string;
@@ -8,6 +11,14 @@ export interface JollamanTranslationProvider {
 }
 
 let activeProvider: JollamanTranslationProvider | null = null;
+let activeUiLang: UiLang = 'ko';
+
+/**
+ * Syncs the current UI language from I18nProvider so flashcard meanings localize immediately.
+ */
+export function setJollamanUiLang(lang: UiLang): void {
+  activeUiLang = lang;
+}
 
 /**
  * Registers an external translation provider at runtime (e.g. main-account 7-language module).
@@ -33,8 +44,12 @@ export function tRevealSubtitle(seriesNum: number, key: string, fallbackKo: stri
 }
 
 /**
- * Resolves optional word meaning label for the stage footer pill, defaulting to Korean.
+ * Resolves flashcard word meaning localized by the active UI language.
  */
 export function tWordMeaning(seriesNum: number, key: string, fallbackKo: string): string {
-  return activeProvider?.getMeaning?.(seriesNum, key, fallbackKo) ?? fallbackKo;
+  const fromProvider = activeProvider?.getMeaning?.(seriesNum, key, fallbackKo);
+  if (fromProvider !== undefined) {
+    return fromProvider;
+  }
+  return getLocalizedWordMeaning(activeUiLang, seriesNum, key, fallbackKo);
 }

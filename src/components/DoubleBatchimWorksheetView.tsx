@@ -244,6 +244,48 @@ const DOUBLE_EXTRAS: Record<DoubleBatchimKey, DoubleExtra> = {
       { word: '싫고', sound: '실코', meaning: 'hate &' },
     ],
   },
+  ㅎ: {
+    enGag: 'Helium ㅎ balloon floats away before vowel → [노아]!',
+    sfx: '둥실! DROP!',
+    pastelBg: '#F0F9FF',
+    groupTag: 'ㅎ규칙',
+    syllable: '놓',
+    meaning: 'let go',
+    liaisonEx: '좋아 → [조아]',
+    words: [
+      { word: '놓아', sound: '노아', meaning: 'let go' },
+      { word: '낳아', sound: '나아', meaning: 'give birth' },
+      { word: '쌓아', sound: '싸아', meaning: 'stack' },
+    ],
+  },
+  놓는: {
+    enGag: 'Magnet ㄴ clones front ㅎ into twin ㄴ → [논는]!',
+    sfx: '찌릿! CLONE!',
+    pastelBg: '#F0FDFA',
+    groupTag: 'ㅎ규칙',
+    syllable: '놓',
+    meaning: 'put down',
+    liaisonEx: '좋네 → [존네]',
+    words: [
+      { word: '놓는', sound: '논는', meaning: 'putting' },
+      { word: '낳는', sound: '난는', meaning: 'bearing' },
+      { word: '쌓는', sound: '싼는', meaning: 'stacking' },
+    ],
+  },
+  싫다: {
+    enGag: 'ㅀ keeps ㄹ & fuses ㅎ+ㄷ into aspirated ㅌ → [실타]!',
+    sfx: '로켓! ROCKET!',
+    pastelBg: '#FFF7ED',
+    groupTag: 'ㅎ규칙',
+    syllable: '싫',
+    meaning: 'dislike',
+    liaisonEx: '싫고 → [실코]',
+    words: [
+      { word: '싫다', sound: '실타', meaning: 'dislike' },
+      { word: '잃다', sound: '일타', meaning: 'lose' },
+      { word: '끓다', sound: '끌타', meaning: 'boil' },
+    ],
+  },
 };
 
 const ALL_DOUBLE_ITEMS: DoubleBatchimItem[] = [
@@ -285,8 +327,8 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
   const [showAnswers, setShowAnswers] = useState(true);
 
   const page1Items = ALL_DOUBLE_ITEMS.slice(0, 4); // Front 1-4 (2x2)
-  const page2Items = ALL_DOUBLE_ITEMS.slice(4, 10); // Front 5-8 + Back 1-2 (3x2)
-  const page3Items = ALL_DOUBLE_ITEMS.slice(10, 15); // Back 3 + Exceptions + ㅎ (+ 1 Rule Card = 3x2)
+  const page2Items = ALL_DOUBLE_ITEMS.slice(4, 10); // Front 5-6 + Back 1-3 + Exception 1 (3x2)
+  const page3Items = ALL_DOUBLE_ITEMS.slice(10, 18); // Exception 2 + All 7 ㅎ·ㄶ·ㅀ items (4x2)
   const totalPages = 6;
 
   const speakWord = (text: string) => {
@@ -386,9 +428,9 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
   return (
     <div className="min-h-screen w-full bg-slate-100 print:bg-white text-slate-900 font-body pb-12 print:pb-0">
       <WorksheetTopControls
-        title="7. J-겹자음맨 (앞·뒷소리 겹받침) 컬러 학습지"
-        pageBadge="6쪽 · 앞소리+뒷소리+예외 15종"
-        subtitle="겹받침 1+2 통합 세트! 카드를 누르면 발음이 재생돼요!"
+        title="7. J-겹자음맨 · J-ㅎ받침맨 컬러 학습지"
+        pageBadge="6쪽 · 겹받침 11종 + ㅎ·ㄶ·ㅀ 7종"
+        subtitle="겹받침(앞6·뒤3·예외2) & ㅎ·ㄶ·ㅀ 특별편 통합 세트! 카드를 누르면 발음이 재생돼요!"
         showRomanization={showRomanization}
         onToggleRomanization={() => setShowRomanization((v) => !v)}
         showAnswers={showAnswers}
@@ -400,8 +442,8 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
         {/* PAGE 1: COVER + 4 FRONT CARDS */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-3 print:gap-2">
           <WorksheetCoverHeader
-            title="7. J-겹자음맨 (앞·뒷소리 겹받침) · All 15 Double Batchim Rules!"
-            subtitle="놀이공원 대모험! 앞소리(8종) · 뒷소리(3종) · 필수예외(2종) · ㅎ규칙(2종) 완전 정복!"
+            title="7. 겹받침 11종 (앞6·뒤3·예외2) & ㅎ·ㄶ·ㅀ 특별편!"
+            subtitle="놀이공원 대모험! 앞소리(6) · 뒷소리(3) · 예외(2) + ㅎ·ㄶ·ㅀ(7) 총 18종 완전 정복!"
             gradientClass="from-orange-50 via-rose-50 to-indigo-50"
             hpLabel="Tickets:"
             hpIcons="🎟️ 🎟️ 🎟️ 🎟️ 🎟️"
@@ -414,7 +456,7 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
           <WorksheetFooter pageNum={1} totalPages={totalPages} />
         </section>
 
-        {/* PAGE 2: 6 CARDS (Front 5-8 + Back 1-2) · 3x2 */}
+        {/* PAGE 2: 6 CARDS (Front 5-6 + Back 1-3 + Exception 1) · 3x2 */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-2 print:gap-1.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2 print:gap-1.5">
             {page2Items.map((item) => renderCard(item))}
@@ -422,32 +464,10 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
           <WorksheetFooter pageNum={2} totalPages={totalPages} />
         </section>
 
-        {/* PAGE 3: 5 CARDS (Back 3 + Exceptions + ㅎ) + GOLDEN LAW CARD · 3x2 */}
+        {/* PAGE 3: 8 CARDS (Exception 2 + All 7 ㅎ·ㄶ·ㅀ items) */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-2 print:gap-1.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-2 print:gap-1.5">
             {page3Items.map((item) => renderCard(item))}
-
-            <div className="rounded-xl border-2 border-slate-900 bg-gradient-to-br from-rose-50 via-amber-50 to-emerald-50 p-3 flex flex-col justify-between gap-1.5 break-inside-avoid">
-              <div>
-                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-900 text-white text-[9px] font-black">
-                  <span>🎡 AMUSEMENT PARK GOLDEN LAW</span>
-                </div>
-                <h3 className="font-game text-base text-slate-900 mt-1 font-normal">
-                  겹받침 11종, 딱 이것만 기억하세요!
-                </h3>
-              </div>
-              <div className="space-y-1 text-[9.5px] font-extrabold">
-                <div className="bg-white border-2 border-orange-400 rounded-lg p-1.5">
-                  <span className="text-orange-700 font-black">8개는 앞소리:</span> ㄳ·ㄵ·ㄶ·ㄼ·ㄽ·ㄾ·ㅀ·ㅄ
-                </div>
-                <div className="bg-white border-2 border-rose-500 rounded-lg p-1.5">
-                  <span className="text-rose-700 font-black">3개만 뒷소리:</span> ㄺ(닭)·ㄻ(삶)·ㄿ(읊) → &ldquo;닭 삶아 읊다!&rdquo;
-                </div>
-                <div className="bg-white border-2 border-emerald-500 rounded-lg p-1.5">
-                  <span className="text-emerald-700 font-black">2대 예외+ㅎ:</span> 밟다[밥따] · 읽고[일꼬] · 많아[마나] · 많고[만코]
-                </div>
-              </div>
-            </div>
           </div>
 
           <WorksheetFooter pageNum={3} totalPages={totalPages} />
@@ -458,8 +478,8 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
           <WorksheetMasthead
             badge="FUN MISSIONS"
             badgeColorClass="bg-orange-600"
-            title="겹받침 앞소리 vs 뒷소리 판별 배틀!"
-            scoreTotal={22}
+            title="겹받침 11종 & ㅎ·ㄶ·ㅀ 판별 배틀!"
+            scoreTotal={25}
             gradientClass="from-orange-50 via-rose-50 to-indigo-50"
           />
 
@@ -547,16 +567,16 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
             </div>
           </div>
 
-          {/* Mission 2: All 15 Pronunciation Lab */}
+          {/* Mission 2: All 18 Pronunciation Lab */}
           <div className="rounded-2xl border-2 border-slate-900 bg-white p-3 print:p-2.5 flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <h3 className="font-game text-base text-slate-900 font-normal">
-                🔬 Mission 2. 앞소리? 뒷소리? 15개 발음 [ ]를 완성하세요! (Write Exact Sound!)
+                🔬 Mission 2. 겹받침·ㅎ 18개 발음 [ ]를 완성하세요! (Write Exact Sound!)
               </h3>
-              <span className="text-[11px] font-extrabold text-indigo-700">15 points</span>
+              <span className="text-[11px] font-extrabold text-indigo-700">18 points</span>
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-5 print:grid-cols-5 gap-1.5">
+            <div className="grid grid-cols-3 sm:grid-cols-6 print:grid-cols-6 gap-1.5">
               {ALL_DOUBLE_ITEMS.map((item) => {
                 const extra = DOUBLE_EXTRAS[item.char];
                 return (
@@ -592,7 +612,7 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
           <WorksheetMasthead
             badge="QUIZ & CUT-OUTS"
             badgeColorClass="bg-indigo-600"
-            title="겹받침 실전 12문항 & 오려 쓰는 포카 15장!"
+            title="겹받침·ㅎ 실전 12문항 & 오려 쓰는 포카 18장!"
             scoreTotal={12}
             gradientClass="from-indigo-50 via-orange-50 to-rose-50"
           />
@@ -627,16 +647,16 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
             </div>
           </div>
 
-          {/* 15 Cut-Out Cards (5x3) */}
+          {/* 18 Cut-Out Cards (6x3) */}
           <div className="rounded-2xl border-2 border-slate-900 bg-white p-2.5 flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <h3 className="font-game text-sm text-slate-900 font-normal">
-                ✂️ 오려 쓰는 겹받침 포카 15장! (Front = Word · Guess the Real Sound!)
+                ✂️ 오려 쓰는 겹받침·ㅎ 포카 18장! (Front = Word · Guess the Real Sound!)
               </h3>
               <span className="text-[9.5px] font-bold text-slate-500">Tap any card to hear!</span>
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-5 print:grid-cols-5 gap-1">
+            <div className="grid grid-cols-3 sm:grid-cols-6 print:grid-cols-6 gap-1">
               {ALL_DOUBLE_ITEMS.map((item) => {
                 const extra = DOUBLE_EXTRAS[item.char];
                 return (
@@ -661,9 +681,9 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
           </div>
 
           <WorksheetCertificate
-            badge="🏆 OFFICIAL DOUBLE BATCHIM MASTER"
-            title="I Survived All 15 Double Batchim Rules & Exceptions!"
-            subtitle="앞소리 8종 + 뒷소리 3종(닭·삶·읊) + 예외(밟다·읽고) + ㅎ규칙 완전 정복!"
+            badge="🏆 OFFICIAL DOUBLE BATCHIM & ㅎ MASTER"
+            title="I Survived All 18 Double Batchim & ㅎ Rules!"
+            subtitle="앞소리 6종 + 뒷소리 3종(닭·삶·읊) + 예외(밟다·읽고) + ㅎ·ㄶ·ㅀ 7종 완전 정복!"
             gradientClass="from-orange-50 via-rose-50 to-emerald-50"
             accentTextClass="text-orange-700"
             activeChar="닭"
@@ -672,7 +692,7 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
           {showAnswers && (
             <WorksheetAnswerKey
               mission1="1(피자)→몫 · 2(의자)→앉다 · 3(롤러코스터)→짧다 · 4(아이스크림)→핥다 · 5(수탉)→닭 · 6(냉장고)→굶다 · 7(마이크)→읊다"
-              mission2="몫[목] · 앉다[안따] · 많네[만네] · 짧다[짤따] · 외곬[외골] · 핥다[할따] · 싫어[시러] · 없다[업따] · 닭[닥] · 굶다[굼따] · 읊다[읍따] · 밟다[밥따] · 읽고[일꼬] · 많아[마나] · 많고[만코]"
+              mission2="몫[목] · 앉다[안따] · 짧다[짤따] · 외곬[외골] · 핥다[할따] · 없다[업따] · 닭[닥] · 굶다[굼따] · 읊다[읍따] · 밟다[밥따] · 읽고[일꼬] · 놓아[노아] · 놓는[논는] · 많네[만네] · 많아[마나] · 많고[만코] · 싫어[시러] · 싫다[실타]"
               mission3="몫 · 앉다 · 짧다 · 핥다 · 싫어 · 없다 · 닭 · 굶다 · 읊다 · 밟다 · 읽고 · 많고"
             />
           )}
@@ -683,13 +703,13 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
         {/* PAGE 6: ULTIMATE 1-PAGE DOUBLE BATCHIM MASTER SHEET */}
         <section className="worksheet-page bg-white border-2 border-slate-900 shadow-lg p-3 sm:p-5 sm:min-h-[278mm] print:min-h-0 flex flex-col gap-1.5">
           <WorksheetMasterHeader
-            badge="겹받침 15종 완전 정복"
-            title="한 장으로 끝내는 한국어 겹받침 총정리 & 예외 타파 비법!"
+            badge="겹받침 11 + ㅎ 7 완전 정복"
+            title="한 장으로 끝내는 겹받침 11종 & ㅎ·ㄶ·ㅀ 받침 총정리!"
             gradientClass="from-orange-50 via-rose-50 to-indigo-50"
           />
 
-          {/* All 15 Compact Cards + 1 Rule Banner = 4x4 Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-1">
+          {/* All 18 Compact Cards (6x3 Grid) */}
+          <div className="grid grid-cols-3 sm:grid-cols-6 print:grid-cols-6 gap-1">
             {ALL_DOUBLE_ITEMS.map((item) => {
               const extra = DOUBLE_EXTRAS[item.char];
               return (
@@ -700,55 +720,42 @@ export const DoubleBatchimWorksheetView: React.FC<DoubleBatchimWorksheetViewProp
                   className="rounded-lg border-2 bg-white p-1 flex flex-col gap-0.5 text-left cursor-pointer hover:bg-slate-50 break-inside-avoid"
                   style={{ borderColor: item.color }}
                 >
-                  <div className="grid grid-cols-12 gap-1 items-stretch">
-                    <div
-                      className="col-span-5 rounded p-0.5 flex flex-col items-center justify-center text-center"
-                      style={{ backgroundColor: extra.pastelBg }}
-                    >
-                      <span className="text-[7px] font-black text-slate-500 leading-none">
-                        {extra.groupTag}
-                      </span>
-                      <span className="font-game text-lg print:text-base leading-none" style={{ color: item.color }}>
-                        {item.char}
-                      </span>
-                      <span className="text-[8.5px] font-black text-slate-900 leading-none mt-0.5">
-                        [{item.pronunciation}]
-                      </span>
-                    </div>
-                    <div className="col-span-7 flex flex-col justify-between">
-                      <ComicConceptScene
-                        seriesNum={7}
-                        itemKey={item.char}
-                        color={item.color}
-                        pastelBg={extra.pastelBg}
-                        sfx={extra.sfx}
-                        ruleArrow={{ from: item.char, to: item.repSound }}
-                        size="mini"
-                      />
-                      <div className="text-[7.5px] font-extrabold text-slate-800 truncate">
-                        {item.triggerWord.split(' ')[0]} · {extra.meaning}
-                      </div>
-                    </div>
+                  <div className="flex items-center justify-between px-0.5">
+                    <span className="text-[7px] font-black text-slate-500 leading-none">
+                      {extra.groupTag}
+                    </span>
+                    <span className="font-game text-sm leading-none" style={{ color: item.color }}>
+                      {item.char}
+                    </span>
+                  </div>
+                  <ComicConceptScene
+                    seriesNum={7}
+                    itemKey={item.char}
+                    color={item.color}
+                    pastelBg={extra.pastelBg}
+                    sfx={extra.sfx}
+                    ruleArrow={{ from: item.char, to: item.repSound }}
+                    size="mini"
+                  />
+                  <div className="flex items-center justify-between text-[7.5px] font-extrabold text-slate-800 px-0.5">
+                    <span className="truncate">{item.triggerWord.split(' ')[0]}</span>
+                    <span className="text-slate-600 shrink-0">[{item.pronunciation}]</span>
                   </div>
                 </button>
               );
             })}
-
-            {/* 16th slot fills 4x4 */}
-            <button
-              type="button"
-              onClick={() => speakWord('닭 삶 읊다 밟다 읽고')}
-              className="rounded-lg border-2 border-slate-900 bg-slate-900 text-white p-1.5 flex flex-col justify-between text-left cursor-pointer"
-            >
-              <div className="text-[8.5px] font-black text-amber-300">🎵 3-Word Mnemonic!</div>
-              <div className="font-game text-xs text-white leading-tight">
-                &ldquo;닭 삶아 읊다!&rdquo;
-              </div>
-              <div className="text-[7.5px] font-bold text-slate-300 leading-tight">
-                ONLY ㄺ·ㄻ·ㄿ pick BACK! All rest pick FRONT!
-              </div>
-            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => speakWord('닭 삶 읊다 밟다 읽고 놓아 놓는 많고 싫타')}
+            className="rounded-lg border-2 border-slate-900 bg-slate-900 text-white px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer"
+          >
+            <span className="text-[9px] font-black text-amber-300 shrink-0">🎵 황금 암기 공식</span>
+            <span className="font-game text-xs text-white truncate">
+              앞6(ㄳ·ㄵ·ㄼ·ㄽ·ㄾ·ㅄ) · 뒤3(&ldquo;닭 삶아 읊다&rdquo;) · 예외2(밟다·읽고) + ㅎ·ㄶ·ㅀ(탈락/ㄴ동화/축약)
+            </span>
+          </button>
 
           {/* Expert Foreign-Learner Guide (2x2) */}
           <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-1.5">

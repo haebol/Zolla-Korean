@@ -2068,6 +2068,15 @@ export function playDoubleBatchimSfx(char: string, stage: 'setup' | 'impact' = '
         case '많고': // Fuse burning + cannonball wind-up ("쉬이이~ 장전!")
           playTone('sawtooth', 260, 680, 0.32, 0.14, 0);
           break;
+        case 'ㅎ': // Helium balloon squeak rise ("둥실~ 놓아!")
+          playTone('sine', 420, 760, 0.22, 0.14, 0);
+          break;
+        case '놓는': // Magnet hum charging ("위이잉~ ㄴ 자석!")
+          playTone('triangle', 320, 520, 0.24, 0.14, 0);
+          break;
+        case '싫다': // Dramatic alarm + broccoli stomp ("두둥~ 싫다!")
+          playTone('sawtooth', 240, 160, 0.22, 0.14, 0);
+          break;
         default:
           break;
       }
@@ -2148,6 +2157,18 @@ export function playDoubleBatchimSfx(char: string, stage: 'setup' | 'impact' = '
         playTone('sawtooth', 180, 48, 0.32, 0.3, 0);
         playTone('square', 520, 1280, 0.26, 0.18, 0.06);
         playTone('sine', 880, 1560, 0.24, 0.16, 0.26);
+        break;
+      case 'ㅎ': // Balloon released upward + airy pop ("휘이잉~ 뽕! 노아!")
+        playTone('sine', 520, 1180, 0.24, 0.18, 0);
+        playTone('triangle', 680, 980, 0.14, 0.16, 0.2);
+        break;
+      case '놓는': // Zap + twin clone chime ("찌릿! 띠링~ 논는!")
+        playTone('square', 440, 880, 0.12, 0.14, 0);
+        playTone('sine', 660, 990, 0.18, 0.2, 0.14);
+        break;
+      case '싫다': // ㄹ shield clang + ㅎ+ㄷ→ㅌ rocket burst ("챙! 콰앙! 실타!")
+        playTone('triangle', 360, 110, 0.18, 0.24, 0);
+        playTone('square', 560, 1220, 0.22, 0.16, 0.16);
         break;
       default:
         break;

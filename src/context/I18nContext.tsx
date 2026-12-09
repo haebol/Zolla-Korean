@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { MainCategory, SeriesId } from '../constants/seriesCatalog';
+import { setJollamanUiLang } from '../utils/i18nSlot';
 
 export type UiLang = 'ko' | 'en' | 'vi' | 'bn';
 
@@ -123,8 +124,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         compound: { label: '복합모음', mobileLabel: '복합' },
         batchim: { label: '대표받침 7종', mobileLabel: '대표7종' },
         batchim2: { label: '끝소리 변신', mobileLabel: '끝소리' },
-        doubleBatchim1: { label: '앞소리 겹받침', mobileLabel: '앞겹받침' },
-        doubleBatchim2: { label: '뒷소리 겹받침', mobileLabel: '뒷겹받침' },
+        doubleBatchim1: { label: '겹받침 (앞6·뒤3·예외2)', mobileLabel: '겹받침 11' },
+        doubleBatchim2: { label: 'ㅎ·ㄶ·ㅀ 받침', mobileLabel: 'ㅎ 받침' },
         phonology: { label: '연음·거센·된소리', mobileLabel: '연음·경음' },
         phonology2: { label: '비음·유음·구개음', mobileLabel: '비음·구개' },
         addition: { label: '사잇소리·ㄴ첨가', mobileLabel: '사잇·첨가' },
@@ -235,8 +236,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         compound: { label: 'Compound Vowels', mobileLabel: 'Compound' },
         batchim: { label: '7 Representative Sounds', mobileLabel: '7 Sounds' },
         batchim2: { label: 'Final Sound Shift', mobileLabel: 'Sound Shift' },
-        doubleBatchim1: { label: 'Front Double Batchim', mobileLabel: 'Front Double' },
-        doubleBatchim2: { label: 'Back Double Batchim', mobileLabel: 'Back Double' },
+        doubleBatchim1: { label: 'Double Batchim (All 11)', mobileLabel: 'Double 11' },
+        doubleBatchim2: { label: 'Final ㅎ·ㄶ·ㅀ', mobileLabel: 'Final ㅎ' },
         phonology: { label: 'Liaison & Aspiration', mobileLabel: 'Liaison' },
         phonology2: { label: 'Nasal & Liquid Rules', mobileLabel: 'Assimilation' },
         addition: { label: 'Saisiot & ㄴ Addition', mobileLabel: 'ㄴ Addition' },
@@ -347,8 +348,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         compound: { label: 'Nguyên âm ghép', mobileLabel: 'Âm ghép' },
         batchim: { label: '7 âm cuối tiêu biểu', mobileLabel: '7 âm cuối' },
         batchim2: { label: 'Biến đổi âm cuối', mobileLabel: 'Biến âm cuối' },
-        doubleBatchim1: { label: 'Âm cuối đôi (Trước)', mobileLabel: 'Đôi trước' },
-        doubleBatchim2: { label: 'Âm cuối đôi (Sau)', mobileLabel: 'Đôi sau' },
+        doubleBatchim1: { label: 'Âm cuối đôi (11)', mobileLabel: 'Đôi 11' },
+        doubleBatchim2: { label: 'Âm cuối ㅎ·ㄶ·ㅀ', mobileLabel: 'Âm ㅎ' },
         phonology: { label: 'Nối âm & Bật hơi', mobileLabel: 'Nối âm' },
         phonology2: { label: 'Mũi hóa & Ngạc hóa', mobileLabel: 'Mũi hóa' },
         addition: { label: 'Thêm âm ㄴ & Saisiot', mobileLabel: 'Thêm ㄴ' },
@@ -459,8 +460,8 @@ const TRANSLATIONS: Record<UiLang, UiTranslations> = {
         compound: { label: 'যৌগিক স্বর', mobileLabel: 'যৌগিক' },
         batchim: { label: '৭টি প্রধান শেষ ধ্বনি', mobileLabel: '৭ ধ্বনি' },
         batchim2: { label: 'শেষ ধ্বনি পরিবর্তন', mobileLabel: 'ধ্বনি বদল' },
-        doubleBatchim1: { label: 'যুগ্ম বাৎচিম (সামনে)', mobileLabel: 'সামনে' },
-        doubleBatchim2: { label: 'যুগ্ম বাৎচিম (পিছনে)', mobileLabel: 'পিছনে' },
+        doubleBatchim1: { label: 'যুগ্ম বাৎচিম (১১টি)', mobileLabel: 'যুগ্ম ১১' },
+        doubleBatchim2: { label: 'শেষ ㅎ·ㄶ·ㅀ', mobileLabel: 'শেষ ㅎ' },
         phonology: { label: 'যুক্ত ও মহাপ্রাণ ধ্বনি', mobileLabel: 'যুক্ত ধ্বনি' },
         phonology2: { label: 'নাসিক্য ও তালব্য ধ্বনি', mobileLabel: 'নাসিক্য' },
         addition: { label: 'ㄴ যোগ ও সাইসিওত', mobileLabel: 'ㄴ যোগ' },
@@ -621,15 +622,23 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [lang, setLangState] = useState<UiLang>(detectInitialLang);
+  const [lang, setLangState] = useState<UiLang>(() => {
+    const initial = detectInitialLang();
+    setJollamanUiLang(initial);
+    return initial;
+  });
+
+  setJollamanUiLang(lang);
 
   useEffect(() => {
+    setJollamanUiLang(lang);
     if (typeof document !== 'undefined') {
       document.documentElement.lang = lang;
     }
   }, [lang]);
 
   const setLang = useCallback((next: UiLang) => {
+    setJollamanUiLang(next);
     setLangState(next);
     writeLangPersistence(next);
   }, []);

@@ -435,6 +435,19 @@ export const JollamanAdvancedSimulation: React.FC<JollamanAdvancedSimulationProp
           theme={activeTheme}
           scrollOffset={scrollOffset}
           walkTime={anim.walkTime}
+          sunsetStage={
+            phase === 'walking'
+              ? 0
+              : activeChar === 'ㄸ'
+              ? 1
+              : activeChar === 'ㅃ'
+              ? 2
+              : activeChar === 'ㅆ'
+              ? 3
+              : activeChar === 'ㅉ'
+              ? 4
+              : 0
+          }
         />
       }
     >

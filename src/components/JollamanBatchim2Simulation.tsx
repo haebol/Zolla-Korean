@@ -42,10 +42,12 @@ import {
   GiantClayKingDumplingSvg,
   PieupHighTowerFinaleSvg,
   SecretBrothHotpotSvg,
+  SecretBrothPackSvg,
   ChefVictoryTrophySvg,
   ThoughtCloudBubbleSvg,
   BigShoutBubbleSvg,
   TossedKitchenClutterSvg,
+  BatchimWordHighlightSignSvg,
 } from './JollamanSprites6';
 
 const BATCHIM2_FINAL_ROMAN: Record<string, string> = {
@@ -224,7 +226,7 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '있다',
     pronunciation: '읻따',
     sampleSyllable: '있',
-    gagSummary: '이리저리 헤매다 비밀 상자 속 황금 [ㄷ] 육수를 발견! "있다!!!" 외치며 퐁당!',
+    gagSummary: '이리저리 헤매다 조리대 뒤에서 비법육수를 발견! "있다!" 외치며 퐁당!',
     color: '#E11D48',
     skyX: 700,
     skyY: 46,
@@ -259,7 +261,7 @@ const IMPACT_AT: Record<Batchim2Key, number> = {
   'ㅊ': 0.40,
   'ㅅ': 0.30,
   'ㅈ': 0.86,
-  'ㅆ': 0.64,
+  'ㅆ': 0.50,
   'ㅍ': 0.66,
 };
 
@@ -278,7 +280,7 @@ const getActionDuration = (char: Batchim2Key): number => {
     case 'ㅈ':
       return 3.40;
     case 'ㅆ':
-      return 4.60;
+      return 5.00;
     case 'ㅍ':
       return 5.60;
   }
@@ -395,7 +397,9 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
   const isChWalkingSearch =
     activeChar === 'ㅊ' && phase === 'action' && anim.actionT < 0.24;
   const isSsWalkingSearch =
-    activeChar === 'ㅆ' && phase === 'action' && anim.actionT < 0.62;
+    activeChar === 'ㅆ' &&
+    phase === 'action' &&
+    (anim.actionT < 0.36 || (anim.actionT >= 0.64 && anim.actionT < 0.80));
   const pieupShuttleLocal =
     activeChar === 'ㅍ' && phase === 'action' && anim.actionT >= 0.14 && anim.actionT < 0.62
       ? ((anim.actionT - 0.14) / 0.048) % 1
@@ -449,7 +453,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       ? targetStartX >= anim.approachStartX
         ? 1
         : -1
-      : activeChar === 'ㅆ' && phase === 'action' && anim.actionT >= 0.20 && anim.actionT < 0.44
+      : activeChar === 'ㅆ' && phase === 'action' && anim.actionT >= 0.12 && anim.actionT < 0.26
       ? -1
       : activeChar === 'ㅍ' &&
         phase === 'action' &&
@@ -458,10 +462,10 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       : 1;
 
   const getSsJollaX = (tt: number) => {
-    if (tt < 0.20) return 260 + (tt / 0.20) * 175;
-    if (tt < 0.44) return 435 - ((tt - 0.20) / 0.24) * 230;
-    if (tt < 0.62) return 205 + ((tt - 0.44) / 0.18) * 130;
-    return 335;
+    if (tt < 0.12) return 260 + (tt / 0.12) * 175;
+    if (tt < 0.26) return 435 - ((tt - 0.12) / 0.14) * 225;
+    if (tt < 0.36) return 210 + ((tt - 0.26) / 0.10) * 120;
+    return 330;
   };
 
   let jollaX = anim.walkX;
@@ -633,18 +637,31 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         break;
       }
       case 'ㅆ': {
-        if (t < 0.62) {
+        if (t < 0.36) {
           // Wanders frantically everywhere tossing utensils, radishes & carrots looking for secret broth!
           jollaFaceMode = 'panic';
           jollaX = getSsJollaX(t);
-        } else {
-          // Spots secret box! "있다!!!" — Jumps in triumph as golden [ㄷ] broth splashes into hotpot!
+        } else if (t < 0.50) {
+          // Stretches arm behind prep counter fumbling for hidden broth!
+          jollaFaceMode = 'straining';
+          jollaX = 330;
+        } else if (t < 0.64) {
+          // Pulls [ㄷ] broth pack UP from behind the countertop slab!
           jollaFaceMode = 'determined';
-          jollaX = 335;
+          jollaX = 330;
+        } else if (t < 0.80) {
+          // Physically carries [ㄷ] broth in both hands walking straight over to the pot!
+          const walkP = (t - 0.64) / 0.16;
+          jollaFaceMode = 'determined';
+          jollaX = 330 + walkP * 142;
+        } else {
+          // Reaches pot (x = 472), pours broth directly inside, and celebrates in triumph!
+          jollaFaceMode = 'determined';
+          jollaX = 472;
           jollaY =
             GROUND_Y -
             52 -
-            (t >= 0.68 && t < 0.92 ? Math.abs(Math.sin((t - 0.68) * 14)) * 18 : 0);
+            (t >= 0.90 && t < 0.99 ? Math.abs(Math.sin((t - 0.90) * 24)) * 16 : 0);
         }
         break;
       }
@@ -692,7 +709,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         break;
       case 'ㅆ':
         jollaFaceMode = 'determined';
-        jollaX = 335;
+        jollaX = 472;
         jollaY = GROUND_Y - 52;
         break;
     }
@@ -717,6 +734,8 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
     activeChar === 'ㅅ' && ((phase === 'action' && anim.actionT >= 0.68) || phase === 'aftermath');
   const isJieutCloseup =
     activeChar === 'ㅈ' && ((phase === 'action' && anim.actionT >= 0.10) || phase === 'aftermath');
+  const isSsiotFoundCloseup =
+    activeChar === 'ㅆ' && ((phase === 'action' && anim.actionT >= 0.36) || phase === 'aftermath');
   const isPieupFinaleCloseup =
     activeChar === 'ㅍ' && ((phase === 'action' && anim.actionT >= 0.22) || phase === 'aftermath');
   const cameraViewBox = isKieukCloseup
@@ -756,10 +775,10 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         anchorYOverride: 266,
       })
     : isSiotOutfitCloseup
-    ? shorts.computeViewBox(jollaX, GROUND_Y - 46, {
+    ? shorts.computeViewBox(jollaX - 24, GROUND_Y - 52, {
         exactAnchor: true,
-        sceneZoom: 2.65,
-        anchorYOverride: GROUND_Y - 46,
+        sceneZoom: 2.32,
+        anchorYOverride: GROUND_Y - 52,
       })
     : isSiotEyesCloseup
     ? shorts.computeViewBox(jollaX, GROUND_Y - 88, {
@@ -768,10 +787,16 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         anchorYOverride: GROUND_Y - 88,
       })
     : isJieutCloseup
-    ? shorts.computeViewBox(392, 266, {
+    ? shorts.computeViewBox(376, 266, {
         exactAnchor: true,
-        sceneZoom: 1.18,
+        sceneZoom: 1.16,
         anchorYOverride: 266,
+      })
+    : isSsiotFoundCloseup
+    ? shorts.computeViewBox(448, GROUND_Y - 96, {
+        exactAnchor: true,
+        sceneZoom: 1.58,
+        anchorYOverride: GROUND_Y - 96,
       })
     : isPieupFinaleCloseup
     ? shorts.computeViewBox(442, 224, {
@@ -817,6 +842,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         { keys: ['ㅌ', 'ㅊ', 'ㅅ', 'ㅈ', 'ㅆ'], knotX: 504, knotY: 132, label: '[ㄷ]', color: '#E11D48' },
         { keys: ['ㅍ'], knotX: 896, knotY: 132, label: '[ㅂ]', color: '#059669' },
       ]}
+      softBalloonStyle={true}
       hideComicBubble={true}
       tabGroups={[
         {
@@ -901,40 +927,16 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
           cornerIcon: getSeriesCornerIcon(6, selectedItem.char, anim.walkTime),
         };
       })()}
-      backdropSlot={(() => {
-        const pieupCount =
-          activeChar !== 'ㅍ' || phase === 'walking' || phase === 'approaching'
-            ? 0
-            : phase === 'aftermath' || phase === 'reveal'
-            ? 10
-            : anim.actionT < 0.14
-            ? 0
-            : anim.actionT < 0.62
-            ? Math.min(10, Math.floor((anim.actionT - 0.14) / 0.048) + (pieupShuttleLocal >= 0.90 ? 1 : 0))
-            : 10;
-        const pieupLiveScore =
-          activeChar !== 'ㅍ'
-            ? 0
-            : pieupCount >= 10 && (phase === 'aftermath' || phase === 'reveal' || anim.actionT >= 0.56)
-            ? 999
-            : pieupCount >= 10
-            ? 100
-            : pieupCount * 10;
-        const pieupWonFlag =
-          activeChar === 'ㅍ' &&
-          (phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && anim.actionT >= 0.80));
-        return (
-          <Batchim2Backdrop
-            activeChar={phase === 'walking' ? BATCHIM2_ITEMS[0].char : activeChar}
-            isWalkingMode={false}
-            walkTime={anim.walkTime}
-            scrollOffset={anim.worldScrollX}
-            pieupScore={pieupLiveScore}
-            pieupWon={pieupWonFlag}
-            kkIndoorKitchen={kkIndoorKitchen}
-          />
-        );
-      })()}
+      backdropSlot={
+        <Batchim2Backdrop
+          activeChar={phase === 'walking' ? BATCHIM2_ITEMS[0].char : activeChar}
+          isWalkingMode={false}
+          walkTime={anim.walkTime}
+          scrollOffset={anim.worldScrollX}
+          kkIndoorKitchen={kkIndoorKitchen}
+          hideKieukSign={phase === 'walking'}
+        />
+      }
     >
       {/* 3. SCENARIO PROPS & TRANSFORM GAGS */}
       {phase !== 'walking' && (
@@ -1016,6 +1018,15 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 <g transform={`translate(${ACTION_SPOT_X + 76}, ${GROUND_Y})`}>
                   <ChefGarmentRackSvg dressed={dressed} />
                 </g>
+                {!dressed ? (
+                  <g transform="translate(508, 224)">
+                    <BatchimWordHighlightSignSvg target="옷" fontSize={36} arrowTo={[-86, 54]} />
+                  </g>
+                ) : (
+                  <g transform={`translate(242, ${GROUND_Y - 90})`}>
+                    <BatchimWordHighlightSignSvg target="옷" fontSize={34} arrowTo={[56, 34]} />
+                  </g>
+                )}
                 {phase === 'action' && t >= 0.30 && t < 0.64 && (
                   <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 46})`}>
                     <SparkleBurstSvg progress={(t - 0.30) / 0.34} color="#E11D48" />
@@ -1041,8 +1052,14 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                   <DumplingPrepStationSvg kneadProgress={kneadProgress} walkTime={anim.walkTime} />
                 </g>
                 {showThought && (
-                  <g transform={`translate(224, ${GROUND_Y - 158})`}>
-                    <ThoughtCloudBubbleSvg text="예쁘게 빚자!" />
+                  <g transform={`translate(182, ${GROUND_Y - 176})`}>
+                    <ThoughtCloudBubbleSvg
+                      prefix="예쁘게 "
+                      target="빚"
+                      suffix="자!"
+                      tailSide="right"
+                      scale={1.18}
+                    />
                   </g>
                 )}
                 {phase === 'action' && t >= 0.86 && t < 1.0 && (
@@ -1080,14 +1097,19 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                   <FlowerMeadowFieldSvg walkTime={anim.walkTime} />
                 </g>
 
-                {/* Giant Pulled Radish from ㅌ Carried Behind Jollaman! */}
+                {/* Giant Pulled Radish from ㅌ Carried Behind Jollaman (full original color, no heavy outline) */}
                 <g transform={`translate(154, ${GROUND_Y - 14}) rotate(-78) scale(1.12)`}>
-                  <ColossalFarmRadishSvg pulledOut={true} walkTime={anim.walkTime} />
+                  <ColossalFarmRadishSvg pulledOut={true} walkTime={anim.walkTime} subtleOutline={true} />
                 </g>
 
                 {/* Hero "ㅊ"-marked Flower (turns into snapped stem stump once picked!) */}
                 <g transform={`translate(435, ${GROUND_Y})`}>
                   <ChieutHeroFlowerSvg picked={picked} foundPulse={foundPulse} walkTime={anim.walkTime} />
+                </g>
+
+                {/* Unified Target-Word Callout: "꽃" + Red Arrow pointing straight to the ㅊ flower */}
+                <g transform="translate(312, 184)">
+                  <BatchimWordHighlightSignSvg target="꽃" fontSize={36} arrowTo={[98, 78]} />
                 </g>
 
                 {/* Snap Impact Burst ("뚝!") right on Stem Cut */}
@@ -1253,6 +1275,11 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                   <TieutFarmRidgeSvg flattenT={flattenT} walkTime={anim.walkTime} />
                 </g>
 
+                {/* Unified Target-Word Callout: "밭" above the ㅌ -> [ㄷ] Ground Furrow */}
+                <g transform="translate(546, 268)">
+                  <BatchimWordHighlightSignSvg target="밭" fontSize={36} arrowTo={[-16, 86]} />
+                </g>
+
                 {/* Colossal Radish (Hand-locked during pull, arcing & slamming into sunken ㅌ furrow!) */}
                 <g transform={`translate(${rx}, ${ry}) rotate(${rrot})`}>
                   <ColossalFarmRadishSvg pulledOut={pulledOut} straining={straining} walkTime={anim.walkTime} />
@@ -1364,41 +1391,47 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
             );
           })()}
 
-          {/* ㅆ (있다): Wanders frantically tossing utensils/radish/carrot -> spots secret box -> "있다!!!" + golden [ㄷ] broth splash! */}
+          {/* ㅆ (있다): Wanders frantically tossing utensils -> reaches behind prep counter -> pulls [ㄷ] broth up from behind slab -> carries in hands to pot & pours directly in! */}
           {activeChar === 'ㅆ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const teasing = phase === 'action' && t >= 0.56 && t < 0.64;
-            const opened = t >= 0.64 || phase === 'aftermath' || phase === 'reveal';
+            const reaching = phase === 'action' && t >= 0.36 && t < 0.50;
+            const emerging = phase === 'action' && t >= 0.50 && t < 0.64;
+            const pullT =
+              phase === 'action' && t >= 0.50
+                ? Math.min(1, (t - 0.50) / 0.14)
+                : 0;
+            const showShout = t >= 0.50 || phase === 'aftermath' || phase === 'reveal';
             const splashProgress =
               phase === 'aftermath' || phase === 'reveal'
                 ? 1
-                : phase === 'action' && t >= 0.68
-                ? Math.min((t - 0.68) / 0.24, 1)
+                : phase === 'action' && t >= 0.86
+                ? Math.min((t - 0.86) / 0.12, 1)
                 : 0;
             const tossedItems: Array<{
               kind: 'ladle' | 'radish' | 'whisk' | 'carrot' | 'spatula';
               startT: number;
               dir: number;
             }> = [
-              { kind: 'ladle', startT: 0.08, dir: -1 },
-              { kind: 'radish', startT: 0.18, dir: -1 },
-              { kind: 'whisk', startT: 0.28, dir: 1 },
-              { kind: 'carrot', startT: 0.38, dir: 1 },
-              { kind: 'spatula', startT: 0.48, dir: -1 },
+              { kind: 'ladle', startT: 0.04, dir: -1 },
+              { kind: 'radish', startT: 0.11, dir: -1 },
+              { kind: 'whisk', startT: 0.18, dir: 1 },
+              { kind: 'carrot', startT: 0.25, dir: 1 },
+              { kind: 'spatula', startT: 0.32, dir: -1 },
             ];
             return (
               <g>
                 <g transform={`translate(${ACTION_SPOT_X + 165}, ${GROUND_Y})`}>
                   <SecretBrothHotpotSvg
-                    opened={opened}
-                    teasing={teasing}
+                    reaching={reaching}
+                    emerging={emerging}
+                    pullT={pullT}
                     splashProgress={splashProgress}
                     walkTime={anim.walkTime}
                   />
                 </g>
                 {phase === 'action' &&
                   tossedItems.map((item) => {
-                    const p = (t - item.startT) / 0.26;
+                    const p = (t - item.startT) / 0.18;
                     if (p < 0 || p > 1) return null;
                     const originX = getSsJollaX(item.startT);
                     const flyX = originX + item.dir * p * 125;
@@ -1413,13 +1446,13 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                       </g>
                     );
                   })}
-                {opened && (
-                  <g transform={`translate(${jollaX + 18}, ${GROUND_Y - 144})`}>
-                    <BigShoutBubbleSvg text="있다!!!" />
+                {showShout && (
+                  <g transform={`translate(${jollaX + 12}, ${GROUND_Y - 154})`}>
+                    <BigShoutBubbleSvg prefix="" target="있" suffix="다!" tailSide="left" scale={1.32} />
                   </g>
                 )}
                 {phase === 'action' && t >= 0.88 && t < 1.0 && (
-                  <g transform={`translate(${ACTION_SPOT_X + 207}, ${GROUND_Y - 92})`}>
+                  <g transform={`translate(${ACTION_SPOT_X + 213}, ${GROUND_Y - 92})`}>
                     <SparkleBurstSvg progress={(t - 0.88) / 0.12} color="#FACC15" />
                   </g>
                 )}
@@ -1432,18 +1465,20 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
       {/* 4. CHEF JOLLAMAN STICK FIGURE */}
       {(() => {
         const wearingChefUniform =
-          (activeChar === 'ㅅ' &&
+          phase !== 'walking' &&
+          ((activeChar === 'ㅅ' &&
             ((phase === 'action' && anim.actionT >= 0.30) || phase === 'aftermath' || phase === 'reveal')) ||
-          activeChar === 'ㅈ' ||
-          activeChar === 'ㅆ' ||
-          activeChar === 'ㅍ';
+            activeChar === 'ㅈ' ||
+            activeChar === 'ㅆ' ||
+            activeChar === 'ㅍ');
 
         const apronTied =
-          (activeChar === 'ㅅ' &&
+          phase !== 'walking' &&
+          ((activeChar === 'ㅅ' &&
             ((phase === 'action' && anim.actionT >= 0.48) || phase === 'aftermath' || phase === 'reveal')) ||
-          activeChar === 'ㅈ' ||
-          activeChar === 'ㅆ' ||
-          activeChar === 'ㅍ';
+            activeChar === 'ㅈ' ||
+            activeChar === 'ㅆ' ||
+            activeChar === 'ㅍ');
 
         const isPieupCarrying =
           activeChar === 'ㅍ' &&
@@ -1452,6 +1487,12 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
           anim.actionT < 0.62 &&
           pieupShuttleLocal >= 0.30 &&
           pieupShuttleLocal < 0.90;
+
+        const isSsiotCarryingBroth =
+          activeChar === 'ㅆ' &&
+          phase === 'action' &&
+          anim.actionT >= 0.64 &&
+          anim.actionT < 0.88;
 
         const customArmPose =
           activeChar === 'ㅋ' &&
@@ -1470,6 +1511,12 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
             ? 'apronTie'
             : activeChar === 'ㅈ' && phase === 'action' && anim.actionT >= 0.08 && anim.actionT < 0.90
             ? 'kneading'
+            : activeChar === 'ㅆ' && phase === 'action' && anim.actionT >= 0.36 && anim.actionT < 0.58
+            ? 'reachBehind'
+            : activeChar === 'ㅆ' && phase === 'action' && anim.actionT >= 0.58 && anim.actionT < 0.80
+            ? 'carryDumpling'
+            : activeChar === 'ㅆ' && phase === 'action' && anim.actionT >= 0.80 && anim.actionT < 0.90
+            ? 'openSteamer'
             : activeChar === 'ㅍ' &&
               phase === 'action' &&
               (anim.actionT < 0.14 || (anim.actionT < 0.62 && pieupShuttleLocal < 0.30))
@@ -1477,7 +1524,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
             : isPieupCarrying
             ? 'carryDumpling'
             : (activeChar === 'ㅆ' &&
-                ((phase === 'action' && anim.actionT >= 0.64) || phase === 'aftermath' || phase === 'reveal')) ||
+                ((phase === 'action' && anim.actionT >= 0.90) || phase === 'aftermath' || phase === 'reveal')) ||
               (activeChar === 'ㅍ' &&
                 ((phase === 'action' && anim.actionT >= 0.80) || phase === 'aftermath' || phase === 'reveal'))
             ? 'victory'
@@ -1485,7 +1532,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
 
         const showChefSweat =
           (activeChar === 'ㅈ' && phase !== 'walking') ||
-          (activeChar === 'ㅆ' && phase === 'action' && anim.actionT < 0.62) ||
+          (activeChar === 'ㅆ' && phase === 'action' && anim.actionT < 0.50) ||
           (activeChar === 'ㅌ' && phase === 'action' && anim.actionT >= 0.08 && anim.actionT < 0.46);
         const showGoldenCrown =
           activeChar === 'ㅍ' &&
@@ -1576,6 +1623,20 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                   <GiantClayKingDumplingSvg label="" />
                 </g>
               )}
+
+              {/* ㅆ (있다): [ㄷ] Broth Pack Held Directly in Jollaman's Hands -> Carried to Pot & Poured In! */}
+              {isSsiotCarryingBroth && (() => {
+                const t = anim.actionT;
+                const dropP = t >= 0.80 ? Math.min(1, (t - 0.80) / 0.08) : 0;
+                const bx = 32 + dropP * 29;
+                const by = -14 - Math.sin(dropP * Math.PI) * 30 - dropP * 6;
+                const brot = dropP * 44;
+                return (
+                  <g transform={`translate(${bx}, ${by}) rotate(${brot})`}>
+                    <SecretBrothPackSvg scale={0.95} glowHalo={t < 0.72} walkTime={anim.walkTime} />
+                  </g>
+                );
+              })()}
 
               {/* ㅊ (꽃): Picked flower held right in Jollaman's hand -> wilts & droops downward ("축 쳐짐")! */}
               {holdingPickedFlower && (

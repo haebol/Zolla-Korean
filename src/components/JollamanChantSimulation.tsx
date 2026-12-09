@@ -1319,16 +1319,6 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                 </span>
               </>
             )}
-            {seriesMeta.id === 'doubleBatchim1' && (
-              <>
-                <span className="pb-0.5 text-[13px] sm:text-sm font-bold text-[#0F172A] whitespace-nowrap shrink-0 select-none leading-snug">
-                  앞자음으로 발음
-                </span>
-                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
-                  /
-                </span>
-              </>
-            )}
             {seriesMeta.id === 'batchim2' ? (
               <>
                 <button
@@ -1368,25 +1358,65 @@ export const JollamanChantSimulation: React.FC<JollamanChantSimulationProps> = (
                 </button>
                 {viewerItems.slice(7).map(renderChantTab)}
               </>
+            ) : seriesMeta.id === 'doubleBatchim1' ? (
+              <>
+                <span className="pb-0.5 text-[13px] sm:text-sm font-bold text-[#0F172A] whitespace-nowrap shrink-0 select-none leading-snug">
+                  앞소리 6
+                </span>
+                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
+                  /
+                </span>
+                {viewerItems.slice(0, 6).map(renderChantTab)}
+                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
+                  /
+                </span>
+                <span className="pb-0.5 text-[13px] sm:text-sm font-bold text-[#0F172A] whitespace-nowrap shrink-0 select-none leading-snug">
+                  뒷소리 3
+                </span>
+                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
+                  /
+                </span>
+                {viewerItems.slice(6, 9).map(renderChantTab)}
+                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
+                  /
+                </span>
+                <span className="pb-0.5 text-[13px] sm:text-sm font-bold text-[#0F172A] whitespace-nowrap shrink-0 select-none leading-snug">
+                  예외 2
+                </span>
+                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
+                  /
+                </span>
+                {viewerItems.slice(9).map(renderChantTab)}
+              </>
             ) : seriesMeta.id === 'doubleBatchim2' ? (
               <>
                 <span className="pb-0.5 text-[13px] sm:text-sm font-bold text-[#0F172A] whitespace-nowrap shrink-0 select-none leading-snug">
-                  뒷자음으로 발음
+                  단독 ㅎ
                 </span>
                 <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
                   /
                 </span>
-                {viewerItems.slice(0, 3).map(renderChantTab)}
+                {viewerItems.slice(0, 2).map(renderChantTab)}
                 <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
                   /
                 </span>
                 <span className="pb-0.5 text-[13px] sm:text-sm font-bold text-[#0F172A] whitespace-nowrap shrink-0 select-none leading-snug">
-                  예외·ㅎ
+                  겹받침 ㄶ
                 </span>
                 <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
                   /
                 </span>
-                {viewerItems.slice(3).map(renderChantTab)}
+                {viewerItems.slice(2, 5).map(renderChantTab)}
+                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
+                  /
+                </span>
+                <span className="pb-0.5 text-[13px] sm:text-sm font-bold text-[#0F172A] whitespace-nowrap shrink-0 select-none leading-snug">
+                  겹받침 ㅀ
+                </span>
+                <span className="pb-0.5 text-[#CBD5E1] font-bold select-none shrink-0 text-[13px] sm:text-sm leading-snug" aria-hidden="true">
+                  /
+                </span>
+                {viewerItems.slice(5).map(renderChantTab)}
               </>
             ) : (
               viewerItems.map(renderChantTab)

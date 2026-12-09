@@ -52,13 +52,7 @@ import {
   GiantWatermelonWholeSvg,
   SnowAvalancheMoundSvg,
 } from './JollamanSprites5';
-import {
-  ChefUniformIconSvg,
-  DumplingPrepIconSvg,
-  GiantCastIronSkilletSvg,
-  GiantFarmRadishSvg,
-  PieupTowerIconSvg,
-} from './JollamanSprites6';
+import { ChefUniformIconSvg } from './JollamanSprites6';
 import {
   CrazyRoosterSvg,
   EmptyFridgeSvg,
@@ -397,30 +391,18 @@ export function getSeriesCornerIcon(
           return null;
       }
 
-    // Series 6: Batchim 2 (8) — '밖', '있다' have no standalone object icon -> null
+    // Series 6: Batchim 2 (8) — keep only 옷 (ㅅ) and 꽃 (ㅊ)
     case 6:
       switch (itemKey) {
-        case 'ㄲ':
-          return null;
         case 'ㅅ':
           return { viewBox: '-42 -32 84 68', svg: <ChefUniformIconSvg /> };
-        case 'ㅈ':
-          return { viewBox: '-48 -34 96 68', svg: <DumplingPrepIconSvg /> };
         case 'ㅊ':
           return { viewBox: '-36 -38 72 90', svg: <MiniFlowerSvg /> };
-        case 'ㅋ':
-          return { viewBox: '-56 -36 166 72', svg: <GiantCastIronSkilletSvg /> };
-        case 'ㅌ':
-          return { viewBox: '-48 -58 96 130', svg: <GiantFarmRadishSvg pulledOut={true} straining={false} walkTime={walkTime} /> };
-        case 'ㅆ':
-          return null;
-        case 'ㅍ':
-          return { viewBox: '-44 -48 88 86', svg: <PieupTowerIconSvg /> };
         default:
           return null;
       }
 
-    // Series 7: Double Batchim (15) — abstract words/rules return null
+    // Series 7: Double Batchim & ㅎ/ㄶ/ㅀ (18) — abstract words/rules return null
     case 7:
       switch (itemKey) {
         case 'ㄳ':
@@ -448,6 +430,9 @@ export function getSeriesCornerIcon(
         case '읽고':
         case '많아':
         case '많고':
+        case 'ㅎ':
+        case '놓는':
+        case '싫다':
         default:
           return null;
       }

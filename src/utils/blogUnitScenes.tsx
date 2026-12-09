@@ -161,6 +161,9 @@ const DOUBLE_BATCHIM_MEANINGS: Record<string, string> = {
   '읽고': 'Read and...',
   '많아': 'Is A Lot',
   '많고': 'Many and...',
+  'ㅎ': 'Let Go (ㅎ Drop)',
+  '놓는': 'Put Down (ㅎ→ㄴ)',
+  '싫다': 'Dislike (ㅀ+ㄷ→ㅌ)',
 };
 
 const PHONOLOGY1_MEANINGS: Record<string, string> = {
@@ -317,10 +320,13 @@ function getDoubleBatchimFallbackIcon(char: string): HeroStageCornerIcon {
     case 'ㄶ':
     case '많아':
     case '많고':
+    case 'ㅎ':
+    case '놓는':
       return getSeriesCornerIcon(5, 'ㄱ', 0.8)!;
     case 'ㄽ':
       return getSeriesCornerIcon(11, '서울역', 0.8)!;
     case 'ㅀ':
+    case '싫다':
       return getSeriesCornerIcon(6, 'ㅎ', 0.8)!;
     case 'ㅄ':
       return { viewBox: '-64 -44 128 96', svg: <GiantStopHandStampSvg slammed={true} /> };
@@ -692,7 +698,7 @@ export function getBlogUnitSceneCatalog(
       };
     }
 
-    // 7-2. 뒷소리 겹받침
+    // 7-2. ㅎ·ㄶ·ㅀ 받침 특별편
     case 'doubleBatchim2': {
       const skyTokens: StageSkyToken[] = DOUBLE_BATCHIM_BACK_ITEMS.map((d) => ({
         key: d.char,
@@ -702,7 +708,7 @@ export function getBlogUnitSceneCatalog(
         skyY: d.skyY,
       }));
       return {
-        defaultKey: 'ㄺ',
+        defaultKey: 'ㅎ',
         options: DOUBLE_BATCHIM_BACK_ITEMS.map((d) => {
           const wordPart = d.triggerWord.split(' ')[0] || d.triggerWord;
           return {
