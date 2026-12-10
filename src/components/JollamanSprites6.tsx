@@ -251,9 +251,9 @@ export const Batchim2Backdrop: React.FC<{
           opacity={isFinale ? 0.22 : 0.15}
         />
 
-        {/* LARGE UPPER WALL MARGIN BANNERS: 백수저 & 흑수저 (hidden in ㅈ per layout focus) */}
+        {/* LARGE UPPER WALL MARGIN BANNERS: 백수저 & 흑수저 (translucent like ㅅ waiting-room banner) */}
         {activeChar !== 'ㅈ' && (
-          <g>
+          <g opacity="0.45">
             <g transform="translate(242, 168)">
               <rect x="-98" y="-24" width="196" height="48" rx="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3.5" />
               <text x="0" y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#0F172A">
@@ -1692,21 +1692,22 @@ export const ColossalFarmRadishSvg: React.FC<{
   subtleOutline?: boolean;
 }> = ({ pulledOut, straining = false, walkTime = 0, subtleOutline = false }) => {
   const vib = straining ? Math.sin(walkTime * 52) * 2.5 : 0;
-  const leafStroke = subtleOutline ? 'none' : '#15803D';
-  const bodyStroke = subtleOutline ? '#E2E8F0' : '#334155';
-  const bodyStrokeW = subtleOutline ? 1.5 : 4.2;
+  const leafStroke = subtleOutline ? '#166534' : '#15803D';
+  const leafStrokeW = subtleOutline ? 1.5 : 2.2;
+  const bodyStroke = subtleOutline ? '#64748B' : '#334155';
+  const bodyStrokeW = subtleOutline ? 2.4 : 4.2;
   return (
     /* (0, 0) = thick green leaf collar gripped directly by Jollaman's two hands! Enlarged Larva scale! */
     <g transform={`translate(${vib}, 0) scale(1.16)`}>
       {/* Giant Lush Leaf Plume Above Collar */}
       <path d="M0 0 Q-28 -44 -50 -28 M0 0 Q28 -44 50 -28 M0 0 L-10 -56 M0 0 L12 -52" fill="none" stroke="#15803D" strokeWidth="7" strokeLinecap="round" />
-      <circle cx="-46" cy="-30" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
-      <circle cx="46" cy="-30" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
-      <circle cx="-10" cy="-58" r="15" fill="#4ADE80" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
-      <circle cx="14" cy="-54" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={subtleOutline ? 0 : 2.2} />
+      <circle cx="-46" cy="-30" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={leafStrokeW} />
+      <circle cx="46" cy="-30" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={leafStrokeW} />
+      <circle cx="-10" cy="-58" r="15" fill="#4ADE80" stroke={leafStroke} strokeWidth={leafStrokeW} />
+      <circle cx="14" cy="-54" r="14" fill="#22C55E" stroke={leafStroke} strokeWidth={leafStrokeW} />
 
       {/* Thick Leaf Grip Collar right at (0, 0) */}
-      <rect x="-15" y="-9" width="30" height="16" rx="6" fill="#4ADE80" stroke={subtleOutline ? '#16A34A' : '#14532D'} strokeWidth={subtleOutline ? 1.2 : 2.8} />
+      <rect x="-15" y="-9" width="30" height="16" rx="6" fill="#4ADE80" stroke={subtleOutline ? '#15803D' : '#14532D'} strokeWidth={subtleOutline ? 1.8 : 2.8} />
 
       {straining && (
         <g>
@@ -1882,10 +1883,10 @@ export const PieupHighTowerFinaleSvg: React.FC<{
 }> = ({ dumplingCount, scorePhase, collapseT, won, walkTime }) => {
   const cEase = Math.min(1, Math.max(0, collapseT) / 0.78);
   const collapsed = collapseT >= 0.78;
-  // Top horizontal tabletop of ㅍ sinks down between the 2 legs from y=-96 to mid-height y=-46 -> perfect ㅂ!
-  const barY = -96 + cEase * 50;
-  const barHalfW = 86 - cEase * 34; // 86 (wide overhanging ㅍ top) -> 52 (flush inside ㅂ pillars!)
-  const baseHalfW = 84 - cEase * 24; // 84 (wide ㅍ foot) -> 60 (neat ㅂ bottom!)
+  // Exaggerated bold thick RED ㅍ table -> top tabletop sinks to mid-height y=-60 -> bold [ㅂ]!
+  const barY = -122 + cEase * 62;
+  const barHalfW = 112 - cEase * 34; // 112 (wide dramatic overhanging ㅍ top) -> 78 (flush inside ㅂ pillars!)
+  const baseHalfW = 108 - cEase * 28; // 108 (wide bold ㅍ base) -> 80 (sturdy ㅂ bottom!)
   const shakeX = !collapsed && collapseT > 0.04 ? Math.sin(walkTime * 68) * 3.5 : 0;
 
   const count = Math.max(0, Math.min(10, dumplingCount));
@@ -1894,49 +1895,61 @@ export const PieupHighTowerFinaleSvg: React.FC<{
     <g>
       {/* Crowd & Judges "높다!!" Shout Bubble (Emphasized with red "높") */}
       {scorePhase > 0.04 && (
-        <g transform="translate(136, -234)">
+        <g transform="translate(152, -238)">
           <BigShoutBubbleSvg prefix="" target="높" suffix="다!!" scale={1.36} tailSide="left" />
         </g>
       )}
 
-      {/* ㅍ -> ㅂ Transforming Prep Table (Vibrant Red for High Contrast) + Single-Column 10-Layer King Dumpling Tower */}
+      {/* Exaggerated Bold Thick Red ㅍ -> ㅂ Transforming Prep Table + Single-Column 10-Layer King Dumpling Tower */}
       <g transform={`translate(${shakeX}, 0)`}>
-        {/* Table Structural Frame: Left Pillar + Right Pillar + Bottom Beam */}
-        <rect x="-56" y="-96" width="14" height="96" rx="4" fill="#DC2626" stroke="#7F1D1D" strokeWidth="3" />
-        <rect x="42" y="-96" width="14" height="96" rx="4" fill="#DC2626" stroke="#7F1D1D" strokeWidth="3" />
+        {/* Table Structural Frame: Extra-Thick Red Left Pillar + Right Pillar + Bottom Beam */}
+        <rect x="-78" y="-122" width="22" height="122" rx="5" fill="#DC2626" stroke="#7F1D1D" strokeWidth="4" />
+        <rect x="-73" y="-116" width="5" height="104" rx="2" fill="#FCA5A5" opacity="0.45" />
+        <rect x="56" y="-122" width="22" height="122" rx="5" fill="#DC2626" stroke="#7F1D1D" strokeWidth="4" />
+        <rect x="61" y="-116" width="5" height="104" rx="2" fill="#FCA5A5" opacity="0.45" />
         <rect
           x={-baseHalfW}
-          y="-13"
+          y="-20"
           width={baseHalfW * 2}
-          height="13"
-          rx="5"
+          height="20"
+          rx="6"
           fill="#B91C1C"
           stroke="#7F1D1D"
-          strokeWidth="3"
+          strokeWidth="4"
         />
 
-        {/* Sinking Top Shelf of ㅍ -> Drops to Mid-Height (-46) Forming Perfect [ㅂ]! */}
+        {/* Thick Sinking Top Beam of ㅍ -> Drops to Mid-Height (-60) Forming Bold [ㅂ]! */}
         <rect
           x={-barHalfW}
           y={barY}
           width={barHalfW * 2}
-          height="14"
-          rx="5"
+          height="22"
+          rx="6"
           fill={collapsed ? '#EF4444' : '#F87171'}
           stroke="#7F1D1D"
-          strokeWidth="3.2"
+          strokeWidth="4.2"
+        />
+        <line
+          x1={-barHalfW + 10}
+          y1={barY + 6}
+          x2={barHalfW - 10}
+          y2={barY + 6}
+          stroke="#FECACA"
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity="0.65"
         />
 
         {/* Highlighted Giant Letter Overlay (ㅍ before collapse -> [ㅂ] cradle after!) */}
         <text
           x="0"
-          y={collapsed ? -20 : -36}
+          y={collapsed ? -27 : -54}
           textAnchor="middle"
-          fontSize="16"
+          fontSize="21"
           fontWeight="900"
           fill="#FFFFFF"
           stroke="#7F1D1D"
-          strokeWidth="2.4"
+          strokeWidth="3"
           style={{ paintOrder: 'stroke fill' }}
         >
           {collapsed ? 'ㅍ ➔ [ㅂ]' : 'ㅍ'}
@@ -1946,10 +1959,10 @@ export const PieupHighTowerFinaleSvg: React.FC<{
         <g transform={`translate(0, ${barY})`}>
           {Array.from({ length: count }).map((_, idx) => {
             const isTopCrown = idx === 9;
-            const dy = -4 - idx * 20;
+            const dy = -5 - idx * 17.5;
             const wobble = count >= 7 && !collapsed ? Math.sin(walkTime * 8 + idx * 0.6) * (idx * 0.28) : 0;
             return (
-              <g key={idx} transform={`translate(${wobble}, ${dy}) scale(${isTopCrown ? 0.56 : 0.44})`}>
+              <g key={idx} transform={`translate(${wobble}, ${dy}) scale(${isTopCrown ? 0.54 : 0.43})`}>
                 <GiantClayKingDumplingSvg
                   withFlowerGarnish={isTopCrown}
                   label={isTopCrown && won ? '[ㅂ]' : `${idx + 1}`}
@@ -1961,9 +1974,9 @@ export const PieupHighTowerFinaleSvg: React.FC<{
 
         {/* "우지직!" Comic Snap Indicator While ㅍ Top Collapses Into ㅂ */}
         {collapseT > 0.04 && !collapsed && (
-          <g transform="translate(0, -76)">
-            <rect x="-42" y="-14" width="84" height="28" rx="8" fill="#FEF08A" stroke="#DC2626" strokeWidth="2.8" />
-            <text x="0" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#DC2626">
+          <g transform="translate(0, -98)">
+            <rect x="-46" y="-15" width="92" height="30" rx="9" fill="#FEF08A" stroke="#DC2626" strokeWidth="3" />
+            <text x="0" y="6" textAnchor="middle" fontSize="16" fontWeight="900" fill="#DC2626">
               우지직!!
             </text>
           </g>
@@ -2094,13 +2107,14 @@ export const SecretBrothHotpotSvg: React.FC<{
 };
 
 export const ChefVictoryTrophySvg: React.FC<{ walkTime: number }> = ({ walkTime }) => (
-  <g transform={`translate(0, ${Math.sin(walkTime * 5) * 3})`}>
-    <path d="M-14 -16 H14 L10 2 Q0 10 -10 2 Z" fill="#FACC15" stroke="#92400E" strokeWidth="2.6" />
-    <path d="M-14 -12 Q-22 -12 -20 -4 Q-18 2 -11 0" fill="none" stroke="#F59E0B" strokeWidth="2.5" />
-    <path d="M14 -12 Q22 -12 20 -4 Q18 2 11 0" fill="none" stroke="#F59E0B" strokeWidth="2.5" />
-    <rect x="-3" y="4" width="6" height="8" fill="#D97706" />
-    <rect x="-10" y="12" width="20" height="5" rx="2" fill="#92400E" />
-    <text x="0" y="-4" textAnchor="middle" fontSize="9" fontWeight="900" fill="#78350F">1위</text>
+  <g transform={`translate(0, ${Math.sin(walkTime * 5) * 3}) scale(1.68)`}>
+    <path d="M-15 -18 H15 L10 3 Q0 11 -10 3 Z" fill="#FACC15" stroke="#92400E" strokeWidth="2.4" />
+    <path d="M-9 -14 L-6 1" stroke="#FEF08A" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
+    <path d="M-15 -14 Q-23 -14 -21 -5 Q-19 2 -11 0" fill="none" stroke="#D97706" strokeWidth="2.5" />
+    <path d="M15 -14 Q23 -14 21 -5 Q19 2 11 0" fill="none" stroke="#D97706" strokeWidth="2.5" />
+    <rect x="-3.5" y="5" width="7" height="8.5" fill="#D97706" stroke="#92400E" strokeWidth="1.2" />
+    <rect x="-11" y="13" width="22" height="5.5" rx="2" fill="#92400E" />
+    <text x="0" y="-4" textAnchor="middle" fontSize="9.5" fontWeight="900" fill="#78350F">1위</text>
   </g>
 );
 
@@ -2186,45 +2200,48 @@ export const ThoughtCloudBubbleSvg: React.FC<{
   suffix?: string;
   tailSide?: 'left' | 'right';
   scale?: number;
-}> = ({ text, prefix, target, suffix, tailSide = 'left', scale = 1 }) => (
-  <g transform={`scale(${scale})`}>
-    {/* Trailing Thought Dots */}
-    {tailSide === 'right' ? (
-      <>
-        <circle cx="58" cy="46" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
-        <circle cx="40" cy="31" r="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.6" />
-      </>
-    ) : (
-      <>
-        <circle cx="-26" cy="40" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
-        <circle cx="-16" cy="27" r="7" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
-      </>
-    )}
-    {/* Drop Shadow */}
-    <ellipse cx="4" cy="4" rx="88" ry="34" fill="#0F172A" opacity="0.22" />
-    {/* Fluffy Cloud Bubble */}
-    <path
-      d="M-66 16 Q-92 12 -88 -10 Q-84 -32 -52 -30 Q-30 -48 0 -39 Q32 -48 54 -30 Q86 -30 88 -8 Q90 16 64 18 Q30 28 0 21 Q-32 28 -66 16 Z"
-      fill="#FFFFFF"
-      stroke="#0F172A"
-      strokeWidth="3.4"
-      strokeLinejoin="round"
-    />
-    <text x="0" y="1" textAnchor="middle" fontSize="24" fontWeight="900">
-      {target ? (
+}> = ({ text, prefix, target, suffix, tailSide = 'left', scale = 1 }) => {
+  const isLongText = !target && (text?.length ?? 0) >= 6;
+  return (
+    <g transform={`scale(${scale})`}>
+      {/* Trailing Thought Dots */}
+      {tailSide === 'right' ? (
         <>
-          {prefix && <tspan fill="#0F172A">{prefix}</tspan>}
-          <tspan fill="#E11D48" fontSize="27">
-            {target}
-          </tspan>
-          {suffix && <tspan fill="#0F172A">{suffix}</tspan>}
+          <circle cx="58" cy="46" r="5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
+          <circle cx="40" cy="31" r="8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.6" />
         </>
       ) : (
-        <tspan fill="#E11D48">{text}</tspan>
+        <>
+          <circle cx="-26" cy="40" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
+          <circle cx="-16" cy="27" r="7" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.4" />
+        </>
       )}
-    </text>
-  </g>
-);
+      {/* Drop Shadow */}
+      <ellipse cx="4" cy="4" rx="88" ry="34" fill="#0F172A" opacity="0.22" />
+      {/* Fluffy Cloud Bubble */}
+      <path
+        d="M-66 16 Q-92 12 -88 -10 Q-84 -32 -52 -30 Q-30 -48 0 -39 Q32 -48 54 -30 Q86 -30 88 -8 Q90 16 64 18 Q30 28 0 21 Q-32 28 -66 16 Z"
+        fill="#FFFFFF"
+        stroke="#0F172A"
+        strokeWidth="3.4"
+        strokeLinejoin="round"
+      />
+      <text x="0" y={isLongText ? 0 : 1} textAnchor="middle" fontSize={isLongText ? 20 : 24} fontWeight="900">
+        {target ? (
+          <>
+            {prefix && <tspan fill="#0F172A">{prefix}</tspan>}
+            <tspan fill="#E11D48" fontSize="27">
+              {target}
+            </tspan>
+            {suffix && <tspan fill="#0F172A">{suffix}</tspan>}
+          </>
+        ) : (
+          <tspan fill="#1E293B">{text}</tspan>
+        )}
+      </text>
+    </g>
+  );
+};
 
 export const BigShoutBubbleSvg: React.FC<{
   text?: string;

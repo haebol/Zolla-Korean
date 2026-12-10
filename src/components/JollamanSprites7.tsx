@@ -290,297 +290,212 @@ const AmusementParkBackdrop: React.FC<{
 };
 
 // ===========================================================================
-// 1. ㄳ (몫) — Cozy Indoor Pizzeria Backdrop (피자집 실내 배경)
+// 2 & 4. ㄵ (앉다) & ㄼ (짧다) — Continuous Walking Sky -> Sunny Outdoor Pool!
 // ===========================================================================
-const PizzeriaInteriorBackdrop: React.FC<{ walkTime: number }> = ({ walkTime }) => {
-  const ferrisRot = (walkTime * 10) % 360;
-  const emberGlow = 0.72 + Math.sin(walkTime * 8) * 0.22;
+const OutdoorPoolParkBackdrop: React.FC<{
+  walkTime: number;
+  wrap: (x: number, span?: number) => number;
+  poolPan: number; // 0 = park walking view, 1 = panned right to poolside + outdoor pool
+}> = ({ walkTime, wrap, poolPan }) => {
+  const p = Math.max(0, Math.min(1, poolPan));
+  const panShift = p * 440;
+  const pal = PARK_SKY_PALETTES.morning;
 
   return (
     <g>
       <defs>
-        <linearGradient id="b7PizzaWall" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FEF3C7" />
-          <stop offset="100%" stopColor="#FFFBEB" />
+        <linearGradient id="b7OutdoorPoolSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={pal.top} />
+          <stop offset="60%" stopColor={pal.mid} />
+          <stop offset="100%" stopColor={pal.bot} />
+        </linearGradient>
+        <linearGradient id="b7OutdoorPoolWater" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#38BDF8" />
+          <stop offset="55%" stopColor="#0EA5E9" />
+          <stop offset="100%" stopColor="#0284C7" />
         </linearGradient>
       </defs>
 
-      {/* Warm Pizzeria Plaster Wall & Wood Wainscoting */}
-      <rect x="0" y="-80" width="1000" height="325" fill="url(#b7PizzaWall)" />
-      <rect x="0" y="245" width="1000" height="107" fill="#B45309" />
-      <rect x="0" y="240" width="1000" height="10" fill="#78350F" />
-      {Array.from({ length: 14 }).map((_, idx) => (
-        <line key={idx} x1={idx * 75 + 20} y1="250" x2={idx * 75 + 20} y2="352" stroke="#92400E" strokeWidth="2.5" />
+      {/* Identical Walking Sky, Sun & Soft Clouds for 100% continuity */}
+      <rect x="0" y="-80" width="1000" height="436" fill="url(#b7OutdoorPoolSky)" />
+      <circle cx="890" cy={122} r="34" fill="#FEF08A" opacity="0.24" />
+      <circle cx="890" cy={122} r="23" fill="#FDE047" opacity="0.46" />
+      {[165, 495, 740].map((cx, idx) => (
+        <g key={cx} transform={`translate(${wrap(cx)}, ${94 + (idx % 2) * 18})`} opacity="0.34">
+          <circle cx="-18" cy="6" r="14" fill="#FFFFFF" />
+          <circle cx="0" cy="0" r="20" fill="#FFFFFF" />
+          <circle cx="18" cy="6" r="14" fill="#FFFFFF" />
+        </g>
       ))}
 
-      {/* Arched Pizzeria Window & Hanging Pendant Lamps (softened so top balloons stay crisp) */}
-      <g opacity="0.48">
-        <g transform="translate(175, 118)">
-          <path d="M-78 96 V-24 A78 68 0 0 1 78 -24 V96 Z" fill="#7DD3FC" stroke="#78350F" strokeWidth="6" />
-          {/* Tiny distant Ferris wheel visible outside */}
-          <g transform={`translate(28, 32) rotate(${ferrisRot})`} opacity="0.55">
-            <circle cx="0" cy="0" r="30" fill="none" stroke="#F43F5E" strokeWidth="2.5" />
-            {[0, 60, 120, 180, 240, 300].map((d) => (
-              <line
-                key={d}
-                x1="0"
-                y1="0"
-                x2={Math.cos((d * Math.PI) / 180) * 30}
-                y2={Math.sin((d * Math.PI) / 180) * 30}
-                stroke="#FFFFFF"
-                strokeWidth="1.5"
-              />
-            ))}
-          </g>
-          {/* Window Mullions */}
-          <line x1="0" y1="-90" x2="0" y2="96" stroke="#78350F" strokeWidth="4" />
-          <line x1="-78" y1="22" x2="78" y2="22" stroke="#78350F" strokeWidth="4" />
-          {/* Red & White Striped Interior Awning Valance */}
-          <rect x="-86" y="-96" width="172" height="22" rx="4" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2.5" />
-          {[-60, -20, 20, 60].map((sx) => (
-            <rect key={sx} x={sx - 8} y="-94" width="16" height="18" fill="#FFFFFF" opacity="0.9" />
-          ))}
-        </g>
+      {/* Distant Rolling Park Hills */}
+      <path d="M0 326 Q240 278 500 318 T1000 306 V356 H0 Z" fill="#86EFAC" opacity="0.65" />
 
-        {/* Warm Hanging Pendant Lamps */}
-        {[365, 585].map((lx) => (
-          <g key={lx} transform={`translate(${lx}, 98)`}>
-            <line x1="0" y1="-178" x2="0" y2="0" stroke="#475569" strokeWidth="3" />
-            <polygon points="-24,18 24,18 14,0 -14,0" fill="#EA580C" stroke="#7C2D12" strokeWidth="2.5" />
-            <circle cx="0" cy="20" r="7" fill="#FEF08A" />
-            <polygon points="-18,22 18,22 52,155 -52,155" fill="#FEF08A" opacity="0.12" />
+      {/* Left/Center Park Elements scrolling smoothly leftward during pan */}
+      <g transform={`translate(${-panShift}, 0)`}>
+        {/* Distant Carousel */}
+        <g transform="translate(170, 352)" opacity="0.85">
+          <rect x="-54" y="-58" width="108" height="58" fill="#FFF1F2" stroke="#94A3B8" strokeWidth="2" />
+          {[-36, -12, 12, 36].map((px) => (
+            <line key={px} x1={px} y1="-58" x2={px} y2="0" stroke="#FACC15" strokeWidth="3.5" opacity="0.7" />
+          ))}
+          <polygon points="-64,-58 0,-104 64,-58" fill="#F43F5E" stroke="#9F1239" strokeWidth="2.5" />
+          <polygon points="-24,-58 0,-104 24,-58" fill="#FACC15" opacity="0.85" />
+        </g>
+        {/* Park Pennants */}
+        <g opacity="0.85">
+          <path d="M235 280 Q385 304 540 282" fill="none" stroke="#CBD5E1" strokeWidth="2" />
+          {[260, 295, 330, 365, 400, 435, 470, 505].map((fx, idx) => {
+            const fy = 283 + Math.sin(((fx - 235) / 305) * Math.PI) * 14;
+            const colors = ['#EF4444', '#FACC15', '#38BDF8', '#EC4899', '#22C55E'];
+            return <polygon key={fx} points={`${fx - 8},${fy} ${fx + 8},${fy} ${fx},${fy + 16}`} fill={colors[idx % colors.length]} />;
+          })}
+        </g>
+        {/* Trees & Bench */}
+        {[70, 315, 625].map((tx, idx) => (
+          <g key={tx} transform={`translate(${tx}, 352)`} opacity="0.88">
+            <rect x="-5" y="-36" width="10" height="36" fill="#78350F" />
+            <circle cx="0" cy="-48" r={idx % 2 === 0 ? 22 : 26} fill="#22C55E" />
+            <circle cx="-12" cy="-36" r="14" fill="#4ADE80" />
+            <circle cx="12" cy="-36" r="14" fill="#16A34A" />
           </g>
         ))}
-      </g>
-
-      {/* Classic Brick Pizza Oven on Right */}
-      <g transform="translate(815, 224)">
-        <rect x="-12" y="-195" width="24" height="80" fill="#9A3412" stroke="#431407" strokeWidth="2.5" />
-        <path d="M-86 128 V16 A86 84 0 0 1 86 16 V128 Z" fill="#C2410C" stroke="#7C2D12" strokeWidth="4" />
-        <path d="M-64 128 V32 A64 62 0 0 1 64 32 V128 Z" fill="#EA580C" stroke="#7C2D12" strokeWidth="2.5" />
-        {/* Glowing Fire Hearth */}
-        <path d="M-38 82 V52 A38 34 0 0 1 38 52 V82 Z" fill="#1E293B" stroke="#78350F" strokeWidth="3" />
-        <path
-          d="M-24 80 Q-14 48 0 64 Q14 44 24 80 Z"
-          fill="#F97316"
-          opacity={emberGlow}
-        />
-        <path
-          d="M-14 80 Q-6 58 0 70 Q8 54 14 80 Z"
-          fill="#FACC15"
-          opacity={emberGlow}
-        />
-        {/* Wooden Counter Shelf */}
-        <rect x="-92" y="80" width="184" height="12" rx="4" fill="#78350F" />
-      </g>
-
-      {/* Warm Terracotta Floor + Checkered Red/White Tile Band */}
-      <rect x="0" y="352" width="1000" height="195" fill="#FED7AA" />
-      <rect x="0" y="362" width="1000" height="44" fill="#FFFBEB" />
-      {Array.from({ length: 26 }).map((_, idx) => (
-        <g key={idx}>
-          <rect x={idx * 40} y="362" width="20" height="22" fill="#EF4444" opacity="0.82" />
-          <rect x={idx * 40 + 20} y="384" width="20" height="22" fill="#EF4444" opacity="0.82" />
+        <g transform="translate(555, 352)" opacity="0.9">
+          <rect x="-28" y="-22" width="56" height="8" rx="2" fill="#B45309" stroke="#78350F" strokeWidth="1.5" />
+          <rect x="-30" y="-12" width="60" height="6" rx="2" fill="#D97706" stroke="#78350F" strokeWidth="1.5" />
+          <line x1="-22" y1="-6" x2="-22" y2="0" stroke="#334155" strokeWidth="4" />
+          <line x1="22" y1="-6" x2="22" y2="0" stroke="#334155" strokeWidth="4" />
         </g>
-      ))}
-      <line x1="0" y1="352" x2="1000" y2="352" stroke="#9A3412" strokeWidth="3" />
+      </g>
+
+      {/* Base Morning Promenade Ground */}
+      <rect x="0" y="352" width="1000" height="195" fill={pal.groundBase} />
+      <rect x="0" y="366" width="1000" height="48" fill={pal.promenade} />
+      <line x1="0" y1="366" x2="1000" y2="366" stroke={pal.promenadeStroke} strokeWidth="2.5" opacity="0.75" />
+
+      {/* Sunny Outdoor Swimming Pool Area sliding in smoothly on the right! */}
+      <g transform={`translate(${(1 - p) * 860}, 0)`}>
+        {/* Poolside Resort Umbrella behind the 2 chairs on the stone deck */}
+        <g transform="translate(312, 352)" opacity="0.9">
+          <rect x="-2" y="-76" width="5" height="76" fill="#64748B" />
+          <path d="M-44 -72 Q0 -108 44 -72 Z" fill="#F43F5E" stroke="#9F1239" strokeWidth="2.4" />
+          <path d="M-16 -72 Q0 -106 16 -72 Z" fill="#FFFFFF" opacity="0.9" />
+        </g>
+
+        {/* Clean Sunlit Poolside Stone Tile Deck (x = 170 .. 520) */}
+        <rect x="170" y="352" width="350" height="198" fill="#E2E8F0" />
+        <rect x="170" y="352" width="350" height="62" fill="#F8FAFC" />
+        {Array.from({ length: 6 }).map((_, idx) => (
+          <line key={idx} x1={210 + idx * 58} y1="352" x2={195 + idx * 58} y2="414" stroke="#CBD5E1" strokeWidth="2" />
+        ))}
+        <line x1="170" y1="352" x2="520" y2="352" stroke="#94A3B8" strokeWidth="2.5" />
+        {/* Clean Left Poolside Wall Edge Only (no rounded outer frame) */}
+        <rect x="514" y="352" width="8" height="198" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.5" />
+
+        {/* Borderless Wavy Outdoor Swimming Pool Extending Flush Past Right Edge (x = 520 .. 1180) */}
+        {(() => {
+          const wOff = Math.sin(walkTime * 3.5) * 3.5;
+          const waveCrest = `M520 ${360 + wOff * 0.5} Q555 ${352 - wOff} 590 ${360 + wOff * 0.5} T660 ${360 + wOff * 0.5} T730 ${360 + wOff * 0.5} T800 ${360 + wOff * 0.5} T870 ${360 + wOff * 0.5} T940 ${360 + wOff * 0.5} T1010 ${360 + wOff * 0.5} T1080 ${360 + wOff * 0.5} T1180 ${360 + wOff * 0.5}`;
+          return (
+            <g>
+              <path d={`${waveCrest} V550 H520 Z`} fill="url(#b7OutdoorPoolWater)" />
+              <path d={waveCrest} fill="none" stroke="#BAE6FD" strokeWidth="5" opacity="0.6" strokeLinecap="round" />
+            </g>
+          );
+        })()}
+
+        {/* Chrome Pool Ladder on Left Edge of Pool */}
+        <g transform="translate(524, 336)">
+          <path d="M0 44 V10 A8 8 0 0 1 16 10 V44" fill="none" stroke="#94A3B8" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M10 44 V10 A8 8 0 0 1 26 10 V44" fill="none" stroke="#CBD5E1" strokeWidth="4.5" strokeLinecap="round" />
+          <line x1="0" y1="26" x2="18" y2="26" stroke="#64748B" strokeWidth="3.5" />
+          <line x1="0" y1="38" x2="18" y2="38" stroke="#64748B" strokeWidth="3.5" />
+        </g>
+
+        {/* Sunlit Underwater Caustics */}
+        {[580, 690, 810, 930, 1040].map((cx, idx) => (
+          <path
+            key={cx}
+            d={`M${cx} ${414 + Math.sin(walkTime * 4 + idx) * 2} q18 -5 36 0`}
+            fill="none"
+            stroke="#BAE6FD"
+            strokeWidth="2.5"
+            opacity="0.5"
+            strokeLinecap="round"
+          />
+        ))}
+      </g>
     </g>
   );
 };
 
-// ===========================================================================
-// 2. ㄵ (앉다) — Indoor Waterpark Swimming Pool Backdrop + Water Overlay
-// ===========================================================================
-const SwimmingPoolBackdrop: React.FC<{ walkTime: number }> = ({ walkTime }) => (
-  <g>
-    <defs>
-      <linearGradient id="b7PoolWallSky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#E0F2FE" />
-        <stop offset="100%" stopColor="#F8FAFC" />
-      </linearGradient>
-      <linearGradient id="b7PoolDeepWater" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#0EA5E9" />
-        <stop offset="100%" stopColor="#0369A1" />
-      </linearGradient>
-    </defs>
-
-    {/* Upper Pool Hall Wall */}
-    <rect x="0" y="-80" width="1000" height="295" fill="url(#b7PoolWallSky)" />
-
-    {/* Tall Arched Pool Hall Skylight Windows + Sunbeams (softened for balloon contrast) */}
-    <g opacity="0.45">
-      {[140, 470, 800].map((wx) => (
-        <g key={wx} transform={`translate(${wx}, 115)`}>
-          <path d="M-64 96 V-18 A64 56 0 0 1 64 -18 V96 Z" fill="#F0F9FF" stroke="#38BDF8" strokeWidth="4" />
-          <line x1="0" y1="-74" x2="0" y2="96" stroke="#BAE6FD" strokeWidth="3" />
-          <line x1="-64" y1="22" x2="64" y2="22" stroke="#BAE6FD" strokeWidth="3" />
-          <polygon points="-50,96 64,96 130,235 -10,235" fill="#FFFFFF" opacity="0.18" />
-        </g>
-      ))}
-    </g>
-
-    {/* Festive Waterpark Triangle Pennants Overhead (softened) */}
-    <g opacity="0.28">
-      <path d="M30 84 Q500 116 970 84" fill="none" stroke="#0284C7" strokeWidth="2.2" opacity="0.6" />
-      {[90, 165, 240, 315, 390, 465, 540, 615, 690, 765, 840, 910].map((px, idx) => {
-        const py = 86 + Math.sin(((px - 30) / 940) * Math.PI) * 18;
-        const cols = ['#0EA5E9', '#FACC15', '#F43F5E', '#22C55E'];
-        return <polygon key={px} points={`${px - 10},${py} ${px + 10},${py} ${px},${py + 18}`} fill={cols[idx % 4]} />;
-      })}
-    </g>
-
-    {/* Aqua Ceramic Tiled Lower Pool Wall */}
-    <rect x="0" y="212" width="1000" height="140" fill="#E0F2FE" />
-    <rect x="0" y="212" width="1000" height="10" fill="#0284C7" />
-    {[248, 284, 320].map((ty) => (
-      <line key={ty} x1="0" y1={ty} x2="1000" y2={ty} stroke="#BAE6FD" strokeWidth="2" />
-    ))}
-    {Array.from({ length: 20 }).map((_, idx) => (
-      <line key={idx} x1={idx * 52} y1="222" x2={idx * 52} y2="352" stroke="#BAE6FD" strokeWidth="1.8" />
-    ))}
-
-    {/* Lifebuoy Ring Mounted on Pool Wall */}
-    <g transform="translate(655, 272)">
-      <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.5" />
-      <circle cx="0" cy="0" r="24" fill="none" stroke="#EF4444" strokeWidth="10" strokeDasharray="18 19.7" />
-      <circle cx="0" cy="0" r="13" fill="#E0F2FE" stroke="#0F172A" strokeWidth="2" />
-    </g>
-
-    {/* Curved Aqua Water Slide Leading Into Pool on Far Left */}
-    <g transform="translate(18, 224)">
-      <rect x="12" y="22" width="8" height="106" fill="#64748B" />
-      <rect x="52" y="54" width="8" height="74" fill="#64748B" />
-      <path
-        d="M6 22 Q54 22 86 78 Q112 122 146 128"
-        fill="none"
-        stroke="#0284C7"
-        strokeWidth="22"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6 22 Q54 22 86 78 Q112 122 146 128"
-        fill="none"
-        stroke="#38BDF8"
-        strokeWidth="14"
-        strokeLinecap="round"
-      />
-      <path
-        d="M12 20 Q56 20 86 74 Q112 116 146 122"
-        fill="none"
-        stroke="#E0F2FE"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-    </g>
-
-    {/* Clean Tiled Pool Deck Floor */}
-    <rect x="0" y="352" width="1000" height="195" fill="#CBD5E1" />
-    <rect x="320" y="352" width="680" height="62" fill="#F1F5F9" />
-    {Array.from({ length: 12 }).map((_, idx) => (
-      <line key={idx} x1={340 + idx * 58} y1="352" x2={325 + idx * 58} y2="414" stroke="#CBD5E1" strokeWidth="2" />
-    ))}
-    <line x1="0" y1="352" x2="1000" y2="352" stroke="#94A3B8" strokeWidth="2.5" />
-
-    {/* Recessed Swimming Pool Basin (Left: x=24..324, y=352..456) */}
-    <g>
-      {/* White/Blue Coping Tile Rim */}
-      <rect x="18" y="348" width="312" height="114" rx="14" fill="#FFFFFF" stroke="#0284C7" strokeWidth="3.5" />
-      <rect x="26" y="356" width="296" height="98" rx="10" fill="url(#b7PoolDeepWater)" />
-
-      {/* Inner Pool Wall & Lane Divider Rope */}
-      <rect x="26" y="356" width="296" height="12" fill="#7DD3FC" opacity="0.45" />
-      <line x1="32" y1="368" x2="316" y2="368" stroke="#E0F2FE" strokeWidth="2" opacity="0.65" />
-
-      {/* Gleaming Chrome Pool Ladder on Right Edge of Pool */}
-      <g transform="translate(298, 336)">
-        <path d="M0 44 V10 A8 8 0 0 1 16 10 V44" fill="none" stroke="#94A3B8" strokeWidth="4.5" strokeLinecap="round" />
-        <path d="M10 44 V10 A8 8 0 0 1 26 10 V44" fill="none" stroke="#CBD5E1" strokeWidth="4.5" strokeLinecap="round" />
-        <line x1="0" y1="26" x2="18" y2="26" stroke="#64748B" strokeWidth="3.5" />
-        <line x1="0" y1="38" x2="18" y2="38" stroke="#64748B" strokeWidth="3.5" />
-      </g>
-
-      {/* Subtle Underwater Caustics */}
-      {[75, 165, 245].map((cx, idx) => (
-        <path
-          key={cx}
-          d={`M${cx} ${414 + Math.sin(walkTime * 4 + idx) * 2} q18 -5 36 0`}
-          fill="none"
-          stroke="#BAE6FD"
-          strokeWidth="2.5"
-          opacity="0.45"
-          strokeLinecap="round"
-        />
-      ))}
-    </g>
-  </g>
-);
-
 export const SwimmingPoolWaterForegroundSvg: React.FC<{
   walkTime: number;
   splashed: boolean;
-}> = ({ walkTime, splashed }) => (
-  <g>
-    {/* Translucent Water Surface Layer Covering Jollaman's Submerged Lower Body */}
-    <path
-      d={`M26 374 Q95 ${368 + Math.sin(walkTime * 5) * 3} 175 374 T322 374 V446 A10 10 0 0 1 312 454 H36 A10 10 0 0 1 26 446 Z`}
-      fill="#38BDF8"
-      fillOpacity="0.68"
-    />
-    {/* Crisp Sparkling Surface Ripples */}
-    <path
-      d={`M28 374 Q95 ${368 + Math.sin(walkTime * 5) * 3} 175 374 T320 374`}
-      fill="none"
-      stroke="#E0F2FE"
-      strokeWidth="3.5"
-      strokeLinecap="round"
-    />
-    {[65, 145, 230].map((rx, idx) => (
-      <path
-        key={rx}
-        d={`M${rx} ${396 + Math.cos(walkTime * 5.5 + idx) * 2.5} q20 -4 40 0`}
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="2.5"
-        opacity="0.65"
-        strokeLinecap="round"
-      />
-    ))}
+  splashX?: number;
+  flailing?: boolean;
+}> = ({ walkTime, splashed, splashX = 755, flailing = false }) => {
+  const w1 = Math.sin(walkTime * 4.5) * 3.5;
+  const waveTopD = `M520 ${372 + w1 * 0.5} Q560 ${365 - w1} 600 ${372 + w1 * 0.5} T680 ${372 + w1 * 0.5} T760 ${372 + w1 * 0.5} T840 ${372 + w1 * 0.5} T920 ${372 + w1 * 0.5} T1000 ${372 + w1 * 0.5} T1080 ${372 + w1 * 0.5} T1180 ${372 + w1 * 0.5}`;
 
-    {/* Dynamic Water Splash Crown & Droplets around Jollaman (x=180) */}
-    {splashed && (
-      <g transform="translate(180, 372)">
-        <ellipse
-          cx="0"
-          cy="4"
-          rx={30 + Math.sin(walkTime * 7) * 5}
-          ry="8"
+  return (
+    <g>
+      {/* Translucent Outdoor Pool Water Surface Layer Extending Flush to Right Edge (x=520..1180) */}
+      <path d={`${waveTopD} V550 H520 Z`} fill="#38BDF8" fillOpacity="0.62" />
+      {/* Crisp Sparkling Wavy Surface Ripples */}
+      <path d={waveTopD} fill="none" stroke="#E0F2FE" strokeWidth="3.5" strokeLinecap="round" />
+      {[565, 675, 815, 945].map((rx, idx) => (
+        <path
+          key={rx}
+          d={`M${rx} ${396 + Math.cos(walkTime * 5.5 + idx) * 2.5} q20 -4 40 0`}
           fill="none"
           stroke="#FFFFFF"
-          strokeWidth="3"
-          opacity="0.9"
-        />
-        <path
-          d="M-36 0 Q-22 -28 -8 -6 Q0 -34 10 -6 Q24 -28 38 0"
-          fill="none"
-          stroke="#E0F2FE"
-          strokeWidth="4.2"
+          strokeWidth="2.5"
+          opacity="0.65"
           strokeLinecap="round"
         />
-        {[-28, -12, 14, 28].map((dx, idx) => (
-          <circle
-            key={dx}
-            cx={dx}
-            cy={-22 - Math.abs(Math.sin(walkTime * 8 + idx)) * 12}
-            r="3.8"
-            fill="#FFFFFF"
-            stroke="#0284C7"
-            strokeWidth="1.2"
+      ))}
+
+      {/* Dynamic Water Splash Crown & Droplets around Jollaman in Pool */}
+      {splashed && (
+        <g transform={`translate(${splashX}, 372)`}>
+          <ellipse
+            cx="0"
+            cy="4"
+            rx={(flailing ? 36 : 30) + Math.sin(walkTime * (flailing ? 14 : 7)) * 6}
+            ry="8"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            opacity="0.92"
           />
-        ))}
-      </g>
-    )}
-  </g>
-);
+          <path
+            d={
+              flailing
+                ? 'M-44 2 Q-28 -36 -10 -4 Q0 -40 12 -4 Q28 -36 44 2'
+                : 'M-36 0 Q-22 -28 -8 -6 Q0 -34 10 -6 Q24 -28 38 0'
+            }
+            fill="none"
+            stroke="#E0F2FE"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+          {[-32, -14, 14, 32].map((dx, idx) => (
+            <circle
+              key={dx}
+              cx={dx}
+              cy={-20 - Math.abs(Math.sin(walkTime * (flailing ? 14 : 8) + idx * 1.4)) * (flailing ? 22 : 12)}
+              r="4"
+              fill="#FFFFFF"
+              stroke="#0284C7"
+              strokeWidth="1.2"
+            />
+          ))}
+        </g>
+      )}
+    </g>
+  );
+};
 
 // ===========================================================================
 // 3. ㄶ (많네) — Cozy Indoor Kids' Ballpit Playroom Backdrop (볼풀장 실내)
@@ -672,25 +587,19 @@ export const DoubleBatchimBackdrop: React.FC<{
   isWalkingMode: boolean;
   walkTime: number;
   scrollOffset?: number;
-}> = ({ activeChar, isWalkingMode, walkTime, scrollOffset = 0 }) => {
+  poolPan?: number;
+}> = ({ activeChar, isWalkingMode, walkTime, scrollOffset = 0, poolPan = 1 }) => {
   const wrap = (x: number, span = 1100) => (((x - scrollOffset * 0.28) % span) + span) % span - 50;
 
-  if (isWalkingMode) {
+  if (isWalkingMode || activeChar === 'ㄳ') {
     return <AmusementParkBackdrop timeOfDay="morning" walkTime={walkTime} wrap={wrap} />;
   }
 
   // -------------------------------------------------------------------------
-  // 1. ㄳ (몫): Warm Indoor Pizzeria Backdrop
+  // 2 & 4. ㄵ (앉다) & ㄼ (짧다): Same Walking Sky + Sunny Outdoor Swimming Pool!
   // -------------------------------------------------------------------------
-  if (activeChar === 'ㄳ') {
-    return <PizzeriaInteriorBackdrop walkTime={walkTime} />;
-  }
-
-  // -------------------------------------------------------------------------
-  // 2. ㄵ (앉다): Indoor Waterpark Swimming Pool Backdrop
-  // -------------------------------------------------------------------------
-  if (activeChar === 'ㄵ') {
-    return <SwimmingPoolBackdrop walkTime={walkTime} />;
+  if (activeChar === 'ㄵ' || activeChar === '짧다') {
+    return <OutdoorPoolParkBackdrop walkTime={walkTime} wrap={wrap} poolPan={poolPan} />;
   }
 
   // -------------------------------------------------------------------------
@@ -876,13 +785,6 @@ export const DoubleBatchimBackdrop: React.FC<{
   }
 
   // -------------------------------------------------------------------------
-  // 4. 짧다 (ㄼ→ㄹ 원칙): Golden Sunset Amusement Park (Mini Roller Coaster!)
-  // -------------------------------------------------------------------------
-  if (activeChar === '짧다') {
-    return <AmusementParkBackdrop timeOfDay="sunset" walkTime={walkTime} wrap={wrap} />;
-  }
-
-  // -------------------------------------------------------------------------
   // 13. 읽고 (ㄺ+ㄱ→ㄹ 예외): Enchanted Neon Library with Giant Spellbook!
   // -------------------------------------------------------------------------
   if (activeChar === '읽고') {
@@ -1033,7 +935,153 @@ export const DoubleBatchimBackdrop: React.FC<{
 };
 
 // ===========================================================================
-// 1. ㄳ (몫) — Pizzeria Checkered Table + Munching Whirlwind -> 1 Remaining Slice!
+// Co-Star: Jollaman's Friend ("제이맨 친구" — teal scarf + green sneakers!)
+// ===========================================================================
+export const DoubleBatchimFriendSvg: React.FC<{
+  pose: 'walk' | 'sitMatEat' | 'sitMatFull' | 'sitChair' | 'sitBenchSnacks' | 'throwTube';
+  faceMode?: 'happy' | 'gobble' | 'stuffed' | 'shocked' | 'sweat' | 'satisfied';
+  facing?: 1 | -1;
+  walkTime: number;
+}> = ({ pose, faceMode = 'happy', facing = 1, walkTime }) => {
+  const step = pose === 'walk' ? Math.sin(walkTime * 9.5) * 16 : 0;
+  const chomp = pose === 'sitMatEat' ? Math.sin(walkTime * 34) * 7 : 0;
+  const bellyR = pose === 'sitMatFull' ? 14 : 0;
+
+  return (
+    <g transform={`scale(${facing}, 1)`}>
+      {/* Legs */}
+      {pose === 'sitMatEat' || pose === 'sitMatFull' ? (
+        <g>
+          <path d="M-2 14 Q-19 20 -17 28 Q-8 31 4 27" fill="none" stroke="#0F172A" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="6" cy="27" rx="7.2" ry="4" fill="#10B981" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 14 Q20 19 18 28 Q8 32 -4 28" fill="none" stroke="#0F172A" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="-6" cy="28" rx="7.2" ry="4" fill="#10B981" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : pose === 'sitChair' || pose === 'sitBenchSnacks' ? (
+        <g>
+          <path d="M-2 14 L14 14 L15 36" fill="none" stroke="#0F172A" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="19" cy="38" rx="7.8" ry="4.4" fill="#10B981" stroke="#0F172A" strokeWidth="2.2" />
+          <path d="M2 14 L20 14 L21 36" fill="none" stroke="#0F172A" strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="25" cy="38" rx="7.8" ry="4.4" fill="#10B981" stroke="#0F172A" strokeWidth="2.2" />
+        </g>
+      ) : (
+        <g>
+          <line x1="-2" y1="14" x2={-10 + step} y2="46" stroke="#0F172A" strokeWidth="5.2" strokeLinecap="round" />
+          <ellipse cx={-6 + step} cy="48" rx="8" ry="4.5" fill="#10B981" stroke="#0F172A" strokeWidth="2.2" />
+          <line x1="2" y1="14" x2={10 - step} y2="46" stroke="#0F172A" strokeWidth="5.2" strokeLinecap="round" />
+          <ellipse cx={14 - step} cy="48" rx="8" ry="4.5" fill="#10B981" stroke="#0F172A" strokeWidth="2.2" />
+        </g>
+      )}
+
+      {/* Torso (+ Stuffed Belly when 7 slices eaten!) + Friendly Teal Scarf */}
+      <line x1="0" y1="-19" x2="0" y2="15" stroke="#0F172A" strokeWidth="6.5" strokeLinecap="round" />
+      {bellyR > 0 && (
+        <circle cx="5" cy="4" r={bellyR} fill="#FEF3C7" stroke="#0F172A" strokeWidth="3.2" />
+      )}
+      <path d="M-11 -18 Q0 -12 11 -18 L9 -11 Q0 -5 -9 -11 Z" fill="#14B8A6" stroke="#0F766E" strokeWidth="2" />
+      <path d="M4 -12 L10 3 L4 5 L0 -10 Z" fill="#14B8A6" stroke="#0F766E" strokeWidth="1.8" />
+
+      {/* Arms */}
+      {pose === 'sitMatEat' ? (
+        <g>
+          {/* Rapidly stuffing pizza slices into mouth! */}
+          <path d={`M0 -11 Q16 -12 ${14 + chomp} -22`} fill="none" stroke="#0F172A" strokeWidth="4.8" strokeLinecap="round" />
+          <circle cx={14 + chomp} cy="-22" r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <polygon points={`${12 + chomp},-22 ${26 + chomp},-18 ${18 + chomp},-30`} fill="#FACC15" stroke="#B45309" strokeWidth="1.6" />
+          <path d={`M0 -10 Q18 -2 ${22 - chomp * 0.5} -12`} fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx={22 - chomp * 0.5} cy="-12" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : pose === 'sitMatFull' ? (
+        <g>
+          {/* Rubbing full stuffed belly happily */}
+          <path d="M0 -11 Q-16 0 -10 14" fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-10" cy="14" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -11 Q18 -4 11 7" fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="11" cy="7" r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : pose === 'sitChair' ? (
+        <g>
+          <path d="M-2 -12 Q-10 -2 -6 10" fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-6" cy="10" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -12 Q14 -2 18 8" fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="18" cy="8" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : pose === 'sitBenchSnacks' ? (
+        <g>
+          {/* Left hand holding fluffy pink cotton candy! */}
+          <path d="M-2 -12 Q-16 -6 -22 -14" fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <line x1="-22" y1="-14" x2="-24" y2="-32" stroke="#94A3B8" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="-24" cy="-40" r="10" fill="#FBCFE8" stroke="#EC4899" strokeWidth="2" />
+          <circle cx="-30" cy="-35" r="7.5" fill="#F9A8D4" stroke="#EC4899" strokeWidth="1.6" />
+          <circle cx="-18" cy="-35" r="7.5" fill="#FCE7F3" stroke="#EC4899" strokeWidth="1.6" />
+          <circle cx="-22" cy="-14" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+
+          {/* Right hand holding 2-scoop ice cream cone! */}
+          <path d="M2 -12 Q16 -6 22 -14" fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <polygon points="18,-18 28,-18 23,-4" fill="#F59E0B" stroke="#92400E" strokeWidth="1.8" />
+          <circle cx="23" cy="-22" r="6" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.6" />
+          <circle cx="23" cy="-29" r="5" fill="#FDA4AF" stroke="#E11D48" strokeWidth="1.5" />
+          <circle cx="22" cy="-14" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : pose === 'throwTube' ? (
+        <g>
+          {/* Left hand holding rope anchor, right arm extended forward throwing tube! */}
+          <path d="M-2 -11 Q-16 -2 -18 6" fill="none" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-18" cy="6" r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -11 Q16 -14 26 -10" fill="none" stroke="#0F172A" strokeWidth="4.8" strokeLinecap="round" />
+          <circle cx="26" cy="-10" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : (
+        <g>
+          <line x1="0" y1="-12" x2={-16 - step * 0.5} y2="10" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx={-16 - step * 0.5} cy="10" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <line x1="0" y1="-12" x2={16 + step * 0.5} y2="10" stroke="#0F172A" strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx={16 + step * 0.5} cy="10" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      )}
+
+      {/* Head */}
+      <circle cx="0" cy="-35" r="16" fill="#FFFFFF" stroke="#0F172A" strokeWidth="4" />
+      <path d="M-4 -51 Q0 -59 5 -52" fill="none" stroke="#0F172A" strokeWidth="2.8" strokeLinecap="round" />
+
+      {/* Facial Expressions */}
+      {faceMode === 'gobble' ? (
+        <g>
+          <circle cx="-4" cy="-38" r="2.2" fill="#0F172A" />
+          <circle cx="6" cy="-38" r="2.2" fill="#0F172A" />
+          <ellipse cx="2" cy="-28" rx={6.5} ry={5 + Math.abs(Math.sin(walkTime * 34)) * 3} fill="#EF4444" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : faceMode === 'stuffed' || faceMode === 'satisfied' ? (
+        <g>
+          <path d="M-8 -37 Q-5 -41 -2 -37 M3 -37 Q6 -41 9 -37" fill="none" stroke="#0F172A" strokeWidth="2.3" strokeLinecap="round" />
+          <path d="M-5 -27 Q1 -21 7 -27" fill="none" stroke="#0F172A" strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="-9" cy="-31" r="2.8" fill="#FDA4AF" opacity="0.7" />
+          <circle cx="10" cy="-31" r="2.8" fill="#FDA4AF" opacity="0.7" />
+        </g>
+      ) : faceMode === 'shocked' || faceMode === 'sweat' ? (
+        <g>
+          <circle cx="-4" cy="-38" r="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.6" />
+          <circle cx="6" cy="-38" r="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.6" />
+          <circle cx="-3" cy="-38" r="1.4" fill="#0F172A" />
+          <circle cx="7" cy="-38" r="1.4" fill="#0F172A" />
+          <ellipse cx="1" cy="-27" rx="4.2" ry="5" fill="#EF4444" stroke="#0F172A" strokeWidth="1.8" />
+          {faceMode === 'sweat' && (
+            <path d="M-12 -46 Q-15 -41 -12 -38 Q-9 -41 -12 -46 Z" fill="#38BDF8" stroke="#0284C7" strokeWidth="1.2" />
+          )}
+        </g>
+      ) : (
+        <g>
+          <circle cx="-4" cy="-37" r="2.2" fill="#0F172A" />
+          <circle cx="6" cy="-37" r="2.2" fill="#0F172A" />
+          <path d="M-5 -28 Q1 -22 7 -28" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      )}
+    </g>
+  );
+};
+
+// ===========================================================================
+// 1. ㄳ (몫) — Checkered Picnic Mat + 8-Slice Pizza -> 7 Eaten -> 1 Left!
 // ===========================================================================
 export const PizzaSliceWithFlagSvg: React.FC = () => (
   <g>
@@ -1048,62 +1096,93 @@ export const PizzaSliceWithFlagSvg: React.FC = () => (
   </g>
 );
 
-export const PizzeriaPizzaPanSvg: React.FC<{
-  remainingSlices: number; // 6 down to 1 (0 if Jollaman already picked up the last 1!)
+export const PicnicMatPizzaSceneSvg: React.FC<{
+  remainingSlices: number; // 8 down to 1
   munching?: boolean;
+  highlightLastSlice?: boolean;
   walkTime?: number;
-}> = ({ remainingSlices, munching = false, walkTime = 0 }) => {
-  const sliceAngles = [0, 60, 120, 180, 240, 300];
+}> = ({ remainingSlices, munching = false, highlightLastSlice = false, walkTime = 0 }) => {
+  // Put the last surviving slice (index 0 -> 180 deg) pointing left toward Jollaman!
+  const sliceAngles = [180, 225, 270, 315, 0, 45, 90, 135];
   return (
     <g>
-      {/* Checkered Pizzeria Tablecloth + Wooden Table Legs */}
-      <rect x="-48" y="16" width="12" height="34" fill="#78350F" />
-      <rect x="36" y="16" width="12" height="34" fill="#78350F" />
-      <rect x="-84" y="-2" width="168" height="22" rx="6" fill="#FFFFFF" stroke="#DC2626" strokeWidth="3" />
-      {[-72, -44, -16, 12, 40, 68].map((cx) => (
-        <rect key={cx} x={cx} y="0" width="14" height="18" fill="#EF4444" opacity="0.78" />
+      {/* Large Checkered Red/White Picnic Mat (돗자리) flat on the lawn */}
+      <polygon
+        points="-142,24 142,24 118,-22 -118,-22"
+        fill="#FFFBEB"
+        stroke="#DC2626"
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      />
+      {[-92, -46, 0, 46, 92].map((mx, idx) => (
+        <polygon
+          key={mx}
+          points={`${mx - 18},22 ${mx + 6},22 ${mx - 2},-20 ${mx - 22},-20`}
+          fill="#EF4444"
+          opacity={idx % 2 === 0 ? 0.42 : 0.28}
+        />
       ))}
 
-      {/* Round Wooden Pizza Peel Tray */}
-      <rect x="46" y="-12" width="38" height="10" rx="5" fill="#B45309" stroke="#78350F" strokeWidth="2" />
-      <ellipse cx="0" cy="-8" rx="58" ry="22" fill="#D97706" stroke="#78350F" strokeWidth="3" />
-      <ellipse cx="0" cy="-10" rx="49" ry="16" fill="#FEF3C7" />
+      {/* Round Wooden Pizza Board in Center of Picnic Mat */}
+      <ellipse cx="0" cy="-2" rx="52" ry="21" fill="#D97706" stroke="#78350F" strokeWidth="3" />
+      <ellipse cx="0" cy="-4" rx="44" ry="15.5" fill="#FEF3C7" />
 
-      {/* Remaining Pizza Slices on Tray */}
-      <g transform="translate(0, -10) scale(1, 0.42)">
+      {/* Golden Halo Spotlight when only 1 slice remains! */}
+      {highlightLastSlice && (
+        <ellipse
+          cx="-16"
+          cy="-4"
+          rx={28 + Math.sin(walkTime * 8) * 3}
+          ry="13"
+          fill="#FDE047"
+          opacity="0.52"
+        />
+      )}
+
+      {/* 8 Pepperoni Pizza Slices on Board */}
+      <g transform="translate(0, -4) scale(1, 0.42)">
         {sliceAngles.slice(0, Math.max(0, remainingSlices)).map((deg) => (
           <g key={deg} transform={`rotate(${deg})`}>
             <path
-              d="M0 0 L42 -17 A44 44 0 0 1 42 17 Z"
+              d="M0 0 L41 -14 A42 42 0 0 1 41 14 Z"
               fill="#FACC15"
               stroke="#B45309"
-              strokeWidth="4.5"
+              strokeWidth="4.2"
               strokeLinejoin="round"
             />
-            <path d="M40 -15 A42 42 0 0 1 40 15" fill="none" stroke="#D97706" strokeWidth="6" />
-            <circle cx="25" cy="-4" r="5" fill="#EF4444" />
-            <circle cx="16" cy="5" r="4" fill="#EF4444" />
+            <path d="M39 -12 A40 40 0 0 1 39 12" fill="none" stroke="#D97706" strokeWidth="6" />
+            <circle cx="23" cy="-3" r="4.5" fill="#EF4444" />
+            <circle cx="15" cy="4" r="3.6" fill="#EF4444" />
           </g>
         ))}
       </g>
 
-      {/* Comical Cartoon Munching Cloud & Crumbs Devouring 5 Slices! */}
+      {/* Rapid Gobble Cloud as Friend Devours 7 Slices */}
       {munching && (
-        <g transform={`translate(${Math.sin(walkTime * 28) * 14}, -34)`}>
-          <ellipse cx="0" cy="0" rx="42" ry="22" fill="#FFFBEB" stroke="#EA580C" strokeWidth="2.8" strokeDasharray="6 4" />
-          <text x="0" y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#DC2626">
+        <g transform={`translate(${44 + Math.sin(walkTime * 30) * 10}, -44)`}>
+          <ellipse cx="0" cy="0" rx="40" ry="20" fill="#FFFBEB" stroke="#EA580C" strokeWidth="2.8" strokeDasharray="6 4" />
+          <text x="0" y="5" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#DC2626">
             냠냠냠!!
           </text>
-          <circle cx="-36" cy="-14" r="4" fill="#FACC15" />
-          <circle cx="38" cy="-12" r="3.5" fill="#EF4444" />
+          <circle cx="-30" cy="14" r="3.5" fill="#FACC15" />
+          <circle cx="32" cy="-10" r="3.2" fill="#EF4444" />
         </g>
       )}
     </g>
   );
 };
 
+// Kept for Flashcard Icon / ChantStage compatibility
+export const PizzeriaPizzaPanSvg: React.FC<{
+  remainingSlices: number;
+  munching?: boolean;
+  walkTime?: number;
+}> = ({ remainingSlices, munching = false, walkTime = 0 }) => (
+  <PicnicMatPizzaSceneSvg remainingSlices={remainingSlices} munching={munching} walkTime={walkTime} />
+);
+
 // ===========================================================================
-// 2. ㄵ (앉다) — High-Craft Hydraulic Poolside Flying Chair!
+// 2. ㄵ (앉다) — Two Poolside Chairs (Friend's Normal Chair + Jollaman's Flying Chair!)
 // ===========================================================================
 export const PoolsideFlyingChairsSvg: React.FC<{
   springStretch: number; // 0 = intact, >0 = sprung upward
@@ -1114,18 +1193,17 @@ export const PoolsideFlyingChairsSvg: React.FC<{
 
   return (
     <g>
-      {/* Heavy Steel Poolside Launch Base with Caution Stripes */}
+      {/* Heavy Steel Poolside Launch Base */}
       <rect x="-40" y="20" width="80" height="14" rx="4" fill="#334155" stroke="#0F172A" strokeWidth="2.8" />
       {[-28, -8, 12].map((sx) => (
         <polygon key={sx} points={`${sx},21 ${sx + 10},21 ${sx + 4},33 ${sx - 6},33`} fill="#FACC15" />
       ))}
 
-      {/* Hydraulic Piston & Coiled Spring Housing */}
+      {/* Hydraulic Piston Housing */}
       <rect x="-14" y="6" width="28" height="14" rx="3" fill="#64748B" stroke="#0F172A" strokeWidth="2.2" />
 
       {sprung ? (
         <g>
-          {/* Giant Boing Spring Shooting Upward! */}
           <path
             d={`M-12 6 L14 ${-18 * springStretch} L-14 ${-44 * springStretch} L14 ${-70 * springStretch} L-10 ${-94 * springStretch} L0 ${-110 * springStretch}`}
             fill="none"
@@ -1142,7 +1220,6 @@ export const PoolsideFlyingChairsSvg: React.FC<{
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Ejected Cushion Pad Tipped at Top of Spring */}
           <rect
             x="-26"
             y={-122 * springStretch}
@@ -1157,14 +1234,10 @@ export const PoolsideFlyingChairsSvg: React.FC<{
         </g>
       ) : (
         <g transform={`translate(0, ${seatDrop})`}>
-          {/* Compressed Coil Preview */}
           <path d="M-10 8 L10 3 L-10 -2 L10 -6" fill="none" stroke="#CBD5E1" strokeWidth="4.5" strokeLinecap="round" />
-          {/* Cushioned Backrest + Headrest */}
           <rect x="-26" y="-44" width="52" height="44" rx="10" fill="#F97316" stroke="#0F172A" strokeWidth="3" />
           <rect x="-16" y="-50" width="32" height="12" rx="6" fill="#FACC15" stroke="#0F172A" strokeWidth="2.4" />
-          {/* Seat Cushion */}
           <rect x="-28" y="-4" width="56" height="14" rx="5" fill="#FBBF24" stroke="#0F172A" strokeWidth="2.8" />
-          {/* Armrests */}
           <rect x="-32" y="-14" width="8" height="22" rx="4" fill="#EA580C" stroke="#0F172A" strokeWidth="2.2" />
           <rect x="24" y="-14" width="8" height="22" rx="4" fill="#EA580C" stroke="#0F172A" strokeWidth="2.2" />
         </g>
@@ -1172,6 +1245,27 @@ export const PoolsideFlyingChairsSvg: React.FC<{
     </g>
   );
 };
+
+export const TwoPoolsideChairsSvg: React.FC<{
+  springStretch: number;
+  compress: number;
+}> = ({ springStretch, compress }) => (
+  <g>
+    {/* LEFT CHAIR (-135): Friend's completely normal sturdy teal/blue deck chair! */}
+    <g transform="translate(-135, 0)">
+      <line x1="-22" y1="6" x2="-24" y2="34" stroke="#334155" strokeWidth="5.5" strokeLinecap="round" />
+      <line x1="22" y1="6" x2="24" y2="34" stroke="#334155" strokeWidth="5.5" strokeLinecap="round" />
+      <rect x="-26" y="-44" width="52" height="44" rx="10" fill="#0EA5E9" stroke="#0F172A" strokeWidth="3" />
+      <rect x="-16" y="-50" width="32" height="12" rx="6" fill="#BAE6FD" stroke="#0F172A" strokeWidth="2.4" />
+      <rect x="-28" y="-4" width="56" height="14" rx="5" fill="#38BDF8" stroke="#0F172A" strokeWidth="2.8" />
+      <rect x="-32" y="-14" width="8" height="22" rx="4" fill="#0284C7" stroke="#0F172A" strokeWidth="2.2" />
+      <rect x="24" y="-14" width="8" height="22" rx="4" fill="#0284C7" stroke="#0F172A" strokeWidth="2.2" />
+    </g>
+
+    {/* RIGHT CHAIR (0): Jollaman's secret Flying Spring Chair! */}
+    <PoolsideFlyingChairsSvg springStretch={springStretch} compress={compress} />
+  </g>
+);
 
 // ===========================================================================
 // 3. ㄶ (많네) — Colossal Indoor Ballpit + Glossy Ball Avalanche + Peeking ㄴ!
@@ -1269,9 +1363,9 @@ export const AmusementBallpitSvg: React.FC<{
 
       {/* Front Padded Ballpit Wall */}
       <rect x="-362" y="-22" width="724" height="44" rx="16" fill="#2563EB" stroke="#1E3A8A" strokeWidth="4" />
-      <text x="0" y="7" textAnchor="middle" fontSize="18" fontWeight="900" fill="#FFFFFF">
-        공이 엄청 많네!!
-      </text>
+      {[-280, -200, -120, -40, 40, 120, 200, 280].map((dx, idx) => (
+        <circle key={dx} cx={dx} cy="0" r="8" fill={ballColors[idx % ballColors.length]} opacity="0.85" />
+      ))}
 
       {/* Between the overflowing balls: Jollaman peeking eyes + waving hand + glowing ㄴ! */}
       {buried && (
@@ -1310,8 +1404,62 @@ export const AmusementBallpitSvg: React.FC<{
 };
 
 // ===========================================================================
-// 4. 짧다 (ㄼ→ㄹ 원칙) — Comically Tiny Ultra-Short Roller Coaster!
+// 4. 짧다 (ㄼ→ㄹ 원칙) — Short-Rope Lifebuoy Rescue + Keep TooShortCoasterSvg exported
 // ===========================================================================
+export const ShortRopeTubeRescueSvg: React.FC<{
+  throwProgress: number; // 0 = in friend's hand, 0.7 = snapped taut mid-air, 1 = bobbing short in water
+  walkTime: number;
+}> = ({ throwProgress, walkTime }) => {
+  const p = Math.max(0, Math.min(1, throwProgress));
+  const snapped = p >= 0.72;
+  const maxReach = 128;
+  const tubeX = p === 0 ? 18 : p < 0.72 ? 18 + (p / 0.72) * (maxReach + 8) : maxReach + Math.sin((p - 0.72) * 18) * 6 * (1 - p);
+  const tubeY = p === 0 ? -6 : p < 0.72 ? -10 - Math.sin((p / 0.72) * Math.PI) * 56 + (p / 0.72) * 62 : 52 + Math.sin(walkTime * 6) * 3;
+  const sagY = snapped ? 52 * 0.45 : (tubeY + 6) * 0.5 + 16;
+
+  return (
+    <g>
+      {/* Short Rope from Friend's Hand (0,0) to Lifebuoy Tube (tubeX, tubeY) */}
+      <path
+        d={
+          snapped
+            ? `M0 0 L${tubeX} ${tubeY}`
+            : `M0 0 Q${tubeX * 0.5} ${sagY} ${tubeX} ${tubeY}`
+        }
+        fill="none"
+        stroke={snapped ? '#DC2626' : '#B45309'}
+        strokeWidth={snapped ? '4' : '3.5'}
+        strokeDasharray={snapped ? undefined : '7 4'}
+        strokeLinecap="round"
+      />
+      {/* Taut Rope Snap Burst ("팅!!") */}
+      {snapped && (
+        <g transform={`translate(${tubeX * 0.52}, ${tubeY * 0.52 - 14})`}>
+          <line x1="-10" y1="-8" x2="10" y2="8" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+          <line x1="10" y1="-8" x2="-10" y2="8" stroke="#EF4444" strokeWidth="2.5" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* Red & White Lifebuoy Ring Tube */}
+      <g transform={`translate(${tubeX}, ${tubeY}) scale(1, 0.58)`}>
+        <circle cx="0" cy="0" r="24" fill="#FFFFFF" stroke="#0F172A" strokeWidth="3.5" />
+        <circle cx="0" cy="0" r="20" fill="none" stroke="#EF4444" strokeWidth="10" strokeDasharray="16 15.5" />
+        <circle cx="0" cy="0" r="11" fill="#38BDF8" stroke="#0F172A" strokeWidth="2.5" />
+      </g>
+
+      {/* Big "짧다!" Callout Over the Too-Short Rope Gap */}
+      {snapped && (
+        <g transform={`translate(${maxReach + 12}, -38)`}>
+          <rect x="-54" y="-22" width="108" height="38" rx="12" fill="#FDF2F8" stroke="#EC4899" strokeWidth="3.2" />
+          <text x="0" y="4" textAnchor="middle" fontSize="22" fontWeight="900" fill="#DB2777">
+            짧다!
+          </text>
+        </g>
+      )}
+    </g>
+  );
+};
+
 export const TooShortCoasterSvg: React.FC<{
   carProgress: number; // 0 = start gate, 1 = end bumper (30cm away!)
   showCar?: boolean;
@@ -1334,7 +1482,7 @@ export const TooShortCoasterSvg: React.FC<{
         <line key={px} x1={px} y1="0" x2={px} y2="-22" stroke="#94A3B8" strokeWidth="4" />
       ))}
 
-      {/* Ultra-Short Roller Coaster Track Rail (barely 110px long!) */}
+      {/* Ultra-Short Roller Coaster Track Rail */}
       <path
         d="M-55 -16 Q0 -38 55 -16"
         fill="none"
@@ -1358,112 +1506,259 @@ export const TooShortCoasterSvg: React.FC<{
           <circle cx="10" cy="4" r="4" fill="#1E293B" />
         </g>
       )}
-
-      {/* Funny Measure Label */}
-      <text x="0" y="-80" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#BE185D" stroke="#FFFFFF" strokeWidth="2.5" style={{ paintOrder: 'stroke fill' }}>
-        초단축 롤러코스터 (30cm!!)
-      </text>
     </g>
   );
 };
 
 // ===========================================================================
-// 5. ㄽ (외곬) — 2D Side-View One-Way Amusement Park Rail Track + Turnstile!
+// 5. ㄽ (외곬) — Colossal Screen-Filling One-Way Rollercoaster + Left Snack Fork!
 // ===========================================================================
-export const OneWayRailTrackSvg: React.FC<{
-  gateLocked: boolean;
-  showGuideRieul: boolean;
-  cartX: number; // relative offset along track
-  siotDropped: boolean;
-  walkTime: number;
-}> = ({ gateLocked, showGuideRieul, cartX, siotDropped, walkTime }) => (
+export const sampleOegolCoaster = (sRaw: number): { x: number; y: number; angleDeg: number } => {
+  const s = Math.max(0, Math.min(1, sRaw));
+
+  const evalPos = (t: number): { x: number; y: number } => {
+    if (t <= 0.1) {
+      const u = t / 0.1;
+      return {
+        x: 248 + 117 * u,
+        y: 354 - 60 * (0.5 - 0.5 * Math.cos(Math.PI * u)),
+      };
+    }
+    if (t <= 0.42) {
+      const u = (t - 0.1) / 0.32;
+      const theta = Math.PI * 0.5 - u * Math.PI * 2;
+      return {
+        x: 365 + 40 * u + 90 * Math.cos(theta),
+        y: 200 + 94 * Math.sin(theta),
+      };
+    }
+    if (t <= 0.58) {
+      const u = (t - 0.42) / 0.16;
+      return {
+        x: 405 + 163 * u,
+        y: 294 - 248 * (0.5 - 0.5 * Math.cos(Math.PI * u)),
+      };
+    }
+    if (t <= 0.86) {
+      const u = (t - 0.58) / 0.28;
+      const m = 1 - u;
+      return {
+        x: m * m * m * 568 + 3 * m * m * u * 658 + 3 * m * u * u * 675 + u * u * u * 845,
+        y: m * m * m * 46 + 3 * m * m * u * 46 + 3 * m * u * u * 354 + u * u * u * 354,
+      };
+    }
+    const u = (t - 0.86) / 0.14;
+    return {
+      x: 845 + 77 * u,
+      y: 354,
+    };
+  };
+
+  const p = evalPos(s);
+  const eps = 0.002;
+  const pPrev = evalPos(Math.max(0, s - eps));
+  const pNext = evalPos(Math.min(1, s + eps));
+  const dx = pNext.x - pPrev.x;
+  const dy = pNext.y - pPrev.y;
+  const angleDeg = dx === 0 && dy === 0 ? 0 : (Math.atan2(dy, dx) * 180) / Math.PI;
+  return { x: p.x, y: p.y, angleDeg };
+};
+
+const COASTER_TRACK_GEOMETRY = (() => {
+  const N = 136;
+  const pts: { x: number; y: number; angleDeg: number }[] = [];
+  const upperRail: string[] = [];
+  const lowerRail: string[] = [];
+  for (let i = 0; i <= N; i++) {
+    const pt = sampleOegolCoaster(i / N);
+    pts.push(pt);
+    const rad = (pt.angleDeg * Math.PI) / 180;
+    const nx = -Math.sin(rad);
+    const ny = Math.cos(rad);
+    const cmd = i === 0 ? 'M' : 'L';
+    upperRail.push(`${cmd}${(pt.x - nx * 4.5).toFixed(1)} ${(pt.y - ny * 4.5).toFixed(1)}`);
+    lowerRail.push(`${cmd}${(pt.x + nx * 4.5).toFixed(1)} ${(pt.y + ny * 4.5).toFixed(1)}`);
+  }
+  const sleepers = pts.filter((_, idx) => idx % 2 === 0);
+  return {
+    upperRailD: upperRail.join(' '),
+    lowerRailD: lowerRail.join(' '),
+    sleepers,
+  };
+})();
+
+export const OegolCoasterCartBackSvg: React.FC = () => (
   <g>
-    {/* Elevated One-Way Steel/Wood Rail Track Base */}
-    {[-220, -110, 0, 110, 220].map((px) => (
-      <rect key={px} x={px - 5} y="-22" width="10" height="22" fill="#475569" stroke="#1E293B" strokeWidth="2" />
-    ))}
-    <rect x="-255" y="-26" width="510" height="10" rx="3" fill="#94A3B8" stroke="#0F172A" strokeWidth="2.5" />
-    {Array.from({ length: 18 }).map((_, idx) => (
-      <rect key={idx} x={-245 + idx * 28} y="-28" width="12" height="6" rx="1.5" fill="#B45309" />
-    ))}
+    {/* Seat backrest & dark cockpit interior behind Jollaman */}
+    <rect x="-20" y="-34" width="16" height="24" rx="4" fill="#334155" stroke="#0F172A" strokeWidth="2.4" />
+    <rect x="-26" y="-22" width="52" height="16" rx="6" fill="#991B1B" stroke="#0F172A" strokeWidth="2.4" />
+  </g>
+);
 
-    {/* Glowing Straight-Only Arrow Chevrons on Track */}
-    {[-145, -45, 55, 145].map((ax, idx) => (
-      <g key={ax} transform={`translate(${ax + Math.sin(walkTime * 6 + idx) * 3}, -42)`} opacity={showGuideRieul ? 1 : 0.65}>
-        <polygon points="-10,-6 6,-6 6,-11 18,0 6,11 6,6 -10,6" fill="#FACC15" stroke="#B45309" strokeWidth="1.8" />
+export const OegolCoasterCartFrontSvg: React.FC = () => (
+  <g>
+    {/* Sleek 2D Red Coaster Car Front Shell + Headlights + Steel Wheels */}
+    <path
+      d="M-28 -16 H18 Q30 -16 32 -4 L30 2 H-28 Z"
+      fill="#EF4444"
+      stroke="#0F172A"
+      strokeWidth="2.8"
+      strokeLinejoin="round"
+    />
+    <path d="M-22 -11 H14" stroke="#FCA5A5" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+    {/* Safety Lap Bar */}
+    <path d="M-6 -16 Q10 -22 14 -14" fill="none" stroke="#FACC15" strokeWidth="3.8" strokeLinecap="round" />
+    {/* Bright Headlight */}
+    <circle cx="26" cy="-7" r="3.6" fill="#FEF08A" stroke="#CA8A04" strokeWidth="1.4" />
+    {/* Wheels */}
+    <circle cx="-17" cy="3" r="6" fill="#1E293B" stroke="#CBD5E1" strokeWidth="2" />
+    <circle cx="17" cy="3" r="6" fill="#1E293B" stroke="#CBD5E1" strokeWidth="2" />
+  </g>
+);
+
+export const GiantOneWayCoasterSceneSvg: React.FC<{
+  cartProgress: number;
+  showCart: boolean;
+  gateLocked: boolean;
+}> = ({ cartProgress, showCart, gateLocked }) => {
+  const cartPos = sampleOegolCoaster(cartProgress);
+  const pillars = [0.06, 0.43, 0.51, 0.58, 0.68, 0.77, 0.86];
+
+  return (
+    <g>
+      {/* 1. LEFT COZY PARK FORK AREA: Wooden Bench + Cute Snack Stall */}
+      {/* Wooden Park Bench for Friend (x = 72, y = 368) */}
+      <g transform="translate(72, 368)">
+        <line x1="-30" y1="-16" x2="-30" y2="4" stroke="#334155" strokeWidth="4.5" strokeLinecap="round" />
+        <line x1="30" y1="-16" x2="30" y2="4" stroke="#334155" strokeWidth="4.5" strokeLinecap="round" />
+        <rect x="-36" y="-34" width="72" height="10" rx="3" fill="#B45309" stroke="#78350F" strokeWidth="2" />
+        <rect x="-38" y="-19" width="76" height="8" rx="3" fill="#D97706" stroke="#78350F" strokeWidth="2" />
       </g>
-    ))}
 
-    {/* Left One-Way Turnstile Gate ("외곬 · 일방통행 →" & "후진 금지 ✕") */}
-    <g transform="translate(-210, 0)">
-      <rect x="-8" y="-118" width="16" height="118" rx="3" fill="#334155" stroke="#0F172A" strokeWidth="2.5" />
-      <rect x="-56" y="-142" width="112" height="32" rx="8" fill="#1E293B" stroke="#FACC15" strokeWidth="2.5" />
-      <text x="0" y="-121" textAnchor="middle" fontSize="13.5" fontWeight="900" fill="#FEF08A">
-        외곬 · 일방통행 →
-      </text>
-      {/* Locking Turnstile Arm */}
-      <line
-        x1="0"
-        y1="-58"
-        x2={gateLocked ? 22 : -18}
-        y2={gateLocked ? -58 : -78}
-        stroke="#EF4444"
-        strokeWidth="6"
-        strokeLinecap="round"
-      />
-      {gateLocked && (
-        <g transform="translate(0, -84)">
-          <rect x="-40" y="-13" width="80" height="24" rx="6" fill="#DC2626" stroke="#FFFFFF" strokeWidth="2" />
-          <text x="0" y="3" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FFFFFF">
-            후진 금지 ✕
-          </text>
+      {/* Cute Striped Candy & Snack Booth (x = 166, y = 354) */}
+      <g transform="translate(166, 354)">
+        {/* Booth Body */}
+        <rect x="-46" y="-66" width="92" height="66" rx="4" fill="#FFF1F2" stroke="#9F1239" strokeWidth="2.8" />
+        {/* Counter & Display Window */}
+        <rect x="-36" y="-50" width="72" height="28" rx="4" fill="#E0F2FE" stroke="#64748B" strokeWidth="2" />
+        <rect x="-48" y="-24" width="96" height="8" rx="3" fill="#FDE68A" stroke="#B45309" strokeWidth="2" />
+        {/* Tiny Cupcakes & Soda Cups on Counter */}
+        <circle cx="-18" cy="-30" r="5" fill="#F472B6" />
+        <circle cx="-6" cy="-30" r="5" fill="#FACC15" />
+        <rect x="10" y="-38" width="8" height="14" rx="2" fill="#38BDF8" stroke="#0284C7" strokeWidth="1.2" />
+        <rect x="22" y="-38" width="8" height="14" rx="2" fill="#FB7185" stroke="#BE123C" strokeWidth="1.2" />
+        {/* Striped Pink/Cream Awning */}
+        <polygon points="-54,-64 54,-64 48,-84 -48,-84" fill="#F43F5E" stroke="#9F1239" strokeWidth="2.6" />
+        {[-34, -10, 14, 34].map((sx) => (
+          <polygon key={sx} points={`${sx},-83 ${sx + 12},-83 ${sx + 14},-65 ${sx - 2},-65`} fill="#FFF1F2" />
+        ))}
+        {/* Cute Lollipop Rooftop Ornament */}
+        <line x1="-18" y1="-84" x2="-18" y2="-104" stroke="#78350F" strokeWidth="2.5" />
+        <circle cx="-18" cy="-108" r="10" fill="#F472B6" stroke="#9F1239" strokeWidth="2" />
+        <path d="M-22 -108 A4 4 0 1 1 -14 -108" fill="none" stroke="#FFFFFF" strokeWidth="2" />
+        <line x1="18" y1="-84" x2="18" y2="-100" stroke="#78350F" strokeWidth="2.5" />
+        <circle cx="18" cy="-104" r="8" fill="#FACC15" stroke="#B45309" strokeWidth="2" />
+      </g>
+
+      {/* Cozy Left Ground Branch Track curving toward Snack Booth/Bench */}
+      <g>
+        <path
+          d="M250 356 Q175 376 82 372"
+          fill="none"
+          stroke="#475569"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+        <path
+          d="M250 356 Q175 376 82 372"
+          fill="none"
+          stroke="#CBD5E1"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+        {/* One-way mechanical switch gate at fork once Jollaman enters coaster */}
+        <g transform="translate(244, 356)">
+          <rect x="-5" y="-22" width="10" height="22" rx="2" fill="#334155" stroke="#0F172A" strokeWidth="2" />
+          <line
+            x1="0"
+            y1="-14"
+            x2={gateLocked ? -18 : -8}
+            y2={gateLocked ? 4 : -26}
+            stroke="#EF4444"
+            strokeWidth="4.5"
+            strokeLinecap="round"
+          />
+        </g>
+      </g>
+
+      {/* 2. COLOSSAL ROLLERCOASTER STEEL LATTICE SUPPORT PILLARS */}
+      {pillars.map((sVal) => {
+        const pt = sampleOegolCoaster(sVal);
+        const h = Math.max(0, 368 - pt.y);
+        if (h < 18) return null;
+        return (
+          <g key={sVal} opacity="0.82">
+            <line x1={pt.x - 7} y1={pt.y + 4} x2={pt.x - 11} y2="368" stroke="#475569" strokeWidth="4.5" />
+            <line x1={pt.x + 7} y1={pt.y + 4} x2={pt.x + 11} y2="368" stroke="#64748B" strokeWidth="4.5" />
+            {Array.from({ length: Math.max(1, Math.floor(h / 46)) }).map((_, bIdx) => {
+              const y1 = pt.y + 12 + bIdx * 46;
+              const y2 = Math.min(368, y1 + 44);
+              return (
+                <g key={bIdx}>
+                  <line x1={pt.x - 9} y1={y1} x2={pt.x + 9} y2={y2} stroke="#94A3B8" strokeWidth="2.2" />
+                  <line x1={pt.x + 9} y1={y1} x2={pt.x - 9} y2={y2} stroke="#94A3B8" strokeWidth="2.2" />
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+
+      {/* 3. GIANT COASTER TRACK: Wooden Sleepers + Dual Steel Rails */}
+      {COASTER_TRACK_GEOMETRY.sleepers.map((pt, idx) => (
+        <rect
+          key={idx}
+          x={pt.x - 2.6}
+          y={pt.y - 8}
+          width="5.2"
+          height="16"
+          rx="1.2"
+          transform={`rotate(${pt.angleDeg}, ${pt.x}, ${pt.y})`}
+          fill="#92400E"
+          stroke="#451A03"
+          strokeWidth="1"
+        />
+      ))}
+      <path d={COASTER_TRACK_GEOMETRY.upperRailD} fill="none" stroke="#0F172A" strokeWidth="6" strokeLinecap="round" />
+      <path d={COASTER_TRACK_GEOMETRY.upperRailD} fill="none" stroke="#E2E8F0" strokeWidth="3" strokeLinecap="round" />
+      <path d={COASTER_TRACK_GEOMETRY.lowerRailD} fill="none" stroke="#0F172A" strokeWidth="6" strokeLinecap="round" />
+      <path d={COASTER_TRACK_GEOMETRY.lowerRailD} fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+
+      {/* Subtle Yellow Directional Coaster Chevrons */}
+      {[0.48, 0.68, 0.91].map((sArrow) => {
+        const pt = sampleOegolCoaster(sArrow);
+        return (
+          <g key={sArrow} transform={`translate(${pt.x}, ${pt.y}) rotate(${pt.angleDeg}) translate(0, -19)`}>
+            <polygon points="-9,-5 4,-5 4,-9 14,0 4,9 4,5 -9,5" fill="#FACC15" stroke="#92400E" strokeWidth="1.6" />
+          </g>
+        );
+      })}
+
+      {/* Station End Bumper at bottom-right */}
+      <g transform="translate(928, 354)">
+        <rect x="-6" y="-22" width="12" height="26" rx="3" fill="#475569" stroke="#0F172A" strokeWidth="2.2" />
+        <rect x="-12" y="-18" width="10" height="12" rx="2" fill="#EF4444" stroke="#0F172A" strokeWidth="1.8" />
+      </g>
+
+      {/* 4. COASTER CART BACK LAYER (behind seated Jollaman) */}
+      {showCart && (
+        <g transform={`translate(${cartPos.x}, ${cartPos.y}) rotate(${cartPos.angleDeg})`}>
+          <OegolCoasterCartBackSvg />
         </g>
       )}
     </g>
-
-    {/* Center Blocked Fork Sign ("← 뒤로 ✕ / ↑ 옆길 ✕") */}
-    <g transform="translate(0, -26)">
-      <rect x="-4" y="-114" width="8" height="114" fill="#64748B" stroke="#0F172A" strokeWidth="2" />
-      <rect x="-52" y="-138" width="104" height="24" rx="6" fill="#EF4444" stroke="#7F1D1D" strokeWidth="2" />
-      <text x="0" y="-121" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#FFFFFF">
-        옆길 · 유턴 막힘 ✕
-      </text>
-      <rect x="-46" y="-108" width="92" height="24" rx="6" fill="#16A34A" stroke="#FEF08A" strokeWidth="2" />
-      <text x="0" y="-91" textAnchor="middle" fontSize="12" fontWeight="900" fill="#FFFFFF">
-        오직 직진 → ㄹ
-      </text>
-    </g>
-
-    {/* Dropped ㅅ falling behind at the locked gate */}
-    {siotDropped && (
-      <g transform="translate(-164, -48) rotate(-24)" opacity="0.72">
-        <circle cx="0" cy="0" r="16" fill="#E2E8F0" stroke="#64748B" strokeWidth="2" />
-        <text x="0" y="6" textAnchor="middle" fontSize="17" fontWeight="900" fill="#64748B">
-          ㅅ
-        </text>
-      </g>
-    )}
-
-    {/* Cute Red One-Way Rail Cart Riding Along Track */}
-    <g transform={`translate(${cartX}, -28)`}>
-      <rect x="-26" y="-20" width="52" height="18" rx="6" fill="#DC2626" stroke="#0F172A" strokeWidth="2.8" />
-      <rect x="-18" y="-16" width="36" height="6" rx="2" fill="#FCA5A5" opacity="0.6" />
-      <circle cx="-15" cy="2" r="6" fill="#1E293B" stroke="#CBD5E1" strokeWidth="2" />
-      <circle cx="15" cy="2" r="6" fill="#1E293B" stroke="#CBD5E1" strokeWidth="2" />
-    </g>
-
-    {/* Right Finish Arch with Glowing ㄹ */}
-    <g transform="translate(228, 0)">
-      <rect x="-6" y="-128" width="12" height="128" fill="#B91C1C" stroke="#0F172A" strokeWidth="2" />
-      <g transform={`translate(0, ${-134 + (showGuideRieul ? Math.sin(walkTime * 6) * 4 : 0)})`}>
-        <circle cx="0" cy="0" r="28" fill={showGuideRieul ? '#B91C1C' : '#FFFFFF'} stroke="#FEF08A" strokeWidth="4" />
-        <text x="0" y="10" textAnchor="middle" fontSize="29" fontWeight="900" fill={showGuideRieul ? '#FFFFFF' : '#B91C1C'}>
-          ㄹ
-        </text>
-      </g>
-    </g>
-  </g>
-);
+  );
+};
 
 // ===========================================================================
 // 7. ㅀ (싫어) — Spooky Night Ghost & Zombie Parade Grabbing Jollaman!
@@ -1513,13 +1808,6 @@ export const GhostZombieParadeSvg: React.FC<{
 
   return (
     <g>
-      {/* Parade Banner */}
-      <g transform="translate(0, -148)">
-        <rect x="-112" y="-18" width="224" height="34" rx="10" fill="#581C87" stroke="#E9D5FF" strokeWidth="2.5" />
-        <text x="0" y="5" textAnchor="middle" fontSize="15" fontWeight="900" fill="#FEF08A">
-          👻 귀신 · 좀비 퍼레이드!
-        </text>
-      </g>
 
       {/* Marching Zombies on Outer Flanks */}
       <ZombieSprite x={-115 + grabOffset * 0.6} flip={1} />
@@ -1829,14 +2117,9 @@ export const MagicSpellbookIlkkoSvg: React.FC<{
       <g transform="translate(0, -112)">
         {/* Left Syllable Block: 읽 / 일 */}
         <rect x="-92" y="-44" width="84" height="88" rx="14" fill="#FEF3C7" stroke="#D97706" strokeWidth="3.8" />
-        <text x="-50" y="6" textAnchor="middle" fontSize="34" fontWeight="900" fill="#0F172A">
-          {resolved ? '일' : '익?'}
+        <text x="-50" y="14" textAnchor="middle" fontSize="40" fontWeight="900" fill="#0F172A">
+          {resolved ? '일' : '읽'}
         </text>
-        {!resolved && (
-          <text x="-50" y="34" textAnchor="middle" fontSize="16" fontWeight="900" fill="#DC2626">
-            ㄺ + ㄱ!
-          </text>
-        )}
 
         {/* Right Syllable Block: 고 -> 꼬 */}
         <rect x="8" y="-44" width="84" height="88" rx="14" fill={resolved ? '#DCFCE7' : '#DBEAFE'} stroke={resolved ? '#16A34A' : '#2563EB'} strokeWidth="3.8" />
@@ -1902,11 +2185,6 @@ export const HieutGhostManaSvg: React.FC<{
         <text x="0" y="4" textAnchor="middle" fontSize="20" fontWeight="900" fill="#0369A1">
           ㅎ
         </text>
-        {dropped && (
-          <text x="26" y="-12" fontSize="14" fontWeight="900" fill="#FFFFFF" stroke="#0284C7" strokeWidth="2.5" style={{ paintOrder: 'stroke fill' }}>
-            탈락 뿅!
-          </text>
-        )}
       </g>
     </g>
   );
@@ -1948,16 +2226,6 @@ export const HieutCannonballMankoSvg: React.FC<{
           </text>
         </g>
       )}
-
-      {/* Lightning Fusion Badge ㅎ+ㄱ=ㅋ!! */}
-      {fused && (
-        <g transform="translate(12, -162)">
-          <rect x="-64" y="-18" width="128" height="36" rx="12" fill="#FACC15" stroke="#0F172A" strokeWidth="3" />
-          <text x="0" y="6" textAnchor="middle" fontSize="18" fontWeight="900" fill="#B91C1C">
-            ㅎ+ㄱ = ㅋ!!
-          </text>
-        </g>
-      )}
     </g>
   );
 };
@@ -1996,11 +2264,6 @@ export const HieutBalloonNoaSvg: React.FC<{
         <text x="0" y="8" textAnchor="middle" fontSize="22" fontWeight="900" fill="#FFFFFF">
           ㅎ
         </text>
-        {released && (
-          <text x="32" y="-12" fontSize="15" fontWeight="900" fill="#0284C7" stroke="#FFFFFF" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
-            놓아! ㅎ 탈락~
-          </text>
-        )}
       </g>
     </g>
   );
@@ -2033,31 +2296,16 @@ export const HieutCloneNonneunSvg: React.FC<{
         </text>
       </g>
 
-      {/* Magnet Beam from 는's ㄴ converting ㅎ -> ㄴ */}
+      {/* Magnet Beam from 는 converting ㅎ -> ㄴ */}
       {zapping && !cloned && (
-        <g>
-          <path
-            d={`M28 -90 Q-8 ${-118 + pulse} -34 -88`}
-            fill="none"
-            stroke="#14B8A6"
-            strokeWidth="5"
-            strokeDasharray="6 4"
-            strokeLinecap="round"
-          />
-          <circle cx="-10" cy="-94" r="14" fill="#FACC15" stroke="#0F766E" strokeWidth="2.5" />
-          <text x="-10" y="-89" textAnchor="middle" fontSize="14" fontWeight="900" fill="#0F172A">
-            ㄴ!
-          </text>
-        </g>
-      )}
-
-      {cloned && (
-        <g transform="translate(9, -162)">
-          <rect x="-66" y="-17" width="132" height="34" rx="12" fill="#CCFBF1" stroke="#0F766E" strokeWidth="3" />
-          <text x="0" y="6" textAnchor="middle" fontSize="17" fontWeight="900" fill="#0F766E">
-            ㅎ+ㄴ = [논는]!!
-          </text>
-        </g>
+        <path
+          d={`M28 -90 Q-8 ${-118 + pulse} -34 -88`}
+          fill="none"
+          stroke="#14B8A6"
+          strokeWidth="5"
+          strokeDasharray="6 4"
+          strokeLinecap="round"
+        />
       )}
     </g>
   );
@@ -2099,16 +2347,6 @@ export const RieulHieutShieldSiltaSvg: React.FC<{
         <circle cx="-6" cy="-32" r="2.5" fill="#FFFFFF" />
         <circle cx="6" cy="-32" r="2.5" fill="#FFFFFF" />
       </g>
-
-      {/* Fused Badge */}
-      {fused && (
-        <g transform="translate(10, -162)">
-          <rect x="-64" y="-18" width="128" height="36" rx="12" fill="#FACC15" stroke="#0F172A" strokeWidth="3" />
-          <text x="0" y="6" textAnchor="middle" fontSize="18" fontWeight="900" fill="#B91C1C">
-            ㅎ+ㄷ = ㅌ!!
-          </text>
-        </g>
-      )}
     </g>
   );
 };

@@ -214,7 +214,7 @@ export const BATCHIM2_ITEMS: Batchim2Item[] = [
     triggerWord: '빚다',
     pronunciation: '빋따',
     sampleSyllable: '빚',
-    gagSummary: '만두를 예쁘게 빚어 찜통에 1개, 2개… 10개까지 빠르게 차곡차곡 넣어요!',
+    gagSummary: '만두를 차곡차곡 빚어 찜통에 1개, 2개… 10개까지 빠르게 넣어요!',
     color: '#E11D48',
     skyX: 602,
     skyY: 62,
@@ -622,7 +622,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
         } else if (t < 0.62) {
           // Physically shuttles dumplings 1..10 from open steamer (x=246) onto single-column ㅍ table (x=445)!
           const moveT = pieupShuttleLocal < 0.48 ? 0 : Math.min(1, (pieupShuttleLocal - 0.48) / 0.42);
-          jollaX = 246 + moveT * 98;
+          jollaX = 246 + moveT * 78;
           jollaFaceMode = 'determined';
         } else if (t < 0.80) {
           // Table snaps "우지직!" -> surprised as ㅍ sinks into [ㅂ]!
@@ -1036,7 +1036,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
             );
           })()}
 
-          {/* ㅈ (빚다): Shapes dumplings 1, 2... then 3~10 rapidly into [ㄷ] Steamer + "예쁘게 빚자!" */}
+          {/* ㅈ (빚다): Shapes dumplings 1, 2... then 3~10 rapidly into [ㄷ] Steamer + "만두를 빚자!" */}
           {activeChar === 'ㅈ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
             const kneadProgress =
@@ -1054,7 +1054,7 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 {showThought && (
                   <g transform={`translate(182, ${GROUND_Y - 176})`}>
                     <ThoughtCloudBubbleSvg
-                      prefix="예쁘게 "
+                      prefix="만두를 "
                       target="빚"
                       suffix="자!"
                       tailSide="right"
@@ -1446,6 +1446,11 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                       </g>
                     );
                   })}
+                {phase === 'action' && t >= 0.04 && t < 0.50 && (
+                  <g transform={`translate(${jollaX}, ${GROUND_Y - 148})`}>
+                    <ThoughtCloudBubbleSvg text="육수가 없다;;" tailSide="left" scale={1.12} />
+                  </g>
+                )}
                 {showShout && (
                   <g transform={`translate(${jollaX + 12}, ${GROUND_Y - 154})`}>
                     <BigShoutBubbleSvg prefix="" target="있" suffix="다!" tailSide="left" scale={1.32} />
@@ -1607,6 +1612,12 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 chefApronDigeutGlow={apronTied}
                 sweatDrop={showChefSweat}
                 goldenCrown={showGoldenCrown}
+                lookDirection={
+                  activeChar === 'ㄲ' &&
+                  ((phase === 'action' && anim.actionT >= 0.78) || phase === 'aftermath' || phase === 'reveal')
+                    ? 'right'
+                    : 'center'
+                }
                 customArmPose={customArmPose}
               />
 
@@ -1645,9 +1656,9 @@ export const JollamanBatchim2Simulation: React.FC<JollamanBatchim2SimulationProp
                 </g>
               )}
 
-              {/* ㅍ (높다): Golden 1st-Place Victory Trophy held aloft! */}
+              {/* ㅍ (높다): Enlarged Golden 1st-Place Victory Trophy held aloft! */}
               {showTrophy && (
-                <g transform="translate(-26, -50)">
+                <g transform="translate(-34, -60)">
                   <ChefVictoryTrophySvg walkTime={anim.walkTime} />
                 </g>
               )}

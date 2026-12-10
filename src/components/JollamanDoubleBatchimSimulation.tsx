@@ -112,13 +112,15 @@ import {
 import {
   DoubleBatchimKey,
   DoubleBatchimBackdrop,
-  PizzaSliceWithFlagSvg,
-  PizzeriaPizzaPanSvg,
-  PoolsideFlyingChairsSvg,
+  DoubleBatchimFriendSvg,
+  PicnicMatPizzaSceneSvg,
+  TwoPoolsideChairsSvg,
   SwimmingPoolWaterForegroundSvg,
   AmusementBallpitSvg,
-  TooShortCoasterSvg,
-  OneWayRailTrackSvg,
+  ShortRopeTubeRescueSvg,
+  sampleOegolCoaster,
+  OegolCoasterCartFrontSvg,
+  GiantOneWayCoasterSceneSvg,
   GhostZombieParadeSvg,
   NoExitSignPlazaSvg,
   CrazyRoosterSvg,
@@ -165,7 +167,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '몫 [목]',
     pronunciation: '목',
     sampleSyllable: '몫',
-    gagSummary: '순삭된 피자 6조각 중 마지막 한 조각 "내 몫!!"',
+    gagSummary: '돗자리 피자 8조각 중 친구가 7조각 순삭! 딱 1조각 "내 몫!"',
     color: '#EA580C',
     skyX: 72,
     skyY: 60,
@@ -177,7 +179,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '앉다 [안따]',
     pronunciation: '안따',
     sampleSyllable: '앉',
-    gagSummary: '플라잉체어가 띠용 발사! 수영장에 빠져 ㄴ만 남음!',
+    gagSummary: '야외수영장 의자 2개! 친구는 멀쩡, 제이맨만 플라잉체어로 풍덩!',
     color: '#0EA5E9',
     skyX: 158,
     skyY: 84,
@@ -189,7 +191,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '짧다 [짤따]',
     pronunciation: '짤따',
     sampleSyllable: '짧',
-    gagSummary: '0.1초 만에 끝난 초단축 롤러코스터! ㄹ만 남음!',
+    gagSummary: '물에 빠진 제이맨에게 던진 튜브 줄이 너무 짧다!! ㄹ만 남음!',
     color: '#EC4899',
     skyX: 244,
     skyY: 60,
@@ -201,7 +203,7 @@ export const DOUBLE_BATCHIM_FRONT_ITEMS: DoubleBatchimItem[] = [
     triggerWord: '외곬 [외골]',
     pronunciation: '외골',
     sampleSyllable: '곬',
-    gagSummary: '유턴 금지 외길 레일카! ㅅ 떨어지고 ㄹ만 직진!',
+    gagSummary: '갈림길에서 친구는 간식 코스로, 제이맨은 외길 롤러코스터! 공포의 급강하 끝 어질어질~',
     color: '#B91C1C',
     skyX: 330,
     skyY: 84,
@@ -398,15 +400,15 @@ const GROUND_Y = 368;
 const getActionDuration = (char: DoubleBatchimKey): number => {
   switch (char) {
     case 'ㄳ':
-      return 2.4;
+      return 2.65;
     case 'ㄵ':
-      return 2.45;
+      return 3.15;
     case 'ㄶ':
       return 2.45;
     case '짧다':
-      return 2.35;
+      return 2.65;
     case 'ㄽ':
-      return 2.45;
+      return 3.6;
     case 'ㄾ':
       return 2.45;
     case 'ㅀ':
@@ -468,6 +470,10 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       ? '7-2. J-ㅎ받침맨 (ㅎ·ㄶ·ㅀ 특별편)'
       : '7-1. J-겹자음맨 (겹받침 앞6·뒤3·예외2)';
 
+  const nJTargetXRef = React.useRef<number>(480);
+  const lastCharRef = React.useRef<DoubleBatchimKey | null>(null);
+  const fromNjToShortRef = React.useRef<boolean>(false);
+
   const {
     phase,
     selectedItem,
@@ -477,7 +483,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
     anim,
     shorts,
     toggleJollaPause,
-    resetToWalking,
+    resetToWalking: rawResetToWalking,
     handleItemClick,
   } = useJollamanStageEngine<DoubleBatchimItem, DoubleBatchimKey>({
     seriesNum: 7,
@@ -500,6 +506,25 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
     getCaption: (item) => item.gagSummary,
     getSpeakText: (item) => REVEAL_VOICE_LINES[item.char],
     getActionDuration: (item) => getActionDuration(item.char),
+    onSelectPreHook: (item, animState) => {
+      if (item.char === 'ㄵ') {
+        nJTargetXRef.current = Math.min(RIGHT_EDGE_X, Math.max(animState.walkX + 60, 440));
+      }
+      if (item.char === '짧다' && lastCharRef.current === 'ㄵ') {
+        fromNjToShortRef.current = true;
+        animState.walkX = 755;
+      } else {
+        fromNjToShortRef.current = false;
+      }
+      lastCharRef.current = item.char;
+    },
+    getTargetStartX: (item) => {
+      if (item.char === 'ㄳ') return 418;
+      if (item.char === 'ㄵ') return nJTargetXRef.current;
+      if (item.char === '짧다') return 755;
+      if (item.char === 'ㄽ') return 225;
+      return ACTION_SPOT_X;
+    },
     onStartAction: (item, audioOn) => {
       if (audioOn) {
         playDoubleBatchimSfx(item.char, 'setup');
@@ -511,11 +536,11 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
       { audioEnabled: audioOn, impactTriggered, secondaryTriggered, markImpact, markSecondary }
     ) => {
       const impactAt: Record<DoubleBatchimKey, number> = {
-        'ㄳ': 0.34,
-        'ㄵ': 0.32,
+        'ㄳ': 0.16,
+        'ㄵ': 0.56,
         'ㄶ': 0.42,
-        '짧다': 0.34,
-        'ㄽ': 0.36,
+        '짧다': 0.25,
+        'ㄽ': 0.56,
         'ㄾ': 0.34,
         'ㅀ': 0.38,
         'ㅄ': 0.4,
@@ -531,11 +556,11 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         '싫다': 0.42,
       };
       const beat2At: Record<DoubleBatchimKey, number> = {
-        'ㄳ': 0.68,
-        'ㄵ': 0.72,
+        'ㄳ': 0.54,
+        'ㄵ': 0.84,
         'ㄶ': 0.72,
         '짧다': 0.52,
-        'ㄽ': 0.68,
+        'ㄽ': 0.8,
         'ㄾ': 0.68,
         'ㅀ': 0.68,
         'ㅄ': 0.72,
@@ -581,15 +606,26 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
     },
   });
 
+  const resetToWalking = React.useCallback(() => {
+    fromNjToShortRef.current = false;
+    lastCharRef.current = null;
+    rawResetToWalking();
+  }, [rawResetToWalking]);
+
   const activeChar = selectedItem.char;
 
   const isActionWalking =
     phase === 'action' &&
-    ((activeChar === 'ㄼ' && anim.actionT < 0.24) ||
-      (activeChar === 'ㄽ' && anim.actionT < 0.18) ||
+    ((activeChar === 'ㄳ' && anim.actionT < 0.08) ||
+      (activeChar === 'ㄵ' && anim.actionT < 0.42) ||
+      (activeChar === 'ㄼ' && anim.actionT < 0.24) ||
+      (activeChar === 'ㄽ' && (anim.actionT < 0.09 || (anim.actionT >= 0.82 && anim.actionT < 0.91))) ||
       (activeChar === 'ㅄ' && anim.actionT < 0.4));
 
-  const isWalkingMotion = phase === 'walking' || phase === 'approaching' || isActionWalking;
+  const isWalkingMotion =
+    phase === 'walking' ||
+    (phase === 'approaching' && !(activeChar === '짧다' && fromNjToShortRef.current)) ||
+    isActionWalking;
   const activeWalkCycle = anim.walkTime * 9.5;
   const legSwing = isWalkingMotion ? Math.sin(activeWalkCycle) * 18 : 0;
   const armSwing = isWalkingMotion ? Math.sin(activeWalkCycle + Math.PI) * 16 : 0;
@@ -599,7 +635,17 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
     phase === 'walking'
       ? anim.walkDir
       : phase === 'approaching'
-      ? ACTION_SPOT_X >= anim.approachStartX
+      ? activeChar === '짧다' && fromNjToShortRef.current
+        ? -1
+        : (activeChar === 'ㄳ'
+            ? 418
+            : activeChar === 'ㄵ'
+            ? nJTargetXRef.current
+            : activeChar === '짧다'
+            ? 755
+            : activeChar === 'ㄽ'
+            ? 225
+            : ACTION_SPOT_X) >= anim.approachStartX
         ? 1
         : -1
       : 1;
@@ -612,6 +658,14 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   let jollaVisible = true;
   let jollaFaceMode: JollamanFaceMode = 'happy';
   let showHeadBump = false;
+  let jollaLegPose: 'sitMat' | 'sitChair' | undefined = undefined;
+  let jollaArmPose:
+    | 'sitMat'
+    | 'sitChair'
+    | 'shockedReach'
+    | 'flailing'
+    | 'slumped'
+    | undefined = undefined;
 
   // Scenario visual flags (겹앞 & 겹뒤)
   let splitSpread = 0;
@@ -619,49 +673,109 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   let openMouthPoetry = false;
   let swallowedMicBelly = false;
   let shockPaleOutline = false;
-  let holdingLastPizzaSlice = false;
   let poolBobbing = false;
+  let poolFlailing = false;
+  let oegolCartRiding = false;
+  let oegolCartPos = { x: 248, y: 354, angleDeg: 0 };
 
-  if (phase === 'walking' || phase === 'approaching') {
+  const getOegolCartProgress = (phaseName: string, actionT: number): number => {
+    if (phaseName === 'approaching') return 0;
+    if (phaseName === 'aftermath' || phaseName === 'reveal') return 1;
+    if (actionT < 0.14) return 0;
+    if (actionT < 0.42) return ((actionT - 0.14) / 0.28) * 0.42;
+    if (actionT < 0.56) return 0.42 + ((actionT - 0.42) / 0.14) * 0.16;
+    if (actionT < 0.72) {
+      const u = (actionT - 0.56) / 0.16;
+      return 0.58 + (u * u * 0.45 + u * 0.55) * 0.36;
+    }
+    if (actionT < 0.78) return 0.94 + ((actionT - 0.72) / 0.06) * 0.06;
+    return 1;
+  };
+
+  if (phase === 'walking') {
     jollaFaceMode = 'happy';
+  } else if (phase === 'approaching') {
+    jollaFaceMode = 'happy';
+    if (activeChar === '짧다') {
+      if (fromNjToShortRef.current) {
+        poolBobbing = true;
+        poolFlailing = true;
+        jollaFacing = -1;
+        jollaFaceMode = 'panic';
+        jollaArmPose = 'flailing';
+        jollaX = 755;
+        jollaY = GROUND_Y + 6 + Math.sin(anim.walkTime * 10) * 3;
+      } else if (jollaX > 515) {
+        const diveT = Math.min(1, (jollaX - 515) / (755 - 515));
+        jollaY = GROUND_Y - 52 - Math.sin(diveT * Math.PI) * 58 + diveT * 58;
+        jollaFaceMode = diveT > 0.35 ? 'panic' : 'happy';
+      }
+    }
   } else if (phase === 'action') {
     const t = anim.actionT;
     switch (activeChar) {
       case 'ㄳ': {
-        if (t < 0.34) {
+        if (t < 0.08) {
           jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X - 48;
-        } else if (t < 0.68) {
+          jollaX = 418;
+        } else if (t < 0.16) {
+          jollaFaceMode = 'happy';
+          jollaLegPose = 'sitMat';
+          jollaArmPose = 'sitMat';
+          jollaX = 418;
+          jollaY = GROUND_Y - 22;
+        } else if (t < 0.54) {
           jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X - 48;
-          jollaY = GROUND_Y - 52 - Math.abs(Math.sin((t - 0.34) * 28)) * 16;
+          jollaLegPose = 'sitMat';
+          jollaArmPose = 'shockedReach';
+          jollaX = 418;
+          jollaY = GROUND_Y - 22 - Math.abs(Math.sin((t - 0.16) * 26)) * 5;
         } else {
-          jollaFaceMode = 'happy';
-          holdingLastPizzaSlice = true;
-          jollaX = ACTION_SPOT_X - 24;
-          jollaY = GROUND_Y - 54;
+          jollaFaceMode = 'crying';
+          jollaLegPose = 'sitMat';
+          jollaArmPose = 'shockedReach';
+          jollaX = 418;
+          jollaY = GROUND_Y - 22;
         }
         break;
       }
       case 'ㄵ': {
-        if (t < 0.32) {
-          // Jollaman sits on hydraulic poolside flying chair (x = ACTION_SPOT_X + 105 = 415)
-          const compress = t >= 0.18 ? (t - 0.18) / 0.14 : 0;
-          jollaFaceMode = t >= 0.2 ? 'panic' : 'happy';
-          jollaX = ACTION_SPOT_X + 105;
-          jollaY = GROUND_Y - 52 + compress * 9;
-        } else if (t < 0.72) {
-          // Spring BOINGS! Jollaman rockets high into the swimming pool on the left!
-          const flyT = (t - 0.32) / 0.4;
+        const startWalkX = nJTargetXRef.current;
+        const endWalkX = Math.max(780, startWalkX);
+        if (t < 0.25) {
+          // Jollaman & Friend walk directly rightward from current/middle spot to the right edge!
+          const w = t / 0.25;
+          jollaFaceMode = 'happy';
+          jollaX = startWalkX + w * (endWalkX - startWalkX);
+          jollaY = GROUND_Y - 52 - bounceY;
+        } else if (t < 0.42) {
+          // Outdoor pool + 2 chairs smoothly pan in from the right!
+          const p = (t - 0.25) / 0.17;
+          const panEase = 1 - Math.pow(1 - p, 2);
+          jollaFaceMode = 'happy';
+          jollaX = endWalkX - panEase * (endWalkX - 380);
+          jollaY = GROUND_Y - 52 - (panEase < 0.85 ? bounceY : 0);
+        } else if (t < 0.56) {
+          // Both sit on the 2 poolside chairs! Friend (245) is fine, Jollaman (380) sits on Flying Chair!
+          const compress = t >= 0.49 ? (t - 0.49) / 0.07 : 0;
+          jollaFaceMode = t >= 0.5 ? 'panic' : 'happy';
+          jollaLegPose = 'sitChair';
+          jollaArmPose = 'sitChair';
+          jollaX = 380;
+          jollaY = GROUND_Y - 48 + compress * 9;
+        } else if (t < 0.84) {
+          // Spring BOINGS! Jollaman spins round-and-round through the air into the outdoor pool!
+          const flyT = (t - 0.56) / 0.28;
           jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + 105 - flyT * 235;
-          jollaY = GROUND_Y - 52 - Math.sin(flyT * Math.PI) * 195 + flyT * 58;
-          jollaRot = -540 * flyT;
+          jollaX = 380 + flyT * 375;
+          jollaY = GROUND_Y - 48 - Math.sin(flyT * Math.PI) * 205 + flyT * 54;
+          jollaRot = flyT * 720;
         } else {
-          // Submerged in swimming pool behind translucent water surface!
+          // Splashed into the outdoor pool!
           poolBobbing = true;
+          jollaFacing = -1;
           jollaFaceMode = 'dizzy';
-          jollaX = 180;
+          jollaX = 755;
           jollaY = GROUND_Y + 6 + Math.sin(anim.walkTime * 6) * 3;
         }
         break;
@@ -683,59 +797,69 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         break;
       }
       case '짧다': {
-        if (t < 0.28) {
-          // Standing eagerly at the tiny "출발" gate
-          jollaFaceMode = 'happy';
-          jollaX = ACTION_SPOT_X + 35;
-          jollaY = GROUND_Y - 52;
-        } else if (t < 0.48) {
-          // Rides tiny coaster car and finishes in 0.2s!
-          const st = (t - 0.28) / 0.2;
-          jollaFaceMode = 'panic';
-          jollaX = ACTION_SPOT_X + 49 + st * 92;
-          jollaY = GROUND_Y - 64 - Math.sin(st * Math.PI) * 14;
-          jollaScaleX = 0.85;
-          jollaScaleY = 0.85;
-        } else {
-          // Already popped out at "도착?!" looking puzzled pointing at ㄹ!
-          jollaFaceMode = 'dizzy';
-          jollaX = ACTION_SPOT_X + 184;
-          jollaY = GROUND_Y - 52;
-        }
+        // Jollaman is flailing frantically in the outdoor pool at exact same x=755 as ㄵ!
+        poolBobbing = true;
+        poolFlailing = true;
+        jollaFacing = -1;
+        jollaFaceMode = t >= 0.52 ? 'crying' : 'panic';
+        jollaArmPose = 'flailing';
+        jollaX = 755;
+        jollaY = GROUND_Y + 6 + Math.sin(anim.walkTime * 12) * 4;
         break;
       }
       case 'ㄽ': {
-        // 2D side-view One-Way Rail Cart (track centered at x = 500, y = GROUND_Y)
-        if (t < 0.18) {
-          const hop = t / 0.18;
+        // Giant screen-filling One-Way Rollercoaster + Friend enjoying snacks on bench
+        const cartS = getOegolCartProgress('action', t);
+        oegolCartPos = sampleOegolCoaster(cartS);
+        if (t < 0.09) {
+          const u = t / 0.09;
           jollaFaceMode = 'happy';
-          jollaX = 250 + hop * 95;
-          jollaY = GROUND_Y - 52 - Math.sin(hop * Math.PI) * 32;
-          jollaScaleX = 0.88;
-          jollaScaleY = 0.88;
-        } else if (t < 0.34) {
-          const roll = (t - 0.18) / 0.16;
-          jollaFaceMode = 'happy';
-          jollaX = 345 + roll * 55;
-          jollaY = GROUND_Y - 68;
-          jollaScaleX = 0.88;
-          jollaScaleY = 0.88;
-        } else if (t < 0.62) {
-          // Tries reversing back against locked one-way turnstile & bonks!
-          const bonkT = (t - 0.34) / 0.28;
+          jollaX = 225 + u * 23;
+          jollaY = GROUND_Y - 52 - bounceY;
+        } else if (t < 0.14) {
+          const hop = (t - 0.09) / 0.05;
           jollaFaceMode = 'panic';
-          jollaX = 400 - Math.sin(bonkT * Math.PI) * 72;
-          jollaY = GROUND_Y - 68;
-          jollaScaleX = 0.88;
-          jollaScaleY = 0.88;
+          jollaLegPose = 'sitChair';
+          jollaArmPose = 'shockedReach';
+          jollaX = 248;
+          jollaY = GROUND_Y - 52 - Math.sin(hop * Math.PI) * 24 + hop * 17;
+          jollaScaleX = 0.84;
+          jollaScaleY = 0.84;
+        } else if (t < 0.76) {
+          oegolCartRiding = true;
+          const rad = (oegolCartPos.angleDeg * Math.PI) / 180;
+          jollaX = oegolCartPos.x + 19 * Math.sin(rad);
+          jollaY = oegolCartPos.y - 19 * Math.cos(rad);
+          jollaRot = oegolCartPos.angleDeg;
+          jollaScaleX = 0.84;
+          jollaScaleY = 0.84;
+          jollaLegPose = 'sitChair';
+          jollaArmPose = 'flailing';
+          jollaFaceMode = 'panic';
+        } else if (t < 0.82) {
+          // Stumbles off stopped coaster cart onto ground
+          const u = (t - 0.76) / 0.06;
+          jollaFacing = -1;
+          jollaFaceMode = 'dizzy';
+          jollaX = 918 - u * 138;
+          jollaY = GROUND_Y - 34 - Math.sin(u * Math.PI) * 34 - u * 18;
+          jollaRot = -u * 12;
+        } else if (t < 0.91) {
+          // Dizzy staggering walk
+          const u = (t - 0.82) / 0.09;
+          jollaFacing = -1;
+          jollaFaceMode = 'dizzy';
+          jollaX = 780 - u * 12;
+          jollaY = GROUND_Y - 52 - bounceY;
+          jollaRot = Math.sin(anim.walkTime * 13) * 14;
         } else {
-          // Zooms straight forward along glowing ㄹ track!
-          const zoomT = (t - 0.62) / 0.38;
-          jollaFaceMode = 'happy';
-          jollaX = 400 + zoomT * 285;
-          jollaY = GROUND_Y - 68;
-          jollaScaleX = 0.88;
-          jollaScaleY = 0.88;
+          // Resentful & exhausted expression looking back at happy snacking Friend!
+          jollaFacing = -1;
+          jollaFaceMode = 'parentTeary';
+          jollaArmPose = 'slumped';
+          jollaX = 768;
+          jollaY = GROUND_Y - 52;
+          jollaRot = -5;
         }
         break;
       }
@@ -931,15 +1055,17 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   } else if (phase === 'aftermath' || phase === 'reveal') {
     switch (activeChar) {
       case 'ㄳ':
-        holdingLastPizzaSlice = true;
-        jollaFaceMode = 'happy';
-        jollaX = ACTION_SPOT_X - 24;
-        jollaY = GROUND_Y - 54;
+        jollaFaceMode = 'crying';
+        jollaLegPose = 'sitMat';
+        jollaArmPose = 'shockedReach';
+        jollaX = 418;
+        jollaY = GROUND_Y - 22;
         break;
       case 'ㄵ':
         poolBobbing = true;
+        jollaFacing = -1;
         jollaFaceMode = 'dizzy';
-        jollaX = 180;
+        jollaX = 755;
         jollaY = GROUND_Y + 6 + Math.sin(anim.walkTime * 6) * 3;
         break;
       case 'ㄶ':
@@ -947,16 +1073,22 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
         jollaX = ACTION_SPOT_X + 75;
         break;
       case '짧다':
-        jollaFaceMode = 'dizzy';
-        jollaX = ACTION_SPOT_X + 184;
-        jollaY = GROUND_Y - 52;
+        poolBobbing = true;
+        poolFlailing = true;
+        jollaFacing = -1;
+        jollaFaceMode = 'crying';
+        jollaArmPose = 'flailing';
+        jollaX = 755;
+        jollaY = GROUND_Y + 6 + Math.sin(anim.walkTime * 12) * 4;
         break;
       case 'ㄽ':
-        jollaFaceMode = 'happy';
-        jollaX = 685;
-        jollaY = GROUND_Y - 68;
-        jollaScaleX = 0.88;
-        jollaScaleY = 0.88;
+        oegolCartPos = sampleOegolCoaster(1);
+        jollaFacing = -1;
+        jollaFaceMode = 'parentTeary';
+        jollaArmPose = 'slumped';
+        jollaX = 768;
+        jollaY = GROUND_Y - 52;
+        jollaRot = -5;
         break;
       case 'ㄾ':
         jollaFaceMode = 'crying';
@@ -1025,7 +1157,37 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
   }
 
   const revealSubtitle = tRevealSubtitle(7, selectedItem.char, selectedItem.gagSummary);
-  const cameraViewBox = shorts.computeViewBox(jollaX, jollaY);
+  const poolPanProgress =
+    activeChar === 'ㄵ'
+      ? phase === 'walking' || phase === 'approaching'
+        ? 0
+        : phase === 'action'
+        ? anim.actionT < 0.25
+          ? 0
+          : anim.actionT < 0.42
+          ? 1 - Math.pow(1 - (anim.actionT - 0.25) / 0.17, 2)
+          : 1
+        : 1
+      : activeChar === '짧다'
+      ? phase === 'walking'
+        ? 0
+        : phase === 'approaching'
+        ? fromNjToShortRef.current
+          ? 1
+          : Math.min(1, anim.objectAppear * 1.55)
+        : 1
+      : 1;
+
+  const isPizzaCloseUp =
+    activeChar === 'ㄳ' &&
+    ((phase === 'action' && anim.actionT >= 0.54) || phase === 'aftermath');
+  const cameraViewBox = isPizzaCloseUp
+    ? shorts.computeViewBox(492, GROUND_Y - 22, {
+        sceneZoom: 1.85,
+        exactAnchor: true,
+        anchorYOverride: GROUND_Y - 48,
+      })
+    : shorts.computeViewBox(jollaX, jollaY);
 
   return (
     <JollamanStageShell
@@ -1151,63 +1313,142 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
           isWalkingMode={phase === 'walking'}
           walkTime={anim.walkTime}
           scrollOffset={anim.worldScrollX}
+          poolPan={poolPanProgress}
         />
       }
     >
       {/* 3. SCENARIO PROPS (Jollaman walks ALONE during walking/approaching!) */}
       {phase !== 'walking' && (
         <g opacity={phase === 'approaching' ? Math.min(1, anim.objectAppear * 1.25) : 1}>
-          {/* 1. ㄳ (몫): Indoor Pizzeria — 5 Slices Munched in a Flash, Jollaman Holds Last 1 ("내 몫!!") */}
+          {/* 1. ㄳ (몫): Picnic Mat in Walking Park -> Friend Gobbles 7 of 8 Slices -> Close-Up on Last 1 + "내 몫!" */}
           {activeChar === 'ㄳ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const eating = phase === 'action' && t >= 0.34 && t < 0.68;
-            const claimed = t >= 0.68 || phase === 'aftermath' || phase === 'reveal';
+            const eating = phase === 'action' && t >= 0.16 && t < 0.54;
+            const claimed = t >= 0.54 || phase === 'aftermath' || phase === 'reveal';
             const remainingSlices = eating
-              ? Math.max(1, 6 - Math.floor(((t - 0.34) / 0.34) * 5))
+              ? Math.max(1, 8 - Math.floor(((t - 0.16) / 0.38) * 7))
               : claimed
-              ? 0
-              : 6;
+              ? 1
+              : 8;
+
+            const friendX =
+              phase === 'approaching'
+                ? 680 - anim.objectAppear * 98
+                : phase === 'action' && t < 0.08
+                ? 582
+                : 582;
+            const friendY =
+              phase === 'approaching' || (phase === 'action' && t < 0.08)
+                ? GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 9.5)) * 4
+                : GROUND_Y - 22;
+            const friendPose =
+              phase === 'approaching' || (phase === 'action' && t < 0.08)
+                ? 'walk'
+                : eating
+                ? 'sitMatEat'
+                : 'sitMatFull';
+            const friendFace = eating ? 'gobble' : claimed ? 'stuffed' : 'happy';
 
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 75}, ${GROUND_Y - 48})`}>
-                  <PizzeriaPizzaPanSvg remainingSlices={remainingSlices} munching={eating} walkTime={anim.walkTime} />
+                {/* Checkered Picnic Mat + 8-Slice Pizza right in the center of the walking lawn! */}
+                <g transform={`translate(500, ${GROUND_Y + 8})`}>
+                  <PicnicMatPizzaSceneSvg
+                    remainingSlices={remainingSlices}
+                    munching={eating}
+                    highlightLastSlice={claimed}
+                    walkTime={anim.walkTime}
+                  />
                 </g>
+
+                {/* Friend sitting on right side of picnic mat facing left toward the pizza */}
+                <g transform={`translate(${friendX}, ${friendY})`}>
+                  <DoubleBatchimFriendSvg
+                    pose={friendPose}
+                    faceMode={friendFace}
+                    facing={-1}
+                    walkTime={anim.walkTime}
+                  />
+                </g>
+
+                {/* Jollaman's Comic Speech Bubble "내 몫!" */}
                 {claimed && (
-                  <text
-                    x={ACTION_SPOT_X - 24}
-                    y={GROUND_Y - 165}
-                    textAnchor="middle"
-                    fontSize="24"
-                    fontWeight="900"
-                    fill="#EA580C"
-                    stroke="#FFFFFF"
-                    strokeWidth="3.5"
-                    style={{ paintOrder: 'stroke fill' }}
-                  >
-                    내 몫!! (ㄱ)
-                  </text>
+                  <g transform={`translate(402, ${GROUND_Y - 102})`}>
+                    <path
+                      d="M-48 -24 H48 A14 14 0 0 1 62 -10 V10 A14 14 0 0 1 48 24 H20 L14 42 L2 24 H-48 A14 14 0 0 1 -62 10 V-10 A14 14 0 0 1 -48 -24 Z"
+                      fill="#FFFFFF"
+                      stroke="#EA580C"
+                      strokeWidth="3.2"
+                      strokeLinejoin="round"
+                    />
+                    <text x="0" y="6" textAnchor="middle" fontSize="22" fontWeight="900" fill="#EA580C">
+                      내 몫!
+                    </text>
+                  </g>
                 )}
               </g>
             );
           })()}
 
-          {/* 2. ㄵ (앉다): Hydraulic Poolside Flying Chair -> Springs Jollaman Into Swimming Pool! */}
+          {/* 2. ㄵ (앉다): Walk Right Together -> Outdoor Pool + 2 Chairs -> Friend Safe, Jollaman Spins Into Pool! */}
           {activeChar === 'ㄵ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const compress = phase === 'action' && t >= 0.18 && t < 0.32 ? (t - 0.18) / 0.14 : 0;
-            const sprung = t >= 0.32 || phase === 'aftermath' || phase === 'reveal';
+            const panEase =
+              phase === 'approaching'
+                ? 0
+                : phase === 'action'
+                ? t < 0.25
+                  ? 0
+                  : t < 0.42
+                  ? 1 - Math.pow(1 - (t - 0.25) / 0.17, 2)
+                  : 1
+                : 1;
+            const compress = phase === 'action' && t >= 0.49 && t < 0.56 ? (t - 0.49) / 0.07 : 0;
+            const sprung = t >= 0.56 || phase === 'aftermath' || phase === 'reveal';
             const stretch =
-              phase === 'action' && t >= 0.32 ? Math.min((t - 0.32) / 0.16, 1) : sprung ? 0.92 : 0;
-            const inPool = t >= 0.72 || phase === 'aftermath' || phase === 'reveal';
+              phase === 'action' && t >= 0.56 ? Math.min((t - 0.56) / 0.15, 1) : sprung ? 0.92 : 0;
+            const inPool = t >= 0.84 || phase === 'aftermath' || phase === 'reveal';
+
+            const startWalkX = nJTargetXRef.current;
+            const endWalkX = Math.max(780, startWalkX);
+            const friendStartWalkX = startWalkX - 68;
+            const friendEndWalkX = endWalkX - 68;
+            const friendX =
+              phase === 'approaching'
+                ? anim.walkX - 68
+                : phase === 'action' && t < 0.25
+                ? friendStartWalkX + (t / 0.25) * (friendEndWalkX - friendStartWalkX)
+                : phase === 'action' && t < 0.42
+                ? friendEndWalkX - panEase * (friendEndWalkX - 245)
+                : 245;
+            const friendSitting =
+              phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && t >= 0.42);
+            const friendY = friendSitting
+              ? GROUND_Y - 48
+              : GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 9.5)) * 4;
+            const chairGroupX = 380 + (1 - panEase) * 860;
 
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 105}, ${GROUND_Y - 34})`}>
-                  <PoolsideFlyingChairsSvg springStretch={stretch} compress={compress} />
+                {/* Two Poolside Chairs (Left: Friend's Normal Chair, Right: Jollaman's Flying Chair) */}
+                {panEase > 0.01 && (
+                  <g transform={`translate(${chairGroupX}, ${GROUND_Y - 34})`}>
+                    <TwoPoolsideChairsSvg springStretch={stretch} compress={compress} />
+                  </g>
+                )}
+
+                {/* Friend Walking Right Alongside Jollaman, then Sitting Safely on Left Chair! */}
+                <g transform={`translate(${friendX}, ${friendY})`}>
+                  <DoubleBatchimFriendSvg
+                    pose={friendSitting ? 'sitChair' : 'walk'}
+                    faceMode={sprung ? 'shocked' : 'happy'}
+                    facing={1}
+                    walkTime={anim.walkTime}
+                  />
                 </g>
+
                 {sprung && (
-                  <g transform={`translate(${ACTION_SPOT_X + 105}, ${GROUND_Y - 125})`}>
+                  <g transform={`translate(380, ${GROUND_Y - 125})`}>
                     <ComicImpactBurstSvg scale={0.78} fill="#BAE6FD" stroke="#0284C7" />
                     <text
                       x="0"
@@ -1226,7 +1467,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
                 )}
                 {inPool && (
                   <text
-                    x={180}
+                    x={755}
                     y={308}
                     textAnchor="middle"
                     fontSize="22"
@@ -1236,7 +1477,7 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
                     strokeWidth="3.5"
                     style={{ paintOrder: 'stroke fill' }}
                   >
-                    풍덩! ㄴ만 남음
+                    풍덩!!
                   </text>
                 )}
               </g>
@@ -1261,28 +1502,75 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
             );
           })()}
 
-          {/* 4. 짧다 (ㄼ→ㄹ 원칙): Ultra-Short 30cm Roller Coaster -> Instant Arrival -> Points at ㄹ! */}
+          {/* 4. 짧다 (ㄼ→ㄹ 원칙): Same 2 Chairs & Poolside Baseline as ㄵ -> Friend Throws Too-Short Rope Tube! */}
           {activeChar === '짧다' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const riding = phase === 'action' && t >= 0.28 && t < 0.48;
-            const arrived = t >= 0.48 || phase === 'aftermath' || phase === 'reveal';
-            const carProgress = phase === 'approaching' ? 0 : t < 0.28 ? 0 : riding ? (t - 0.28) / 0.2 : 1;
+            const throwProgress =
+              phase === 'approaching'
+                ? 0
+                : phase === 'action'
+                ? t < 0.25
+                  ? 0
+                  : Math.min(1, (t - 0.25) / 0.4)
+                : 1;
+            const shortSnapped = throwProgress >= 0.72;
+            const continuousApproach = phase === 'approaching' && fromNjToShortRef.current;
+            const walkToEdgeT = continuousApproach ? Math.min(1, Math.max(0, (anim.objectAppear - 0.15) / 0.85)) : 1;
+            const friendX = continuousApproach
+              ? 245 + walkToEdgeT * 205
+              : 450 + (1 - poolPanProgress) * 860;
+            const friendY =
+              continuousApproach && anim.objectAppear < 0.15
+                ? GROUND_Y - 48
+                : continuousApproach && walkToEdgeT < 0.98
+                ? GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 9.5)) * 4
+                : GROUND_Y - 52;
+            const friendPose =
+              continuousApproach && anim.objectAppear < 0.15
+                ? 'sitChair'
+                : continuousApproach && walkToEdgeT < 0.98
+                ? 'walk'
+                : 'throwTube';
 
             return (
               <g>
-                <g transform={`translate(${ACTION_SPOT_X + 95}, ${GROUND_Y})`}>
-                  <TooShortCoasterSvg carProgress={carProgress} showCar={true} />
+                {/* Keep exact same 2 Poolside Chairs as ㄵ (Chair 1 empty, Chair 2 already sprung!) */}
+                <g transform={`translate(${380 + (1 - poolPanProgress) * 860}, ${GROUND_Y - 34})`}>
+                  <TwoPoolsideChairsSvg springStretch={0.92} compress={0} />
                 </g>
-                {arrived && (
-                  <g transform={`translate(${ACTION_SPOT_X + 218}, ${GROUND_Y - 96})`}>
-                    <circle cx="0" cy="0" r="24" fill="#FDF2F8" stroke="#EC4899" strokeWidth="3.5" />
-                    <text x="0" y="9" textAnchor="middle" fontSize="26" fontWeight="900" fill="#DB2777">
-                      ㄹ
-                    </text>
-                    <text x="-14" y="-32" textAnchor="middle" fontSize="16" fontWeight="900" fill="#BE185D" stroke="#FFFFFF" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
-                      어? 벌써 도착?!
-                    </text>
+
+                {/* Friend standing up from Chair 1 to poolside deck and throwing rope tube rightward! */}
+                <g transform={`translate(${friendX}, ${friendY})`}>
+                  <DoubleBatchimFriendSvg
+                    pose={friendPose}
+                    faceMode={shortSnapped ? 'sweat' : 'shocked'}
+                    facing={1}
+                    walkTime={anim.walkTime}
+                  />
+                </g>
+
+                {/* Short Rope & Lifebuoy Ring Tube Snapping Way Before Jollaman! */}
+                {phase !== 'approaching' && (
+                  <g transform={`translate(476, ${GROUND_Y - 62})`}>
+                    <ShortRopeTubeRescueSvg throwProgress={throwProgress} walkTime={anim.walkTime} />
                   </g>
+                )}
+
+                {/* Jollaman splashing cry inside outdoor pool */}
+                {phase !== 'approaching' && (
+                  <text
+                    x={755}
+                    y={308}
+                    textAnchor="middle"
+                    fontSize="17"
+                    fontWeight="900"
+                    fill="#0284C7"
+                    stroke="#FFFFFF"
+                    strokeWidth="3"
+                    style={{ paintOrder: 'stroke fill' }}
+                  >
+                    어푸어푸!!
+                  </text>
                 )}
               </g>
             );
@@ -1340,9 +1628,6 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
                 {tornado && (
                   <g transform={`translate(${ACTION_SPOT_X}, ${GROUND_Y - 40})`}>
                     <BellyTornadoSvg walkTime={anim.walkTime} />
-                    <text x="0" y="-158" textAnchor="middle" fontSize="22" fontWeight="900" fill="#BAE6FD" stroke="#0F172A" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
-                      배고파!!
-                    </text>
                   </g>
                 )}
               </g>
@@ -1370,52 +1655,70 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
             );
           })()}
 
-          {/* 5. ㄽ (외곬): 2D Side-View One-Way Rail Cart -> Turnstile Locks, Straight ㄹ Path! */}
+          {/* 5. ㄽ (외곬): Fork -> Friend Enjoys Snacks on Bench, Jollaman Suffers Giant Steep Rollercoaster! */}
           {activeChar === 'ㄽ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
-            const gateLocked = t >= 0.24 || phase === 'aftermath' || phase === 'reveal';
-            const bonked = phase === 'action' && t >= 0.34 && t < 0.62;
-            const siotDropped = t >= 0.42 || phase === 'aftermath' || phase === 'reveal';
-            const showGuideRieul = t >= 0.62 || phase === 'aftermath' || phase === 'reveal';
-            let cartX = -155;
-            if (phase === 'action') {
-              if (t < 0.18) {
-                cartX = -155;
-              } else if (t < 0.34) {
-                cartX = -155 + ((t - 0.18) / 0.16) * 55;
-              } else if (t < 0.62) {
-                cartX = -100 - Math.sin(((t - 0.34) / 0.28) * Math.PI) * 72;
-              } else {
-                cartX = -100 + ((t - 0.62) / 0.38) * 285;
-              }
-            } else if (phase === 'aftermath' || phase === 'reveal') {
-              cartX = 185;
-            }
+            const cartS = getOegolCartProgress(phase, t);
+            const gateLocked =
+              phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && t >= 0.12);
+            const showCart =
+              phase === 'approaching' ||
+              phase === 'aftermath' ||
+              phase === 'reveal' ||
+              phase === 'action';
+            const dropping = phase === 'action' && t >= 0.56 && t < 0.72;
+            const dropPt = sampleOegolCoaster(cartS);
+
+            const friendSitting =
+              phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && t >= 0.14);
+            const friendX =
+              phase === 'approaching'
+                ? anim.walkX - 48
+                : phase === 'action' && t < 0.14
+                ? 177 - (t / 0.14) * 105
+                : 72;
+            const friendY = friendSitting
+              ? GROUND_Y - 48
+              : GROUND_Y - 52 - Math.abs(Math.sin(anim.walkTime * 9.5)) * 4;
+            const friendFacing: 1 | -1 =
+              phase === 'approaching'
+                ? jollaFacing
+                : phase === 'action' && t < 0.14
+                ? -1
+                : 1;
 
             return (
               <g>
-                <g transform={`translate(500, ${GROUND_Y})`}>
-                  <OneWayRailTrackSvg
-                    gateLocked={gateLocked}
-                    showGuideRieul={showGuideRieul}
-                    cartX={cartX}
-                    siotDropped={siotDropped}
+                <GiantOneWayCoasterSceneSvg
+                  cartProgress={cartS}
+                  showCart={showCart}
+                  gateLocked={gateLocked}
+                />
+
+                {/* Friend leaves fork happily to bench & enjoys cotton candy + ice cream! */}
+                <g transform={`translate(${friendX}, ${friendY})`}>
+                  <DoubleBatchimFriendSvg
+                    pose={friendSitting ? 'sitBenchSnacks' : 'walk'}
+                    faceMode={friendSitting ? 'satisfied' : 'happy'}
+                    facing={friendFacing}
                     walkTime={anim.walkTime}
                   />
                 </g>
-                {bonked && (
+
+                {/* Pure scream during terrifying steep plunge */}
+                {dropping && (
                   <text
-                    x={315}
-                    y={GROUND_Y - 126}
+                    x={Math.min(910, dropPt.x + 56)}
+                    y={Math.max(46, dropPt.y - 36)}
                     textAnchor="middle"
-                    fontSize="20"
+                    fontSize="22"
                     fontWeight="900"
-                    fill="#EF4444"
-                    stroke="#FFFFFF"
-                    strokeWidth="3.5"
+                    fill="#FEF08A"
+                    stroke="#991B1B"
+                    strokeWidth="4"
                     style={{ paintOrder: 'stroke fill' }}
                   >
-                    콩! 후진 불가!
+                    으아악!!
                   </text>
                 )}
               </g>
@@ -1449,14 +1752,6 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
                   <text x={ACTION_SPOT_X + 55} y={GROUND_Y - 125} textAnchor="middle" fontSize="21" fontWeight="900" fill="#D97706" stroke="#FFFFFF" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
                     낼름!!
                   </text>
-                )}
-                {licked && (
-                  <g transform={`translate(${ACTION_SPOT_X + 55}, ${GROUND_Y - 128})`}>
-                    <circle cx="0" cy="0" r="22" fill="#FEF3C7" stroke="#D97706" strokeWidth="3.5" />
-                    <text x="0" y="9" textAnchor="middle" fontSize="26" fontWeight="900" fill="#B45309">
-                      ㄹ
-                    </text>
-                  </g>
                 )}
               </g>
             );
@@ -1512,35 +1807,23 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
                     strokeWidth="4"
                     style={{ paintOrder: 'stroke fill' }}
                   >
-                    으악! 싫어!! (ㄹ→시러)
+                    으악! 싫어!!
                   </text>
                 )}
               </g>
             );
           })()}
 
-          {/* 8. ㅄ (없다): Dead-End Park Exit ("출구 없음") -> ㅅ Vanishes, ㅂ Remains! */}
+          {/* 8. ㅄ (없다): Dead-End Park Exit ("출구 없음") */}
           {activeChar === 'ㅄ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
             const revealed = t >= 0.4 || phase === 'aftermath' || phase === 'reveal';
-            const shocked = t >= 0.72 || phase === 'aftermath' || phase === 'reveal';
 
             return (
               <g>
                 <g transform={`translate(${ACTION_SPOT_X + 145}, ${GROUND_Y})`}>
                   <NoExitSignPlazaSvg revealed={revealed} />
                 </g>
-                {shocked && (
-                  <g transform={`translate(${ACTION_SPOT_X + 35}, ${GROUND_Y - 145})`}>
-                    <circle cx="0" cy="0" r="24" fill="#EEF2FF" stroke="#4F46E5" strokeWidth="3.5" />
-                    <text x="0" y="9" textAnchor="middle" fontSize="26" fontWeight="900" fill="#4338CA">
-                      ㅂ
-                    </text>
-                    <text x="58" y="-12" fontSize="18" fontWeight="900" fill="#94A3B8" opacity="0.7">
-                      ㅅ 뿅~
-                    </text>
-                  </g>
-                )}
               </g>
             );
           })()}
@@ -1706,14 +1989,9 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
               showHeadBump={showHeadBump}
               walkTime={anim.walkTime}
               activeChar={activeChar}
+              customLegPose={jollaLegPose}
+              customArmPose={jollaArmPose}
             />
-          )}
-
-          {/* ㄳ: Jollaman triumphantly holding up the last remaining pizza slice! */}
-          {holdingLastPizzaSlice && (
-            <g transform="translate(18, -32) rotate(-14)">
-              <PizzaSliceWithFlagSvg />
-            </g>
           )}
 
           {/* ㄼ: Sticky Pink Bubblegum Splat covering Jollaman's face! */}
@@ -1752,23 +2030,40 @@ export const JollamanDoubleBatchimSimulation: React.FC<JollamanDoubleBatchimSimu
             </g>
           )}
 
-          {/* Spinning dizzy star in aftermath/reveal */}
-          {(phase === 'aftermath' || phase === 'reveal') &&
+          {/* Spinning dizzy star in aftermath/reveal (and ㄽ stumble) */}
+          {(((phase === 'aftermath' || phase === 'reveal') &&
             (activeChar === 'ㄵ' ||
-              activeChar === '짧다' ||
+              activeChar === 'ㄽ' ||
               activeChar === 'ㄺ' ||
               activeChar === 'ㄻ' ||
               activeChar === 'ㄼ' ||
-              activeChar === 'ㄿ') && (
-              <DizzyStarOrbitSvg walkTime={anim.walkTime} />
-            )}
+              activeChar === 'ㄿ')) ||
+            (activeChar === 'ㄽ' && phase === 'action' && anim.actionT >= 0.82)) && (
+            <DizzyStarOrbitSvg walkTime={anim.walkTime} />
+          )}
         </g>
       )}
 
-      {/* 5. POOL WATER FOREGROUND OVERLAY (Submerges Jollaman's lower body in ㄵ!) */}
-      {phase !== 'walking' && activeChar === 'ㄵ' && (
-        <SwimmingPoolWaterForegroundSvg walkTime={anim.walkTime} splashed={poolBobbing} />
+      {/* Coaster Car Front Shell over seated Jollaman's legs during ㄽ ride */}
+      {phase === 'action' && activeChar === 'ㄽ' && oegolCartRiding && (
+        <g transform={`translate(${oegolCartPos.x}, ${oegolCartPos.y}) rotate(${oegolCartPos.angleDeg})`}>
+          <OegolCoasterCartFrontSvg />
+        </g>
       )}
+
+      {/* 5. POOL WATER FOREGROUND OVERLAY (Submerges Jollaman's lower body in Outdoor Pool for ㄵ & 짧다!) */}
+      {phase !== 'walking' &&
+        ((activeChar === 'ㄵ' && poolPanProgress > 0.45) ||
+          (activeChar === '짧다' && poolPanProgress > 0.45)) && (
+          <g transform={`translate(${(1 - poolPanProgress) * 860}, 0)`}>
+            <SwimmingPoolWaterForegroundSvg
+              walkTime={anim.walkTime}
+              splashed={poolBobbing}
+              splashX={755}
+              flailing={poolFlailing}
+            />
+          </g>
+        )}
     </JollamanStageShell>
   );
 };

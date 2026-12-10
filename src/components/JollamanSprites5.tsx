@@ -87,7 +87,7 @@ export const BatchimBackdrop: React.FC<{
 
         {/* Distant Barn & Green Rolling Hills */}
         <path d="M0 320 Q260 258 550 308 T1000 296 L1000 356 L0 356 Z" fill="#86EFAC" />
-        <g transform={`translate(${wrap(780)}, 244)`}>
+        <g transform="translate(780, 244)">
           <polygon points="-40,18 0,-18 40,18" fill="#991B1B" stroke="#7F1D1D" strokeWidth="2.5" />
           <rect x="-34" y="18" width="68" height="44" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2.5" />
           <rect x="-12" y="34" width="24" height="28" fill="#FEF3C7" stroke="#78350F" strokeWidth="2" />
@@ -874,56 +874,79 @@ export const FlyingDirtClodsSvg: React.FC<{ progress: number }> = ({ progress })
 
 export const DirtPitHoleSvg: React.FC<{ depth: number }> = ({ depth }) => {
   const d = Math.max(0.05, Math.min(1, depth));
-  const pitW = 34 + d * 24;
-  const dipDepth = 4 + d * 15;
-  const outerSlope = pitW + 62 + d * 78;
-  const rimY = dipDepth * 0.58;
+  const pitW = 46 + d * 28;
+  const vBottomY = 14 + d * 42; // Steep deep V-crater vertex!
+  const outerSlope = pitW + 64 + d * 78;
+  const rimY = 5 + d * 11;
 
   return (
     <g>
-      {/* Mask flat horizon line (y=-2) so both sides visually cave diagonally down toward the center */}
+      {/* Mask flat horizon line (y=-2) so both earth banks plunge diagonally in a steep V toward the pit */}
       <path
-        d={`M${-outerSlope} -5 H${outerSlope} V-1 L${pitW} ${rimY} Q0 ${dipDepth + 8} ${-pitW} ${rimY} L${-outerSlope} -1 Z`}
+        d={`M${-outerSlope} -6 H${outerSlope} V-1 L${pitW} ${rimY} L0 ${vBottomY} L${-pitW} ${rimY} L${-outerSlope} -1 Z`}
         fill="#A16207"
       />
-      {/* Left & Right diagonally sunken earth shoulders sloping downward into pit */}
+      {/* Left & Right steep diagonal earth banks sloping down into the V-pit */}
       <path
-        d={`M${-outerSlope} -1 L${-pitW} ${rimY} L${-pitW} ${dipDepth + 14} L${-outerSlope + 14} 26 Z`}
+        d={`M${-outerSlope} -1 L${-pitW} ${rimY} L0 ${vBottomY} L-12 ${vBottomY + 10} L${-outerSlope + 14} 28 Z`}
         fill="#B45309"
-        opacity="0.72"
+        opacity="0.78"
       />
       <path
-        d={`M${outerSlope} -1 L${pitW} ${rimY} L${pitW} ${dipDepth + 14} L${outerSlope - 14} 26 Z`}
+        d={`M${outerSlope} -1 L${pitW} ${rimY} L0 ${vBottomY} L12 ${vBottomY + 10} L${outerSlope - 14} 28 Z`}
         fill="#B45309"
-        opacity="0.72"
+        opacity="0.78"
       />
-      {/* Crisp sunken terrain slope lines */}
+      {/* Crisp steep V-slope contour lines */}
       <path
-        d={`M${-outerSlope} -1 Q${-pitW - 22} ${rimY * 0.45} ${-pitW} ${rimY}`}
+        d={`M${-outerSlope} -1 Q${-pitW - 24} ${rimY * 0.45} ${-pitW} ${rimY} L0 ${vBottomY} L${pitW} ${rimY} Q${pitW + 24} ${rimY * 0.45} ${outerSlope} -1`}
         fill="none"
         stroke="#78350F"
-        strokeWidth="3"
+        strokeWidth="3.2"
         strokeLinecap="round"
-      />
-      <path
-        d={`M${outerSlope} -1 Q${pitW + 22} ${rimY * 0.45} ${pitW} ${rimY}`}
-        fill="none"
-        stroke="#78350F"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      {/* Shallow concave earth crater in center (no deep flowerpot wall!) */}
-      <path
-        d={`M${-pitW} ${rimY} Q0 ${dipDepth + 14} ${pitW} ${rimY} Q0 ${rimY - 5} ${-pitW} ${rimY} Z`}
-        fill="#451A03"
-        stroke="#78350F"
-        strokeWidth="2.6"
         strokeLinejoin="round"
       />
-      <ellipse cx="0" cy={rimY + dipDepth * 0.25} rx={pitW * 0.72} ry={3 + d * 3.5} fill="#291204" />
-      {/* Subtle soil clods along crater rim */}
-      <circle cx={-pitW - 8} cy={rimY - 1} r="3.2" fill="#92400E" stroke="#451A03" strokeWidth="1.5" />
-      <circle cx={pitW + 8} cy={rimY - 1} r="3.5" fill="#92400E" stroke="#451A03" strokeWidth="1.5" />
+      {/* Deep V-shaped crater interior shadow */}
+      <path
+        d={`M${-pitW} ${rimY} L0 ${vBottomY} L${pitW} ${rimY} Q0 ${rimY - 6} ${-pitW} ${rimY} Z`}
+        fill="#451A03"
+        stroke="#78350F"
+        strokeWidth="2.8"
+        strokeLinejoin="round"
+      />
+      {/* Inner deep V-trough shadow core */}
+      <path
+        d={`M${-pitW * 0.68} ${rimY + (vBottomY - rimY) * 0.34} L0 ${vBottomY - 2} L${pitW * 0.68} ${rimY + (vBottomY - rimY) * 0.34} Z`}
+        fill="#291204"
+      />
+      {/* Soil clods along steep V-pit rim */}
+      <circle cx={-pitW - 6} cy={rimY - 1} r="3.6" fill="#92400E" stroke="#451A03" strokeWidth="1.5" />
+      <circle cx={pitW + 6} cy={rimY - 1} r="3.8" fill="#92400E" stroke="#451A03" strokeWidth="1.5" />
+      <circle cx={-pitW * 0.45} cy={rimY + (vBottomY - rimY) * 0.42} r="2.8" fill="#78350F" />
+    </g>
+  );
+};
+
+export const DirtPitFrontLipSvg: React.FC<{ depth: number }> = ({ depth }) => {
+  const d = Math.max(0.05, Math.min(1, depth));
+  const pitW = 46 + d * 28;
+  const vBottomY = 14 + d * 42;
+  const rimY = 5 + d * 11;
+  return (
+    <g>
+      {/* Front V-shaped earth rim masking bottom of submerged watermelon/Jollaman inside deep pit */}
+      <path
+        d={`M${-pitW - 22} ${rimY - 2} L${-pitW} ${rimY} L0 ${vBottomY} L${pitW} ${rimY} L${pitW + 22} ${rimY - 2} V${vBottomY + 28} H${-pitW - 22} Z`}
+        fill="#A16207"
+      />
+      <path
+        d={`M${-pitW} ${rimY} L0 ${vBottomY} L${pitW} ${rimY}`}
+        fill="none"
+        stroke="#78350F"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </g>
   );
 };
@@ -1093,17 +1116,81 @@ export const BowlingPinSvg: React.FC = () => (
   </g>
 );
 
-export const GiantBowlingBallSvg: React.FC<{ rotationDeg: number }> = ({ rotationDeg }) => (
-  <g transform={`rotate(${rotationDeg})`}>
-    <circle cx="0" cy="0" r="48" fill="#1E293B" stroke="#0F172A" strokeWidth="4" />
-    {/* Clearer dark-green watermelon-like wavy stripes — "Wait... is that a watermelon?!" */}
-    <path d="M-24 -39 Q-34 -18 -26 0 Q-18 18 -24 39" fill="none" stroke="#22C55E" strokeWidth="5.2" strokeLinecap="round" opacity="0.58" />
-    <path d="M0 -45 Q-8 -20 2 0 Q10 20 0 45" fill="none" stroke="#16A34A" strokeWidth="5.2" strokeLinecap="round" opacity="0.54" />
-    <path d="M24 -39 Q16 -18 26 0 Q34 18 24 39" fill="none" stroke="#22C55E" strokeWidth="5.2" strokeLinecap="round" opacity="0.58" />
-    <ellipse cx="-16" cy="-18" rx="14" ry="8" transform="rotate(-35, -16, -18)" fill="#64748B" opacity="0.58" />
-    <circle cx="14" cy="-14" r="6" fill="#020617" stroke="#475569" strokeWidth="1.5" />
-    <circle cx="26" cy="-4" r="6" fill="#020617" stroke="#475569" strokeWidth="1.5" />
-    <circle cx="10" cy="2" r="6.5" fill="#020617" stroke="#475569" strokeWidth="1.5" />
-    <path d="M-42 18 Q0 32 42 18" fill="none" stroke="#EF4444" strokeWidth="5.5" strokeLinecap="round" />
-  </g>
-);
+export const GiantBowlingBallSvg: React.FC<{
+  rotationDeg: number;
+  smugReveal?: number;
+}> = ({ rotationDeg, smugReveal = 0 }) => {
+  const m = Math.max(0, Math.min(1, smugReveal));
+  return (
+    <g>
+      <g transform={`rotate(${rotationDeg})`}>
+        {/* Base dark bowling ball */}
+        <circle cx="0" cy="0" r="48" fill="#1E293B" stroke="#0F172A" strokeWidth="4" />
+        {/* Smooth watermelon green reveal overlay as bowling ball reveals its true identity! */}
+        {m > 0 && (
+          <circle cx="0" cy="0" r="48" fill="#16A34A" fillOpacity={m} stroke="#14532D" strokeWidth="4" strokeOpacity={m} />
+        )}
+        {/* Green watermelon-like wavy stripes (subtle on dark ball -> bold crisp stripes as watermelon!) */}
+        <path
+          d="M-24 -39 Q-34 -18 -26 0 Q-18 18 -24 39"
+          fill="none"
+          stroke={m > 0.35 ? '#14532D' : '#22C55E'}
+          strokeWidth={5.2 + m * 1.4}
+          strokeLinecap="round"
+          opacity={0.58 + m * 0.42}
+        />
+        <path
+          d="M0 -45 Q-8 -20 2 0 Q10 20 0 45"
+          fill="none"
+          stroke={m > 0.35 ? '#14532D' : '#16A34A'}
+          strokeWidth={5.2 + m * 1.4}
+          strokeLinecap="round"
+          opacity={0.54 + m * 0.46}
+        />
+        <path
+          d="M24 -39 Q16 -18 26 0 Q34 18 24 39"
+          fill="none"
+          stroke={m > 0.35 ? '#14532D' : '#22C55E'}
+          strokeWidth={5.2 + m * 1.4}
+          strokeLinecap="round"
+          opacity={0.58 + m * 0.42}
+        />
+        {/* Specular shine & bowling ball finger holes fading out as it turns into watermelon */}
+        <g opacity={1 - m * 0.92}>
+          <ellipse cx="-16" cy="-18" rx="14" ry="8" transform="rotate(-35, -16, -18)" fill="#64748B" opacity="0.58" />
+          <circle cx="14" cy="-14" r="6" fill="#020617" stroke="#475569" strokeWidth="1.5" />
+          <circle cx="26" cy="-4" r="6" fill="#020617" stroke="#475569" strokeWidth="1.5" />
+          <circle cx="10" cy="2" r="6.5" fill="#020617" stroke="#475569" strokeWidth="1.5" />
+          <path d="M-42 18 Q0 32 42 18" fill="none" stroke="#EF4444" strokeWidth="5.5" strokeLinecap="round" />
+        </g>
+      </g>
+
+      {/* Upright Watermelon Stem & Smug/Sly Grinning Face ("조금 비열하게 웃는 표정") on final reveal! */}
+      {m > 0.05 && (
+        <g opacity={m}>
+          {/* Curly green watermelon stem popping up on top */}
+          <path
+            d={`M0 -47 Q10 ${-47 - 16 * m} 23 ${-47 - 8 * m}`}
+            fill="none"
+            stroke="#15803D"
+            strokeWidth="4.8"
+            strokeLinecap="round"
+          />
+          {/* Sly slanted eyebrows */}
+          <path d="M-24 -18 L-6 -10" stroke="#0F172A" strokeWidth="3.6" strokeLinecap="round" />
+          <path d="M24 -18 L6 -10" stroke="#0F172A" strokeWidth="3.6" strokeLinecap="round" />
+          {/* Mischievous half-lidded side-glancing eyes */}
+          <path d="M-24 -6 Q-14 -12 -5 -5 Q-14 0 -24 -6 Z" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
+          <path d="M5 -5 Q14 -12 24 -6 Q14 0 5 -5 Z" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.2" />
+          <circle cx="-17" cy="-5.5" r="2.6" fill="#0F172A" />
+          <circle cx="11" cy="-5.5" r="2.6" fill="#0F172A" />
+          {/* Cheeky asymmetrical sly smirk grin + sneaky gleam */}
+          <path d="M-18 11 Q2 24 22 4" fill="none" stroke="#0F172A" strokeWidth="3.5" strokeLinecap="round" />
+          <path d="M18 1 Q24 4 23 10" fill="none" stroke="#0F172A" strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M-11 14 L-6 18 L-1 15" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.2" strokeLinejoin="round" />
+          <circle cx="28" cy="-22" r="2.5" fill="#FEF08A" />
+        </g>
+      )}
+    </g>
+  );
+};

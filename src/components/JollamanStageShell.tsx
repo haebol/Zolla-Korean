@@ -645,8 +645,8 @@ export function JollamanStageShell<T, K extends string = string>({
                               d={`M${m.x} ${m.y} Q${ctrlX} ${ctrlY}, ${kx} ${tieY}`}
                               fill="none"
                               stroke={grp.color}
-                              strokeOpacity={softBalloonStyle ? 0.34 : 0.78}
-                              strokeWidth={softBalloonStyle ? 1.25 : 2.1}
+                              strokeOpacity={softBalloonStyle ? 0.56 : 0.78}
+                              strokeWidth={softBalloonStyle ? 1.7 : 2.1}
                               strokeLinecap="round"
                             />
                           );
@@ -657,13 +657,13 @@ export function JollamanStageShell<T, K extends string = string>({
                           {(() => {
                             const stringSway = Math.sin(walkTime * 2.4 + gIdx * 1.3) * 4.5;
                             return (
-                              <g opacity={softBalloonStyle ? 0.42 : 0.88}>
+                              <g opacity={softBalloonStyle ? 0.64 : 0.88}>
                                 {/* Primary long wavy balloon string hanging down below ribbon */}
                                 <path
                                   d={`M -1 12 Q ${-6 + stringSway} 28 ${2 - stringSway * 0.7} 44 Q ${-3 + stringSway * 0.5} 58 ${1 - stringSway * 0.3} 70`}
                                   fill="none"
                                   stroke={grp.color}
-                                  strokeWidth={softBalloonStyle ? 1.3 : 2.2}
+                                  strokeWidth={softBalloonStyle ? 1.75 : 2.2}
                                   strokeLinecap="round"
                                 />
                                 {/* Secondary shorter trailing string */}
@@ -671,8 +671,8 @@ export function JollamanStageShell<T, K extends string = string>({
                                   d={`M 2 12 Q ${7 - stringSway * 0.7} 26 ${-2 + stringSway * 0.5} 40 Q ${3 - stringSway * 0.4} 50 ${0} 58`}
                                   fill="none"
                                   stroke="#475569"
-                                  strokeOpacity={softBalloonStyle ? 0.28 : 0.65}
-                                  strokeWidth={softBalloonStyle ? 1.0 : 1.6}
+                                  strokeOpacity={softBalloonStyle ? 0.45 : 0.65}
+                                  strokeWidth={softBalloonStyle ? 1.3 : 1.6}
                                   strokeLinecap="round"
                                 />
                               </g>
@@ -683,19 +683,19 @@ export function JollamanStageShell<T, K extends string = string>({
                           <path
                             d="M -5 7 L -25 36 L -14 31 L -9 39 L -1 11 Z"
                             fill={grp.color}
-                            fillOpacity={softBalloonStyle ? 0.78 : 1}
+                            fillOpacity={softBalloonStyle ? 0.9 : 1}
                             stroke={softBalloonStyle ? grp.color : '#0F172A'}
-                            strokeOpacity={softBalloonStyle ? 0.45 : 1}
-                            strokeWidth={softBalloonStyle ? 0.9 : 1.6}
+                            strokeOpacity={softBalloonStyle ? 0.72 : 1}
+                            strokeWidth={softBalloonStyle ? 1.3 : 1.6}
                             strokeLinejoin="round"
                           />
                           <path
                             d="M 5 7 L 25 36 L 14 31 L 9 39 L 1 11 Z"
                             fill={grp.color}
-                            fillOpacity={softBalloonStyle ? 0.78 : 1}
+                            fillOpacity={softBalloonStyle ? 0.9 : 1}
                             stroke={softBalloonStyle ? grp.color : '#0F172A'}
-                            strokeOpacity={softBalloonStyle ? 0.45 : 1}
-                            strokeWidth={softBalloonStyle ? 0.9 : 1.6}
+                            strokeOpacity={softBalloonStyle ? 0.72 : 1}
+                            strokeWidth={softBalloonStyle ? 1.3 : 1.6}
                             strokeLinejoin="round"
                           />
 
@@ -703,10 +703,10 @@ export function JollamanStageShell<T, K extends string = string>({
                           <path
                             d="M -6 -2.5 C -19 -18, -44 -16, -42 0 C -44 16, -19 18, -6 2.5 Z"
                             fill={grp.color}
-                            fillOpacity={softBalloonStyle ? 0.8 : 1}
+                            fillOpacity={softBalloonStyle ? 0.9 : 1}
                             stroke={softBalloonStyle ? grp.color : '#0F172A'}
-                            strokeOpacity={softBalloonStyle ? 0.45 : 1}
-                            strokeWidth={softBalloonStyle ? 0.9 : 1.7}
+                            strokeOpacity={softBalloonStyle ? 0.72 : 1}
+                            strokeWidth={softBalloonStyle ? 1.35 : 1.7}
                             strokeLinejoin="round"
                           />
                           <path
@@ -717,7 +717,7 @@ export function JollamanStageShell<T, K extends string = string>({
                           <path
                             d="M -11 0 L -25 -2 M -11 1 L -24 3"
                             stroke="#0F172A"
-                            strokeOpacity={softBalloonStyle ? 0.18 : 0.32}
+                            strokeOpacity={softBalloonStyle ? 0.24 : 0.32}
                             strokeWidth="1.3"
                             strokeLinecap="round"
                           />
@@ -725,10 +725,10 @@ export function JollamanStageShell<T, K extends string = string>({
                           <path
                             d="M 6 -2.5 C 19 -18, 44 -16, 42 0 C 44 16, 19 18, 6 2.5 Z"
                             fill={grp.color}
-                            fillOpacity={softBalloonStyle ? 0.8 : 1}
+                            fillOpacity={softBalloonStyle ? 0.9 : 1}
                             stroke={softBalloonStyle ? grp.color : '#0F172A'}
-                            strokeOpacity={softBalloonStyle ? 0.45 : 1}
-                            strokeWidth={softBalloonStyle ? 0.9 : 1.7}
+                            strokeOpacity={softBalloonStyle ? 0.72 : 1}
+                            strokeWidth={softBalloonStyle ? 1.35 : 1.7}
                             strokeLinejoin="round"
                           />
                           <path
@@ -739,21 +739,21 @@ export function JollamanStageShell<T, K extends string = string>({
                           <path
                             d="M 11 0 L 25 -2 M 11 1 L 24 3"
                             stroke="#0F172A"
-                            strokeOpacity={softBalloonStyle ? 0.18 : 0.32}
+                            strokeOpacity={softBalloonStyle ? 0.24 : 0.32}
                             strokeWidth="1.3"
                             strokeLinecap="round"
                           />
 
                           {/* Crisp Center Knot Medallion sized cleanly relative to the wide bow */}
-                          <circle cx="1" cy="1.8" r={grp.label ? 15.5 : 7.5} fill="#0F172A" opacity={softBalloonStyle ? 0.08 : 0.16} />
+                          <circle cx="1" cy="1.8" r={grp.label ? 15.5 : 7.5} fill="#0F172A" opacity={softBalloonStyle ? 0.12 : 0.16} />
                           <circle
                             cx="0"
                             cy="0"
                             r={grp.label ? 15.5 : 7.5}
                             fill="#FFFFFF"
                             stroke={grp.color}
-                            strokeOpacity={softBalloonStyle ? 0.65 : 1}
-                            strokeWidth={softBalloonStyle ? 1.8 : 3}
+                            strokeOpacity={softBalloonStyle ? 0.84 : 1}
+                            strokeWidth={softBalloonStyle ? 2.4 : 3}
                           />
                           <circle
                             cx="0"
@@ -1026,19 +1026,19 @@ export function JollamanStageShell<T, K extends string = string>({
                           d={`M0 ${ry + 5} Q${sway} ${ry + 19} ${-sway * 0.7} ${ry + 34}`}
                           fill="none"
                           stroke={isGolden ? '#D97706' : '#64748B'}
-                          strokeWidth={softBalloonStyle ? 1.25 : 2}
+                          strokeWidth={softBalloonStyle ? 1.65 : 2}
                           strokeLinecap="round"
-                          opacity={softBalloonStyle ? 0.42 : 0.85}
+                          opacity={softBalloonStyle ? 0.62 : 0.85}
                         />
                       )}
                       {/* Balloon knot */}
                       <polygon
                         points={`-4,${ry + 6} 4,${ry + 6} 0,${ry - 1}`}
                         fill={isGolden ? '#F59E0B' : color}
-                        fillOpacity={softBalloonStyle && !isGolden ? 0.65 : 1}
+                        fillOpacity={softBalloonStyle && !isGolden ? 0.84 : 1}
                         stroke={isGolden ? '#92400E' : softBalloonStyle ? color : '#0F172A'}
-                        strokeOpacity={softBalloonStyle ? (isGolden ? 0.55 : 0.45) : 1}
-                        strokeWidth={softBalloonStyle ? 0.7 : 1.4}
+                        strokeOpacity={softBalloonStyle ? (isGolden ? 0.78 : 0.72) : 1}
+                        strokeWidth={softBalloonStyle ? 1.1 : 1.4}
                       />
                       {/* Glossy party balloon body */}
                       <ellipse
@@ -1048,11 +1048,11 @@ export function JollamanStageShell<T, K extends string = string>({
                         ry={ry}
                         fill={isGolden ? 'url(#shellGoldBalloonBody)' : '#FFFFFF'}
                         fillOpacity={
-                          isGolden ? 1 : softBalloonStyle ? (isCurrent ? 0.96 : 0.82) : isCurrent ? 0.98 : 0.92
+                          isGolden ? 1 : softBalloonStyle ? (isCurrent ? 0.97 : 0.90) : isCurrent ? 0.98 : 0.92
                         }
                         stroke={isGolden ? '#B45309' : color}
-                        strokeOpacity={softBalloonStyle ? (isCurrent ? 0.8 : isGolden ? 0.48 : 0.36) : 1}
-                        strokeWidth={softBalloonStyle ? (isCurrent ? 1.8 : 0.95) : isCurrent ? 4 : 3}
+                        strokeOpacity={softBalloonStyle ? (isCurrent ? 0.92 : isGolden ? 0.76 : 0.68) : 1}
+                        strokeWidth={softBalloonStyle ? (isCurrent ? 2.8 : 2.0) : isCurrent ? 4 : 3}
                       />
                       {!isGolden && (
                         <ellipse
@@ -1061,7 +1061,7 @@ export function JollamanStageShell<T, K extends string = string>({
                           rx={rx - 2}
                           ry={ry - 2}
                           fill={color}
-                          fillOpacity={softBalloonStyle ? (isCurrent ? 0.14 : 0.06) : isCurrent ? 0.22 : 0.13}
+                          fillOpacity={softBalloonStyle ? (isCurrent ? 0.18 : 0.10) : isCurrent ? 0.22 : 0.13}
                         />
                       )}
                       {/* Balloon specular shine */}

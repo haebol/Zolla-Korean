@@ -102,6 +102,8 @@ export interface JollamanCharacterProps {
   chefApronDigeutGlow?: boolean;
   sweatDrop?: boolean;
   goldenCrown?: boolean;
+  lookDirection?: 'center' | 'right';
+  customLegPose?: 'sitMat' | 'sitChair';
   customArmPose?:
     | 'kneading'
     | 'apronTie'
@@ -113,7 +115,14 @@ export interface JollamanCharacterProps {
     | 'openDoor'
     | 'openSteamer'
     | 'carryDumpling'
-    | 'reachBehind';
+    | 'reachBehind'
+    | 'chopRaise'
+    | 'chopStrike'
+    | 'sitMat'
+    | 'sitChair'
+    | 'shockedReach'
+    | 'flailing'
+    | 'slumped';
 }
 
 /**
@@ -140,6 +149,8 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
   chefApronDigeutGlow = false,
   sweatDrop = false,
   goldenCrown = false,
+  lookDirection = 'center',
+  customLegPose,
   customArmPose,
 }) => {
   // Shivering terrified Jollaman keeping full stickman silhouette for ㅅ lion roar!
@@ -254,40 +265,60 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         </g>
       )}
 
-      {/* Left & Right Legs with Sneakers (+ White Taekwondo Dobok Pants when enabled) */}
-      <line x1="-2" y1="14" x2={legL} y2="46" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
-      {taekwondoDobok && (
+      {/* Left & Right Legs with Sneakers (sitting on picnic mat, chair, or standing/walking) */}
+      {customLegPose === 'sitMat' ? (
         <g>
-          <line x1="-2" y1="14" x2={legL * 0.86} y2="41" stroke="#0F172A" strokeWidth="11.8" strokeLinecap="round" />
-          <line x1="-2" y1="14" x2={legL * 0.86} y2="41" stroke="#FFFFFF" strokeWidth="7.8" strokeLinecap="round" />
+          {/* Cross-legged sitting pose on picnic mat */}
+          <path d="M-2 14 Q-19 20 -17 28 Q-8 31 4 27" fill="none" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="6" cy="27" rx="7.2" ry="4" fill="#EF4444" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 14 Q20 19 18 28 Q8 32 -4 28" fill="none" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="-6" cy="28" rx="7.2" ry="4" fill="#EF4444" stroke="#0F172A" strokeWidth="2" />
         </g>
-      )}
-      <ellipse
-        cx={legL + 4}
-        cy="48"
-        rx="8"
-        ry="4.5"
-        fill={faceMode === 'muddy' ? '#78350F' : faceMode === 'inked' ? '#09090B' : '#EF4444'}
-        stroke="#0F172A"
-        strokeWidth="2.2"
-      />
+      ) : customLegPose === 'sitChair' ? (
+        <g>
+          {/* Seated on poolside chair: thighs forward, shins hanging down */}
+          <path d="M-2 14 L14 14 L15 36" fill="none" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="19" cy="38" rx="7.8" ry="4.4" fill="#EF4444" stroke="#0F172A" strokeWidth="2.2" />
+          <path d="M2 14 L20 14 L21 36" fill="none" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" />
+          <ellipse cx="25" cy="38" rx="7.8" ry="4.4" fill="#EF4444" stroke="#0F172A" strokeWidth="2.2" />
+        </g>
+      ) : (
+        <g>
+          <line x1="-2" y1="14" x2={legL} y2="46" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
+          {taekwondoDobok && (
+            <g>
+              <line x1="-2" y1="14" x2={legL * 0.86} y2="41" stroke="#0F172A" strokeWidth="11.8" strokeLinecap="round" />
+              <line x1="-2" y1="14" x2={legL * 0.86} y2="41" stroke="#FFFFFF" strokeWidth="7.8" strokeLinecap="round" />
+            </g>
+          )}
+          <ellipse
+            cx={legL + 4}
+            cy="48"
+            rx="8"
+            ry="4.5"
+            fill={faceMode === 'muddy' ? '#78350F' : faceMode === 'inked' ? '#09090B' : '#EF4444'}
+            stroke="#0F172A"
+            strokeWidth="2.2"
+          />
 
-      <line x1="2" y1="14" x2={legR} y2="46" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
-      {taekwondoDobok && (
-        <g>
-          <line x1="2" y1="14" x2={legR * 0.86} y2="41" stroke="#0F172A" strokeWidth="11.8" strokeLinecap="round" />
-          <line x1="2" y1="14" x2={legR * 0.86} y2="41" stroke="#FFFFFF" strokeWidth="7.8" strokeLinecap="round" />
+          <line x1="2" y1="14" x2={legR} y2="46" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
+          {taekwondoDobok && (
+            <g>
+              <line x1="2" y1="14" x2={legR * 0.86} y2="41" stroke="#0F172A" strokeWidth="11.8" strokeLinecap="round" />
+              <line x1="2" y1="14" x2={legR * 0.86} y2="41" stroke="#FFFFFF" strokeWidth="7.8" strokeLinecap="round" />
+            </g>
+          )}
+          <ellipse
+            cx={legR + 4}
+            cy="48"
+            rx="8"
+            ry="4.5"
+            fill={faceMode === 'muddy' ? '#78350F' : faceMode === 'inked' ? '#09090B' : '#EF4444'}
+            stroke="#0F172A"
+            strokeWidth="2.2"
+          />
         </g>
       )}
-      <ellipse
-        cx={legR + 4}
-        cy="48"
-        rx="8"
-        ry="4.5"
-        fill={faceMode === 'muddy' ? '#78350F' : faceMode === 'inked' ? '#09090B' : '#EF4444'}
-        stroke="#0F172A"
-        strokeWidth="2.2"
-      />
 
       {/* Back Arm when wearing Taekwondo Dobok or Chef Uniform */}
       {(taekwondoDobok || chefUniform) && faceMode !== 'headClutch' && !customArmPose && (() => {
@@ -526,6 +557,63 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
           <path d="M10.5 -10 Q28 -6 46 2" fill="none" stroke="#FFFFFF" strokeWidth="5.2" strokeLinecap="round" />
           <circle cx="46" cy="2" r="4.8" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
         </g>
+      ) : customArmPose === 'chopRaise' ? (
+        <g>
+          {/* Left arm balanced slightly back, right arm raised HIGH overhead ready to smash watermelon middle! */}
+          <path d="M0 -12 Q-14 -4 -18 8" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-18" cy="8" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M1 -12 Q16 -38 22 -64" fill="none" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
+          <ellipse cx="23" cy="-67" rx="5.5" ry="4.5" transform="rotate(-24, 23, -67)" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
+        </g>
+      ) : customArmPose === 'chopStrike' ? (
+        <g>
+          {/* Left arm braced back, right arm slamming sharply downward into middle of watermelon! */}
+          <path d="M0 -12 Q-16 -2 -20 10" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-20" cy="10" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -12 Q24 -4 44 12" fill="none" stroke={limbColor} strokeWidth="5.2" strokeLinecap="round" />
+          <ellipse cx="47" cy="14" rx="5.8" ry="4.2" transform="rotate(28, 47, 14)" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2.1" />
+        </g>
+      ) : customArmPose === 'sitMat' ? (
+        <g>
+          <path d="M-2 -12 Q-16 -2 -14 14" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-14" cy="14" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -12 Q16 -2 18 12" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="18" cy="12" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'sitChair' ? (
+        <g>
+          <path d="M-2 -12 Q-10 -2 -6 10" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-6" cy="10" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -12 Q14 -2 18 8" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="18" cy="8" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'shockedReach' ? (
+        <g>
+          <path d="M-2 -12 Q-16 -22 -19 -34" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-19" cy="-34" r="4.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M2 -12 Q18 -14 31 -6" fill="none" stroke={limbColor} strokeWidth="4.8" strokeLinecap="round" />
+          <circle cx="32" cy="-6" r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
+      ) : customArmPose === 'flailing' ? (() => {
+        const fL = Math.sin(walkTime * 26) * 20;
+        const fR = Math.cos(walkTime * 26) * 20;
+        return (
+          <g>
+            {/* Frantically splashing / flailing arms in water! */}
+            <path d={`M-2 -12 Q-18 ${-24 + fL * 0.4} -24 ${-34 + fL}`} fill="none" stroke={limbColor} strokeWidth="4.8" strokeLinecap="round" />
+            <circle cx="-24" cy={-34 + fL} r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+            <path d={`M2 -12 Q20 ${-24 + fR * 0.4} 28 ${-32 + fR}`} fill="none" stroke={limbColor} strokeWidth="4.8" strokeLinecap="round" />
+            <circle cx="28" cy={-32 + fR} r="4.5" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          </g>
+        );
+      })() : customArmPose === 'slumped' ? (
+        <g>
+          {/* Heavy drooped exhausted arms hanging wearily at sides */}
+          <path d="M-1 -12 Q-11 0 -9 14" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="-9" cy="14" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+          <path d="M1 -12 Q11 0 9 14" fill="none" stroke={limbColor} strokeWidth="4.6" strokeLinecap="round" />
+          <circle cx="9" cy="14" r="4.2" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+        </g>
       ) : faceMode === 'headClutch' ? (
         <>
           {(taekwondoDobok || chefUniform) ? (
@@ -727,17 +815,33 @@ export const JollamanCharacterSvg: React.FC<JollamanCharacterProps> = ({
         </>
       )}
       {faceMode === 'determined' && (
-        <>
-          {/* Sharp focused anime/comic chef brows & determined eyes */}
-          <path d="M-9 -43 L-1.5 -39.5" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M9.5 -43 L2 -39.5" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
-          <circle cx="-4.5" cy="-37" r="2.6" fill="#0F172A" />
-          <circle cx="5.5" cy="-37" r="2.6" fill="#0F172A" />
-          <circle cx="-5.2" cy="-37.8" r="0.9" fill="#FFFFFF" />
-          <circle cx="4.8" cy="-37.8" r="0.9" fill="#FFFFFF" />
-          {/* Resolute firm confident smile */}
-          <path d="M-3 -28 Q2 -26 7 -30" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
-        </>
+        lookDirection === 'right' ? (
+          <>
+            {/* Focused eyes & pupils unmistakably looking RIGHT toward the truck! */}
+            <path d="M-7 -43.5 L1 -40" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M12 -43 L4.5 -40" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+            <ellipse cx="-2" cy="-36.8" rx="3.8" ry="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
+            <ellipse cx="8" cy="-36.8" rx="3.8" ry="3.4" fill="#FFFFFF" stroke="#0F172A" strokeWidth="1.4" />
+            <circle cx="-0.1" cy="-36.8" r="2.2" fill="#0F172A" />
+            <circle cx="9.9" cy="-36.8" r="2.2" fill="#0F172A" />
+            <circle cx="0.6" cy="-37.5" r="0.8" fill="#FFFFFF" />
+            <circle cx="10.6" cy="-37.5" r="0.8" fill="#FFFFFF" />
+            {/* Confident smirk angled right */}
+            <path d="M0 -28 Q5 -26 9.5 -30" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            {/* Sharp focused anime/comic chef brows & determined eyes */}
+            <path d="M-9 -43 L-1.5 -39.5" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M9.5 -43 L2 -39.5" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="-4.5" cy="-37" r="2.6" fill="#0F172A" />
+            <circle cx="5.5" cy="-37" r="2.6" fill="#0F172A" />
+            <circle cx="-5.2" cy="-37.8" r="0.9" fill="#FFFFFF" />
+            <circle cx="4.8" cy="-37.8" r="0.9" fill="#FFFFFF" />
+            {/* Resolute firm confident smile */}
+            <path d="M-3 -28 Q2 -26 7 -30" fill="none" stroke="#0F172A" strokeWidth="2.4" strokeLinecap="round" />
+          </>
+        )
       )}
       {faceMode === 'joyful' && (
         <>

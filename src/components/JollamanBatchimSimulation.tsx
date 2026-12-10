@@ -45,6 +45,7 @@ import {
   DirtMoundSourceSvg,
   FlyingDirtClodsSvg,
   DirtPitHoleSvg,
+  DirtPitFrontLipSvg,
   ShovelDiggingJollamanSvg,
   SmallWatermelonFlowerSvg,
   BowlingPinSvg,
@@ -88,7 +89,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㄱ',
     triggerWord: '수박',
     sampleSyllable: '박',
-    gagSummary: '대왕 수박이 펑! 터져 머리에 수박 헬멧이 푹!',
+    gagSummary: '팔을 들어 수박 중간을 내리치려다 튕긴 수박을 머리에 푹 뒤집어썼어요!',
     color: '#16A34A',
     skyX: 110,
     skyY: 64,
@@ -148,7 +149,7 @@ export const BATCHIM_ITEMS: BatchimItem[] = [
     soundLabel: '받침 ㅇ',
     triggerWord: '공',
     sampleSyllable: '공',
-    gagSummary: '스트라이크 볼링공에 초록 줄무늬... 혹시 수박?!',
+    gagSummary: '스트라이크 볼링공의 정체는 수박?! "ㅎㅎ 복수다!"',
     color: '#EF4444',
     skyX: 890,
     skyY: 64,
@@ -230,7 +231,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
       { audioEnabled: audioOn, impactTriggered, secondaryTriggered, markImpact, markSecondary }
     ) => {
       const impactAt: Record<BatchimKey, number> = {
-        'ㄱ': 0.28,
+        'ㄱ': 0.22,
         'ㄴ': 0.72,
         'ㄷ': 0.34,
         'ㄹ': 0.36,
@@ -321,19 +322,26 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
     const t = anim.actionT;
     switch (activeChar) {
       case 'ㄱ': {
-        if (t < 0.28) {
-          // Tapping watermelon happily, then panics as cracks appear!
-          jollaFaceMode = t >= 0.16 ? 'panic' : 'happy';
-          jollaX = ACTION_SPOT_X + Math.sin(t * 28) * 3;
+        if (t < 0.18) {
+          // Raises arm high overhead ready to chop/smash the middle of the watermelon!
+          jollaFaceMode = 'determined';
+          jollaX = ACTION_SPOT_X + 4;
+        } else if (t < 0.34) {
+          // Swings arm sharply down onto the middle of the watermelon!
+          const strikeP = (t - 0.18) / 0.16;
+          jollaFaceMode = strikeP > 0.45 ? 'panic' : 'determined';
+          jollaX = ACTION_SPOT_X + 4 + strikeP * 10;
+          jollaRot = strikeP * 12;
         } else if (t < 0.56) {
-          // Explodes upward into a surprised hop while helmet drops over head!
-          const flyT = (t - 0.28) / 0.28;
+          // Rebounded watermelon flips up over Jollaman as he hops back surprised & catches it on head!
+          const flyT = (t - 0.34) / 0.22;
           jollaFaceMode = 'panic';
-          jollaY = GROUND_Y - 52 - Math.sin(flyT * Math.PI) * 84;
-          jollaRot = -180 * Math.sin(flyT * Math.PI);
-          wearingWatermelonHelmet = flyT > 0.58;
+          jollaX = ACTION_SPOT_X + 14 - flyT * 14;
+          jollaY = GROUND_Y - 52 - Math.sin(flyT * Math.PI) * 58;
+          jollaRot = 12 - flyT * 24;
+          wearingWatermelonHelmet = flyT > 0.85;
         } else {
-          // Blind stumbling on the picnic mat!
+          // Blind stumbling wearing the flipped watermelon over his head!
           jollaFaceMode = 'dizzy';
           wearingWatermelonHelmet = true;
           jollaX = ACTION_SPOT_X + Math.sin(anim.walkTime * 5.2) * 26;
@@ -637,52 +645,88 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
       {/* 3. BACKGROUND / MIDGROUND SCENARIO PROPS */}
       {phase !== 'walking' && (
         <g opacity={phase === 'approaching' ? Math.min(1, anim.objectAppear * 1.2) : 1}>
-          {/* ㄱ (수박): Whole giant watermelon on picnic mat -> explodes sending flying slices & black seeds! */}
+          {/* ㄱ (수박): Raises arm -> strikes middle of watermelon -> springy melon dome flips onto Jollaman's head! */}
           {activeChar === 'ㄱ' && (() => {
-            const exploded =
-              phase === 'aftermath' ||
-              phase === 'reveal' ||
-              (phase === 'action' && anim.actionT >= 0.28);
-            const cracking = phase === 'action' && anim.actionT >= 0.14 && anim.actionT < 0.28;
-            const burstT =
-              phase === 'action' && anim.actionT >= 0.28
-                ? Math.min((anim.actionT - 0.28) / 0.35, 1)
+            const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
+            const windingUp = phase === 'action' && t < 0.18;
+            const striking = phase === 'action' && t >= 0.18 && t < 0.34;
+            const cracking = phase === 'action' && t >= 0.22 && t < 0.34;
+            const launched = phase === 'aftermath' || phase === 'reveal' || (phase === 'action' && t >= 0.34);
+            const shellArcT =
+              phase === 'action' && t >= 0.34 && t < 0.53
+                ? (t - 0.34) / 0.19
                 : 1;
+            const burstT =
+              phase === 'action' && t >= 0.34
+                ? Math.min((t - 0.34) / 0.32, 1)
+                : 1;
+
+            const shellX = ACTION_SPOT_X + 68 + (jollaX - (ACTION_SPOT_X + 68)) * shellArcT;
+            const shellY =
+              GROUND_Y - 36 + (jollaY - 40 - (GROUND_Y - 36)) * shellArcT - Math.sin(shellArcT * Math.PI) * 125;
+            const shellRot = (1 - shellArcT) * 220;
 
             return (
               <g>
-                {!exploded && (
+                {!launched ? (
                   <g transform={`translate(${ACTION_SPOT_X + 68}, ${GROUND_Y - 30})`}>
-                    <GiantWatermelonWholeSvg cracking={cracking} walkTime={anim.walkTime} />
-                    {phase === 'action' && !cracking && (
-                      <g transform="translate(-38, -38)">
-                        <text x="0" y="0" textAnchor="middle" fontSize="18" fontWeight="900" fill="#15803D" stroke="#FFFFFF" strokeWidth="3" style={{ paintOrder: 'stroke fill' }}>
-                          통통!
+                    <GiantWatermelonWholeSvg
+                      cracking={cracking}
+                      walkTime={anim.walkTime}
+                      squashX={cracking ? 1.12 : 1}
+                      squashY={cracking ? 0.88 : 1}
+                    />
+                    {windingUp && (
+                      <g transform="translate(-52, -76)">
+                        <text x="0" y="0" textAnchor="middle" fontSize="20" fontWeight="900" fill="#15803D" stroke="#FFFFFF" strokeWidth="3.2" style={{ paintOrder: 'stroke fill' }}>
+                          이얏!!
                         </text>
                         <text x="0" y="15" textAnchor="middle" fontSize="11.5" fontWeight="900" fill="#166534" stroke="#FFFFFF" strokeWidth="2.5" style={{ paintOrder: 'stroke fill' }}>
-                          Tap! Tap!
+                          Chop!!
+                        </text>
+                      </g>
+                    )}
+                    {striking && t >= 0.22 && (
+                      <g transform="translate(-8, -8)">
+                        <ComicImpactBurstSvg scale={0.92} fill="#FEF08A" stroke="#EF4444" />
+                        <text x="8" y="-36" textAnchor="middle" fontSize="21" fontWeight="900" fill="#DC2626" stroke="#FFFFFF" strokeWidth="3.2" style={{ paintOrder: 'stroke fill' }}>
+                          빡!!
                         </text>
                       </g>
                     )}
                   </g>
+                ) : (
+                  /* Broken lower watermelon rind left behind on picnic mat */
+                  <g transform={`translate(${ACTION_SPOT_X + 76}, ${GROUND_Y - 12})`}>
+                    <path d="M-30 0 A30 20 0 0 0 30 0 Z" fill="#16A34A" stroke="#14532D" strokeWidth="3.5" />
+                    <path d="M-24 0 Q0 8 24 0 Q10 -5 -24 0 Z" fill="#EF4444" />
+                    <circle cx="-8" cy="1" r="1.6" fill="#0F172A" />
+                    <circle cx="7" cy="2" r="1.6" fill="#0F172A" />
+                  </g>
                 )}
 
-                {exploded && phase === 'action' && burstT < 1 && (
+                {/* Flying top dome flipping off the mat straight onto Jollaman's head! */}
+                {phase === 'action' && t >= 0.34 && t < 0.53 && (
+                  <g transform={`translate(${shellX}, ${shellY}) rotate(${shellRot})`}>
+                    <WatermelonHelmetSvg cracked />
+                  </g>
+                )}
+
+                {launched && phase === 'action' && burstT < 1 && (
                   <g>
                     {[
-                      { dx: -110, dy: -120, rot: -45 },
-                      { dx: 120, dy: -135, rot: 40 },
+                      { dx: 110, dy: -115, rot: 45 },
                       { dx: 75, dy: -75, rot: 110 },
                     ].map((s, idx) => (
                       <g
                         key={idx}
-                        transform={`translate(${ACTION_SPOT_X + 45 + s.dx * burstT}, ${
-                          GROUND_Y - 40 + s.dy * Math.sin(burstT * Math.PI)
+                        transform={`translate(${ACTION_SPOT_X + 60 + s.dx * burstT}, ${
+                          GROUND_Y - 36 + s.dy * Math.sin(burstT * Math.PI)
                         }) rotate(${s.rot * burstT})`}
                       >
-                        <path d="M-18 0 A18 18 0 0 0 18 0 Z" fill="#EF4444" stroke="#16A34A" strokeWidth="4" />
-                        <circle cx="-5" cy="6" r="1.8" fill="#0F172A" />
-                        <circle cx="5" cy="7" r="1.8" fill="#0F172A" />
+                        <path d="M-16 0 A16 16 0 0 0 16 0 Z" fill="#EF4444" stroke="#16A34A" strokeWidth="3.5" />
+                        <circle cx="-4" cy="5" r="1.6" fill="#0F172A" />
+                        <circle cx="5" cy="6" r="1.6" fill="#0F172A" />
                       </g>
                     ))}
                   </g>
@@ -1064,11 +1108,11 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
             );
           })()}
 
-          {/* ㅂ (삽): Jollaman leans forward with BOTH hands on shovel digging sunken depression -> Watermelon rolls down slope from behind, knocks him in, drops THUD, & tiny flower blooms! */}
+          {/* ㅂ (삽): Jollaman digs steep deep V-shaped trench -> Watermelon rolls down steep V-wall, knocks him in, drops THUD deep into V-crater! */}
           {activeChar === 'ㅂ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
             const pitX = ACTION_SPOT_X + 46; // 366
-            const melonRestX = ACTION_SPOT_X - 132; // 188 (clearly behind Jollaman!)
+            const melonRestX = pitX - 152; // 214 (right at brink of steep left V-slope!)
             const digging = phase === 'action' && t < 0.46;
             const clods = phase === 'action' && t >= 0.08 && t < 0.46;
             const flowerBloom =
@@ -1080,7 +1124,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
 
             const pitDepth = phase === 'approaching' ? 0.12 : digging ? Math.min(1, 0.15 + (t / 0.46) * 0.85) : 1;
 
-            // Watermelon sits behind Jollaman -> rolls forward & DOWN the caving diagonal slope -> drops THUD into sunken crater!
+            // Watermelon sits on edge -> wobbles -> rolls swiftly down steep V-slope -> drops THUD deep into V-pit!
             let wx = melonRestX;
             let wy = GROUND_Y - 40;
             let wrot = 0;
@@ -1093,39 +1137,39 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
                 wx = melonRestX;
                 wy = GROUND_Y - 40;
               } else if (t < 0.54) {
-                // Slight wobble as ground slope tilts downward toward pit!
                 wx = melonRestX + Math.sin((t - 0.48) * 90) * 4;
                 wy = GROUND_Y - 39;
-                wrot = Math.sin((t - 0.48) * 90) * 6;
+                wrot = Math.sin((t - 0.48) * 90) * 8;
               } else if (t < 0.65) {
-                // Rolls down the diagonal sunken slope behind Jollaman!
+                // Accelerates down the steep diagonal left earth bank!
                 const rT = (t - 0.54) / 0.11;
-                wx = melonRestX + rT * (ACTION_SPOT_X + 12 - melonRestX);
-                const slopeDip = rT * 11;
+                const accel = rT * rT * 0.45 + rT * 0.55;
+                wx = melonRestX + accel * (pitX - 58 - melonRestX);
+                const slopeDip = accel * 20;
                 wy = GROUND_Y - 40 + slopeDip;
                 shadowY = GROUND_Y + 1 + slopeDip;
-                wrot = rT * 260;
+                wrot = accel * 270;
               } else if (t < 0.74) {
-                // Tumbles over pit edge and drops THUD right into the sunken crater!
+                // Plunges steeply down inside the V-wall straight to the V-vertex!
                 const dropT = (t - 0.65) / 0.09;
-                wx = ACTION_SPOT_X + 12 + dropT * (pitX - (ACTION_SPOT_X + 12));
-                wy = GROUND_Y - 29 - Math.sin(dropT * Math.PI) * 26 + dropT * 9;
-                shadowY = GROUND_Y + 12 + dropT * 6;
-                wrot = 260 + dropT * 100;
+                wx = pitX - 58 + dropT * 58;
+                wy = GROUND_Y - 20 + dropT * 24 - Math.sin(dropT * Math.PI) * 14;
+                shadowY = GROUND_Y + 21 + dropT * 22;
+                wrot = 270 + dropT * 110;
               } else {
                 const settleT = Math.min(1, (t - 0.74) / 0.12);
                 const bounce = Math.sin(settleT * Math.PI);
                 wx = pitX;
-                wy = GROUND_Y - 20 + bounce * 4;
-                shadowY = GROUND_Y + 18;
+                wy = GROUND_Y + 4 + bounce * 5;
+                shadowY = GROUND_Y + 44;
                 wrot = 0;
                 wSquashX = 1 + bounce * 0.14;
                 wSquashY = 1 - bounce * 0.12;
               }
             } else if (phase === 'aftermath' || phase === 'reveal') {
               wx = pitX;
-              wy = GROUND_Y - 20;
-              shadowY = GROUND_Y + 18;
+              wy = GROUND_Y + 4;
+              shadowY = GROUND_Y + 44;
               wrot = 0;
             }
 
@@ -1140,24 +1184,24 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
               shY = GROUND_Y - 22;
               shRot = 16;
             } else {
-              shX = pitX + 76;
+              shX = pitX + 88;
               shY = GROUND_Y - 14;
               shRot = 62;
             }
 
             return (
               <g>
-                {/* Shallow sunken earth depression with diagonal downward slopes on both sides */}
+                {/* Deep steep V-shaped trench with angled earth shoulders */}
                 <g transform={`translate(${pitX}, ${GROUND_Y})`}>
                   <DirtPitHoleSvg depth={pitDepth} />
                 </g>
 
-                {/* Dug-up dirt mound accumulating on the right of pit */}
-                <g transform={`translate(${pitX + 94}, ${GROUND_Y + 4}) scale(${0.45 + pitDepth * 0.42})`}>
+                {/* Dug-up dirt mound accumulating on the right of V-pit */}
+                <g transform={`translate(${pitX + 108}, ${GROUND_Y + 4}) scale(${0.45 + pitDepth * 0.45})`}>
                   <DirtMoundSourceSvg />
                 </g>
 
-                {/* Flying dirt clods arching out of pit while digging */}
+                {/* Flying dirt clods arching out of V-pit while digging */}
                 {clods && (
                   <g transform={`translate(${pitX - 24}, ${GROUND_Y})`}>
                     <FlyingDirtClodsSvg progress={((t - 0.08) * 6.2) % 1} />
@@ -1191,7 +1235,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
                   </g>
                 )}
 
-                {/* Watermelon sitting BEHIND Jollaman -> rolls down slope -> drops THUD into crater! */}
+                {/* Watermelon sitting on steep brink -> rolls down slope -> drops THUD deep into V-pit! */}
                 <ellipse cx={wx} cy={shadowY} rx="34" ry="6.5" fill="#0F172A" opacity="0.22" />
                 <g transform={`translate(${wx}, ${wy}) rotate(${wrot})`}>
                   <GiantWatermelonWholeSvg
@@ -1202,9 +1246,14 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
                   />
                 </g>
 
-                {/* Cute tiny yellow watermelon flower blooming right on top of the watermelon! */}
+                {/* Front V-rim earth mask so sunken watermelon sits authentically INSIDE the steep V-pit */}
+                <g transform={`translate(${pitX}, ${GROUND_Y})`}>
+                  <DirtPitFrontLipSvg depth={pitDepth} />
+                </g>
+
+                {/* Cute tiny yellow watermelon flower blooming right atop the watermelon in the V-pit! */}
                 {flowerBloom > 0 && (
-                  <g transform={`translate(${pitX + 10}, ${GROUND_Y - 64})`}>
+                  <g transform={`translate(${pitX + 10}, ${GROUND_Y - 38})`}>
                     <SmallWatermelonFlowerSvg bloom={flowerBloom} walkTime={anim.walkTime} />
                   </g>
                 )}
@@ -1235,11 +1284,17 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
             );
           })()}
 
-          {/* ㅇ (공): Bowling Pins + Subtly Green-Striped Bowling Ball STRIKE! -> "Wait... is that a watermelon?!" */}
+          {/* ㅇ (공): Bowling Pins + Subtly Green-Striped Bowling Ball STRIKE! -> Morphs into Smug Grinning Watermelon! */}
           {activeChar === 'ㅇ' && (() => {
             const t = phase === 'action' ? anim.actionT : phase === 'approaching' ? 0 : 1;
             const struck = phase === 'aftermath' || phase === 'reveal' || t >= 0.48;
             const showMelonDoubt = phase === 'aftermath' || phase === 'reveal' || t >= 0.78;
+            const smugReveal =
+              phase === 'aftermath' || phase === 'reveal'
+                ? 1
+                : phase === 'action' && t >= 0.74
+                ? Math.min(1, (t - 0.74) / 0.16)
+                : 0;
 
             const pinOffsets = [
               { dx: -48, flyX: -120, flyY: -130, rot: -265 },
@@ -1259,22 +1314,22 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
                 const approachT = t / 0.48;
                 gx = 900 - approachT * (900 - ACTION_SPOT_X);
                 gy = GROUND_Y - 46 + Math.sin(t * Math.PI * 5) * 14;
-                rotDeg = -t * 1440;
+                rotDeg = -t * 1080;
               } else if (t < 0.82) {
                 const slowT = (t - 0.48) / 0.34;
                 const easeOut = 1 - Math.pow(1 - slowT, 2);
                 gx = ACTION_SPOT_X - easeOut * 48;
                 gy = GROUND_Y - 46 + Math.sin((1 - slowT) * Math.PI * 2) * 4;
-                rotDeg = -0.48 * 1440 - easeOut * 160;
+                rotDeg = -518.4 - easeOut * 201.6;
               } else {
                 gx = ACTION_SPOT_X - 48;
                 gy = GROUND_Y - 46;
-                rotDeg = -0.48 * 1440 - 160;
+                rotDeg = -720;
               }
             } else {
               gx = ACTION_SPOT_X - 48;
               gy = GROUND_Y - 46;
-              rotDeg = -0.48 * 1440 - 160;
+              rotDeg = -720;
             }
 
             const pinFlyT =
@@ -1293,7 +1348,7 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
                   );
                 })}
                 <g transform={`translate(${gx}, ${gy})`}>
-                  <GiantBowlingBallSvg rotationDeg={rotDeg} />
+                  <GiantBowlingBallSvg rotationDeg={rotDeg} smugReveal={smugReveal} />
                 </g>
                 {struck && (
                   <g transform={`translate(${ACTION_SPOT_X + 18}, ${GROUND_Y - 154})`}>
@@ -1304,13 +1359,16 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
                   </g>
                 )}
                 {showMelonDoubt && (
-                  <g transform={`translate(${gx + 115}, ${GROUND_Y - 102})`}>
-                    <rect x="-86" y="-22" width="172" height="42" rx="12" fill="#FFFFFF" stroke="#16A34A" strokeWidth="2.5" />
-                    <text x="0" y="-2" textAnchor="middle" fontSize="14.5" fontWeight="900" fill="#15803D">
-                      혹시.. 수박인가? 🤨
-                    </text>
-                    <text x="0" y="14" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="#475569">
-                      Wait.. Watermelon?!
+                  <g transform={`translate(${gx + 86}, ${gy - 78})`}>
+                    <path
+                      d="M-58 -24 H58 A14 14 0 0 1 72 -10 V8 A14 14 0 0 1 58 22 H-18 L-58 42 L-38 22 H-58 A14 14 0 0 1 -72 8 V-10 A14 14 0 0 1 -58 -24 Z"
+                      fill="#FFFFFF"
+                      stroke="#16A34A"
+                      strokeWidth="2.8"
+                      strokeLinejoin="round"
+                    />
+                    <text x="0" y="5" textAnchor="middle" fontSize="18.5" fontWeight="900" fill="#15803D">
+                      ㅎㅎ 복수다!
                     </text>
                   </g>
                 )}
@@ -1320,13 +1378,13 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
         </g>
       )}
 
-      {/* ClipPaths so ㄷ soup bowl and ㅂ burial mound NEVER let legs poke out underneath! */}
+      {/* ClipPaths so ㄷ soup bowl and ㅂ deep V-pit NEVER let legs poke out underneath! */}
       <defs>
         <clipPath id="b5SoupInnerClip" clipPathUnits="userSpaceOnUse">
           <rect x="40" y="-80" width="210" height={GROUND_Y - 20 + 80} />
         </clipPath>
         <clipPath id="b5EarthFloorClip" clipPathUnits="userSpaceOnUse">
-          <rect x="0" y="-80" width="1000" height={GROUND_Y + 18 + 80} />
+          <rect x="0" y="-80" width="1000" height={GROUND_Y + 46 + 80} />
         </clipPath>
       </defs>
 
@@ -1377,6 +1435,13 @@ export const JollamanBatchimSimulation: React.FC<JollamanBatchimSimulationProps>
                 showHeadBump={showHeadBump}
                 walkTime={anim.walkTime}
                 activeChar={activeChar}
+                customArmPose={
+                  activeChar === 'ㄱ' && phase === 'action' && anim.actionT < 0.18
+                    ? 'chopRaise'
+                    : activeChar === 'ㄱ' && phase === 'action' && anim.actionT >= 0.18 && anim.actionT < 0.34
+                    ? 'chopStrike'
+                    : undefined
+                }
               />
 
               {/* ㄱ: Watermelon Helmet clamped directly over Jollaman's head! */}
